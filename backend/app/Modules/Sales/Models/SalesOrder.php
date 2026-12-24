@@ -38,8 +38,9 @@ class SalesOrder extends BaseModel
         return $this->hasMany(SalesOrderLine::class);
     }
 
+    /** A cancelled invoice frees its order to be invoiced again. */
     public function invoice(): HasOne
     {
-        return $this->hasOne(Invoice::class);
+        return $this->hasOne(Invoice::class)->where('status', '!=', 'cancelled');
     }
 }

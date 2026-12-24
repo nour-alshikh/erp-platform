@@ -18,12 +18,17 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
 
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
-        return $this->model->with(['customer'])->orderByDesc('date')->paginate($perPage);
+        return $this->model->with(['customer', 'warehouse'])->orderByDesc('date')->paginate($perPage);
     }
 
     public function findOrFail(int $id): Invoice
     {
-        return $this->model->with(['customer', 'lines.product', 'payments.voucher'])->findOrFail($id);
+        return $this->model->with(['customer', 'warehouse', 'lines.product', 'lines.returnLines', 'payments.voucher', 'returnNotes'])->findOrFail($id);
+    }
+
+    public function lock(int $id): Invoice
+    {
+        return $this->model->with(['lines.product', 'lines.returnLines', 'salesOrder'])->lockForUpdate()->findOrFail($id);
     }
 
     public function create(array $data): Invoice

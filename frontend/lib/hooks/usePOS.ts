@@ -6,6 +6,7 @@ import {
   type OpenSessionPayload,
   type CloseSessionPayload,
   type CreateTransactionPayload,
+  type PosReturnPayload,
 } from '../api/pos';
 
 export function usePosSessions() {
@@ -78,5 +79,25 @@ export function useVoidTransaction() {
       qc.invalidateQueries({ queryKey: ['currentPosSession'] });
       qc.invalidateQueries({ queryKey: ['posSessions'] });
     },
+  });
+}
+
+export function usePosReturns(sessionId: number) {
+  return useQuery({
+    queryKey: ['posReturns', sessionId],
+    queryFn: () => posApi.getReturns(sessionId),
+    enabled: !!sessionId,
+  });
+}
+
+export function useFindReceipt() {
+  return useMutation({ mutationFn: (number: string) => posApi.findReceipt(number) });
+}
+
+export function useCreatePosReturn() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: PosReturnPayload) => posApi.createReturn(data),
+    onSuccess: () => { qc.invalidateQueries(); },
   });
 }

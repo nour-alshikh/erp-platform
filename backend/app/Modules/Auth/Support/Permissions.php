@@ -30,17 +30,17 @@ final class Permissions
         'sales' => [
             'label'   => 'Sales',
             'actions' => ['view' => 'view-sales', 'create' => 'create-sales', 'edit' => 'edit-sales', 'delete' => 'delete-sales'],
-            'extra'   => ['manage-invoices' => 'Convert to orders, confirm invoices and take payments'],
+            'extra'   => ['manage-invoices' => 'Convert to orders, confirm and cancel invoices, take payments and returns'],
         ],
         'purchasing' => [
             'label'   => 'Purchasing',
             'actions' => ['view' => 'view-purchasing', 'create' => 'create-purchasing', 'edit' => 'edit-purchasing', 'delete' => 'delete-purchasing'],
-            'extra'   => ['manage-vendors' => 'Confirm goods received and pay bills'],
+            'extra'   => ['manage-vendors' => 'Confirm goods received, return goods and pay bills'],
         ],
         'pos' => [
             'label'   => 'POS',
             'actions' => ['view' => 'use-pos'],
-            'extra'   => ['manage-pos-sessions' => 'See all sessions and void sales'],
+            'extra'   => ['manage-pos-sessions' => 'See all sessions, void sales and take returns'],
         ],
         'reports' => [
             'label'   => 'Reports',

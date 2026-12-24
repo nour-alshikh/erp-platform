@@ -40,4 +40,15 @@ trait ChecksAccounting
     {
         return $this->getJson("/api/accounting/ledger?account_id={$this->account($code)}&from=2000-01-01")->json('data.closing_balance');
     }
+
+    /** @param array<int, array<string, int>> $expected one item per entry, in the order they were posted */
+    protected function assertSource(string $type, int $id, array $expected): void
+    {
+        $entries = JournalEntry::where('source_type', $type)->where('source_id', $id)->orderBy('id')->pluck('id');
+        $this->assertCount(count($expected), $entries);
+
+        foreach ($entries as $i => $entryId) {
+            $this->assertEntry($entryId, $expected[$i]);
+        }
+    }
 }

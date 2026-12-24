@@ -17,6 +17,7 @@ class PosTransactionResource extends JsonResource
             'tax'                => $this->tax,
             'total'              => $this->total,
             'status'             => $this->status,
+            'returned_total'     => $this->whenLoaded('returns', fn () => (int) $this->returns->sum('total')),
             'pos_session_id'     => $this->pos_session_id,
             'lines'              => $this->whenLoaded('lines', fn () =>
                 $this->lines->map(fn ($l) => [
@@ -26,6 +27,7 @@ class PosTransactionResource extends JsonResource
                         ? ['id' => $l->product->id, 'name' => $l->product->name]
                         : null,
                     'qty'          => $l->qty,
+                    'returned_qty' => $l->relationLoaded('returnLines') ? (int) $l->returnLines->sum('qty') : 0,
                     'unit_price'   => $l->unit_price,
                     'cost_per_unit' => $l->cost_per_unit,
                     'total'        => $l->total,

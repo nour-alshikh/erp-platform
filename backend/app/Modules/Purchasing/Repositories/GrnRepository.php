@@ -27,7 +27,7 @@ class GrnRepository extends BaseRepository implements GrnRepositoryInterface
     public function findOrFail(int $id): GoodsReceivedNote
     {
         return $this->model
-            ->with(['purchaseOrder.vendor', 'warehouse', 'lines.product', 'vendorBill'])
+            ->with(['purchaseOrder.vendor', 'warehouse', 'lines.product', 'lines.returnLines', 'vendorBill'])
             ->findOrFail($id);
     }
 

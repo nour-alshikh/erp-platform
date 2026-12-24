@@ -42,6 +42,8 @@ export interface Voucher {
   notes: string | null;
   party_type: PartyType | null;
   party: { id: number; name: string } | null;
+  /** Set when the voucher pays back the credit left on a return. */
+  return_note: { id: number; type: 'credit' | 'debit'; number: string } | null;
   cash_account: AccountRef | null;
   counter_account: AccountRef | null;
   status: 'posted' | 'cancelled';
@@ -77,7 +79,7 @@ export interface StatementRow {
   description?: string | null;
   /** Customer and vendor statement rows */
   id?: number;
-  kind?: 'invoice' | 'bill' | 'voucher' | 'voucher_cancelled';
+  kind?: 'invoice' | 'bill' | 'voucher' | 'voucher_cancelled' | 'invoice_cancelled' | 'credit_note' | 'debit_note';
 }
 
 export interface Statement {

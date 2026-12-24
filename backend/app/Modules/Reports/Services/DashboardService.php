@@ -3,6 +3,7 @@
 namespace App\Modules\Reports\Services;
 
 use App\Base\BaseService;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class DashboardService extends BaseService
@@ -37,13 +38,13 @@ class DashboardService extends BaseService
         $outstandingAr = (int) (DB::table('invoices')
             ->where('company_id', $companyId)
             ->whereIn('status', ['unpaid', 'partial'])
-            ->selectRaw('COALESCE(SUM(total - paid_amount), 0) as amount')
+            ->selectRaw('COALESCE(SUM(total - paid_amount - credited_amount), 0) as amount')
             ->value('amount') ?? 0);
 
         $outstandingAp = (int) (DB::table('vendor_bills')
             ->where('company_id', $companyId)
             ->whereIn('status', ['unpaid', 'partial'])
-            ->selectRaw('COALESCE(SUM(total - paid_amount), 0) as amount')
+            ->selectRaw('COALESCE(SUM(total - paid_amount - credited_amount), 0) as amount')
             ->value('amount') ?? 0);
 
         return [
@@ -92,12 +93,14 @@ class DashboardService extends BaseService
         return DB::table('invoice_lines')
             ->join('products', 'invoice_lines.product_id', '=', 'products.id')
             ->join('invoices', 'invoice_lines.invoice_id', '=', 'invoices.id')
+            ->leftJoinSub($this->returned('return_note_lines.invoice_line_id'), 'returned',
+                'returned.id', '=', 'invoice_lines.id')
             ->where('invoices.company_id', $companyId)
-            ->whereNotIn('invoices.status', ['draft'])
+            ->whereNotIn('invoices.status', ['draft', 'cancelled'])
             ->groupBy('products.id', 'products.name')
             ->orderByDesc('revenue')
             ->limit(5)
-            ->selectRaw('products.name as product, CAST(SUM(invoice_lines.total) AS SIGNED) as revenue')
+            ->selectRaw('products.name as product, CAST(SUM(invoice_lines.total) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
             ->get()
             ->map(fn ($r) => ['product' => $r->product, 'revenue' => (int) $r->revenue])
             ->all();
@@ -107,16 +110,28 @@ class DashboardService extends BaseService
     {
         return DB::table('invoices')
             ->join('customers', 'invoices.customer_id', '=', 'customers.id')
+            ->leftJoinSub($this->returned('return_notes.invoice_id'), 'returned',
+                'returned.id', '=', 'invoices.id')
             ->where('invoices.company_id', $companyId)
             ->where('invoices.is_opening', false)
-            ->whereNotIn('invoices.status', ['draft'])
+            ->whereNotIn('invoices.status', ['draft', 'cancelled'])
             ->groupBy('customers.id', 'customers.name')
             ->orderByDesc('revenue')
             ->limit(5)
-            ->selectRaw('customers.name as customer, CAST(SUM(invoices.total) AS SIGNED) as revenue')
+            ->selectRaw('customers.name as customer, CAST(SUM(invoices.total) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
             ->get()
             ->map(fn ($r) => ['customer' => $r->customer, 'revenue' => (int) $r->revenue])
             ->all();
+    }
+
+    /** Value of customer returns per invoice or invoice line, taken off the top lists. */
+    private function returned(string $key): Builder
+    {
+        return DB::table('return_note_lines')
+            ->join('return_notes', 'return_note_lines.return_note_id', '=', 'return_notes.id')
+            ->where('return_notes.type', 'credit')
+            ->groupBy($key)
+            ->selectRaw("{$key} as id, SUM(return_note_lines.total) as total");
     }
 
     public function lowStock(int $companyId): array

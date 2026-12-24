@@ -16,9 +16,16 @@ const kindLabel = {
   bill: 'Vendor bill',
   voucher: 'Voucher',
   voucher_cancelled: 'Voucher cancelled',
+  invoice_cancelled: 'Invoice cancelled',
+  credit_note: 'Return (credit note)',
+  debit_note: 'Return (debit note)',
 };
 
-function rowLink(row: StatementRow): string | null {
+function rowLink(row: StatementRow, accounting: boolean): string | null {
+  // Whoever can see a customer or vendor statement can open its returns.
+  if (row.kind === 'credit_note') return `/sales/returns/${row.id}`;
+  if (row.kind === 'debit_note') return `/purchasing/returns/${row.id}`;
+  if (!accounting) return null;
   if (row.entry_id) return `/accounting/journal-entries/${row.entry_id}`;
   return row.kind?.startsWith('voucher') ? `/accounting/vouchers/${row.id}` : null;
 }
@@ -101,7 +108,7 @@ export function StatementView({
                   <TableCell className="text-right font-medium">{formatBalance(data.opening_balance)}</TableCell>
                 </TableRow>
                 {data.rows.map((row, i) => {
-                  const href = linkRows ? rowLink(row) : null;
+                  const href = rowLink(row, linkRows);
                   const reference = row.reference ?? (row.entry_id ? `#${row.entry_id}` : '—');
                   return (
                     <TableRow key={i}>

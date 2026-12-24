@@ -1,0 +1,77 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import type { PurchaseReturnPayload, ReturnModule, SalesReturnPayload } from '@/lib/api/returns';
+import { useCreateReturn } from '@/lib/hooks/useReturns';
+import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Input } from '@/components/ui/input';
+import { ReturnLines, chosenLines, type QtyInputs, type ReturnableLine } from './ReturnLines';
+import { returnLabel } from './labels';
+
+export function ReturnForm({ module, title, note, lines, minDate, warehouses, initialWarehouseId, backTo, toPayload }: {
+  module: ReturnModule;
+  title: string;
+  note: string;
+  lines: ReturnableLine[];
+  minDate: string;
+  /** Left out when the goods can only leave from one warehouse. */
+  warehouses?: { id: number; name: string }[];
+  initialWarehouseId?: number | null;
+  backTo: string;
+  toPayload: (form: { date: string; notes?: string; warehouseId: number; lines: { id: number; qty: number }[] }) =>
+    SalesReturnPayload | PurchaseReturnPayload;
+}) {
+  const router = useRouter();
+  const create = useCreateReturn(module);
+  const [warehouseId, setWarehouseId] = useState(String(initialWarehouseId ?? ''));
+  const [date, setDate] = useState(today());
+  const [notes, setNotes] = useState('');
+  const [qty, setQty] = useState<QtyInputs>({});
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const chosen = chosenLines(qty);
+    if (!chosen.length) {
+      toast.error('Enter a quantity for at least one product');
+      return;
+    }
+    create.mutate(toPayload({ date, notes: notes || undefined, warehouseId: Number(warehouseId), lines: chosen }), {
+      onSuccess: (saved) => {
+        toast.success(`${saved.number} saved`);
+        router.push(`${returnLabel[module].path}/${saved.id}`);
+      },
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold">{title}</h1>
+        <p className="text-sm text-muted-foreground">{note}</p>
+      </div>
+      <FormPanel title={`New ${returnLabel[module].one}`} onSubmit={handleSubmit} onCancel={() => router.push(backTo)}
+        submitLabel="Save return" pending={create.isPending}>
+        {warehouses && (
+          <Field label="Goods go back to" required>
+            <NativeSelect value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
+              <option value="">Select warehouse…</option>
+              {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+            </NativeSelect>
+          </Field>
+        )}
+        <Field label="Date" required>
+          <Input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} required />
+        </Field>
+        <Field label="Notes">
+          <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Damaged box" />
+        </Field>
+        <div className="sm:col-span-2">
+          <ReturnLines lines={lines} value={qty} onChange={setQty} />
+        </div>
+      </FormPanel>
+    </div>
+  );
+}

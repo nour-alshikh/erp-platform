@@ -21,12 +21,12 @@ class JournalEntryRepository extends BaseRepository implements JournalEntryRepos
 
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
-        return $this->model->with('lines.account')->orderByDesc('date')->paginate($perPage);
+        return $this->model->with('lines.account')->orderByDesc('date')->orderByDesc('id')->paginate($perPage);
     }
 
     public function filter(array $filters, int $perPage = 15): LengthAwarePaginator
     {
-        $q = $this->model->with('lines.account')->orderByDesc('date');
+        $q = $this->model->with('lines.account')->orderByDesc('date')->orderByDesc('id');
 
         if (! empty($filters['date_from'])) {
             $q->where('date', '>=', $filters['date_from']);
@@ -63,6 +63,13 @@ class JournalEntryRepository extends BaseRepository implements JournalEntryRepos
     public function delete(Model $entry): bool
     {
         return $entry->delete();
+    }
+
+    public function postedForSource(string $sourceType, int $sourceId): Collection
+    {
+        return $this->model->with('lines')
+            ->where('source_type', $sourceType)->where('source_id', $sourceId)->where('status', 'posted')
+            ->orderBy('id')->get();
     }
 
     // ── Ledger ────────────────────────────────────────────────────────────────

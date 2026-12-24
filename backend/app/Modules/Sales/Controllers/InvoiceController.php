@@ -3,8 +3,10 @@
 namespace App\Modules\Sales\Controllers;
 
 use App\Base\BaseController;
+use App\Modules\Sales\Requests\CancelInvoiceRequest;
 use App\Modules\Sales\Requests\ConfirmInvoiceRequest;
 use App\Modules\Sales\Resources\InvoiceResource;
+use App\Modules\Sales\Services\SalesReturnService;
 use App\Modules\Sales\Services\SalesService;
 use Illuminate\Http\JsonResponse;
 
@@ -31,6 +33,11 @@ class InvoiceController extends BaseController
             $request->validated('due_date'),
         );
         return $this->success(new InvoiceResource($invoice));
+    }
+
+    public function cancel(CancelInvoiceRequest $request, SalesReturnService $returns, int $id): JsonResponse
+    {
+        return $this->success(new InvoiceResource($returns->cancelInvoice($id, $request->validated('warehouse_id'))));
     }
 
     public function pdf(int $id): JsonResponse

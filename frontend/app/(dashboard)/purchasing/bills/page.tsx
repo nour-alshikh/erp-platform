@@ -146,6 +146,7 @@ export default function BillsPage() {
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Total</TableHead>
                 <TableHead className="text-right">Paid</TableHead>
+                <TableHead className="text-right">Returned</TableHead>
                 <TableHead className="text-right">Balance Due</TableHead>
                 <TableHead />
               </TableRow>
@@ -166,6 +167,7 @@ export default function BillsPage() {
                     </TableCell>
                     <TableCell className="text-right">{formatCents(b.total)}</TableCell>
                     <TableCell className="text-right">{formatCents(b.paid_amount)}</TableCell>
+                    <TableCell className="text-right">{b.credited_amount ? formatCents(b.credited_amount) : '—'}</TableCell>
                     <TableCell className="text-right font-medium">{formatCents(b.balance_due)}</TableCell>
                     <TableCell className="text-right">
                       {b.status !== 'paid' && (
@@ -184,7 +186,7 @@ export default function BillsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
                     No vendor bills found.
                   </TableCell>
                 </TableRow>

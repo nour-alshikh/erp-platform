@@ -86,4 +86,41 @@ trait CreatesDocuments
             $this->assertSame((int) $entry->debit, (int) $entry->credit);
         }
     }
+
+    protected function product(): int
+    {
+        return Product::firstOrFail()->id;
+    }
+
+    protected function onHand(?int $warehouseId = null): int
+    {
+        return Product::firstOrFail()->currentStock($warehouseId ?? Warehouse::firstOrFail()->id);
+    }
+
+    protected function stock(string $direction, array $data, int $status = 201): ?array
+    {
+        return $this->postJson("/api/inventory/stock/$direction", $data + [
+            'product_id' => $this->product(), 'warehouse_id' => Warehouse::firstOrFail()->id,
+        ])->assertStatus($status)->json('data');
+    }
+
+    protected function openSession(int $float): int
+    {
+        return $this->postJson('/api/pos/sessions/open', ['opening_float' => $float, 'warehouse_id' => Warehouse::firstOrFail()->id])
+            ->assertCreated()->json('data.id');
+    }
+
+    protected function sell(int $session, int $qty, int $price, array $payments)
+    {
+        return $this->postJson('/api/pos/transactions', [
+            'pos_session_id' => $session,
+            'lines'          => [['product_id' => $this->product(), 'qty' => $qty, 'unit_price' => $price]],
+            'payments'       => $payments,
+        ]);
+    }
+
+    protected function expectedCash(): int
+    {
+        return $this->getJson('/api/pos/sessions/current')->json('data.expected_cash');
+    }
 }

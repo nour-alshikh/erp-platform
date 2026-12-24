@@ -255,12 +255,15 @@ class SalesService extends BaseService
             $totalCogs = 0;
 
             foreach ($invoice->lines as $line) {
-                $totalCogs += $this->fifoDeduct($line->product_id, $warehouseId, $line->qty, $companyId);
+                $cost = $this->fifoDeduct($line->product_id, $warehouseId, $line->qty, $companyId);
+                $line->update(['cost_total' => $cost]);
+                $totalCogs += $cost;
             }
 
             $this->invoices->update($invoice, [
-                'status'   => 'unpaid',
-                'due_date' => $dueDate ?? $invoice->due_date,
+                'status'       => 'unpaid',
+                'warehouse_id' => $warehouseId,
+                'due_date'     => $dueDate ?? $invoice->due_date,
             ]);
 
             $this->journalForInvoice($invoice, $totalCogs, $companyId);

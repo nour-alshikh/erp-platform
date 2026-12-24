@@ -3,8 +3,10 @@
 namespace App\Modules\Purchasing\Models;
 
 use App\Models\BaseModel;
+use App\Modules\Accounting\Models\ReturnNoteLine;
 use App\Modules\Inventory\Models\Product;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GrnLine extends BaseModel
 {
@@ -24,6 +26,11 @@ class GrnLine extends BaseModel
     public function goodsReceivedNote(): BelongsTo
     {
         return $this->belongsTo(GoodsReceivedNote::class, 'grn_id');
+    }
+
+    public function returnLines(): HasMany
+    {
+        return $this->hasMany(ReturnNoteLine::class);
     }
 
     public function product(): BelongsTo

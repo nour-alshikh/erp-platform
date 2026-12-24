@@ -335,7 +335,7 @@ footer a{color:var(--lime)}
       <div>
         <ul>
           <li><b>دفتر الأستاذ:</b> اختر حسابًا وفترة لترى الرصيد الافتتاحي وكل حركة والرصيد بعدها. يمكنك فتحه أيضًا من زر <span class="ui">Ledger</span> في دليل الحسابات. علامة <span class="ui">Cr</span> تعني رصيدًا دائنًا.</li>
-          <li><b>كشف حساب عميل أو مورد:</b> زر <span class="ui">Statement</span> في صفحة العملاء أو الموردين: الفواتير والسندات والرصيد الجاري. الرصيد بالسالب معناه مدفوع مقدمًا.</li>
+          <li><b>كشف حساب عميل أو مورد:</b> زر <span class="ui">Statement</span> في صفحة العملاء أو الموردين: الفواتير والسندات والمرتجعات والرصيد الجاري. الرصيد بالسالب معناه أن له رصيدًا زائدًا: دفعة مقدمة أو مرتجع لم يُستخدم بعد.</li>
           <li><b>تفاصيل القيد:</b> اضغط مرجع أي قيد لترى سطوره والمستند الذي جاء منه.</li>
         </ul>
       </div>
@@ -510,6 +510,22 @@ footer a{color:var(--lime)}
         <figure><img src="img/45-bill-pay.jpg" alt="نافذة دفع فاتورة مورد" loading="lazy" width="1200" height="755"><figcaption>دفعة جزئية 3000 من فاتورة قيمتها 7500.</figcaption></figure>
       </div>
     </div>
+
+    <div class="grid2">
+      <div>
+        <h3 id="purchase-returns" style="margin-top:0">5. إرجاع بضاعة للمورد <span class="en">Purchasing → Returns</span></h3>
+        <ol class="how">
+          <li>افتح <span class="ui">Goods Received</span> واضغط <span class="ui">Return</span> بجانب الاستلام المؤكد.</li>
+          <li>اكتب في <span class="ui">Return now</span> الكمية التي سترجع من كل منتج، ثم <span class="ui">Save return</span>. يصدر <b>إشعار مدين</b> رقمه يبدأ بـ DN ويمكن طباعته.</li>
+          <li>لو كنت دفعت الفاتورة، يبقى لك رصيد عند المورد. من صفحة الإشعار اخصمه من فاتورة أخرى له بزر <span class="ui">Use … on another bill</span>، أو سجّل الفلوس التي ردّها بزر <span class="ui">Received back from vendor</span>.</li>
+        </ol>
+        <div class="books"><h4>في الحسابات:</h4><ul><li>البضاعة تخرج من مخزن الاستلام بنفس تكلفة شرائها، وما عليك للمورد يقل (مدين الموردين / دائن المخزون).</li></ul></div>
+        <p class="tip">لا يمكن إرجاع بضاعة بِيعت أو نُقلت لمخزن آخر: لا بد أن تكون موجودة في مخزن الاستلام.</p>
+      </div>
+      <div class="figs">
+        <figure><img src="img/46-purchase-return.jpg" alt="نموذج إرجاع بضاعة للمورد من استلام مؤكد" loading="lazy" width="1200" height="755"><figcaption>إرجاع 3 قطع من استلام فيه 10؛ القيمة 45 تُخصم من فاتورة المورد.</figcaption></figure>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -561,11 +577,43 @@ footer a{color:var(--lime)}
           <h4 style="margin-top:10px">عند التحصيل:</h4>
           <ul><li>الخزنة تزيد لو الدفع نقدًا، أو البنك لو بأي طريقة أخرى، وما لك عند العميل يقل (مدين النقدية أو البنك / دائن العملاء).</li></ul>
         </div>
-        <div class="warn"><b>راجع قبل التأكيد:</b> الفاتورة المؤكدة لا يمكن تعديلها أو إلغاؤها من الشاشات الحالية.</div>
+        <div class="warn"><b>راجع قبل التأكيد:</b> الفاتورة المؤكدة لا تُعدَّل. لو فيها خطأ <a href="#cancel-invoice">ألغِها</a>، ولو رجع جزء من البضاعة اعمل <a href="#sales-returns">مرتجعًا</a>.</div>
       </div>
       <div class="figs">
         <figure><img src="img/54-invoice-confirm.jpg" alt="تأكيد الفاتورة واختيار المخزن" loading="lazy" width="1200" height="755"><figcaption>التأكيد يطلب المخزن الذي ستخرج منه البضاعة.</figcaption></figure>
         <figure><img src="img/55-invoice-pay.jpg" alt="نافذة تحصيل دفعة من العميل" loading="lazy" width="1200" height="755"><figcaption>تحصيل المبلغ كاملًا.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 id="sales-returns" style="margin-top:0">العميل أرجع بضاعة <span class="en">Sales → Returns</span></h3>
+        <ol class="how">
+          <li>افتح <span class="ui">Invoices</span> واضغط <span class="ui">Return</span> بجانب الفاتورة المؤكدة.</li>
+          <li>اختر المخزن الذي سترجع إليه البضاعة، واكتب في <span class="ui">Return now</span> الكمية من كل منتج.</li>
+          <li><span class="ui">Save return</span>. يصدر <b>إشعار دائن</b> رقمه يبدأ بـ CN ويمكن طباعته للعميل.</li>
+        </ol>
+        <p><b>أين تذهب القيمة؟</b> تُخصم أولًا من المتبقي على الفاتورة نفسها. ولو كانت مدفوعة، يبقى للعميل رصيد تستخدمه من صفحة الإشعار:</p>
+        <ul>
+          <li><span class="ui">Use … on another invoice</span>: خصمه من فاتورة أخرى له.</li>
+          <li><span class="ui">Pay back to customer</span>: ردّه له نقدًا أو بالبنك. يُنشأ سند صرف مرقّم.</li>
+        </ul>
+        <div class="books">
+          <h4>في الحسابات:</h4>
+          <ul>
+            <li>قيمة المرتجع تُخصم من المبيعات، وما لك عند العميل يقل (مدين مرتجعات المبيعات 4030 / دائن العملاء).</li>
+            <li>البضاعة ترجع للمخزن بنفس التكلفة التي خرجت بها (مدين المخزون / دائن تكلفة البضاعة).</li>
+          </ul>
+        </div>
+        <div class="warn"><b>راجع الكمية قبل الحفظ:</b> المرتجع لا يُعدَّل ولا يُلغى بعد حفظه.</div>
+
+        <h3 id="cancel-invoice">إلغاء فاتورة مؤكدة</h3>
+        <p>اضغط <span class="ui">Cancel</span> بجانب الفاتورة، اختر المخزن، ثم <span class="ui">Yes, cancel invoice</span>. ترجع البضاعة كلها، ويُسجَّل قيد عكسي، وتبقى الفاتورة ظاهرة بحالة <span class="ui">cancelled</span>. ويمكنك إصدار فاتورة جديدة من نفس أمر البيع.</p>
+        <p class="tip">زر الإلغاء يظهر فقط لفاتورة ليس عليها دفعات ولا مرتجعات. لو عليها دفعة، ألغِ <a href="#vouchers">سند القبض</a> أولًا.</p>
+      </div>
+      <div class="figs">
+        <figure><img src="img/56-sales-return.jpg" alt="نموذج مرتجع مبيعات من فاتورة مؤكدة" loading="lazy" width="1200" height="755"><figcaption>العميل أرجع لابتوب واحدًا من ثلاثة.</figcaption></figure>
+        <figure><img src="img/57-credit-note.jpg" alt="إشعار دائن مطبوع يوضح كيف استُخدم رصيده" loading="lazy" width="1200" height="755"><figcaption>الفاتورة كانت مدفوعة: 700 خُصمت من فاتورة أخرى، و500 رُدّت للعميل.</figcaption></figure>
       </div>
     </div>
   </div>
@@ -602,13 +650,22 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 style="margin-top:0">إلغاء بيعة <span class="en">Void</span></h3>
-        <p>في صفحة <span class="ui">Sessions</span> يظهر جدول «مبيعات هذه الوردية». اضغط <span class="ui">Void</span> بجانب البيعة: البضاعة ترجع للمخزن والبيعة تُلغى من الإيرادات. البيعة الملغاة تبقى ظاهرة بعلامة <span class="ui">voided</span> للمراجعة.</p>
+        <p>في صفحة <span class="ui">Sessions</span> يظهر جدول «مبيعات هذه الوردية». اضغط <span class="ui">Void</span> بجانب البيعة: البضاعة ترجع للمخزن والبيعة تُلغى من الإيرادات. البيعة الملغاة تبقى ظاهرة بعلامة <span class="ui">voided</span> للمراجعة. الإلغاء لبيعة كاملة وورديتها ما زالت مفتوحة؛ لغير ذلك استخدم المرتجع.</p>
+
+        <h3 id="pos-returns">مرتجع على إيصال <span class="en">Returns in this session</span></h3>
+        <p>لإرجاع جزء من بيعة، أو بيعة من وردية أُغلقت:</p>
+        <ol class="how">
+          <li>افتح وردية لو لم تكن مفتوحة، ثم اكتب رقم الإيصال في <span class="ui">Receipt number</span> واضغط <span class="ui">Find receipt</span>.</li>
+          <li>اكتب الكمية المرتجعة، واختر <span class="ui">Refund by</span>: نقدًا، أو بالكارت لو كان العميل دفع به.</li>
+          <li><span class="ui">Save return</span>، ثم ردّ للعميل المبلغ الذي يظهر.</li>
+        </ol>
+        <p class="tip">البضاعة ترجع لمخزن الوردية الحالية، والنقدية تُخصم من درجها. لا يمكن ردّ نقدية أكثر من الموجود في الدرج.</p>
 
         <h3>3. إغلاق الوردية</h3>
         <ol class="how">
           <li>عُدّ الفلوس في الدرج فعليًا.</li>
           <li>اضغط <span class="ui">Close Session</span> واكتب المبلغ في <span class="ui">Actual Cash Count</span>.</li>
-          <li>النظام يحسب المفروض أن يكون في الدرج (الفكة + المبيعات النقدية)، ويعرض الفرق: بالسالب عجز، وبالموجب زيادة.</li>
+          <li>النظام يحسب المفروض أن يكون في الدرج (الفكة + المبيعات النقدية − المرتجعات النقدية)، ويعرض الفرق: بالسالب عجز، وبالموجب زيادة.</li>
         </ol>
         <div class="books">
           <h4>مع كل بيعة:</h4>
@@ -616,12 +673,14 @@ footer a{color:var(--lime)}
             <li>النقدية تزيد ويُسجَّل إيراد الكاشير (مدين النقدية / دائن POS Revenue).</li>
             <li>البضاعة تُخصم وتكلفتها تُسجَّل (مدين تكلفة البضاعة / دائن المخزون).</li>
             <li>الإلغاء يعكس القيدين.</li>
+            <li>المرتجع يُخصم من الإيرادات والنقدية، والبضاعة ترجع بتكلفتها (مدين مرتجعات المبيعات 4030 / دائن النقدية).</li>
           </ul>
           <p class="tip" style="margin:.6em 0 0">مدفوعات الكارت تُسجَّل حاليًا في حساب النقدية نفسه، لكن الفرق في إغلاق الوردية يُحسب على النقدي فقط.</p>
         </div>
       </div>
       <div class="figs">
         <figure><img src="img/62-pos-sessions.jpg" alt="صفحة الورديات ومبيعات الوردية الحالية مع زر الإلغاء" loading="lazy" width="1200" height="755"><figcaption>مبيعات الوردية؛ الثانية أُلغيت.</figcaption></figure>
+        <figure><img src="img/63-pos-return.jpg" alt="مرتجع كاشير على إيصال من وردية سابقة" loading="lazy" width="1200" height="755"><figcaption>مرتجع على إيصال من وردية مغلقة، يُدفع من درج الوردية المفتوحة.</figcaption></figure>
       </div>
     </div>
   </div>
@@ -778,7 +837,7 @@ footer a{color:var(--lime)}
     <details><summary>لا أجد أمر الشراء عند استلام البضاعة.</summary><p>تظهر فقط الأوامر التي ضغطت عليها <span class="ui">Send</span> ولم تُستلم بالكامل. ارجع لأوامر الشراء وأرسل الأمر أولًا.</p></details>
     <details><summary>اشتريت بضاعة: أستخدم Stock In أم استلام البضاعة؟</summary><p>استلام البضاعة دائمًا، لأنه ينشئ فاتورة المورد ويسجّل ما عليك له. <span class="ui">Stock In</span> لزيادة الجرد فقط، وبضاعة أول يوم مكانها <a href="#opening">الأرصدة الافتتاحية</a>.</p></details>
     <details><summary>تأكيد الفاتورة يرفض ويقول إن الكمية غير كافية.</summary><p>المخزن الذي اخترته لا يكفي. اختر مخزنًا آخر، أو انقل البضاعة إليه من <span class="ui">Stock Movements</span> ← <span class="ui">Transfer</span>.</p></details>
-    <details><summary>عميل أرجع بضاعة اشتراها من الكاشير.</summary><p>إذا كانت الوردية ما زالت مفتوحة، ألغِ البيعة بـ <span class="ui">Void</span>. المرتجعات بعد إغلاق الوردية أو على فواتير مؤكدة غير متاحة حاليًا في الشاشات.</p></details>
+    <details><summary>عميل أرجع بضاعة اشتراها من الكاشير.</summary><p>لو أرجع البيعة كلها وورديتها ما زالت مفتوحة، ألغِها بـ <span class="ui">Void</span>. ولو أرجع جزءًا منها أو أُغلقت الوردية، اعمل <a href="#pos-returns">مرتجعًا على الإيصال</a>. ولو اشترى بفاتورة، فمن <a href="#sales-returns">مرتجعات المبيعات</a>.</p></details>
     <details><summary>هل يخصم النظام أيام الغياب من الراتب؟</summary><p>لا، حاليًا الرواتب تحسب الراتب الأساسي فقط. الحضور والإجازات للتسجيل والمتابعة.</p></details>
     <details><summary>ما الفرق بين المبيعات (4010) وإيراد الكاشير (4020)؟</summary><p>الأول من الفواتير، والثاني من نقطة البيع. الاثنان إيرادات ويُجمعان في قائمة الدخل؛ الفصل فقط ليعرف المدير مصدر كل جزء.</p></details>
     <details><summary>لماذا لا أرى بعض الأقسام أو الأزرار؟</summary><p>النظام يعرض ما تسمح به صلاحياتك فقط. اطلب من مدير النظام تعديل <a href="#roles">دورك</a>، ثم أعد فتح النظام.</p></details>

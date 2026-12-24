@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Modules\POS\Models;
+
+use App\Models\BaseModel;
+use App\Modules\Inventory\Models\Product;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class PosReturnLine extends BaseModel
+{
+    protected $fillable = ['company_id', 'pos_return_id', 'pos_transaction_line_id', 'product_id', 'qty', 'total', 'cost_total'];
+
+    protected function casts(): array
+    {
+        return ['qty' => 'integer', 'total' => 'integer', 'cost_total' => 'integer'];
+    }
+
+    public function product(): BelongsTo
+    {
+        return $this->belongsTo(Product::class)->withTrashed();
+    }
+}

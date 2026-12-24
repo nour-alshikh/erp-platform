@@ -65,6 +65,9 @@ export const salesApi = {
   confirmInvoice: (id: number, data: ConfirmInvoicePayload) =>
     client.post(`/sales/invoices/${id}/confirm`, data),
 
+  /** Without a warehouse the goods go back to the one they left from. */
+  cancelInvoice: (id: number, data: { warehouse_id?: number }) => client.post(`/sales/invoices/${id}/cancel`, data),
+
   // Payments
   createPayment: (data: StorePaymentPayload) => client.post('/sales/payments', data),
 };

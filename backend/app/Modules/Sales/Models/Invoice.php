@@ -3,27 +3,31 @@
 namespace App\Modules\Sales\Models;
 
 use App\Models\BaseModel;
+use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\VoucherAllocation;
+use App\Modules\Inventory\Models\Warehouse;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'sales_order_id', 'customer_id', 'invoice_number',
-        'date', 'due_date', 'status', 'is_opening', 'subtotal', 'tax', 'total', 'paid_amount',
+        'company_id', 'sales_order_id', 'customer_id', 'warehouse_id', 'invoice_number',
+        'date', 'due_date', 'status', 'cancelled_on', 'is_opening', 'subtotal', 'tax', 'total', 'paid_amount', 'credited_amount',
     ];
 
     protected function casts(): array
     {
         return [
-            'date'        => 'date',
-            'due_date'    => 'date',
-            'is_opening'  => 'boolean',
-            'subtotal'    => 'integer',
-            'tax'         => 'integer',
-            'total'       => 'integer',
-            'paid_amount' => 'integer',
+            'date'            => 'date',
+            'due_date'        => 'date',
+            'cancelled_on'    => 'date',
+            'is_opening'      => 'boolean',
+            'subtotal'        => 'integer',
+            'tax'             => 'integer',
+            'total'           => 'integer',
+            'paid_amount'     => 'integer',
+            'credited_amount' => 'integer',
         ];
     }
 
@@ -37,6 +41,12 @@ class Invoice extends BaseModel
         return $this->belongsTo(SalesOrder::class);
     }
 
+    /** Where the goods left from. */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
+    }
+
     public function lines(): HasMany
     {
         return $this->hasMany(InvoiceLine::class);
@@ -47,8 +57,13 @@ class Invoice extends BaseModel
         return $this->hasMany(VoucherAllocation::class)->active();
     }
 
+    public function returnNotes(): HasMany
+    {
+        return $this->hasMany(ReturnNote::class);
+    }
+
     public function getBalanceDueAttribute(): int
     {
-        return $this->total - $this->paid_amount;
+        return $this->status === 'cancelled' ? 0 : $this->total - $this->paid_amount - $this->credited_amount;
     }
 }

@@ -4,6 +4,7 @@ namespace App\Modules\Accounting\Repositories;
 
 use App\Base\BaseRepository;
 use App\Models\Company;
+use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Models\VoucherAllocation;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
@@ -23,7 +24,7 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
 {
     private const PARTIES = ['customer' => Customer::class, 'vendor' => Vendor::class, 'employee' => Employee::class];
 
-    private const RELATIONS = ['party', 'cashAccount', 'counterAccount', 'allocations.invoice', 'allocations.vendorBill'];
+    private const RELATIONS = ['party', 'cashAccount', 'counterAccount', 'allocations.invoice', 'allocations.vendorBill', 'returnNote'];
 
     public function __construct(Voucher $model)
     {
@@ -135,16 +136,24 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
     /** Adds to (or with a negative amount takes back from) what was paid on an invoice or bill. */
     public function changePaidAmount(Model $document, int $cents): void
     {
-        $paid = $document->paid_amount + $cents;
+        $this->settle($document, 'paid_amount', $cents);
+    }
 
-        $document->update([
-            'paid_amount' => $paid,
-            'status'      => match (true) {
-                $paid >= $document->total => 'paid',
-                $paid > 0                 => 'partial',
-                default                   => 'unpaid',
-            },
-        ]);
+    /** The same for what was settled by a return instead of money. */
+    public function changeCreditedAmount(Model $document, int $cents): void
+    {
+        $this->settle($document, 'credited_amount', $cents);
+    }
+
+    private function settle(Model $document, string $column, int $cents): void
+    {
+        $document->{$column} += $cents;
+        $document->status = match (true) {
+            $document->balance_due <= 0             => 'paid',
+            $document->balance_due < $document->total => 'partial',
+            default                                 => 'unpaid',
+        };
+        $document->save();
     }
 
     private function documents(string $partyType)
@@ -170,27 +179,38 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
             ->get();
     }
 
-    /** Documents, vouchers, and voucher cancellations on the day they were cancelled. */
+    /** Documents, returns and vouchers, and cancellations on the day they were made. */
     private function movements(string $type, int $partyId): Builder
     {
         $isCustomer = $type === 'customer';
-        // An invoice is a debit on a customer; a bill is a credit on a vendor. Vouchers are the opposite.
+        // An invoice is a debit on a customer; a bill is a credit on a vendor. Returns are the opposite.
         $document = $isCustomer ? 'total as debit, 0 as credit' : '0 as debit, total as credit';
-        $voucher  = $isCustomer ? '0 as debit, amount as credit' : 'amount as debit, 0 as credit';
-        $reverse  = $isCustomer ? 'amount as debit, 0 as credit' : '0 as debit, amount as credit';
+        $return   = $isCustomer ? '0 as debit, total as credit' : 'total as debit, 0 as credit';
+        // Money received is a credit and money paid is a debit, whoever the party is (a refund is paid to a customer).
+        $voucher  = "IF(type = 'payment', amount, 0) as debit, IF(type = 'receipt', amount, 0) as credit";
+        $reverse  = "IF(type = 'receipt', amount, 0) as debit, IF(type = 'payment', amount, 0) as credit";
         $number   = $isCustomer ? 'invoice_number' : 'bill_number';
         $kind     = $isCustomer ? 'invoice' : 'bill';
 
         $vouchers = fn () => $this->model->newQuery()->where('party_type', $type)->where('party_id', $partyId);
 
-        return $this->documents($type)
+        $movements = $this->documents($type)
             ->where($type.'_id', $partyId)
             ->where('status', '!=', 'draft')
             ->selectRaw("id, date, '{$kind}' as kind, {$number} as reference, 0 as position, {$document}")
             ->toBase()
+            ->unionAll(ReturnNote::query()->where('party_type', $type)->where('party_id', $partyId)
+                ->selectRaw("id, date, CONCAT(type, '_note') as kind, number as reference, 1 as position, {$return}")->toBase())
             ->unionAll($vouchers()
-                ->selectRaw("id, date, 'voucher' as kind, number as reference, 1 as position, {$voucher}")->toBase())
+                ->selectRaw("id, date, 'voucher' as kind, number as reference, 2 as position, {$voucher}")->toBase())
             ->unionAll($vouchers()->where('status', 'cancelled')
-                ->selectRaw("id, cancelled_on as date, 'voucher_cancelled' as kind, number as reference, 2 as position, {$reverse}")->toBase());
+                ->selectRaw("id, cancelled_on as date, 'voucher_cancelled' as kind, number as reference, 3 as position, {$reverse}")->toBase());
+
+        if ($isCustomer) {
+            $movements->unionAll(Invoice::query()->where('customer_id', $partyId)->where('status', 'cancelled')
+                ->selectRaw("id, cancelled_on as date, 'invoice_cancelled' as kind, invoice_number as reference, 3 as position, {$return}")->toBase());
+        }
+
+        return $movements;
     }
 }

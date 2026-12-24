@@ -7,6 +7,7 @@ use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
+use App\Modules\Inventory\Services\StockReturnService;
 use App\Modules\POS\Models\PosPayment;
 use App\Modules\POS\Models\PosTransaction;
 use App\Modules\POS\Models\PosTransactionLine;
@@ -19,6 +20,7 @@ class PosService extends BaseService
 {
     public function __construct(
         private readonly PosSessionRepositoryInterface $sessions,
+        private readonly StockReturnService $stock,
     ) {}
 
     // ── Sessions ──────────────────────────────────────────────────────────────
@@ -99,7 +101,7 @@ class PosService extends BaseService
     public function listTransactions(int $sessionId): \Illuminate\Database\Eloquent\Collection
     {
         return PosTransaction::where('pos_session_id', $sessionId)
-            ->with(['lines.product', 'payments'])
+            ->with(['lines.product', 'payments', 'returns'])
             ->orderByDesc('date')
             ->get();
     }
@@ -161,6 +163,7 @@ class PosService extends BaseService
                     'qty'                => $line['qty'],
                     'unit_price'         => $line['unit_price'],
                     'cost_per_unit'      => $costPerUnit,
+                    'cost_total'         => $cogs,
                     'total'              => $line['qty'] * $line['unit_price'],
                 ]);
 
@@ -222,30 +225,24 @@ class PosService extends BaseService
 
             $session = $this->sessions->findOrFail($transaction->pos_session_id);
 
-            // Restore stock (use stored cost_per_unit)
-            foreach ($transaction->lines as $line) {
-                StockLayer::create([
-                    'company_id'    => $companyId,
-                    'product_id'    => $line->product_id,
-                    'warehouse_id'  => $session->warehouse_id,
-                    'qty_remaining' => $line->qty,
-                    'cost_per_unit' => $line->cost_per_unit,
-                    'date'          => now()->toDateString(),
-                ]);
+            // That drawer was already counted, so the money has to come from the one open now.
+            if ($session->status !== 'open') {
+                throw ValidationException::withMessages(['status' => 'The session of this sale is closed. Make a return instead.']);
+            }
+            if ($transaction->returns()->exists()) {
+                throw ValidationException::withMessages(['status' => 'Some of this sale was returned. Return the rest instead of voiding it.']);
+            }
 
-                StockMovement::create([
-                    'company_id'    => $companyId,
-                    'product_id'    => $line->product_id,
-                    'warehouse_id'  => $session->warehouse_id,
-                    'type'          => 'in',
-                    'qty'           => $line->qty,
-                    'cost_per_unit' => $line->cost_per_unit,
-                    'date'          => now()->toDateString(),
-                ]);
+            // Restore stock at exactly what it cost
+            foreach ($transaction->lines as $line) {
+                $this->stock->receive($line->product_id, $session->warehouse_id, $line->qty, $line->cost_total, now()->toDateString(), $companyId);
             }
 
             // Reverse cash in session expected_cash
             $cashPaid = $transaction->payments->where('method', 'cash')->sum('amount');
+            if ($cashPaid > $session->expected_cash) {
+                throw ValidationException::withMessages(['status' => 'There is not enough cash in the drawer to void this sale.']);
+            }
             if ($cashPaid > 0) {
                 $session->decrement('expected_cash', $cashPaid);
             }
@@ -368,7 +365,7 @@ class PosService extends BaseService
         $inventory = Account::where('code', '1030')->first();
 
         $total = $transaction->total;
-        $cogs  = $transaction->lines->sum(fn ($l) => $l->qty * $l->cost_per_unit);
+        $cogs  = (int) $transaction->lines->sum('cost_total');
 
         if ($cash && $revenue) {
             $entry = JournalEntry::create([

@@ -11,17 +11,18 @@ class VendorBill extends BaseModel
 {
     protected $fillable = [
         'company_id', 'vendor_id', 'grn_id', 'bill_number',
-        'date', 'due_date', 'status', 'is_opening', 'total', 'paid_amount',
+        'date', 'due_date', 'status', 'is_opening', 'total', 'paid_amount', 'credited_amount',
     ];
 
     protected function casts(): array
     {
         return [
-            'date'        => 'date',
-            'due_date'    => 'date',
-            'is_opening'  => 'boolean',
-            'total'       => 'integer',
-            'paid_amount' => 'integer',
+            'date'            => 'date',
+            'due_date'        => 'date',
+            'is_opening'      => 'boolean',
+            'total'           => 'integer',
+            'paid_amount'     => 'integer',
+            'credited_amount' => 'integer',
         ];
     }
 
@@ -42,6 +43,6 @@ class VendorBill extends BaseModel
 
     public function getBalanceDueAttribute(): int
     {
-        return $this->total - $this->paid_amount;
+        return $this->total - $this->paid_amount - $this->credited_amount;
     }
 }

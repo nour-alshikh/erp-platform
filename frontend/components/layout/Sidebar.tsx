@@ -42,12 +42,14 @@ const navGroups: NavGroup[] = [
     { label: 'Quotations',   href: '/sales/quotations' },
     { label: 'Sales Orders', href: '/sales/orders' },
     { label: 'Invoices',     href: '/sales/invoices' },
+    { label: 'Returns',      href: '/sales/returns' },
   ] },
   { label: 'Purchasing', permission: 'view-purchasing', links: [
     { label: 'Vendors',         href: '/purchasing/vendors' },
     { label: 'Purchase Orders', href: '/purchasing/purchase-orders' },
     { label: 'Goods Received',  href: '/purchasing/grn' },
     { label: 'Vendor Bills',    href: '/purchasing/bills' },
+    { label: 'Returns',         href: '/purchasing/returns' },
   ] },
   { label: 'POS', permission: 'use-pos', links: [
     { label: 'Sessions', href: '/pos/sessions' },

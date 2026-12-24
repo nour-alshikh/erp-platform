@@ -35,6 +35,7 @@ class GrnResource extends JsonResource
                     'product'      => $l->relationLoaded('product') ? ['id' => $l->product->id, 'name' => $l->product->name] : null,
                     'qty_ordered'  => $l->qty_ordered,
                     'qty_received' => $l->qty_received,
+                    'returned_qty' => $l->relationLoaded('returnLines') ? (int) $l->returnLines->sum('qty') : 0,
                     'unit_cost'    => $l->unit_cost,
                 ])
             ),

@@ -33,6 +33,11 @@ class PosTransaction extends BaseModel
         return $this->hasMany(PosTransactionLine::class);
     }
 
+    public function returns(): HasMany
+    {
+        return $this->hasMany(PosReturn::class);
+    }
+
     public function payments(): HasMany
     {
         return $this->hasMany(PosPayment::class);

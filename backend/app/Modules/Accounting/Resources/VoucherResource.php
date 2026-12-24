@@ -24,6 +24,8 @@ class VoucherResource extends JsonResource
             'notes'                   => $this->notes,
             'party_type'              => $this->party_type,
             'party'                   => $this->party ? ['id' => $this->party->id, 'name' => $this->party->name] : null,
+            'return_note'             => $this->returnNote
+                ? ['id' => $this->returnNote->id, 'type' => $this->returnNote->type, 'number' => $this->returnNote->number] : null,
             'cash_account'            => $account($this->cashAccount),
             'counter_account'         => $account($this->counterAccount),
             'status'                  => $this->status,

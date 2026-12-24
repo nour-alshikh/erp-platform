@@ -59,6 +59,11 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Accounting\Repositories\OpeningBalanceRepository::class,
         );
 
+        $this->app->bind(
+            \App\Modules\Accounting\Repositories\Interfaces\ReturnNoteRepositoryInterface::class,
+            \App\Modules\Accounting\Repositories\ReturnNoteRepository::class,
+        );
+
         // ── Auth & Settings Modules ──────────────────────────────────────────
         $this->app->bind(
             \App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface::class,
@@ -85,6 +90,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Modules\Inventory\Repositories\Interfaces\StockMovementRepositoryInterface::class,
             \App\Modules\Inventory\Repositories\StockMovementRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\Inventory\Repositories\Interfaces\StockLayerRepositoryInterface::class,
+            \App\Modules\Inventory\Repositories\StockLayerRepository::class,
         );
 
         // ── Sales Module ─────────────────────────────────────────────────────
@@ -127,6 +136,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Modules\POS\Repositories\Interfaces\PosSessionRepositoryInterface::class,
             \App\Modules\POS\Repositories\PosSessionRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\POS\Repositories\Interfaces\PosReturnRepositoryInterface::class,
+            \App\Modules\POS\Repositories\PosReturnRepository::class,
         );
     }
 

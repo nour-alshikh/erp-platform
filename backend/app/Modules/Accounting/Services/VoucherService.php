@@ -4,6 +4,7 @@ namespace App\Modules\Accounting\Services;
 
 use App\Base\BaseService;
 use App\Modules\Accounting\Models\Account;
+use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
@@ -106,6 +107,43 @@ class VoucherService extends BaseService
         });
     }
 
+    /**
+     * Pays back the credit left on a return: a payment to the customer, or a receipt from the vendor.
+     * The caller has locked the note and checked the amount.
+     */
+    public function refund(ReturnNote $note, array $data, int $companyId): Voucher
+    {
+        return DB::transaction(function () use ($note, $data, $companyId) {
+            $type    = $note->party_type === 'customer' ? 'payment' : 'receipt';
+            $number  = $this->vouchers->nextNumber($type, $data['date'], $companyId);
+            $cash    = $this->cashAccount($data, $companyId);
+            $voucher = $this->vouchers->create([
+                'company_id'      => $companyId,
+                'type'            => $type,
+                'number'          => $number,
+                'date'            => $data['date'],
+                'amount'          => $data['amount'],
+                'method'          => $data['method'],
+                'reference'       => $data['reference'] ?? null,
+                'notes'           => $data['notes'] ?? null,
+                'party_type'      => $note->party_type,
+                'party_id'        => $note->party_id,
+                'return_note_id'  => $note->id,
+                'cash_account_id' => $cash->id,
+                'status'          => 'posted',
+            ]);
+
+            $entry = $this->post(
+                $voucher, $data['date'], "Refund for {$note->number} — {$note->party->name}",
+                [[$cash, $data['amount']]], [[self::PARTIES[$note->party_type]['advance'], $data['amount']]],
+            );
+            $this->vouchers->update($voucher, ['journal_entry_id' => $entry->id]);
+            $this->vouchers->changePartyBalance($note->party, $data['amount']);
+
+            return $this->vouchers->findOrFail($voucher->id);
+        });
+    }
+
     /** Uses an advance to pay invoices or bills. The party's net balance does not change. */
     public function allocate(int $id, array $data): Voucher
     {
@@ -147,7 +185,8 @@ class VoucherService extends BaseService
             }
 
             if ($voucher->party && $voucher->party_type !== 'employee') {
-                $this->vouchers->changePartyBalance($voucher->party, $voucher->amount);
+                // A refund raised the balance; every other voucher lowered it.
+                $this->vouchers->changePartyBalance($voucher->party, $voucher->return_note_id ? -$voucher->amount : $voucher->amount);
             }
 
             foreach ($voucher->allocations->pluck('journal_entry_id')->filter()->unique() as $entryId) {
@@ -229,7 +268,7 @@ class VoucherService extends BaseService
      *
      * @return array<int, array{document: Model, amount: int}>
      */
-    private function lockDocuments(?string $partyType, ?Model $party, array $allocations, int $available): array
+    public function lockDocuments(?string $partyType, ?Model $party, array $allocations, int $available): array
     {
         if (! $allocations) {
             return [];
@@ -240,7 +279,7 @@ class VoucherService extends BaseService
         }
 
         if (array_sum(array_column($allocations, 'amount')) > $available) {
-            throw ValidationException::withMessages(['allocations' => 'The amounts applied are more than the voucher amount available.']);
+            throw ValidationException::withMessages(['allocations' => 'The amounts applied are more than the amount available.']);
         }
 
         return array_map(function (array $allocation) use ($partyType, $party) {

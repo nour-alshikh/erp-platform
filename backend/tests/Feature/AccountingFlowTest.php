@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\HR\Models\Employee;
-use App\Modules\Inventory\Models\Product;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Models\Warehouse;
@@ -172,55 +171,5 @@ class AccountingFlowTest extends TestCase
         $this->assertSame($customer->fresh()->balance, $this->balance('1020'));
         $this->assertSame($vendor->fresh()->balance, -$this->balance('2010'));
         $this->assertSame((int) StockLayer::selectRaw('SUM(qty_remaining * cost_per_unit) as value')->value('value'), $this->balance('1030'));
-    }
-
-    // ── Helpers ───────────────────────────────────────────────────────────────
-
-    /** @param array<int, array<string, int>> $expected one item per entry, in the order they were posted */
-    private function assertSource(string $type, int $id, array $expected): void
-    {
-        $entries = JournalEntry::where('source_type', $type)->where('source_id', $id)->orderBy('id')->pluck('id');
-        $this->assertCount(count($expected), $entries);
-
-        foreach ($entries as $i => $entryId) {
-            $this->assertEntry($entryId, $expected[$i]);
-        }
-    }
-
-    private function product(): int
-    {
-        return Product::firstOrFail()->id;
-    }
-
-    private function onHand(?int $warehouseId = null): int
-    {
-        return Product::firstOrFail()->currentStock($warehouseId ?? Warehouse::firstOrFail()->id);
-    }
-
-    private function stock(string $direction, array $data, int $status = 201): ?array
-    {
-        return $this->postJson("/api/inventory/stock/$direction", $data + [
-            'product_id' => $this->product(), 'warehouse_id' => Warehouse::firstOrFail()->id,
-        ])->assertStatus($status)->json('data');
-    }
-
-    private function openSession(int $float): int
-    {
-        return $this->postJson('/api/pos/sessions/open', ['opening_float' => $float, 'warehouse_id' => Warehouse::firstOrFail()->id])
-            ->assertCreated()->json('data.id');
-    }
-
-    private function sell(int $session, int $qty, int $price, array $payments)
-    {
-        return $this->postJson('/api/pos/transactions', [
-            'pos_session_id' => $session,
-            'lines'          => [['product_id' => $this->product(), 'qty' => $qty, 'unit_price' => $price]],
-            'payments'       => $payments,
-        ]);
-    }
-
-    private function expectedCash(): int
-    {
-        return $this->getJson('/api/pos/sessions/current')->json('data.expected_cash');
     }
 }

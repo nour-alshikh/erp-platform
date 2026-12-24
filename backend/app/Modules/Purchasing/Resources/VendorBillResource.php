@@ -18,6 +18,7 @@ class VendorBillResource extends JsonResource
             'is_opening'  => $this->is_opening,
             'total'       => $this->total,
             'paid_amount' => $this->paid_amount,
+            'credited_amount' => $this->credited_amount,
             'balance_due' => $this->balance_due,
             'vendor_id'   => $this->vendor_id,
             'vendor'      => $this->whenLoaded('vendor', fn () => [

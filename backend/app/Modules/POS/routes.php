@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\POS\Controllers\PosReturnController;
 use App\Modules\POS\Controllers\PosSessionController;
 use App\Modules\POS\Controllers\PosTransactionController;
 use Illuminate\Support\Facades\Route;
@@ -14,4 +15,10 @@ Route::prefix('pos')->middleware('permission:use-pos')->group(function () {
     Route::post('transactions',         [PosTransactionController::class, 'store']);
     Route::get('transactions/{id}',     [PosTransactionController::class, 'show']);
     Route::post('transactions/{id}/void', [PosTransactionController::class, 'void'])->middleware('permission:manage-pos-sessions');
+
+    Route::get('returns',               [PosReturnController::class, 'index']);
+    Route::middleware('permission:manage-pos-sessions')->group(function () {
+        Route::get('receipts/{number}', [PosReturnController::class, 'receipt']);
+        Route::post('returns',          [PosReturnController::class, 'store']);
+    });
 });

@@ -12,7 +12,7 @@ class Voucher extends BaseModel
 {
     protected $fillable = [
         'company_id', 'type', 'number', 'date', 'amount', 'method', 'reference', 'notes',
-        'party_type', 'party_id', 'cash_account_id', 'counter_account_id',
+        'party_type', 'party_id', 'return_note_id', 'cash_account_id', 'counter_account_id',
         'status', 'cancelled_on', 'journal_entry_id', 'cancel_journal_entry_id',
     ];
 
@@ -36,6 +36,12 @@ class Voucher extends BaseModel
         return $this->belongsTo(Company::class);
     }
 
+    /** Set when this voucher pays back the credit left on a return. */
+    public function returnNote(): BelongsTo
+    {
+        return $this->belongsTo(ReturnNote::class);
+    }
+
     public function cashAccount(): BelongsTo
     {
         return $this->belongsTo(Account::class, 'cash_account_id');
@@ -54,7 +60,7 @@ class Voucher extends BaseModel
     /** The part held as an advance: paid by or to the party but not applied to a document yet. */
     public function getUnallocatedAttribute(): int
     {
-        return in_array($this->party_type, ['customer', 'vendor'], true)
+        return in_array($this->party_type, ['customer', 'vendor'], true) && ! $this->return_note_id
             ? $this->amount - (int) $this->allocations->sum('amount')
             : 0;
     }

@@ -74,6 +74,7 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
   const details: [string, string | null | undefined][] = [
     [isReceipt ? 'Received from' : 'Paid to', voucher.party?.name],
     ['Account', voucher.counter_account && `${voucher.counter_account.code} · ${voucher.counter_account.name}`],
+    ['Refund for return', voucher.return_note?.number],
     ['Method', methodLabel[voucher.method]],
     ['Reference', voucher.reference],
     [isReceipt ? 'Into' : 'From', voucher.cash_account?.name],

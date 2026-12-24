@@ -1,10 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { useInvoices, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
+import Link from 'next/link';
+import { useInvoices, useCancelInvoice, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
 import { useWarehouses } from '@/lib/hooks/useInventory';
+import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +23,7 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'outline' | 'destr
   unpaid:  'destructive',
   partial: 'secondary',
   paid:    'default',
+  cancelled: 'outline',
 };
 
 export default function InvoicesPage() {
@@ -27,8 +31,11 @@ export default function InvoicesPage() {
   const { data: warehouses }            = useWarehouses();
   const confirmMutation = useConfirmInvoice();
   const paymentMutation = useCreatePayment();
+  const cancelMutation  = useCancelInvoice();
 
   const [confirming,    setConfirming]    = useState<any>(null);
+  const [cancelling,    setCancelling]    = useState<any>(null);
+  const [returnTo,      setReturnTo]      = useState('');
   const [dueDate,       setDueDate]       = useState('');
   const [warehouseId,   setWarehouseId]   = useState('');
   const [payingInvoice, setPayingInvoice] = useState<any>(null);
@@ -50,6 +57,14 @@ export default function InvoicesPage() {
         onError: (e: any) => toast.error(e?.response?.data?.message ?? 'Failed'),
       },
     );
+  }
+
+  function handleCancel(e: React.FormEvent) {
+    e.preventDefault();
+    cancelMutation.mutate({ id: cancelling.id, warehouseId: Number(returnTo) }, {
+      onSuccess: () => { toast.success(`${cancelling.invoice_number} cancelled — goods are back in stock`); setCancelling(null); },
+      onError: (err) => toast.error(apiError(err)),
+    });
   }
 
   function handlePayment(e: React.FormEvent) {
@@ -108,6 +123,21 @@ export default function InvoicesPage() {
             <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
           </form>
         </div>
+      )}
+
+      {cancelling && (
+        <FormPanel title={`Cancel ${cancelling.invoice_number}`} onSubmit={handleCancel} onCancel={() => setCancelling(null)}
+          submitLabel="Yes, cancel invoice" pending={cancelMutation.isPending}>
+          <Field label="Goods go back to" required>
+            <NativeSelect value={returnTo} onChange={(e) => setReturnTo(e.target.value)} required>
+              <option value="">Select warehouse…</option>
+              {warehouseChoices(warehouses, cancelling.warehouse).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+            </NativeSelect>
+          </Field>
+          <p className="text-sm text-muted-foreground self-center">
+            The invoice and its cost are reversed, and the customer no longer owes {formatCents(cancelling.total)}. Its sales order can be invoiced again.
+          </p>
+        </FormPanel>
       )}
 
       {/* Payment modal */}
@@ -182,6 +212,7 @@ export default function InvoicesPage() {
                   <TableCell className="text-sm">{inv.due_date}</TableCell>
                   <TableCell>
                     <Badge variant={statusVariant[inv.status] ?? 'secondary'}>{inv.status}</Badge>
+                    {inv.credited_amount > 0 && <Badge variant="outline" className="ml-1">returned {formatCents(inv.credited_amount)}</Badge>}
                     {inv.is_opening && <Badge variant="outline" className="ml-1">Opening</Badge>}
                   </TableCell>
                   <TableCell className="text-right">{formatCents(inv.total)}</TableCell>
@@ -208,6 +239,23 @@ export default function InvoicesPage() {
                           >
                             Pay
                           </Button>
+                        </PermissionGate>
+                      )}
+                      {['unpaid', 'partial', 'paid'].includes(inv.status) && !inv.is_opening && (
+                        <PermissionGate permission="manage-invoices">
+                          <Link href={`/sales/returns/new?invoice_id=${inv.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
+                            Return
+                          </Link>
+                          {!inv.paid_amount && !inv.credited_amount && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => { setCancelling(inv); setReturnTo(String(inv.warehouse?.id ?? '')); }}
+                            >
+                              Cancel
+                            </Button>
+                          )}
                         </PermissionGate>
                       )}
                     </div>

@@ -4,6 +4,7 @@ namespace App\Modules\Accounting\Services;
 
 use App\Base\BaseService;
 use App\Modules\Accounting\Models\JournalEntry;
+use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,7 @@ class AccountingService extends BaseService
 {
     public function __construct(
         private readonly JournalEntryRepositoryInterface $entries,
+        private readonly AccountRepositoryInterface $accounts,
     ) {}
 
     public function list(array $filters = []): LengthAwarePaginator
@@ -113,6 +115,34 @@ class AccountingService extends BaseService
     public function createPostedEntry(array $data, int $companyId): JournalEntry
     {
         return DB::transaction(fn () => $this->postEntry($this->createEntry($data, $companyId)->id));
+    }
+
+    /**
+     * Posts an entry written as account code => debit (+) or credit (−) cents. Zero amounts are left
+     * out, and nothing is posted when they are all zero.
+     */
+    public function postAmounts(array $amounts, array $data, int $companyId): ?JournalEntry
+    {
+        $lines = [];
+
+        foreach (array_filter($amounts) as $code => $amount) {
+            $account = $this->accounts->findByCode((string) $code, $companyId)
+                ?? throw ValidationException::withMessages(['account' => "Account {$code} is missing from the chart of accounts."]);
+
+            $lines[] = ['account_id' => $account->id, 'debit' => max($amount, 0), 'credit' => max(-$amount, 0)];
+        }
+
+        return $lines ? $this->createPostedEntry($data + ['lines' => $lines], $companyId) : null;
+    }
+
+    /** Reverses every entry a document posted. */
+    public function reverseSource(string $sourceType, int $sourceId, string $date): void
+    {
+        foreach ($this->entries->postedForSource($sourceType, $sourceId) as $entry) {
+            if ($entry->total_debit > 0) {
+                $this->reverseEntry($entry->id, $date);
+            }
+        }
     }
 
     /** Posts the opposite of a posted entry. The original stays as it is. */

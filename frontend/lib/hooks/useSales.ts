@@ -130,6 +130,15 @@ export function useConfirmInvoice() {
   });
 }
 
+export function useCancelInvoice() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, warehouseId }: { id: number; warehouseId?: number }) =>
+      salesApi.cancelInvoice(id, { warehouse_id: warehouseId }).then((r) => r.data.data),
+    onSuccess: () => { qc.invalidateQueries(); },
+  });
+}
+
 // ── Payments ─────────────────────────────────────────────────────────────────
 
 export function useCreatePayment() {

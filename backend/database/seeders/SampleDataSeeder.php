@@ -49,6 +49,7 @@ class SampleDataSeeder extends Seeder
             ['code' => '4000', 'name' => 'Revenue',                'type' => 'income',    'parent_id' => null],
             ['code' => '4010', 'name' => 'Sales Revenue',          'type' => 'income',    'parent_code' => '4000'],
             ['code' => '4020', 'name' => 'POS Revenue',            'type' => 'income',    'parent_code' => '4000'],
+            ['code' => '4030', 'name' => 'Sales Returns',          'type' => 'income',    'parent_code' => '4000'],
             // Expenses
             ['code' => '5000', 'name' => 'Expenses',               'type' => 'expense',   'parent_id' => null],
             ['code' => '5010', 'name' => 'Cost of Goods Sold',     'type' => 'expense',   'parent_code' => '5000'],

@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Modules\POS\Models;
+
+use App\Models\BaseModel;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+/** Goods brought back with a receipt. It belongs to the session that paid the money back, not the one that sold. */
+class PosReturn extends BaseModel
+{
+    protected $fillable = [
+        'company_id', 'pos_session_id', 'pos_transaction_id', 'return_number', 'date', 'method', 'total', 'notes', 'journal_entry_id',
+    ];
+
+    protected function casts(): array
+    {
+        return ['date' => 'datetime', 'total' => 'integer'];
+    }
+
+    public function transaction(): BelongsTo
+    {
+        return $this->belongsTo(PosTransaction::class, 'pos_transaction_id');
+    }
+
+    public function lines(): HasMany
+    {
+        return $this->hasMany(PosReturnLine::class);
+    }
+}

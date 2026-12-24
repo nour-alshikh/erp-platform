@@ -13,6 +13,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 const sources: Record<string, { label: string; permission: string; href: (id: number) => string }> = {
   voucher:         { label: 'Voucher',        permission: 'view-accounting', href: (id) => `/accounting/vouchers/${id}` },
   invoice:         { label: 'Sales invoice',  permission: 'view-sales',      href: () => '/sales/invoices' },
+  credit_note:     { label: 'Sales return',    permission: 'view-sales',      href: (id) => `/sales/returns/${id}` },
+  debit_note:      { label: 'Purchase return', permission: 'view-purchasing', href: (id) => `/purchasing/returns/${id}` },
+  pos_return:      { label: 'POS return',      permission: 'use-pos',         href: () => '/pos/sessions' },
   grn:             { label: 'Goods received', permission: 'view-purchasing', href: () => '/purchasing/grn' },
   pos_transaction: { label: 'POS sale',       permission: 'use-pos',         href: () => '/pos/sessions' },
   opening_balance: { label: 'Opening balances', permission: 'view-accounting', href: () => '/accounting/opening-balances' },

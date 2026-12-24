@@ -24,6 +24,7 @@ interface VoucherRepositoryInterface
     public function openDocuments(string $partyType, int $partyId): Collection;
     public function lockDocument(string $partyType, int $id): ?Model;
     public function changePaidAmount(Model $document, int $cents): void;
+    public function changeCreditedAmount(Model $document, int $cents): void;
     public function partyBalanceBefore(string $type, int $partyId, string $date): int;
     public function partyMovements(string $type, int $partyId, string $from, string $to): SupportCollection;
 }

@@ -3,13 +3,15 @@
 namespace App\Modules\Sales\Models;
 
 use App\Models\BaseModel;
+use App\Modules\Accounting\Models\ReturnNoteLine;
 use App\Modules\Inventory\Models\Product;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class InvoiceLine extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'invoice_id', 'product_id', 'qty', 'unit_price', 'total',
+        'company_id', 'invoice_id', 'product_id', 'qty', 'unit_price', 'total', 'cost_total',
     ];
 
     protected function casts(): array
@@ -18,12 +20,18 @@ class InvoiceLine extends BaseModel
             'qty'        => 'integer',
             'unit_price' => 'integer',
             'total'      => 'integer',
+            'cost_total' => 'integer',
         ];
     }
 
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
+    }
+
+    public function returnLines(): HasMany
+    {
+        return $this->hasMany(ReturnNoteLine::class);
     }
 
     public function product(): BelongsTo

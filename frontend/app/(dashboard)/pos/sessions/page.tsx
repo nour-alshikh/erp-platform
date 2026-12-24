@@ -6,6 +6,7 @@ import {
   usePosSessions, useCurrentSession, useOpenSession, useCloseSession,
   usePosTransactions, useVoidTransaction,
 } from '@/lib/hooks/usePOS';
+import { PosReturns } from '@/components/returns/PosReturns';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -197,9 +198,10 @@ export default function PosSessionsPage() {
                     <TableCell className="text-right font-medium">{formatCents(tx.total)}</TableCell>
                     <TableCell>
                       <Badge variant={tx.status === 'voided' ? 'destructive' : 'default'}>{tx.status}</Badge>
+                      {tx.returned_total > 0 && <Badge variant="outline" className="ml-1">returned {formatCents(tx.returned_total)}</Badge>}
                     </TableCell>
                     <TableCell className="text-right">
-                      {tx.status !== 'voided' && (
+                      {tx.status !== 'voided' && !tx.returned_total && (
                         <Button
                           size="sm"
                           variant="ghost"
@@ -224,6 +226,8 @@ export default function PosSessionsPage() {
           </div>
         </div>
       )}
+
+      {currentSession && <PosReturns sessionId={currentSession.id} />}
 
       {/* Sessions history */}
       <div>

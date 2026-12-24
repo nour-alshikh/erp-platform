@@ -2,13 +2,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useGrns, useConfirmGrn, useCreateGrn, usePurchaseOrders, usePurchaseOrder,
 } from '@/lib/hooks/usePurchasing';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -227,6 +228,13 @@ export default function GrnPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
+                      {g.status === 'confirmed' && (
+                        <PermissionGate permission="manage-vendors">
+                          <Link href={`/purchasing/returns/new?grn_id=${g.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
+                            Return
+                          </Link>
+                        </PermissionGate>
+                      )}
                       {g.status === 'draft' && (
                         <PermissionGate permission="manage-vendors">
                           <Button
