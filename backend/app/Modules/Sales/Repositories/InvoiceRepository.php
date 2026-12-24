@@ -37,10 +37,15 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
         return $invoice->fresh('customer');
     }
 
+    /** Continues after the highest number, because opening documents keep the numbers they had before. */
     public function nextInvoiceNumber(): string
     {
-        $year  = now()->year;
-        $count = $this->model->withTrashed()->whereYear('created_at', $year)->count() + 1;
-        return sprintf('INV-%d-%04d', $year, $count);
+        $prefix = 'INV-'.now()->year.'-';
+        $last   = $this->model->withTrashed()
+            ->whereRaw('invoice_number REGEXP ?', ["^{$prefix}[0-9]{1,9}$"])
+            ->selectRaw('MAX(CAST(SUBSTRING(invoice_number, ?) AS UNSIGNED)) as last', [strlen($prefix) + 1])
+            ->value('last');
+
+        return $prefix.str_pad((string) ((int) $last + 1), 4, '0', STR_PAD_LEFT);
     }
 }

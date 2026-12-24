@@ -3,6 +3,7 @@
 import { useOrders, useConvertOrder } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -60,14 +61,16 @@ export default function SalesOrdersPage() {
                   <TableCell className="text-right font-semibold">{formatCents(o.total)}</TableCell>
                   <TableCell>
                     {!o.invoice_id && o.status !== 'invoiced' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleConvert(o.id)}
-                        disabled={convertMutation.isPending}
-                      >
-                        → Invoice
-                      </Button>
+                      <PermissionGate permission="manage-invoices">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleConvert(o.id)}
+                          disabled={convertMutation.isPending}
+                        >
+                          → Invoice
+                        </Button>
+                      </PermissionGate>
                     )}
                   </TableCell>
                 </TableRow>

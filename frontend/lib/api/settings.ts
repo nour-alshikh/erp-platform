@@ -1,0 +1,77 @@
+import client from './client';
+import type { AuthUser } from '../types/auth';
+
+export interface UserPayload {
+  name: string;
+  email: string;
+  /** Left out when editing to keep the current one. */
+  password?: string;
+  is_active: boolean;
+  roles: string[];
+}
+
+export interface Role {
+  id: number;
+  name: string;
+  permissions: string[];
+  users_count: number;
+  is_locked: boolean;
+}
+
+export type RolePayload = Pick<Role, 'name' | 'permissions'>;
+
+export type RoleAction = 'view' | 'create' | 'edit' | 'delete';
+
+/** One row of the permissions table. */
+export interface PermissionModule {
+  label: string;
+  actions: Partial<Record<RoleAction, string>>;
+  extra: { name: string; label: string }[];
+}
+
+export interface CompanyPayload {
+  name: string;
+  address: string | null;
+  tax_number: string | null;
+  currency: string;
+  fiscal_year_start_month: number;
+}
+
+export interface Company extends CompanyPayload {
+  id: number;
+  /** First day of the current financial year. */
+  fiscal_year_start: string;
+  /** Data URI */
+  logo: string | null;
+}
+
+export interface PasswordPayload {
+  current_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export const settingsApi = {
+  users: () => client.get<{ data: AuthUser[] }>('/auth/users').then((r) => r.data.data),
+  saveUser: (id: number | null, data: UserPayload) =>
+    (id ? client.put(`/auth/users/${id}`, data) : client.post('/auth/users', data)),
+  deleteUser: (id: number) => client.delete(`/auth/users/${id}`),
+
+  roles: () => client.get<{ data: Role[] }>('/auth/roles').then((r) => r.data.data),
+  permissions: () => client.get<{ data: PermissionModule[] }>('/auth/permissions').then((r) => r.data.data),
+  saveRole: (id: number | null, data: RolePayload) =>
+    (id ? client.put(`/auth/roles/${id}`, data) : client.post('/auth/roles', data)),
+  deleteRole: (id: number) => client.delete(`/auth/roles/${id}`),
+
+  changePassword: (data: PasswordPayload) => client.put('/auth/password', data),
+
+  company: () => client.get<{ data: Company }>('/settings/company').then((r) => r.data.data),
+  updateCompany: (data: CompanyPayload) => client.put('/settings/company', data),
+  uploadLogo: (file: File) => {
+    const form = new FormData();
+    form.append('logo', file);
+    // The client sends JSON by default, which would turn the file into text.
+    return client.post('/settings/company/logo', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+  },
+  removeLogo: () => client.delete('/settings/company/logo'),
+};

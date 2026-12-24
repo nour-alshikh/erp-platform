@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import {
   Table,
   TableBody,
@@ -59,7 +60,9 @@ export default function WarehousesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Warehouses</h1>
-        <Button onClick={openCreate}>+ New Warehouse</Button>
+        <PermissionGate permission="create-inventory">
+          <Button onClick={openCreate}>+ New Warehouse</Button>
+        </PermissionGate>
       </div>
 
       {showForm && (
@@ -96,16 +99,20 @@ export default function WarehousesPage() {
                     <TableCell>{w.location ?? '—'}</TableCell>
                     <TableCell className="text-right">{totalQty(w.id)}</TableCell>
                     <TableCell className="text-right space-x-2 whitespace-nowrap">
-                      <Button variant="outline" size="sm" onClick={() => openEdit(w)}>Edit</Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => handleDelete(w.id, w.name)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        Delete
-                      </Button>
+                      <PermissionGate permission="edit-inventory">
+                        <Button variant="outline" size="sm" onClick={() => openEdit(w)}>Edit</Button>
+                      </PermissionGate>
+                      <PermissionGate permission="delete-inventory">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => handleDelete(w.id, w.name)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          Delete
+                        </Button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))

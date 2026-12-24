@@ -342,6 +342,12 @@ class SalesService extends BaseService
             $remaining -= $take;
         }
 
+        if ($remaining > 0) {
+            throw ValidationException::withMessages([
+                'warehouse_id' => 'Not enough stock in this warehouse. Available: '.($qty - $remaining).", needed: {$qty}.",
+            ]);
+        }
+
         $costPerUnit = $qty > 0 ? intdiv($totalCost, $qty) : 0;
 
         StockMovement::create([

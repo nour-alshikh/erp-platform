@@ -108,6 +108,7 @@ class DashboardService extends BaseService
         return DB::table('invoices')
             ->join('customers', 'invoices.customer_id', '=', 'customers.id')
             ->where('invoices.company_id', $companyId)
+            ->where('invoices.is_opening', false)
             ->whereNotIn('invoices.status', ['draft'])
             ->groupBy('customers.id', 'customers.name')
             ->orderByDesc('revenue')

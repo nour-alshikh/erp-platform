@@ -37,10 +37,15 @@ class VendorBillRepository extends BaseRepository implements VendorBillRepositor
         return $bill->fresh('vendor');
     }
 
+    /** Continues after the highest number, because opening documents keep the numbers they had before. */
     public function nextBillNumber(): string
     {
-        $year  = now()->year;
-        $count = $this->model->withTrashed()->whereYear('created_at', $year)->count() + 1;
-        return sprintf('BILL-%d-%04d', $year, $count);
+        $prefix = 'BILL-'.now()->year.'-';
+        $last   = $this->model->withTrashed()
+            ->whereRaw('bill_number REGEXP ?', ["^{$prefix}[0-9]{1,9}$"])
+            ->selectRaw('MAX(CAST(SUBSTRING(bill_number, ?) AS UNSIGNED)) as last', [strlen($prefix) + 1])
+            ->value('last');
+
+        return $prefix.str_pad((string) ((int) $last + 1), 4, '0', STR_PAD_LEFT);
     }
 }

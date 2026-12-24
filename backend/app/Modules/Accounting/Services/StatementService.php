@@ -6,6 +6,7 @@ use App\Base\BaseService;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
+use App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Collection;
 
@@ -16,13 +17,14 @@ class StatementService extends BaseService
         private readonly AccountRepositoryInterface $accounts,
         private readonly JournalEntryRepositoryInterface $entries,
         private readonly VoucherRepositoryInterface $vouchers,
+        private readonly CompanyRepositoryInterface $companies,
     ) {}
 
     /** Balances are debit − credit, the same as the trial balance. */
     public function ledger(int $accountId, ?string $from, ?string $to): array
     {
-        [$from, $to] = $this->period($from, $to);
         $account     = $this->accounts->findOrFail($accountId);
+        [$from, $to] = $this->period($from, $to, $account->company_id);
 
         return [
             'account' => $account->only(['id', 'code', 'name', 'type']),
@@ -36,8 +38,8 @@ class StatementService extends BaseService
     /** A positive balance is what the customer owes us, or what we owe the vendor. */
     public function party(string $type, int $partyId, ?string $from, ?string $to): array
     {
-        [$from, $to] = $this->period($from, $to);
         $party       = $this->vouchers->findParty($type, $partyId) ?? throw new ModelNotFoundException();
+        [$from, $to] = $this->period($from, $to, $party->company_id);
         $sign        = $type === 'customer' ? 1 : -1;
 
         return [
@@ -49,12 +51,12 @@ class StatementService extends BaseService
         );
     }
 
-    /** Defaults to this year up to today. */
-    private function period(?string $from, ?string $to): array
+    /** Defaults to this financial year up to today. */
+    private function period(?string $from, ?string $to, int $companyId): array
     {
         $to ??= now()->toDateString();
 
-        return [$from ?? substr($to, 0, 4).'-01-01', $to];
+        return [$from ?? $this->companies->findOrFail($companyId)->fiscalYearStart($to), $to];
     }
 
     private function build(string $from, string $to, int $sign, int $opening, Collection $rows): array

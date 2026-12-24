@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useCustomers, useCreateCustomer, useUpdateCustomer, useDeleteCustomer } from '@/lib/hooks/useSales';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -86,7 +87,9 @@ export default function CustomersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Customers</h1>
-        <Button onClick={openCreate}>+ New Customer</Button>
+        <PermissionGate permission="create-sales">
+          <Button onClick={openCreate}>+ New Customer</Button>
+        </PermissionGate>
       </div>
 
       {showForm && (
@@ -173,11 +176,15 @@ export default function CustomersPage() {
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       <Link href={`/sales/customers/${c.id}/statement`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>Statement</Link>
-                      <Button size="sm" variant="outline" onClick={() => openEdit(c)}>Edit</Button>
-                      <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)}
-                        className="text-destructive hover:text-destructive">
-                        Delete
-                      </Button>
+                      <PermissionGate permission="edit-sales">
+                        <Button size="sm" variant="outline" onClick={() => openEdit(c)}>Edit</Button>
+                      </PermissionGate>
+                      <PermissionGate permission="delete-sales">
+                        <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)}
+                          className="text-destructive hover:text-destructive">
+                          Delete
+                        </Button>
+                      </PermissionGate>
                     </div>
                   </TableCell>
                 </TableRow>

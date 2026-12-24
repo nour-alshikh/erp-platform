@@ -7,6 +7,7 @@ import {
 } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
@@ -82,9 +83,15 @@ export default function StockPage() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-2xl font-bold">Stock Movements</h1>
         <div className="flex gap-2 flex-wrap">
-          <Button onClick={() => open('in')}>+ Stock In</Button>
-          <Button variant="outline" onClick={() => open('out')}>− Stock Out</Button>
-          <Button variant="outline" onClick={() => open('transfer')}>⇄ Transfer</Button>
+          <PermissionGate permission="manage-stock">
+            <Button onClick={() => open('in')}>+ Stock In</Button>
+          </PermissionGate>
+          <PermissionGate permission="manage-stock">
+            <Button variant="outline" onClick={() => open('out')}>− Stock Out</Button>
+          </PermissionGate>
+          <PermissionGate permission="manage-stock">
+            <Button variant="outline" onClick={() => open('transfer')}>⇄ Transfer</Button>
+          </PermissionGate>
         </div>
       </div>
 

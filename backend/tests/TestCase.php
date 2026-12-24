@@ -12,7 +12,8 @@ abstract class TestCase extends BaseTestCase
         $app      = parent::createApplication();
         $database = $app['config']->get('database.connections.'.$app['config']->get('database.default').'.database');
 
-        if ($database !== 'erp_verify') {
+        // erp_verify_2, erp_verify_3... let parts of the suite run at the same time.
+        if (! preg_match('/^erp_verify(_\d+)?$/', (string) $database)) {
             throw new \RuntimeException("Tests must run on erp_verify, not [{$database}]. Run `php artisan config:clear` and check phpunit.xml.");
         }
 

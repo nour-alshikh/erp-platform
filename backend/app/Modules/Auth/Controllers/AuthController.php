@@ -4,8 +4,10 @@ namespace App\Modules\Auth\Controllers;
 
 use App\Base\BaseController;
 use App\Models\User;
+use App\Modules\Auth\Requests\ChangePasswordRequest;
 use App\Modules\Auth\Requests\LoginRequest;
 use App\Modules\Auth\Resources\UserResource;
+use App\Modules\Auth\Services\UserService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -42,5 +44,13 @@ class AuthController extends BaseController
     public function me(Request $request): JsonResponse
     {
         return $this->success(new UserResource($request->user()));
+    }
+
+    public function changePassword(ChangePasswordRequest $request, UserService $users): JsonResponse
+    {
+        $user = $request->user();
+        $users->changePassword($user, $request->validated('password'), $user->currentAccessToken()->id);
+
+        return $this->noContent();
     }
 }

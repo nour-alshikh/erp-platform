@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useEmployees, useAttendance, useClockIn, useClockOut, useManualAttendance } from '@/lib/hooks/useHR';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
@@ -78,9 +79,15 @@ export default function AttendancePage() {
 
         {employeeId && (
           <div className="flex gap-2 ms-auto flex-wrap">
-            <Button onClick={() => punch('in')} disabled={clockIn.isPending}>Clock In</Button>
-            <Button variant="outline" onClick={() => punch('out')} disabled={clockOut.isPending}>Clock Out</Button>
-            <Button variant="ghost" onClick={() => setShowManual((v) => !v)}>+ Manual Entry</Button>
+            <PermissionGate permission="create-hr">
+              <Button onClick={() => punch('in')} disabled={clockIn.isPending}>Clock In</Button>
+            </PermissionGate>
+            <PermissionGate permission="create-hr">
+              <Button variant="outline" onClick={() => punch('out')} disabled={clockOut.isPending}>Clock Out</Button>
+            </PermissionGate>
+            <PermissionGate permission="manage-employees">
+              <Button variant="ghost" onClick={() => setShowManual((v) => !v)}>+ Manual Entry</Button>
+            </PermissionGate>
           </div>
         )}
       </div>

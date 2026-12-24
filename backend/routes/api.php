@@ -19,6 +19,7 @@ require base_path('app/Modules/Auth/routes.php');
 
 // Protected routes
 Route::middleware(['auth:sanctum', 'throttle:60,1'])->group(function () {
+    require base_path('app/Modules/Settings/routes.php');
     require base_path('app/Modules/HR/routes.php');
     require base_path('app/Modules/Accounting/routes.php');
     require base_path('app/Modules/Inventory/routes.php');

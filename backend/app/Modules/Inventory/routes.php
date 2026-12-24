@@ -6,8 +6,14 @@ use App\Modules\Inventory\Controllers\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('inventory')->middleware('permission:view-inventory')->group(function () {
-    Route::apiResource('products',   ProductController::class);
-    Route::apiResource('warehouses', WarehouseController::class);
+    Route::apiResource('products',   ProductController::class)
+        ->middlewareFor('store', 'permission:create-inventory')
+        ->middlewareFor('update', 'permission:edit-inventory')
+        ->middlewareFor('destroy', 'permission:delete-inventory');
+    Route::apiResource('warehouses', WarehouseController::class)
+        ->middlewareFor('store', 'permission:create-inventory')
+        ->middlewareFor('update', 'permission:edit-inventory')
+        ->middlewareFor('destroy', 'permission:delete-inventory');
 
     Route::prefix('stock')->middleware('permission:manage-stock')->group(function () {
         Route::get('/',           [StockMovementController::class, 'index']);

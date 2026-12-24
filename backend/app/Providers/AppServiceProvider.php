@@ -54,6 +54,25 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Accounting\Repositories\VoucherRepository::class,
         );
 
+        $this->app->bind(
+            \App\Modules\Accounting\Repositories\Interfaces\OpeningBalanceRepositoryInterface::class,
+            \App\Modules\Accounting\Repositories\OpeningBalanceRepository::class,
+        );
+
+        // ── Auth & Settings Modules ──────────────────────────────────────────
+        $this->app->bind(
+            \App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface::class,
+            \App\Modules\Auth\Repositories\UserRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\Auth\Repositories\Interfaces\RoleRepositoryInterface::class,
+            \App\Modules\Auth\Repositories\RoleRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface::class,
+            \App\Modules\Settings\Repositories\CompanyRepository::class,
+        );
+
         // ── Inventory Module ─────────────────────────────────────────────────
         $this->app->bind(
             \App\Modules\Inventory\Repositories\Interfaces\ProductRepositoryInterface::class,

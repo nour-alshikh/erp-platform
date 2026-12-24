@@ -17,6 +17,7 @@ class InvoiceResource extends JsonResource
             'date'           => $this->date?->toDateString(),
             'due_date'       => $this->due_date?->toDateString(),
             'status'         => $this->status,
+            'is_opening'     => $this->is_opening,
             'subtotal'       => $this->subtotal,
             'tax'            => $this->tax,
             'total'          => $this->total,

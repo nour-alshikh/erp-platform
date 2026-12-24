@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import {
   Table,
   TableBody,
@@ -80,8 +81,12 @@ export default function LeavesPage() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-2xl font-bold">Leave Requests</h1>
         <div className="flex gap-2">
-          <Button variant="outline" onClick={() => setShowTypes((v) => !v)}>Leave Types</Button>
-          <Button onClick={() => setShowForm(true)}>+ Request Leave</Button>
+          <PermissionGate permission="manage-employees">
+            <Button variant="outline" onClick={() => setShowTypes((v) => !v)}>Leave Types</Button>
+          </PermissionGate>
+          <PermissionGate permission="create-hr">
+            <Button onClick={() => setShowForm(true)}>+ Request Leave</Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -170,21 +175,25 @@ export default function LeavesPage() {
                     <TableCell>
                       {leave.status === 'pending' && (
                         <div className="flex gap-2">
-                          <Button
-                            size="sm"
-                            onClick={() => handleApprove(leave.id)}
-                            disabled={approveMutation.isPending}
-                          >
-                            Approve
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="destructive"
-                            onClick={() => handleReject(leave.id)}
-                            disabled={rejectMutation.isPending}
-                          >
-                            Reject
-                          </Button>
+                          <PermissionGate permission="manage-employees">
+                            <Button
+                              size="sm"
+                              onClick={() => handleApprove(leave.id)}
+                              disabled={approveMutation.isPending}
+                            >
+                              Approve
+                            </Button>
+                          </PermissionGate>
+                          <PermissionGate permission="manage-employees">
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              onClick={() => handleReject(leave.id)}
+                              disabled={rejectMutation.isPending}
+                            >
+                              Reject
+                            </Button>
+                          </PermissionGate>
                         </div>
                       )}
                     </TableCell>

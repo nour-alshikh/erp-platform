@@ -83,9 +83,14 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
   return (
     <div className="border rounded-xl p-6 space-y-6">
       <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-lg font-bold">{voucher.company?.name}</p>
-          <p className="text-sm text-muted-foreground whitespace-pre-line">{voucher.company?.address}</p>
+        <div className="flex items-start gap-4">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
+          {voucher.company?.logo && <img src={voucher.company.logo} alt="" className="max-h-16 max-w-32 object-contain" />}
+          <div>
+            <p className="text-lg font-bold">{voucher.company?.name}</p>
+            <p className="text-sm text-muted-foreground whitespace-pre-line">{voucher.company?.address}</p>
+            {voucher.company?.tax_number && <p className="text-sm text-muted-foreground">Tax No. {voucher.company.tax_number}</p>}
+          </div>
         </div>
         <div className="text-end">
           <h1 className="text-xl font-bold">{one} · {isReceipt ? 'سند قبض' : 'سند صرف'}</h1>

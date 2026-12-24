@@ -19,7 +19,7 @@
 html{scroll-padding-top:72px;scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic","Inter",system-ui,sans-serif;overflow-x:clip}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:inherit}
 .band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin-inline:auto}
@@ -155,6 +155,7 @@ footer a{color:var(--lime)}
     <a href="#pos">نقطة البيع</a>
     <a href="#hr">الموارد البشرية</a>
     <a href="#reports">التقارير</a>
+    <a href="#settings">الإعدادات</a>
     <a href="#faq">أسئلة شائعة</a>
   </div>
 </nav>
@@ -202,6 +203,7 @@ footer a{color:var(--lime)}
           <li>افتح النظام واكتب البريد الإلكتروني وكلمة السر، ثم اضغط <span class="ui">Sign in</span>.</li>
           <li>القائمة الجانبية مقسّمة حسب الأقسام. <b>ستظهر لك فقط الأقسام التي تسمح بها صلاحياتك</b>؛ موظف الموارد البشرية مثلًا لا يرى المحاسبة.</li>
           <li>أسفل القائمة: <span class="ui">Dark</span> للوضع الليلي، و<span class="ui">AR</span> لقلب اتجاه الشاشة من اليمين لليسار (النصوص تبقى بالإنجليزية)، و<span class="ui">Sign Out</span> للخروج.</li>
+          <li>أعلى القائمة تحت اسم الشركة: <span class="ui">My Account</span> لتغيير كلمة السر الخاصة بك.</li>
         </ol>
         <div class="books">
           <h4>حسابات التجربة الجاهزة</h4>
@@ -210,7 +212,7 @@ footer a{color:var(--lime)}
             <li><span class="ui">accountant@erp.test</span> — المحاسب</li>
             <li><span class="ui">hr@erp.test</span> — مسؤول الموارد البشرية</li>
           </ul>
-          <p class="tip" style="margin:.6em 0 0">كلمة السر لها كلها: <span class="ui">password</span>. هذه حسابات تجريبية؛ قبل التشغيل الحقيقي اطلب من المسؤول التقني تغييرها.</p>
+          <p class="tip" style="margin:.6em 0 0">كلمة السر لها كلها: <span class="ui">password</span>. هذه حسابات تجريبية؛ قبل التشغيل الحقيقي غيّر كلمات السر من <a href="#users">صفحة المستخدمين</a>، أو أوقف الحسابات التي لا تحتاجها.</p>
         </div>
         <p class="tip" style="margin-top:14px">كل المبالغ تُكتب بالشكل العادي، مثل <span class="ui">1250.50</span>، والنظام يحفظها بدقة بدون أخطاء تقريب.</p>
       </div>
@@ -247,15 +249,16 @@ footer a{color:var(--lime)}
 <!-- ───────────── SETUP ───────────── -->
 <section class="band" id="setup">
   <div class="wrap">
-    <h2>أول يوم تشغيل: 9 خطوات بهذا الترتيب</h2>
-    <p class="intro">الترتيب مهم: لا يمكن شراء منتج غير معرّف، ولا بيع من مخزن غير موجود. نفّذها مرة واحدة عند بداية استخدام النظام.</p>
+    <h2>أول يوم تشغيل: 10 خطوات بهذا الترتيب</h2>
+    <p class="intro">الترتيب مهم: الأرصدة الافتتاحية مثلًا تختار فيها من العملاء والموردين والمنتجات، فلا بد أن تضيفهم قبلها. نفّذ الخطوات مرة واحدة عند بداية استخدام النظام.</p>
     <ol class="setup">
-      <li><b>سجّل رأس المال</b><span>سند قبض يقول إن صاحب الشركة وضع فلوسًا في الخزنة أو البنك. <a href="#vouchers">الطريقة</a></span></li>
+      <li><b>اكتب بيانات الشركة</b><span>الاسم والشعار والعنوان والرقم الضريبي، لتظهر في السندات المطبوعة. <a href="#company">الطريقة</a></span></li>
+      <li><b>أضف المستخدمين</b><span>حساب لكل موظف يستخدم النظام، وبصلاحيات عمله فقط. <a href="#users">الطريقة</a></span></li>
       <li><b>أضف المخازن</b><span>كل مكان تُخزَّن فيه بضاعة: مخزن رئيسي، فرع… <a href="#warehouses">الطريقة</a></span></li>
       <li><b>عرّف المنتجات</b><span>الاسم، سعر الشراء، سعر البيع، والباركود. <a href="#products">الطريقة</a></span></li>
-      <li><b>أدخل البضاعة الموجودة عندك</b><span>المخزون الافتتاحي قبل بداية النظام. <a href="#stock">الطريقة</a></span></li>
       <li><b>أضف الموردين</b><span>من تشتري منهم. <a href="#vendors">الطريقة</a></span></li>
       <li><b>أضف العملاء</b><span>من يشترون منك بالفاتورة. <a href="#customers">الطريقة</a></span></li>
+      <li><b>أدخل الأرصدة الافتتاحية</b><span>الفلوس والبضاعة الموجودة عندك، وما لك عند العملاء، وما عليك للموردين. مرة واحدة فقط. <a href="#opening">الطريقة</a></span></li>
       <li><b>أنشئ الأقسام والوظائف</b><span>مثل: مبيعات ← مندوب مبيعات. <a href="#departments">الطريقة</a></span></li>
       <li><b>أضف الموظفين</b><span>بالراتب الأساسي الشهري. <a href="#employees">الطريقة</a></span></li>
       <li><b>أضف أنواع الإجازات</b><span>سنوية، مرضية… وعدد أيامها. <a href="#leaves">الطريقة</a></span></li>
@@ -267,7 +270,7 @@ footer a{color:var(--lime)}
 <section class="band mod" id="accounting">
   <div class="wrap">
     <h2>المحاسبة: دليل الحسابات، والقيود التي تكتبها بيدك</h2>
-    <p class="intro">أغلب القيود يكتبها النظام وحده عند الشراء والبيع والرواتب. رأس المال والإيجار والكهرباء والقروض سجّلها بسند قبض أو صرف، والقيد اليدوي للحالات النادرة التي لا تدخل فيها فلوس ولا تخرج.</p>
+    <p class="intro">أغلب القيود يكتبها النظام وحده عند الشراء والبيع والرواتب. ما كان عندك قبل بداية النظام تدخله مرة واحدة في الأرصدة الافتتاحية. الإيجار والكهرباء والقروض الجديدة سجّلها بسند قبض أو صرف، والقيد اليدوي للحالات النادرة التي لا تدخل فيها فلوس ولا تخرج.</p>
 
     <h3>دليل الحسابات <span class="en">Accounting → Chart of Accounts</span></h3>
     <div class="grid2">
@@ -287,6 +290,26 @@ footer a{color:var(--lime)}
       </div>
     </div>
 
+    <h3 id="opening">الأرصدة الافتتاحية <span class="en">Accounting → Opening Balances</span></h3>
+    <div class="grid2">
+      <div>
+        <p>صورة الشركة في اليوم الذي بدأت فيه استخدام النظام: ماذا تملك، وماذا عليك. النظام يحسب رأس المال وحده: ما تملكه ناقص ما عليك.</p>
+        <ol class="how">
+          <li>اختر <span class="ui">Opening date</span>، واكتب كل الأرصدة كما كانت في نهاية هذا اليوم.</li>
+          <li><b>الحسابات:</b> اكتب رصيد الخزنة (1010) والبنك (1015) والقروض وغيرها. اترك الحساب الذي ليس له رصيد فارغًا.</li>
+          <li><b>فواتير العملاء غير المدفوعة:</b> <span class="ui">+ Add invoice</span> لكل فاتورة قديمة، واكتب <b>المتبقي منها فقط</b>. بعدها تحصّلها بزر <span class="ui">Pay</span> كأي فاتورة.</li>
+          <li><b>فواتير الموردين غير المدفوعة:</b> <span class="ui">+ Add bill</span> بنفس الطريقة.</li>
+          <li><b>البضاعة:</b> <span class="ui">+ Add product</span>، ثم المنتج والمخزن والكمية وتكلفة القطعة.</li>
+          <li>راجع الملخص في الأسفل: ما تملكه <span class="ui">You own</span>، وما عليك <span class="ui">You owe</span>، ورأس المال <span class="ui">Owner equity</span>. ثم <span class="ui">Save opening balances</span>.</li>
+        </ol>
+        <div class="warn"><b>انتبه:</b> تُحفظ مرة واحدة ولا يمكن تعديلها أو إلغاؤها بعد الحفظ، فراجع الأرقام جيدًا. ولو سجّلت رأس المال أو البضاعة من قبل بطريقة أخرى، فلا تكتبها هنا مرة ثانية.</div>
+        <p class="tip"><b>عربون قبضته أو سلفة دفعتها قبل بداية النظام؟</b> ليس لها خانة هنا. اكتب رصيد الخزنة كما لو أن العربون لم يُقبض (أو السلفة لم تُدفع)، وبعد الحفظ سجّل العربون بسند قبض والسلفة بسند صرف.</p>
+      </div>
+      <div class="figs">
+        <figure><img src="img/22-opening-balances.jpg" alt="شاشة الأرصدة الافتتاحية: فواتير قديمة وبضاعة وملخص رأس المال" loading="lazy" width="1200" height="755"><figcaption>تملك 107500 وعليك 5000، فرأس المال 102500.</figcaption></figure>
+      </div>
+    </div>
+
     <h3 id="vouchers">سندات القبض والصرف <span class="en">Accounting → Receipts / Payments</span></h3>
     <div class="grid2">
       <div>
@@ -299,7 +322,7 @@ footer a{color:var(--lime)}
           <li>ما لم توزّعه يُحفظ <b>عربونًا أو دفعة مقدمة</b>. لاحقًا افتح السند واضغط <span class="ui">Apply the … advance</span> لخصمه من فاتورة جديدة.</li>
           <li><span class="ui">Save voucher</span> ثم <span class="ui">Print</span> لطباعته بالمبلغ رقمًا وكتابةً وخانة التوقيع.</li>
         </ol>
-        <p><b>مثال أول يوم — رأس المال:</b> سند قبض، <span class="ui">Other</span>، الحساب <span class="ui">3010 · Owner Equity</span>، المبلغ 100000.</p>
+        <p><b>مثال — صاحب الشركة أضاف رأس مال جديدًا:</b> سند قبض، <span class="ui">Other</span>، الحساب <span class="ui">3010 · Owner Equity</span>، المبلغ 100000.</p>
         <div class="warn"><b>أخطأت في سند؟</b> السند لا يُحذف. افتحه واضغط <span class="ui">Cancel voucher</span>: يُسجَّل قيد عكسي، وترجع الفواتير التي دفعها غير مدفوعة، ثم اكتب سندًا صحيحًا.</div>
       </div>
       <div class="figs">
@@ -332,7 +355,7 @@ footer a{color:var(--lime)}
           <li>احفظ. القيد يُحفظ «مسودة» ولا يظهر في التقارير بعد.</li>
           <li>من قائمة القيود اضغط <span class="ui">Post</span> لترحيله. بعد الترحيل لا يمكن حذفه أو تعديله، والمسودة فقط يمكن حذفها بـ <span class="ui">Delete</span>.</li>
         </ol>
-        <p><b>مثال لشكل القيد — رأس المال</b> (الأسهل تسجيله بسند قبض): صاحب الشركة وضع 100,000 في الخزنة. السطر الأول: <span class="ui">1010 — Cash</span> في المدين 100000. السطر الثاني: <span class="ui">3010 — Owner Equity</span> في الدائن 100000.</p>
+        <p><b>مثال لشكل القيد — رأس مال جديد</b> (الأسهل تسجيله بسند قبض): صاحب الشركة وضع 100,000 في الخزنة. السطر الأول: <span class="ui">1010 — Cash</span> في المدين 100000. السطر الثاني: <span class="ui">3010 — Owner Equity</span> في الدائن 100000.</p>
       </div>
       <div class="figs">
         <figure><img src="img/21-journal-form.jpg" alt="نموذج قيد رأس المال: مدين النقدية ودائن حقوق الملكية" loading="lazy" width="1200" height="755"><figcaption>قيد رأس المال: الفلوس دخلت الخزنة (مدين) وجاءت من صاحب الشركة (دائن).</figcaption></figure>
@@ -344,7 +367,7 @@ footer a{color:var(--lime)}
       <table class="stack">
         <thead><tr><th>العملية</th><th>المدين (Debit)</th><th>الدائن (Credit)</th></tr></thead>
         <tbody>
-          <tr><td>صاحب الشركة وضع رأس مال نقدًا</td><td class="d">1010 Cash</td><td class="c">3010 Owner Equity</td></tr>
+          <tr><td>صاحب الشركة أضاف رأس مال نقدًا</td><td class="d">1010 Cash</td><td class="c">3010 Owner Equity</td></tr>
           <tr><td>دفعت إيجار المحل نقدًا</td><td class="d">5030 Rent Expense</td><td class="c">1010 Cash</td></tr>
           <tr><td>دفعت فاتورة الكهرباء</td><td class="d">حساب مصروف الكهرباء الذي أضفته</td><td class="c">1010 Cash</td></tr>
           <tr><td>أخذت قرضًا من البنك</td><td class="d">1010 Cash</td><td class="c">حساب التزام جديد «قرض بنكي»</td></tr>
@@ -394,7 +417,7 @@ footer a{color:var(--lime)}
           <table class="stack">
             <thead><tr><th>الزر</th><th>متى تستخدمه</th><th>لا تستخدمه في</th></tr></thead>
             <tbody>
-              <tr><td><span class="ui">+ Stock In</span></td><td>بضاعة كانت عندك قبل بداية النظام، أو زيادة اكتشفتها في الجرد</td><td>البضاعة المشتراة من مورد ← استخدم «استلام البضاعة»</td></tr>
+              <tr><td><span class="ui">+ Stock In</span></td><td>زيادة اكتشفتها في الجرد</td><td>بضاعة أول يوم ← <a href="#opening">الأرصدة الافتتاحية</a>. البضاعة المشتراة من مورد ← استخدم «استلام البضاعة»</td></tr>
               <tr><td><span class="ui">− Stock Out</span></td><td>بضاعة تالفة أو منتهية أو مفقودة أو استُخدمت داخليًا</td><td>البيع ← البيع يخصم وحده</td></tr>
               <tr><td><span class="ui">⇄ Transfer</span></td><td>نقل بضاعة من مخزن لآخر</td><td>—</td></tr>
             </tbody>
@@ -415,7 +438,7 @@ footer a{color:var(--lime)}
         </div>
       </div>
       <div class="figs">
-        <figure><img src="img/33-stock-in.jpg" alt="نموذج إدخال مخزون افتتاحي" loading="lazy" width="1200" height="755"><figcaption>إدخال 5 كراسي كانت موجودة قبل بداية النظام.</figcaption></figure>
+        <figure><img src="img/33-stock-in.jpg" alt="نموذج إدخال بضاعة للمخزن" loading="lazy" width="1200" height="755"><figcaption>إدخال 5 كراسي زيادة إلى المخزن.</figcaption></figure>
         <figure><img src="img/34-stock.jpg" alt="جدول الرصيد الحالي وسجل الحركات" loading="lazy" width="1200" height="755"><figcaption>الرصيد الحالي لكل منتج في كل مخزن، وتحته سجل الحركات.</figcaption></figure>
       </div>
     </div>
@@ -680,7 +703,7 @@ footer a{color:var(--lime)}
         <thead><tr><th>التقرير</th><th>يجيب عن سؤال</th><th>كيف تقرأه</th></tr></thead>
         <tbody>
           <tr><td><span class="ui">Dashboard</span></td><td>كيف يمشي الشغل اليوم؟</td><td>أرقام الإيرادات والمصروفات، منحنى الإيراد الشهري، أكثر المنتجات والعملاء، المنتجات التي قاربت على النفاد، وآخر العمليات.</td></tr>
-          <tr><td><span class="ui">Income Statement</span><br>قائمة الدخل</td><td>هل كسبنا أم خسرنا في هذه الفترة؟</td><td>الإيرادات − المصروفات = صافي الربح. اختر من تاريخ إلى تاريخ.</td></tr>
+          <tr><td><span class="ui">Income Statement</span><br>قائمة الدخل</td><td>هل كسبنا أم خسرنا في هذه الفترة؟</td><td>الإيرادات − المصروفات = صافي الربح. اختر من تاريخ إلى تاريخ، أو اضغط <span class="ui">This financial year</span> للسنة المالية كلها.</td></tr>
           <tr><td><span class="ui">Balance Sheet</span><br>الميزانية</td><td>ماذا نملك وماذا علينا في يوم معيّن؟</td><td>الأصول في جهة، والالتزامات وحقوق الملكية في الأخرى، ويجب أن يتساويا. سطر <span class="ui">Current Year Earnings</span> هو الأرباح المتراكمة.</td></tr>
           <tr><td><span class="ui">Trial Balance</span><br>ميزان المراجعة</td><td>هل الدفاتر سليمة؟</td><td>كل حساب ومجموع مدينه ودائنه. مجموع العمود المدين = مجموع العمود الدائن دائمًا.</td></tr>
           <tr><td><span class="ui">AR Aging</span></td><td>مَن يدين لنا ومنذ متى؟</td><td>ديون العملاء مقسّمة: لم تستحق بعد، متأخرة 1–30 يومًا، 31–60، 61–90، وأكثر من 90. ابدأ التحصيل بالأقدم.</td></tr>
@@ -696,19 +719,71 @@ footer a{color:var(--lime)}
   </div>
 </section>
 
+<!-- ───────────── SETTINGS ───────────── -->
+<section class="band mod" id="settings">
+  <div class="wrap">
+    <h2>الإعدادات: بيانات الشركة ومن يدخل النظام</h2>
+    <p class="intro">هذا القسم يراه مدير النظام فقط، ومن يعطيه المدير صلاحيته.</p>
+
+    <h3 id="company">بيانات الشركة <span class="en">Settings → Company</span></h3>
+    <div class="grid2">
+      <div>
+        <ol class="how">
+          <li>ارفع الشعار (<span class="ui">Logo</span>): صورة PNG أو JPG أو WebP حتى 512 كيلوبايت.</li>
+          <li>اكتب الاسم والعنوان والرقم الضريبي (<span class="ui">Tax number</span>). تظهر كلها مع الشعار في السندات المطبوعة.</li>
+          <li><span class="ui">Currency</span> عملة الشركة. تغييرها يغيّر الاسم فقط ولا يحوّل المبالغ المسجلة.</li>
+          <li><span class="ui">Financial year starts in</span> أول شهر في السنة المالية. دفتر الأستاذ وكشوف الحساب تبدأ منه.</li>
+          <li><span class="ui">Save</span>.</li>
+        </ol>
+      </div>
+      <div class="figs"><figure><img src="img/92-company.jpg" alt="شاشة بيانات الشركة: الشعار والاسم والرقم الضريبي والعملة" loading="lazy" width="1200" height="755"><figcaption>بيانات الشركة التي تظهر في السندات.</figcaption></figure></div>
+    </div>
+
+    <h3 id="users">المستخدمون <span class="en">Settings → Users</span></h3>
+    <div class="grid2">
+      <div>
+        <ol class="how">
+          <li>اضغط <span class="ui">+ New User</span>، واكتب الاسم والبريد وكلمة سر من 8 أحرف على الأقل.</li>
+          <li>اختر دورًا أو أكثر (<span class="ui">Roles</span>)، ثم <span class="ui">Create User</span>.</li>
+          <li>أعطه البريد وكلمة السر، واطلب منه تغييرها من <span class="ui">My Account</span>.</li>
+        </ol>
+        <p><b>موظف ترك العمل؟</b> اضغط <span class="ui">Edit</span> وأزل علامة <span class="ui">Active</span>: يخرج من النظام فورًا ولا يستطيع الدخول، وكل ما سجّله يبقى كما هو.</p>
+      </div>
+      <div class="figs"><figure><img src="img/90-user-form.jpg" alt="نموذج إضافة مستخدم واختيار دوره" loading="lazy" width="1200" height="755"><figcaption>مستخدمة جديدة بدور «Sales Viewer».</figcaption></figure></div>
+    </div>
+
+    <h3 id="roles">الأدوار والصلاحيات <span class="en">Settings → Roles</span></h3>
+    <div class="grid2">
+      <div>
+        <p>الدور مجموعة صلاحيات لها اسم، مثل «محاسب». تعطي الدور للمستخدم بدلًا من اختيار الصلاحيات واحدة واحدة.</p>
+        <ol class="how">
+          <li>النظام يأتي بأدوار جاهزة. لدور جديد اضغط <span class="ui">+ New Role</span> واكتب اسمه.</li>
+          <li>أمام كل قسم اختر المسموح: عرض <span class="ui">View</span>، إضافة <span class="ui">Create</span>، تعديل <span class="ui">Edit</span>، حذف <span class="ui">Delete</span>.</li>
+          <li>خانة <span class="ui">Also allow</span> للخطوات التي تؤثر على الحسابات، مثل تأكيد الفواتير وصرف الرواتب. أعطها لمن تثق في مراجعته.</li>
+          <li><span class="ui">Create Role</span>. تعديل الدور يسري على كل من يحمله عندما يفتح النظام في المرة التالية.</li>
+        </ol>
+        <p class="tip">من يبيع أو يشتري يحتاج أيضًا <span class="ui">View</span> على المخزون، ليختار المنتجات والمخازن. دور <span class="ui">Super Admin</span> يرى كل شيء ولا يمكن تعديله.</p>
+      </div>
+      <div class="figs"><figure><img src="img/91-role-form.jpg" alt="جدول الصلاحيات: الأقسام مقابل العرض والإضافة والتعديل والحذف" loading="lazy" width="1200" height="755"><figcaption>دور يرى المبيعات فقط ولا يغيّر فيها شيئًا.</figcaption></figure></div>
+    </div>
+  </div>
+</section>
+
 <!-- ───────────── FAQ ───────────── -->
 <section class="band mod" id="faq" style="background:var(--soft)">
   <div class="wrap narrow">
     <h2>أسئلة وأخطاء شائعة</h2>
     <details><summary>كتبت قيدًا يدويًا ولا يظهر في التقارير.</summary><p>القيد ما زال مسودة. افتح <span class="ui">Journal Entries</span> واضغط <span class="ui">Post</span> بجانبه.</p></details>
-    <details><summary>النقدية في الميزانية بالسالب.</summary><p>غالبًا لم تسجّل رأس المال في أول يوم، فيبدو كأنك دفعت فلوسًا لم تكن موجودة. سجّل رأس المال بـ<a href="#vouchers">سند قبض</a>. ولو حساب البنك وحده بالسالب، فالفلوس مسجّلة في الخزنة: انقلها بسند صرف من <span class="ui">1010 · Cash</span> إلى حساب <span class="ui">1015 · Bank</span>.</p></details>
+    <details><summary>النقدية في الميزانية بالسالب.</summary><p>غالبًا لم تُدخل رصيد الخزنة في <a href="#opening">الأرصدة الافتتاحية</a>، فيبدو كأنك دفعت فلوسًا لم تكن موجودة. ولو حفظتها من غيره، فسجّل المبلغ بـ<a href="#vouchers">سند قبض</a> على حساب <span class="ui">3010 · Owner Equity</span>. ولو حساب البنك وحده بالسالب، فالفلوس مسجّلة في الخزنة: انقلها بسند صرف من <span class="ui">1010 · Cash</span> إلى حساب <span class="ui">1015 · Bank</span>.</p></details>
     <details><summary>لا أجد أمر الشراء عند استلام البضاعة.</summary><p>تظهر فقط الأوامر التي ضغطت عليها <span class="ui">Send</span> ولم تُستلم بالكامل. ارجع لأوامر الشراء وأرسل الأمر أولًا.</p></details>
-    <details><summary>اشتريت بضاعة: أستخدم Stock In أم استلام البضاعة؟</summary><p>استلام البضاعة دائمًا، لأنه ينشئ فاتورة المورد ويسجّل ما عليك له. <span class="ui">Stock In</span> للمخزون الافتتاحي وزيادة الجرد فقط.</p></details>
+    <details><summary>اشتريت بضاعة: أستخدم Stock In أم استلام البضاعة؟</summary><p>استلام البضاعة دائمًا، لأنه ينشئ فاتورة المورد ويسجّل ما عليك له. <span class="ui">Stock In</span> لزيادة الجرد فقط، وبضاعة أول يوم مكانها <a href="#opening">الأرصدة الافتتاحية</a>.</p></details>
     <details><summary>تأكيد الفاتورة يرفض ويقول إن الكمية غير كافية.</summary><p>المخزن الذي اخترته لا يكفي. اختر مخزنًا آخر، أو انقل البضاعة إليه من <span class="ui">Stock Movements</span> ← <span class="ui">Transfer</span>.</p></details>
     <details><summary>عميل أرجع بضاعة اشتراها من الكاشير.</summary><p>إذا كانت الوردية ما زالت مفتوحة، ألغِ البيعة بـ <span class="ui">Void</span>. المرتجعات بعد إغلاق الوردية أو على فواتير مؤكدة غير متاحة حاليًا في الشاشات.</p></details>
     <details><summary>هل يخصم النظام أيام الغياب من الراتب؟</summary><p>لا، حاليًا الرواتب تحسب الراتب الأساسي فقط. الحضور والإجازات للتسجيل والمتابعة.</p></details>
     <details><summary>ما الفرق بين المبيعات (4010) وإيراد الكاشير (4020)؟</summary><p>الأول من الفواتير، والثاني من نقطة البيع. الاثنان إيرادات ويُجمعان في قائمة الدخل؛ الفصل فقط ليعرف المدير مصدر كل جزء.</p></details>
-    <details><summary>لماذا لا أرى بعض الأقسام في القائمة؟</summary><p>القائمة تعرض ما تسمح به صلاحياتك فقط. اطلب من مدير النظام إضافة الصلاحية.</p></details>
+    <details><summary>لماذا لا أرى بعض الأقسام أو الأزرار؟</summary><p>النظام يعرض ما تسمح به صلاحياتك فقط. اطلب من مدير النظام تعديل <a href="#roles">دورك</a>، ثم أعد فتح النظام.</p></details>
+    <details><summary>أخطأت في الأرصدة الافتتاحية بعد حفظها.</summary><p>لا تُعدَّل بعد الحفظ. صحّح الفرق: للخزنة أو البنك بسند قبض أو صرف على حساب <span class="ui">3010 · Owner Equity</span>، وللبضاعة بـ <span class="ui">Stock In</span> أو <span class="ui">Stock Out</span>. نقص البضاعة بـ <span class="ui">Stock Out</span> يُسجَّل مصروفًا.</p></details>
+    <details><summary>نسيت كلمة السر.</summary><p>اطلب من مدير النظام أن يكتب لك كلمة سر جديدة من <a href="#users">صفحة المستخدمين</a>، ثم غيّرها من <span class="ui">My Account</span>.</p></details>
   </div>
 </section>
 

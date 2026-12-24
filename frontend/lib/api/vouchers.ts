@@ -49,7 +49,7 @@ export interface Voucher {
   journal_entry_id: number | null;
   cancel_journal_entry_id: number | null;
   allocations: { id: number; document_id: number; number: string | null; amount: number }[];
-  company?: { name: string; address: string | null; currency: string };
+  company?: { name: string; address: string | null; tax_number: string | null; currency: string; logo: string | null };
 }
 
 export interface OpenDocument {

@@ -5,6 +5,7 @@ import { useInvoices, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/us
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -181,6 +182,7 @@ export default function InvoicesPage() {
                   <TableCell className="text-sm">{inv.due_date}</TableCell>
                   <TableCell>
                     <Badge variant={statusVariant[inv.status] ?? 'secondary'}>{inv.status}</Badge>
+                    {inv.is_opening && <Badge variant="outline" className="ml-1">Opening</Badge>}
                   </TableCell>
                   <TableCell className="text-right">{formatCents(inv.total)}</TableCell>
                   <TableCell className="text-right font-semibold">
@@ -191,18 +193,22 @@ export default function InvoicesPage() {
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       {inv.status === 'draft' && (
-                        <Button size="sm" variant="outline" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); }}>
-                          Confirm
-                        </Button>
+                        <PermissionGate permission="manage-invoices">
+                          <Button size="sm" variant="outline" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); }}>
+                            Confirm
+                          </Button>
+                        </PermissionGate>
                       )}
                       {['unpaid', 'partial'].includes(inv.status) && (
-                        <Button
-                          size="sm"
-                          variant="default"
-                          onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); }}
-                        >
-                          Pay
-                        </Button>
+                        <PermissionGate permission="manage-invoices">
+                          <Button
+                            size="sm"
+                            variant="default"
+                            onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); }}
+                          >
+                            Pay
+                          </Button>
+                        </PermissionGate>
                       )}
                     </div>
                   </TableCell>

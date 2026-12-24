@@ -4,12 +4,12 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Period, Statement, StatementRow } from '@/lib/api/vouchers';
 import { formatCents } from '@/lib/utils/money';
-import { today } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-export const thisYear = (): Period => ({ from: `${today().slice(0, 4)}-01-01`, to: today() });
+/** Empty dates: the API uses the current financial year up to today, and the inputs show what it used. */
+export const thisYear = (): Period => ({ from: '', to: '' });
 
 const kindLabel = {
   invoice: 'Invoice',
@@ -50,6 +50,9 @@ export function StatementView({
   linkRows?: boolean;
   formatBalance?: (cents: number) => string;
 }) {
+  const from = period.from || data?.from_date || '';
+  const to = period.to || data?.to_date || '';
+
   return (
     <div className="space-y-6">
       <div className="flex items-start justify-between gap-2">
@@ -65,11 +68,11 @@ export function StatementView({
         {filters}
         <label className="text-sm font-medium space-y-1">
           <span className="block">From</span>
-          <Input type="date" className="w-40" value={period.from} max={period.to} onChange={(e) => onPeriodChange({ ...period, from: e.target.value })} />
+          <Input type="date" className="w-40" value={from} max={to} onChange={(e) => onPeriodChange({ from: e.target.value, to })} />
         </label>
         <label className="text-sm font-medium space-y-1">
           <span className="block">To</span>
-          <Input type="date" className="w-40" value={period.to} min={period.from} onChange={(e) => onPeriodChange({ ...period, to: e.target.value })} />
+          <Input type="date" className="w-40" value={to} min={from} onChange={(e) => onPeriodChange({ from, to: e.target.value })} />
         </label>
       </div>
 

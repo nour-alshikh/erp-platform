@@ -9,6 +9,7 @@ import {
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
@@ -116,7 +117,9 @@ export default function GrnPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Goods Received Notes</h1>
-        <Button onClick={openCreate}>+ Receive Goods</Button>
+        <PermissionGate permission="create-purchasing">
+          <Button onClick={openCreate}>+ Receive Goods</Button>
+        </PermissionGate>
       </div>
 
       {showForm && (
@@ -225,13 +228,15 @@ export default function GrnPage() {
                     </TableCell>
                     <TableCell className="text-right">
                       {g.status === 'draft' && (
-                        <Button
-                          size="sm"
-                          onClick={() => handleConfirm(g.id)}
-                          disabled={confirmMutation.isPending}
-                        >
-                          Confirm
-                        </Button>
+                        <PermissionGate permission="manage-vendors">
+                          <Button
+                            size="sm"
+                            onClick={() => handleConfirm(g.id)}
+                            disabled={confirmMutation.isPending}
+                          >
+                            Confirm
+                          </Button>
+                        </PermissionGate>
                       )}
                     </TableCell>
                   </TableRow>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useJournalEntries, useDeleteJournalEntry, usePostJournalEntry } from '@/lib/hooks/useAccounting';
 import { formatCents } from '@/lib/utils/money';
 import { buttonVariants } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -53,9 +54,11 @@ export default function JournalEntriesPage() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Journal Entries</h1>
-        <Link href="/accounting/journal-entries/new" className={buttonVariants()}>
-          New Entry
-        </Link>
+        <PermissionGate permission="create-accounting">
+          <Link href="/accounting/journal-entries/new" className={buttonVariants()}>
+            New Entry
+          </Link>
+        </PermissionGate>
       </div>
 
       {/* Filters */}
@@ -130,23 +133,27 @@ export default function JournalEntriesPage() {
                     <TableCell className="text-right">
                       {entry.status === 'draft' && (
                         <div className="flex justify-end gap-2">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handlePost(entry.id)}
-                            disabled={postMutation.isPending}
-                          >
-                            Post
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => handleDelete(entry.id)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            Delete
-                          </Button>
+                          <PermissionGate permission="manage-journals">
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handlePost(entry.id)}
+                              disabled={postMutation.isPending}
+                            >
+                              Post
+                            </Button>
+                          </PermissionGate>
+                          <PermissionGate permission="delete-accounting">
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => handleDelete(entry.id)}
+                              disabled={deleteMutation.isPending}
+                            >
+                              Delete
+                            </Button>
+                          </PermissionGate>
                         </div>
                       )}
                     </TableCell>

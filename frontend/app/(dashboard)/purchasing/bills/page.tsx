@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useVendorBills, usePayBill } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
@@ -161,19 +162,22 @@ export default function BillsPage() {
                       <Badge variant={statusVariant[b.status] ?? 'secondary'}>
                         {b.status}
                       </Badge>
+                      {b.is_opening && <Badge variant="outline" className="ml-1">Opening</Badge>}
                     </TableCell>
                     <TableCell className="text-right">{formatCents(b.total)}</TableCell>
                     <TableCell className="text-right">{formatCents(b.paid_amount)}</TableCell>
                     <TableCell className="text-right font-medium">{formatCents(b.balance_due)}</TableCell>
                     <TableCell className="text-right">
                       {b.status !== 'paid' && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => openPayForm(b)}
-                        >
-                          Pay
-                        </Button>
+                        <PermissionGate permission="manage-vendors">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => openPayForm(b)}
+                          >
+                            Pay
+                          </Button>
+                        </PermissionGate>
                       )}
                     </TableCell>
                   </TableRow>

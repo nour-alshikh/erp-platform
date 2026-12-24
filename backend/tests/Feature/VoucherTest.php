@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\User;
-use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\HR\Models\Employee;
 use App\Modules\Sales\Models\Customer;
@@ -11,13 +9,13 @@ use App\Modules\Sales\Models\Invoice;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
-use Laravel\Sanctum\Sanctum;
+use Tests\Concerns\ChecksAccounting;
 use Tests\Concerns\CreatesDocuments;
 use Tests\TestCase;
 
 class VoucherTest extends TestCase
 {
-    use CreatesDocuments, RefreshDatabase;
+    use ChecksAccounting, CreatesDocuments, RefreshDatabase;
 
     protected string $seeder = DatabaseSeeder::class;
 
@@ -303,19 +301,6 @@ class VoucherTest extends TestCase
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private function actAs(string $email): User
-    {
-        $user = User::where('email', $email)->firstOrFail();
-        Sanctum::actingAs($user);
-
-        return $user;
-    }
-
-    private function account(string $code): int
-    {
-        return Account::where('code', $code)->firstOrFail()->id;
-    }
-
     private function voucher(array $data)
     {
         return $this->postJson('/api/accounting/vouchers', $data + [
@@ -344,23 +329,5 @@ class VoucherTest extends TestCase
     {
         $document->refresh();
         $this->assertSame([$status, $paid], [$document->status, $document->paid_amount]);
-    }
-
-    /** @param array<string, int> $expected account code => debit (+) or credit (−) */
-    private function assertEntry(int $entryId, array $expected): void
-    {
-        $entry  = JournalEntry::with('lines.account')->findOrFail($entryId);
-        $actual = $entry->lines->mapWithKeys(fn ($l) => [$l->account->code => $l->debit - $l->credit])->all();
-
-        ksort($expected);
-        ksort($actual);
-        $this->assertSame('posted', $entry->status);
-        $this->assertSame($expected, $actual);
-        $this->assertSame(0, array_sum($actual));
-    }
-
-    private function balance(string $code): int
-    {
-        return $this->getJson("/api/accounting/ledger?account_id={$this->account($code)}&from=2000-01-01")->json('data.closing_balance');
     }
 }

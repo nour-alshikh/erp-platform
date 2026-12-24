@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { formatCents } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import {
   Table,
   TableBody,
@@ -53,7 +54,9 @@ export default function VendorsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Vendors</h1>
-        <Button onClick={openCreate}>+ New Vendor</Button>
+        <PermissionGate permission="create-purchasing">
+          <Button onClick={openCreate}>+ New Vendor</Button>
+        </PermissionGate>
       </div>
 
       {showForm && (
@@ -103,16 +106,20 @@ export default function VendorsPage() {
                     <TableCell className="text-right">{formatCents(v.balance)}</TableCell>
                     <TableCell className="text-right space-x-2 whitespace-nowrap">
                       <Link href={`/purchasing/vendors/${v.id}/statement`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>Statement</Link>
-                      <Button variant="outline" size="sm" onClick={() => openEdit(v)}>Edit</Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => handleDelete(v.id, v.name)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        Delete
-                      </Button>
+                      <PermissionGate permission="edit-purchasing">
+                        <Button variant="outline" size="sm" onClick={() => openEdit(v)}>Edit</Button>
+                      </PermissionGate>
+                      <PermissionGate permission="delete-purchasing">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => handleDelete(v.id, v.name)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          Delete
+                        </Button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))

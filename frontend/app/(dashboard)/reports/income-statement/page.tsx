@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useIncomeStatement } from '@/lib/hooks/useReports';
+import { useCompany } from '@/lib/hooks/useSettings';
 import { formatCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,12 +11,17 @@ import {
 } from '@/components/ui/table';
 
 function today()      { return new Date().toISOString().slice(0, 10); }
-function monthStart() { return new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10); }
+function monthStart() { return today().slice(0, 8) + '01'; }
 
 export default function IncomeStatementPage() {
   const [from, setFrom] = useState(monthStart());
   const [to,   setTo]   = useState(today());
   const [query, setQuery] = useState({ from: monthStart(), to: today() });
+  const { data: company } = useCompany();
+
+  function showFinancialYear(start: string) {
+    setFrom(start); setTo(today()); setQuery({ from: start, to: today() });
+  }
 
   const { data, isLoading, isFetching } = useIncomeStatement(query.from, query.to);
 
@@ -43,6 +49,9 @@ export default function IncomeStatementPage() {
         <Button onClick={() => setQuery({ from, to })} disabled={isFetching}>
           {isFetching ? 'Loading…' : 'Run Report'}
         </Button>
+        {company && (
+          <Button variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}>This financial year</Button>
+        )}
       </div>
 
       {isLoading ? (

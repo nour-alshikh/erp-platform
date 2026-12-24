@@ -7,6 +7,7 @@ import { useEmployees, useDeleteEmployee, useDepartments, usePositions } from '@
 import { hrApi, type EmployeePayload } from '@/lib/api/hr';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
@@ -115,7 +116,9 @@ export default function EmployeesPage() {
           <Link href="/hr/departments" className={buttonVariants({ variant: 'outline' })}>
             Departments &amp; Positions
           </Link>
-          <Button onClick={openCreate}>+ New Employee</Button>
+          <PermissionGate permission="create-hr">
+            <Button onClick={openCreate}>+ New Employee</Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -218,18 +221,22 @@ export default function EmployeesPage() {
                       >
                         View
                       </Link>
-                      <Button variant="outline" size="sm" onClick={() => openEdit(emp)}>
-                        Edit
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() => handleDelete(emp.id, emp.name)}
-                        disabled={deleteMutation.isPending}
-                      >
-                        Delete
-                      </Button>
+                      <PermissionGate permission="edit-hr">
+                        <Button variant="outline" size="sm" onClick={() => openEdit(emp)}>
+                          Edit
+                        </Button>
+                      </PermissionGate>
+                      <PermissionGate permission="delete-hr">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => handleDelete(emp.id, emp.name)}
+                          disabled={deleteMutation.isPending}
+                        >
+                          Delete
+                        </Button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 ))

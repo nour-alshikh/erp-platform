@@ -11,7 +11,7 @@ class Invoice extends BaseModel
 {
     protected $fillable = [
         'company_id', 'sales_order_id', 'customer_id', 'invoice_number',
-        'date', 'due_date', 'status', 'subtotal', 'tax', 'total', 'paid_amount',
+        'date', 'due_date', 'status', 'is_opening', 'subtotal', 'tax', 'total', 'paid_amount',
     ];
 
     protected function casts(): array
@@ -19,6 +19,7 @@ class Invoice extends BaseModel
         return [
             'date'        => 'date',
             'due_date'    => 'date',
+            'is_opening'  => 'boolean',
             'subtotal'    => 'integer',
             'tax'         => 'integer',
             'total'       => 'integer',

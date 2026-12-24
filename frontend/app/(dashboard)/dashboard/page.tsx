@@ -8,6 +8,8 @@ import {
   useDashboardLowStock,
   useRecentActivity,
 } from '@/lib/hooks/useDashboard';
+import { useAuth } from '@/lib/hooks/useAuth';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { formatCents } from '@/lib/utils/money';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -59,7 +61,27 @@ const statusVariant = (s: string): 'default' | 'secondary' | 'outline' | 'destru
   return 'secondary';
 };
 
+/** The figures come from the reports module, so people without it get a plain welcome instead. */
 export default function DashboardPage() {
+  const { user } = useAuth();
+  if (!user) return null;
+
+  return (
+    <PermissionGate
+      permission="view-reports"
+      fallback={
+        <div className="space-y-2">
+          <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
+          <p className="text-muted-foreground">Choose a page from the menu to start.</p>
+        </div>
+      }
+    >
+      <DashboardFigures />
+    </PermissionGate>
+  );
+}
+
+function DashboardFigures() {
   const { data: kpis,      isLoading: kpisLoading }      = useDashboardKpis();
   const { data: trend,     isLoading: trendLoading }     = useRevenueTrend();
   const { data: products,  isLoading: productsLoading }  = useTopProducts();

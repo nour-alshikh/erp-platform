@@ -6,6 +6,7 @@ import {
   usePositions, useCreatePosition, useDeletePosition,
 } from '@/lib/hooks/useHR';
 import { Button } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { NativeSelect, apiError } from '@/components/forms';
 import {
@@ -71,15 +72,17 @@ export default function DepartmentsPage() {
         {/* Departments */}
         <section className="space-y-3">
           <h2 className="font-semibold">Departments</h2>
-          <form onSubmit={addDepartment} className="flex gap-2">
-            <Input
-              placeholder="New department name"
-              value={deptName}
-              onChange={(e) => setDeptName(e.target.value)}
-              required
-            />
-            <Button type="submit" disabled={createDept.isPending}>Add</Button>
-          </form>
+          <PermissionGate permission="create-hr">
+            <form onSubmit={addDepartment} className="flex gap-2">
+              <Input
+                placeholder="New department name"
+                value={deptName}
+                onChange={(e) => setDeptName(e.target.value)}
+                required
+              />
+              <Button type="submit" disabled={createDept.isPending}>Add</Button>
+            </form>
+          </PermissionGate>
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
@@ -97,8 +100,10 @@ export default function DepartmentsPage() {
                     <TableCell className="font-medium">{d.name}</TableCell>
                     <TableCell className="text-right">{d.employees_count ?? 0}</TableCell>
                     <TableCell className="text-right">
-                      <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
-                        onClick={() => removeDept(d.id, d.name)}>Delete</Button>
+                      <PermissionGate permission="delete-hr">
+                        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
+                          onClick={() => removeDept(d.id, d.name)}>Delete</Button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 )) : (
@@ -112,19 +117,21 @@ export default function DepartmentsPage() {
         {/* Positions */}
         <section className="space-y-3">
           <h2 className="font-semibold">Positions</h2>
-          <form onSubmit={addPosition} className="flex gap-2">
-            <NativeSelect value={posDept} onChange={(e) => setPosDept(e.target.value)} required className="max-w-[45%]">
-              <option value="">Department…</option>
-              {departments?.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </NativeSelect>
-            <Input
-              placeholder="Job title"
-              value={posName}
-              onChange={(e) => setPosName(e.target.value)}
-              required
-            />
-            <Button type="submit" disabled={createPos.isPending}>Add</Button>
-          </form>
+          <PermissionGate permission="create-hr">
+            <form onSubmit={addPosition} className="flex gap-2">
+              <NativeSelect value={posDept} onChange={(e) => setPosDept(e.target.value)} required className="max-w-[45%]">
+                <option value="">Department…</option>
+                {departments?.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
+              </NativeSelect>
+              <Input
+                placeholder="Job title"
+                value={posName}
+                onChange={(e) => setPosName(e.target.value)}
+                required
+              />
+              <Button type="submit" disabled={createPos.isPending}>Add</Button>
+            </form>
+          </PermissionGate>
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
@@ -140,8 +147,10 @@ export default function DepartmentsPage() {
                     <TableCell className="font-medium">{p.name}</TableCell>
                     <TableCell>{p.department?.name ?? '—'}</TableCell>
                     <TableCell className="text-right">
-                      <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
-                        onClick={() => removePos(p.id, p.name)}>Delete</Button>
+                      <PermissionGate permission="delete-hr">
+                        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
+                          onClick={() => removePos(p.id, p.name)}>Delete</Button>
+                      </PermissionGate>
                     </TableCell>
                   </TableRow>
                 )) : (

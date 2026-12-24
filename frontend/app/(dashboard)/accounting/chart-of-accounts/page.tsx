@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useAccounts, useSaveAccount } from '@/lib/hooks/useAccounting';
 import type { AccountPayload } from '@/lib/api/accounting';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -89,7 +90,9 @@ export default function ChartOfAccountsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Chart of Accounts</h1>
-        <Button onClick={openCreate}>+ New Account</Button>
+        <PermissionGate permission="create-accounting">
+          <Button onClick={openCreate}>+ New Account</Button>
+        </PermissionGate>
       </div>
 
       {showForm && (
@@ -164,7 +167,9 @@ export default function ChartOfAccountsPage() {
                       </TableCell>
                       <TableCell className="text-right whitespace-nowrap">
                         <Link href={`/accounting/ledger?account_id=${account.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>Ledger</Link>
-                        <Button size="sm" variant="ghost" onClick={() => openEdit(account)}>Edit</Button>
+                        <PermissionGate permission="edit-accounting">
+                          <Button size="sm" variant="ghost" onClick={() => openEdit(account)}>Edit</Button>
+                        </PermissionGate>
                       </TableCell>
                     </TableRow>
                   ))}

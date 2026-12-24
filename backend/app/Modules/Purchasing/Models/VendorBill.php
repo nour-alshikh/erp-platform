@@ -11,7 +11,7 @@ class VendorBill extends BaseModel
 {
     protected $fillable = [
         'company_id', 'vendor_id', 'grn_id', 'bill_number',
-        'date', 'due_date', 'status', 'total', 'paid_amount',
+        'date', 'due_date', 'status', 'is_opening', 'total', 'paid_amount',
     ];
 
     protected function casts(): array
@@ -19,6 +19,7 @@ class VendorBill extends BaseModel
         return [
             'date'        => 'date',
             'due_date'    => 'date',
+            'is_opening'  => 'boolean',
             'total'       => 'integer',
             'paid_amount' => 'integer',
         ];

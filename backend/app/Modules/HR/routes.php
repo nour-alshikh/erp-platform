@@ -10,20 +10,29 @@ use App\Modules\HR\Controllers\PositionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('hr')->middleware('permission:view-hr')->group(function () {
-    Route::apiResource('departments', DepartmentController::class);
-    Route::apiResource('positions',   PositionController::class);
-    Route::apiResource('employees',   EmployeeController::class);
+    Route::apiResource('departments', DepartmentController::class)
+        ->middlewareFor('store', 'permission:create-hr')
+        ->middlewareFor('update', 'permission:edit-hr')
+        ->middlewareFor('destroy', 'permission:delete-hr');
+    Route::apiResource('positions',   PositionController::class)
+        ->middlewareFor('store', 'permission:create-hr')
+        ->middlewareFor('update', 'permission:edit-hr')
+        ->middlewareFor('destroy', 'permission:delete-hr');
+    Route::apiResource('employees',   EmployeeController::class)
+        ->middlewareFor('store', 'permission:create-hr')
+        ->middlewareFor('update', 'permission:edit-hr')
+        ->middlewareFor('destroy', 'permission:delete-hr');
 
     Route::prefix('attendance')->group(function () {
         Route::get('/',           [AttendanceController::class, 'index']);
-        Route::post('/clock-in',  [AttendanceController::class, 'clockIn']);
-        Route::post('/clock-out', [AttendanceController::class, 'clockOut']);
+        Route::post('/clock-in',  [AttendanceController::class, 'clockIn'])->middleware('permission:create-hr');
+        Route::post('/clock-out', [AttendanceController::class, 'clockOut'])->middleware('permission:create-hr');
         Route::post('/manual',    [AttendanceController::class, 'manual'])->middleware('permission:manage-employees');
     });
 
     Route::prefix('leaves')->group(function () {
         Route::get('/',               [LeaveController::class, 'index']);
-        Route::post('/',              [LeaveController::class, 'store']);
+        Route::post('/',              [LeaveController::class, 'store'])->middleware('permission:create-hr');
         Route::put('/{id}/approve',   [LeaveController::class, 'approve'])->middleware('permission:manage-employees');
         Route::put('/{id}/reject',    [LeaveController::class, 'reject'])->middleware('permission:manage-employees');
         Route::apiResource('types',   LeaveTypeController::class)->middleware('permission:manage-employees');

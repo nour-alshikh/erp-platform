@@ -5,12 +5,14 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useTheme } from '@/providers/ThemeProvider';
+import { useCompany } from '@/lib/hooks/useSettings';
 import { useDirection } from '@/providers/DirectionProvider';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Moon, Sun, X, Languages } from 'lucide-react';
 
-type NavLink = { label: string; href: string };
+/** A link can need its own permission on top of the group's. */
+type NavLink = { label: string; href: string; permission?: string };
 type NavGroup = { label: string; permission: string | null; links: NavLink[] };
 
 const navGroups: NavGroup[] = [
@@ -28,6 +30,7 @@ const navGroups: NavGroup[] = [
     { label: 'Receipts',          href: '/accounting/receipts' },
     { label: 'Payments',          href: '/accounting/payments' },
     { label: 'Ledger',            href: '/accounting/ledger' },
+    { label: 'Opening Balances',  href: '/accounting/opening-balances', permission: 'manage-journals' },
   ] },
   { label: 'Inventory', permission: 'view-inventory', links: [
     { label: 'Products',   href: '/inventory/products' },
@@ -57,6 +60,11 @@ const navGroups: NavGroup[] = [
     { label: 'AR Aging',         href: '/reports/ar-aging' },
     { label: 'AP Aging',         href: '/reports/ap-aging' },
   ] },
+  { label: 'Settings', permission: null, links: [
+    { label: 'Users',   href: '/settings/users',   permission: 'manage-users' },
+    { label: 'Roles',   href: '/settings/roles',   permission: 'manage-users' },
+    { label: 'Company', href: '/settings/company', permission: 'manage-company' },
+  ] },
 ];
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
@@ -66,16 +74,21 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   const { theme, toggle: toggleTheme } = useTheme();
   const { dir, toggle: toggleDir } = useDirection();
 
-  const visible = navGroups.filter(
-    (group) => group.permission === null || hasPermission(group.permission)
-  );
+  const { data: company } = useCompany();
+
+  const visible = navGroups
+    .filter((group) => group.permission === null || hasPermission(group.permission))
+    .map((group) => ({ ...group, links: group.links.filter((l) => !l.permission || hasPermission(l.permission)) }))
+    .filter((group) => group.links.length > 0);
 
   return (
     <aside className="w-60 h-full bg-background border-e flex flex-col">
       <div className="p-4 border-b flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-bold text-lg">ERP System</h2>
-          <p className="text-xs text-muted-foreground truncate">{user?.name}</p>
+          <h2 className="font-bold text-lg truncate">{company?.name ?? 'ERP System'}</h2>
+          <Link href="/account" onClick={onClose} title="My Account" className="block text-xs text-muted-foreground truncate hover:underline">
+            {user?.name} · My Account
+          </Link>
         </div>
         {onClose && (
           <button

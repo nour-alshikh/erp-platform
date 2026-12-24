@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Resources;
 
+use App\Modules\Settings\Services\CompanyService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -36,9 +37,11 @@ class VoucherResource extends JsonResource
                 'amount'      => $a->amount,
             ]),
             'company' => $this->whenLoaded('company', fn () => [
-                'name'     => $this->company->name,
-                'address'  => $this->company->address,
-                'currency' => $this->company->currency,
+                'name'       => $this->company->name,
+                'address'    => $this->company->address,
+                'tax_number' => $this->company->tax_number,
+                'currency'   => $this->company->currency,
+                'logo'       => CompanyService::logoData($this->company),
             ]),
         ];
     }

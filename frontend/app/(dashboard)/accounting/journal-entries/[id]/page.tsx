@@ -15,6 +15,7 @@ const sources: Record<string, { label: string; permission: string; href: (id: nu
   invoice:         { label: 'Sales invoice',  permission: 'view-sales',      href: () => '/sales/invoices' },
   grn:             { label: 'Goods received', permission: 'view-purchasing', href: () => '/purchasing/grn' },
   pos_transaction: { label: 'POS sale',       permission: 'use-pos',         href: () => '/pos/sessions' },
+  opening_balance: { label: 'Opening balances', permission: 'view-accounting', href: () => '/accounting/opening-balances' },
   payroll_run:     { label: 'Payroll',        permission: 'view-hr',         href: () => '/hr/payroll' },
 };
 

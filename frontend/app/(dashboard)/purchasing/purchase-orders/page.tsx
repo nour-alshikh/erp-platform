@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePurchaseOrders, useDeletePurchaseOrder, useSendPurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -46,9 +47,11 @@ export default function PurchaseOrdersPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold">Purchase Orders</h1>
-        <Link href="/purchasing/purchase-orders/new" className={buttonVariants({ size: 'sm' })}>
-          New PO
-        </Link>
+        <PermissionGate permission="create-purchasing">
+          <Link href="/purchasing/purchase-orders/new" className={buttonVariants({ size: 'sm' })}>
+            New PO
+          </Link>
+        </PermissionGate>
       </div>
 
       {isLoading ? (
@@ -82,23 +85,27 @@ export default function PurchaseOrdersPage() {
                     <TableCell className="text-right space-x-2">
                       {po.status === 'draft' && (
                         <>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleSend(po.id)}
-                            disabled={sendMutation.isPending}
-                          >
-                            Send
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => handleDelete(po.id)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            Delete
-                          </Button>
+                          <PermissionGate permission="edit-purchasing">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleSend(po.id)}
+                              disabled={sendMutation.isPending}
+                            >
+                              Send
+                            </Button>
+                          </PermissionGate>
+                          <PermissionGate permission="delete-purchasing">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="text-destructive hover:text-destructive"
+                              onClick={() => handleDelete(po.id)}
+                              disabled={deleteMutation.isPending}
+                            >
+                              Delete
+                            </Button>
+                          </PermissionGate>
                         </>
                       )}
                     </TableCell>

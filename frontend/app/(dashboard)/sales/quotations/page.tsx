@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useQuotations, useConvertQuotation } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -32,9 +33,11 @@ export default function QuotationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Quotations</h1>
-        <Link href="/sales/quotations/new" className={buttonVariants()}>
-          + New Quotation
-        </Link>
+        <PermissionGate permission="create-sales">
+          <Link href="/sales/quotations/new" className={buttonVariants()}>
+            + New Quotation
+          </Link>
+        </PermissionGate>
       </div>
 
       {isLoading ? (
@@ -66,14 +69,16 @@ export default function QuotationsPage() {
                   <TableCell className="text-right font-semibold">{formatCents(q.total)}</TableCell>
                   <TableCell>
                     {q.status === 'draft' && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleConvert(q.id)}
-                        disabled={convertMutation.isPending}
-                      >
-                        → Order
-                      </Button>
+                      <PermissionGate permission="manage-invoices">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleConvert(q.id)}
+                          disabled={convertMutation.isPending}
+                        >
+                          → Order
+                        </Button>
+                      </PermissionGate>
                     )}
                   </TableCell>
                 </TableRow>
