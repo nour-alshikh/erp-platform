@@ -26,9 +26,9 @@ class InventoryService extends BaseService
 
     // ── Products ──────────────────────────────────────────────────────────────
 
-    public function listProducts(): LengthAwarePaginator
+    public function listProducts(array $filters = []): LengthAwarePaginator
     {
-        return $this->products->paginate();
+        return $this->products->list($filters);
     }
 
     public function getProduct(int $id)
@@ -80,9 +80,9 @@ class InventoryService extends BaseService
 
     // ── Stock Movements ───────────────────────────────────────────────────────
 
-    public function listMovements(): LengthAwarePaginator
+    public function listMovements(array $filters = []): LengthAwarePaginator
     {
-        return $this->movements->paginate();
+        return $this->movements->list($filters);
     }
 
     public function stockIn(array $data, int $companyId): StockMovement
@@ -111,6 +111,8 @@ class InventoryService extends BaseService
                 'Manual stock in (opening stock / adjustment)', '1030', '3010',
                 (int) $data['qty'] * (int) $data['cost_per_unit']);
 
+            $movement->logManualMovement();
+
             return $movement->load(['product', 'warehouse']);
         });
     }
@@ -123,7 +125,7 @@ class InventoryService extends BaseService
 
             if ($available < $data['qty']) {
                 throw ValidationException::withMessages([
-                    'qty' => "Insufficient stock. Available: {$available}, Requested: {$data['qty']}.",
+                    'qty' => __('Not enough stock in this warehouse. Available: :available, needed: :needed.', ['available' => $available, 'needed' => $data['qty']]),
                 ]);
             }
 
@@ -148,6 +150,8 @@ class InventoryService extends BaseService
                 CheckLowStockJob::dispatch($data['product_id'], $data['warehouse_id'], $newStock);
             }
 
+            $movement->logManualMovement();
+
             return $movement->load(['product', 'warehouse']);
         });
     }
@@ -162,7 +166,7 @@ class InventoryService extends BaseService
 
             if ($fromId === $toId) {
                 throw ValidationException::withMessages([
-                    'to_warehouse_id' => 'Source and destination warehouses must differ.',
+                    'to_warehouse_id' => __('Source and destination warehouses must differ.'),
                 ]);
             }
 
@@ -171,7 +175,7 @@ class InventoryService extends BaseService
 
             if ($available < $qty) {
                 throw ValidationException::withMessages([
-                    'qty' => "Insufficient stock in source warehouse. Available: {$available}.",
+                    'qty' => __('Not enough stock in this warehouse. Available: :available, needed: :needed.', ['available' => $available, 'needed' => $qty]),
                 ]);
             }
 
@@ -207,6 +211,9 @@ class InventoryService extends BaseService
                 'cost_per_unit' => $costPerUnit,
                 'date'          => $date,
             ]);
+
+            $out->logManualMovement();
+            $in->logManualMovement();
 
             return [
                 $out->load(['product', 'warehouse']),

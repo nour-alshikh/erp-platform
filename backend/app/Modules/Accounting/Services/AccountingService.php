@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Services;
 
 use App\Base\BaseService;
+use App\Helpers\MoneyHelper;
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface;
@@ -19,7 +20,7 @@ class AccountingService extends BaseService
 
     public function list(array $filters = []): LengthAwarePaginator
     {
-        return $this->entries->filter($filters);
+        return $this->entries->list($filters);
     }
 
     public function get(int $id): JournalEntry
@@ -62,7 +63,7 @@ class AccountingService extends BaseService
         $entry = $this->entries->findOrFail($id);
 
         if ($entry->status === 'posted') {
-            throw ValidationException::withMessages(['status' => 'Posted entries cannot be modified.']);
+            throw ValidationException::withMessages(['status' => __('Posted entries cannot be modified.')]);
         }
 
         $this->assertBalanced($data['lines']);
@@ -74,6 +75,7 @@ class AccountingService extends BaseService
                 'description' => $data['description'] ?? null,
             ]);
 
+            $before = $entry->activityLines();
             $entry->lines()->delete();
 
             foreach ($data['lines'] as $line) {
@@ -86,6 +88,8 @@ class AccountingService extends BaseService
                 ]);
             }
 
+            $entry->logLineChanges($before);
+
             return $entry->fresh('lines.account');
         });
     }
@@ -95,7 +99,7 @@ class AccountingService extends BaseService
         $entry = $this->entries->findOrFail($id);
 
         if ($entry->status === 'posted') {
-            throw ValidationException::withMessages(['status' => 'Posted entries cannot be deleted.']);
+            throw ValidationException::withMessages(['status' => __('Posted entries cannot be deleted.')]);
         }
 
         $this->entries->delete($entry);
@@ -106,7 +110,7 @@ class AccountingService extends BaseService
         $entry = $this->entries->findOrFail($id);
 
         if ($entry->status === 'posted') {
-            throw ValidationException::withMessages(['status' => 'Entry is already posted.']);
+            throw ValidationException::withMessages(['status' => __('Entry is already posted.')]);
         }
 
         return $this->entries->update($entry, ['status' => 'posted']);
@@ -127,7 +131,7 @@ class AccountingService extends BaseService
 
         foreach (array_filter($amounts) as $code => $amount) {
             $account = $this->accounts->findByCode((string) $code, $companyId)
-                ?? throw ValidationException::withMessages(['account' => "Account {$code} is missing from the chart of accounts."]);
+                ?? throw ValidationException::withMessages(['account' => __('Account :code is missing from the chart of accounts.', ['code' => $code])]);
 
             $lines[] = ['account_id' => $account->id, 'debit' => max($amount, 0), 'credit' => max(-$amount, 0)];
         }
@@ -173,13 +177,13 @@ class AccountingService extends BaseService
 
         if ($totalDebit === 0 && $totalCredit === 0) {
             throw ValidationException::withMessages([
-                'lines' => 'Journal entry must have at least one non-zero amount.',
+                'lines' => __('Journal entry must have at least one non-zero amount.'),
             ]);
         }
 
         if ($totalDebit !== $totalCredit) {
             throw ValidationException::withMessages([
-                'lines' => "Entry is unbalanced: debits ({$totalDebit}) ≠ credits ({$totalCredit}).",
+                'lines' => __('The entry is not balanced: debits are :debit and credits are :credit.', ['debit' => MoneyHelper::format($totalDebit), 'credit' => MoneyHelper::format($totalCredit)]),
             ]);
         }
     }

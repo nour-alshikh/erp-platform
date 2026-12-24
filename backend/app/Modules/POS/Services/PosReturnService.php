@@ -38,10 +38,10 @@ class PosReturnService extends BaseService
             $number  = $this->returns->nextNumber($companyId);
             $receipt = $this->returns->lockReceipt($data['pos_transaction_id']);
             $session = $this->returns->lockOpenSession($userId)
-                ?? throw ValidationException::withMessages(['session' => 'Open a session first. The refund is paid from its drawer.']);
+                ?? throw ValidationException::withMessages(['session' => __('Open a session first. The refund is paid from its drawer.')]);
 
             if ($receipt->status === 'voided') {
-                throw ValidationException::withMessages(['pos_transaction_id' => 'This sale was voided.']);
+                throw ValidationException::withMessages(['pos_transaction_id' => __('This sale was voided.')]);
             }
 
             $lines = array_map(fn (array $line) => $this->returnLine($receipt, $line), $data['lines']);
@@ -90,25 +90,25 @@ class PosReturnService extends BaseService
     private function assertCanRefund(PosTransaction $receipt, int $drawer, string $method, int $total): void
     {
         if ($method === 'cash' && $total > $drawer) {
-            throw ValidationException::withMessages(['method' => 'There is not enough cash in the drawer for this refund.']);
+            throw ValidationException::withMessages(['method' => __('There is not enough cash in the drawer for this refund.')]);
         }
 
         $onCard = $receipt->payments->where('method', 'card')->sum('amount') - $receipt->returns->where('method', 'card')->sum('total');
         if ($method === 'card' && $total > $onCard) {
-            throw ValidationException::withMessages(['method' => 'The refund is more than what was paid by card on this receipt.']);
+            throw ValidationException::withMessages(['method' => __('The refund is more than what was paid by card on this receipt.')]);
         }
     }
 
     private function returnLine(PosTransaction $receipt, array $input): array
     {
         $line = $receipt->lines->find($input['pos_transaction_line_id'])
-            ?? throw ValidationException::withMessages(['lines' => 'A selected line is not on this receipt.']);
+            ?? throw ValidationException::withMessages(['lines' => __('A selected line is not on this receipt.')]);
 
         $returned = (int) $line->returnLines->sum('qty');
         $left     = $line->qty - $returned;
 
         if ($input['qty'] > $left) {
-            throw ValidationException::withMessages(['lines' => "Only {$left} of {$line->product?->name} can still be returned."]);
+            throw ValidationException::withMessages(['lines' => __('Only :count of :product can still be returned.', ['count' => $left, 'product' => $line->product?->name])]);
         }
 
         return [

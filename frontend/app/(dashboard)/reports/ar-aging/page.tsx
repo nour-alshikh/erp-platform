@@ -1,7 +1,10 @@
 'use client';
 
 import { useArAging } from '@/lib/hooks/useReports';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, formatNumber } from '@/lib/utils/money';
+import { msg, t } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
+import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -9,11 +12,11 @@ import {
 } from '@/components/ui/table';
 
 const bucketLabels: Record<string, string> = {
-  current: 'Current',
-  '1_30':  '1–30 Days',
-  '31_60': '31–60 Days',
-  '61_90': '61–90 Days',
-  over_90: '90+ Days',
+  current: msg('Current'),
+  '1_30':  msg('1–30 Days'),
+  '31_60': msg('31–60 Days'),
+  '61_90': msg('61–90 Days'),
+  over_90: msg('90+ Days'),
 };
 
 const bucketColors: Record<string, string> = {
@@ -33,11 +36,11 @@ const bucketTextColors: Record<string, string> = {
 };
 
 function agingBadge(days: number) {
-  if (days <= 0)  return <Badge variant="secondary">Current</Badge>;
-  if (days <= 30) return <Badge variant="outline">{days}d</Badge>;
-  if (days <= 60) return <Badge className="bg-orange-500 hover:bg-orange-600">{days}d</Badge>;
-  if (days <= 90) return <Badge variant="destructive">{days}d</Badge>;
-  return <Badge variant="destructive">{days}d overdue</Badge>;
+  if (days <= 0)  return <Badge variant="secondary">{t('Current')}</Badge>;
+  if (days <= 30) return <Badge variant="outline">{t('{days}d', { days: formatNumber(days) })}</Badge>;
+  if (days <= 60) return <Badge className="bg-orange-500 hover:bg-orange-600">{t('{days}d', { days: formatNumber(days) })}</Badge>;
+  if (days <= 90) return <Badge variant="destructive">{t('{days}d', { days: formatNumber(days) })}</Badge>;
+  return <Badge variant="destructive">{t('{days}d overdue', { days: formatNumber(days) })}</Badge>;
 }
 
 export default function ArAgingPage() {
@@ -46,23 +49,24 @@ export default function ArAgingPage() {
   return (
     <div className="space-y-6 print:space-y-4">
       <div className="flex items-center justify-between print:hidden">
-        <h1 className="text-2xl font-bold">AR Aging Report</h1>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={() => refetch()}>Refresh</Button>
-          <Button variant="outline" onClick={() => window.print()}>Print</Button>
+        <h1 className="text-2xl font-bold">{t('AR Aging Report')}</h1>
+        <div className="flex gap-1">
+          <ExportButtons name="ar-aging" />
+          <Button variant="outline" onClick={() => refetch()}>{t('Refresh')}</Button>
+          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
         </div>
       </div>
-      <h1 className="hidden print:block text-2xl font-bold text-center">AR Aging Report</h1>
+      <h1 className="hidden print:block text-2xl font-bold text-center">{t('AR Aging Report')}</h1>
 
       {isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : data ? (
         <>
           {/* Bucket summary */}
           <div className="grid grid-cols-5 gap-3">
             {Object.entries(data.buckets ?? {}).map(([key, val]: [string, any]) => (
               <div key={key} className={`border rounded-xl p-3 ${bucketColors[key]}`}>
-                <p className="text-xs font-medium text-muted-foreground">{bucketLabels[key]}</p>
+                <p className="text-xs font-medium text-muted-foreground">{t(bucketLabels[key])}</p>
                 <p className={`text-lg font-bold mt-1 ${bucketTextColors[key]}`}>{formatCents(val)}</p>
               </div>
             ))}
@@ -70,7 +74,7 @@ export default function ArAgingPage() {
 
           {/* Total */}
           <div className="flex justify-between items-center border rounded-lg px-4 py-3 bg-muted/20">
-            <span className="font-semibold">Total Outstanding AR</span>
+            <span className="font-semibold">{t('Total Outstanding AR')}</span>
             <span className="text-xl font-bold">{formatCents(data.total)}</span>
           </div>
 
@@ -79,11 +83,11 @@ export default function ArAgingPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Customer</TableHead>
-                  <TableHead>Invoice #</TableHead>
-                  <TableHead>Due Date</TableHead>
-                  <TableHead>Overdue</TableHead>
-                  <TableHead className="text-right">Balance Due</TableHead>
+                  <TableHead>{t('Customer')}</TableHead>
+                  <TableHead>{t('Invoice #')}</TableHead>
+                  <TableHead>{t('Due Date')}</TableHead>
+                  <TableHead>{t('Overdue')}</TableHead>
+                  <TableHead className="text-end">{t('Balance Due')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -91,16 +95,16 @@ export default function ArAgingPage() {
                   <TableRow key={i}>
                     <TableCell className="font-medium">{r.customer_name}</TableCell>
                     <TableCell className="font-mono text-sm">{r.invoice_number}</TableCell>
-                    <TableCell className="text-sm">{r.due_date}</TableCell>
+                    <TableCell className="text-sm">{formatDate(r.due_date)}</TableCell>
                     <TableCell>{agingBadge(r.days_overdue)}</TableCell>
-                    <TableCell className="text-right font-semibold text-destructive">
+                    <TableCell className="text-end font-semibold text-destructive">
                       {formatCents(r.balance_due)}
                     </TableCell>
                   </TableRow>
                 )) : (
                   <TableRow>
                     <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
-                      No outstanding receivables.
+                      {t('No outstanding receivables.')}
                     </TableCell>
                   </TableRow>
                 )}

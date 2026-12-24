@@ -7,14 +7,15 @@ use App\Modules\Sales\Resources\InvoiceResource;
 use App\Modules\Sales\Resources\SalesOrderResource;
 use App\Modules\Sales\Services\SalesService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class SalesOrderController extends BaseController
 {
     public function __construct(private readonly SalesService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(SalesOrderResource::collection($this->service->listOrders()));
+        return $this->paginated(SalesOrderResource::class, $this->service->listOrders($request->query()));
     }
 
     public function show(int $id): JsonResponse

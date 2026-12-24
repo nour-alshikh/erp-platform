@@ -3,10 +3,13 @@
 namespace App\Modules\Sales\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Customer extends BaseModel
 {
+    use LogsActivity;
+
     public const DEFAULT_PAYMENT_TERMS_DAYS = 30;
 
     protected $fillable = ['company_id', 'name', 'email', 'phone', 'credit_limit', 'payment_terms_days', 'balance'];
@@ -35,5 +38,11 @@ class Customer extends BaseModel
     public function invoices(): HasMany
     {
         return $this->hasMany(Invoice::class);
+    }
+
+    /** Changes with every document, and each document has its own log. */
+    protected function unloggedAttributes(): array
+    {
+        return ['balance'];
     }
 }

@@ -3,12 +3,15 @@
 namespace App\Modules\Purchasing\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class GoodsReceivedNote extends BaseModel
 {
+    use LogsActivity;
+
     protected $table = 'goods_received_notes';
 
     protected $fillable = ['company_id', 'purchase_order_id', 'warehouse_id', 'date', 'due_date', 'status', 'notes'];
@@ -36,5 +39,10 @@ class GoodsReceivedNote extends BaseModel
     public function vendorBill(): HasOne
     {
         return $this->hasOne(VendorBill::class, 'grn_id');
+    }
+
+    public function activityLabel(): string
+    {
+        return 'GRN-'.$this->id;
     }
 }

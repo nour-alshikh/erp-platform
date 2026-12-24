@@ -1,6 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Filters } from '../api/list';
+import { useList } from './useList';
 import {
   posApi,
   type OpenSessionPayload,
@@ -9,12 +11,7 @@ import {
   type PosReturnPayload,
 } from '../api/pos';
 
-export function usePosSessions() {
-  return useQuery({
-    queryKey: ['posSessions'],
-    queryFn: () => posApi.getSessions().then((r) => r.data.data),
-  });
-}
+export const usePosSessions = (filters: Filters) => useList('posSessions', '/pos/sessions', filters);
 
 export function useCurrentSession() {
   return useQuery({

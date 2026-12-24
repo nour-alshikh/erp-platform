@@ -3,8 +3,10 @@
 namespace App\Modules\POS\Services;
 
 use App\Base\BaseService;
+use App\Helpers\MoneyHelper;
 use App\Models\User;
 use App\Modules\Accounting\Services\AccountingService;
+use App\Modules\Inventory\Models\Product;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\ProductTaxService;
@@ -32,9 +34,9 @@ class PosService extends BaseService
 
     // ── Sessions ──────────────────────────────────────────────────────────────
 
-    public function listSessions(): LengthAwarePaginator
+    public function listSessions(array $filters = []): LengthAwarePaginator
     {
-        return $this->sessions->paginate();
+        return $this->sessions->list($filters);
     }
 
     public function currentSession(int $userId)
@@ -48,7 +50,7 @@ class PosService extends BaseService
 
         if ($existing) {
             throw ValidationException::withMessages([
-                'session' => 'You already have an open POS session.',
+                'session' => __('You already have an open POS session.'),
             ]);
         }
 
@@ -68,7 +70,7 @@ class PosService extends BaseService
         $session = $this->sessions->findOrFail($sessionId);
 
         if ($session->status === 'closed') {
-            throw ValidationException::withMessages(['status' => 'Session is already closed.']);
+            throw ValidationException::withMessages(['status' => __('Session is already closed.')]);
         }
 
         return $this->sessions->update($session, [
@@ -85,7 +87,7 @@ class PosService extends BaseService
         $session = $this->sessions->findOrFail($sessionId);
 
         if ($session->opened_by !== $user->id && ! $user->can('manage-pos-sessions')) {
-            throw new AuthorizationException('This session belongs to another cashier.');
+            throw new AuthorizationException(__('This session belongs to another cashier.'));
         }
 
         return ['session' => $session] + $this->sessions->totals($sessionId);
@@ -113,7 +115,7 @@ class PosService extends BaseService
 
             if ($session->status !== 'open') {
                 throw ValidationException::withMessages([
-                    'pos_session_id' => 'POS session is not open.',
+                    'pos_session_id' => __('POS session is not open.'),
                 ]);
             }
 
@@ -129,7 +131,7 @@ class PosService extends BaseService
             $totalPaid = (int) array_sum(array_column($data['payments'], 'amount'));
             if ($totalPaid < $total) {
                 throw ValidationException::withMessages([
-                    'payments' => "Total paid ({$totalPaid}¢) is less than sale total ({$total}¢).",
+                    'payments' => __('The total paid (:paid) is less than the sale total (:total).', ['paid' => MoneyHelper::format($totalPaid), 'total' => MoneyHelper::format($total)]),
                 ]);
             }
 
@@ -174,7 +176,7 @@ class PosService extends BaseService
             $cashTendered = (int) collect($data['payments'])->where('method', 'cash')->sum('amount');
             if ($change > $cashTendered) {
                 throw ValidationException::withMessages([
-                    'payments' => 'Card payment cannot be more than the amount due.',
+                    'payments' => __('Card payment cannot be more than the amount due.'),
                 ]);
             }
 
@@ -217,17 +219,17 @@ class PosService extends BaseService
             $transaction = $this->getTransaction($id);
 
             if ($transaction->status === 'voided') {
-                throw ValidationException::withMessages(['status' => 'Transaction is already voided.']);
+                throw ValidationException::withMessages(['status' => __('Transaction is already voided.')]);
             }
 
             $session = $this->sessions->findOrFail($transaction->pos_session_id);
 
             // That drawer was already counted, so the money has to come from the one open now.
             if ($session->status !== 'open') {
-                throw ValidationException::withMessages(['status' => 'The session of this sale is closed. Make a return instead.']);
+                throw ValidationException::withMessages(['status' => __('The session of this sale is closed. Make a return instead.')]);
             }
             if ($transaction->returns()->exists()) {
-                throw ValidationException::withMessages(['status' => 'Some of this sale was returned. Return the rest instead of voiding it.']);
+                throw ValidationException::withMessages(['status' => __('Some of this sale was returned. Return the rest instead of voiding it.')]);
             }
 
             // Restore stock at exactly what it cost
@@ -238,7 +240,7 @@ class PosService extends BaseService
             // Reverse cash in session expected_cash
             $cashPaid = $transaction->payments->where('method', 'cash')->sum('amount');
             if ($cashPaid > $session->expected_cash) {
-                throw ValidationException::withMessages(['status' => 'There is not enough cash in the drawer to void this sale.']);
+                throw ValidationException::withMessages(['status' => __('There is not enough cash in the drawer to void this sale.')]);
             }
             if ($cashPaid > 0) {
                 $session->decrement('expected_cash', $cashPaid);
@@ -262,7 +264,7 @@ class PosService extends BaseService
 
         if ($available < $qty) {
             throw ValidationException::withMessages([
-                'lines' => "Insufficient stock for product #{$productId}. Available: {$available}.",
+                'lines' => __('Not enough stock of :product. Available: :available.', ['product' => Product::find($productId)?->name ?? "#{$productId}", 'available' => $available]),
             ]);
         }
 
@@ -322,14 +324,14 @@ class PosService extends BaseService
             $line['total']      = $line['qty'] * $line['unit_price'] - $line['discount'];
 
             if ($line['total'] < 0) {
-                throw ValidationException::withMessages(['lines' => 'A discount cannot be more than the price of its line.']);
+                throw ValidationException::withMessages(['lines' => __('A discount cannot be more than the price of its line.')]);
             }
         }
         unset($line);
 
         $value = array_sum(array_column($lines, 'total'));
         if ($saleDiscount > $value) {
-            throw ValidationException::withMessages(['discount' => 'The discount cannot be more than the sale.']);
+            throw ValidationException::withMessages(['discount' => __('The discount cannot be more than the sale.')]);
         }
 
         $seen = 0;

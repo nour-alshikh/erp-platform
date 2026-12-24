@@ -5,19 +5,22 @@ import type { VatSection, VatSource } from '@/lib/api/reports';
 import { useVatReturn } from '@/lib/hooks/useReports';
 import { useCompany } from '@/lib/hooks/useSettings';
 import { formatCents } from '@/lib/utils/money';
+import { msg, t } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
 import { Field, today } from '@/components/forms';
 import { AmountRow, PaperHeader } from '@/components/layout/PaperHeader';
+import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const SOURCES: Record<VatSource, string> = {
-  invoice: 'Invoices',
-  pos_transaction: 'POS sales',
-  credit_note: 'Sales returns',
-  pos_return: 'POS returns',
-  grn: 'Vendor bills',
-  debit_note: 'Purchase returns',
+  invoice: msg('Invoices'),
+  pos_transaction: msg('POS sales'),
+  credit_note: msg('Sales returns'),
+  pos_return: msg('POS returns'),
+  grn: msg('Vendor bills'),
+  debit_note: msg('Purchase returns'),
 };
 
 export default function VatReturnPage() {
@@ -35,35 +38,38 @@ export default function VatReturnPage() {
   return (
     <div className="max-w-3xl space-y-6">
       <div className="flex items-center justify-between print:hidden">
-        <h1 className="text-2xl font-bold">VAT Return</h1>
-        <Button variant="outline" onClick={() => window.print()}>Print</Button>
+        <h1 className="text-2xl font-bold">{t('VAT Return')}</h1>
+        <div className="flex gap-1">
+          <ExportButtons name="vat-return" filters={query} />
+          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex items-end gap-3 print:hidden">
-        <Field label="From"><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
-        <Field label="To"><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
-        <Button type="submit" disabled={isFetching}>{isFetching ? 'Loading…' : 'Run Report'}</Button>
+        <Field label={t('From')}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
+        <Field label={t('To')}><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
+        <Button type="submit" disabled={isFetching}>{isFetching ? t('Loading…') : t('Run Report')}</Button>
       </form>
 
       {report && (
         <div className="space-y-6">
-          <div className="hidden print:block"><PaperHeader company={company} title="VAT Return · الإقرار الضريبي" /></div>
-          <p className="text-sm text-muted-foreground">Period: {report.from_date} to {report.to_date}</p>
+          <div className="hidden print:block"><PaperHeader company={company} title={t('VAT Return · الإقرار الضريبي')} /></div>
+          <p className="text-sm text-muted-foreground">{t('Period: {fromDate} to {toDate}', { fromDate: formatDate(report.from_date), toDate: formatDate(report.to_date) })}</p>
 
-          <SectionTable title="Sales — VAT collected (2050)" section={report.sales} />
-          <SectionTable title="Purchases — VAT paid (1060)" section={report.purchases} />
+          <SectionTable title={t('Sales — VAT collected (2050)')} section={report.sales} />
+          <SectionTable title={t('Purchases — VAT paid (1060)')} section={report.purchases} />
 
           <div className="border rounded-lg p-4 text-xl font-bold flex justify-between">
-            <span>{report.payable >= 0 ? 'To pay to the tax authority' : 'In your favour'}</span>
+            <span>{report.payable >= 0 ? t('To pay to the tax authority') : t('In your favour')}</span>
             <span>{formatCents(Math.abs(report.payable), company?.currency)}</span>
           </div>
 
           {(report.other.vat_payable !== 0 || report.other.vat_receivable !== 0) && (
             <div className="border rounded-lg p-4 text-sm">
-              <h2 className="font-semibold">Not counted above</h2>
-              <p className="text-muted-foreground mb-2">Vouchers and manual entries on the VAT accounts in this period, such as paying the last return. Review them before you file.</p>
-              <AmountRow label="Change in 2050 VAT Payable" value={formatCents(report.other.vat_payable)} />
-              <AmountRow label="Change in 1060 VAT Receivable" value={formatCents(report.other.vat_receivable)} />
+              <h2 className="font-semibold">{t('Not counted above')}</h2>
+              <p className="text-muted-foreground mb-2">{t('Vouchers and manual entries on the VAT accounts in this period, such as paying the last return. Review them before you file.')}</p>
+              <AmountRow label={t('Change in 2050 VAT Payable')} value={formatCents(report.other.vat_payable)} />
+              <AmountRow label={t('Change in 1060 VAT Receivable')} value={formatCents(report.other.vat_receivable)} />
             </div>
           )}
         </div>
@@ -80,23 +86,23 @@ function SectionTable({ title, section }: { title: string; section: VatSection }
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Source</TableHead>
-              <TableHead className="text-right">Amount before VAT</TableHead>
-              <TableHead className="text-right">VAT</TableHead>
+              <TableHead>{t('Source')}</TableHead>
+              <TableHead className="text-end">{t('Amount before VAT')}</TableHead>
+              <TableHead className="text-end">{t('VAT')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {section.rows.map((row) => (
               <TableRow key={row.source}>
-                <TableCell>{SOURCES[row.source]}</TableCell>
-                <TableCell className="text-right">{formatCents(row.net)}</TableCell>
-                <TableCell className="text-right">{formatCents(row.tax)}</TableCell>
+                <TableCell>{t(SOURCES[row.source])}</TableCell>
+                <TableCell className="text-end">{formatCents(row.net)}</TableCell>
+                <TableCell className="text-end">{formatCents(row.tax)}</TableCell>
               </TableRow>
             ))}
             <TableRow className="font-bold bg-muted/30">
-              <TableCell>Total</TableCell>
-              <TableCell className="text-right">{formatCents(section.net)}</TableCell>
-              <TableCell className="text-right">{formatCents(section.tax)}</TableCell>
+              <TableCell>{t('Total')}</TableCell>
+              <TableCell className="text-end">{formatCents(section.net)}</TableCell>
+              <TableCell className="text-end">{formatCents(section.tax)}</TableCell>
             </TableRow>
           </TableBody>
         </Table>

@@ -3,7 +3,9 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { t } from '@/lib/i18n';
 import { Sidebar } from '@/components/layout/Sidebar';
+import { NotificationBell } from '@/components/layout/NotificationBell';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Menu } from 'lucide-react';
 
@@ -58,11 +60,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <button
             onClick={() => setSidebarOpen(true)}
             className="p-1 rounded-md hover:bg-muted"
-            aria-label="Open menu"
+            aria-label={t('Open menu')}
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-semibold">ERP System</span>
+          <span className="font-semibold flex-1">{t('ERP System')}</span>
+          <NotificationBell align="end" />
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 md:p-6 print:overflow-visible print:p-0">

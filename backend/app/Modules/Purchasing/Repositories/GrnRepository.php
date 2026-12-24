@@ -2,26 +2,28 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\GoodsReceivedNote;
 use App\Modules\Purchasing\Repositories\Interfaces\GrnRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class GrnRepository extends BaseRepository implements GrnRepositoryInterface
 {
+    protected const WITH = ['purchaseOrder.vendor', 'warehouse'];
+
+    protected const SEARCH = ['purchaseOrder.vendor.name', 'notes'];
+
+    protected const NUMBER_PREFIX = 'GRN';
+
+    protected const FILTERS = ['status', 'warehouse_id', 'purchase_order_id'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(GoodsReceivedNote $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model
-            ->with(['purchaseOrder.vendor', 'warehouse'])
-            ->orderByDesc('date')
-            ->paginate($perPage);
     }
 
     public function findOrFail(int $id): GoodsReceivedNote

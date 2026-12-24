@@ -2,16 +2,15 @@
 
 namespace App\Modules\Accounting\Repositories\Interfaces;
 
+use App\Base\ListsRecords;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Models\VoucherAllocation;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection as SupportCollection;
 
-interface VoucherRepositoryInterface
+interface VoucherRepositoryInterface extends ListsRecords
 {
-    public function filter(array $filters, int $perPage = 15): LengthAwarePaginator;
     public function findOrFail(int $id): Voucher;
     public function lock(int $id): Voucher;
     public function create(array $data): Voucher;

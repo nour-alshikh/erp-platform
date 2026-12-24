@@ -22,6 +22,6 @@ class SaveRoleRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['permissions.required' => 'Choose at least one permission.'];
+        return ['permissions.required' => __('Choose at least one permission.')];
     }
 }

@@ -17,13 +17,9 @@ class VoucherController extends BaseController
 {
     public function __construct(private readonly VoucherService $service) {}
 
-    /** Returned with pagination meta so the list can page. */
     public function index(Request $request): JsonResponse
     {
-        $vouchers = $this->service->list(
-            $request->only(['type', 'date_from', 'date_to', 'party_type', 'party_id', 'method', 'status'])
-        );
-        return VoucherResource::collection($vouchers)->response();
+        return $this->paginated(VoucherResource::class, $this->service->list($request->query()));
     }
 
     public function show(int $id): JsonResponse

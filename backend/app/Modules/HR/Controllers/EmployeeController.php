@@ -8,14 +8,15 @@ use App\Modules\HR\Requests\UpdateEmployeeRequest;
 use App\Modules\HR\Resources\EmployeeResource;
 use App\Modules\HR\Services\EmployeeService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class EmployeeController extends BaseController
 {
     public function __construct(private readonly EmployeeService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(EmployeeResource::collection($this->service->list()));
+        return $this->paginated(EmployeeResource::class, $this->service->list($request->query()));
     }
 
     public function store(StoreEmployeeRequest $request): JsonResponse

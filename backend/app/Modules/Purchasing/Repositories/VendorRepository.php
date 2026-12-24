@@ -2,7 +2,6 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\Vendor;
@@ -11,6 +10,10 @@ use Illuminate\Database\Eloquent\Collection;
 
 class VendorRepository extends BaseRepository implements VendorRepositoryInterface
 {
+    protected const SEARCH = ['name', 'email', 'phone'];
+
+    protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
+
     public function __construct(Vendor $model)
     {
         parent::__construct($model);

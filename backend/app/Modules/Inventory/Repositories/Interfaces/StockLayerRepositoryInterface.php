@@ -9,5 +9,6 @@ interface StockLayerRepositoryInterface
 {
     public function create(array $data): StockLayer;
     public function lockAtCost(int $productId, int $warehouseId, int $unitCost): Collection;
+    public function lowStock(int $limit): Collection;
     public function take(StockLayer $layer, int $qty): void;
 }

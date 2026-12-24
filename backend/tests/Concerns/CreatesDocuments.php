@@ -15,12 +15,12 @@ trait CreatesDocuments
 {
     protected function createVendor(array $data = []): Vendor
     {
-        return Vendor::create(['name' => 'Test Vendor'] + $data);
+        return Vendor::create($data + ['name' => 'Test Vendor']);
     }
 
     protected function createCustomer(array $data = []): Customer
     {
-        return Customer::create(['name' => 'Test Customer'] + $data);
+        return Customer::create($data + ['name' => 'Test Customer']);
     }
 
     /** PO → send → GRN → confirm, through the API. */

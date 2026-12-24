@@ -77,7 +77,7 @@ class UserService extends BaseService
         $user = $this->findManageable($id, $actor);
 
         if ($user->is($actor)) {
-            throw ValidationException::withMessages(['user' => 'You cannot delete your own account.']);
+            throw ValidationException::withMessages(['user' => __('You cannot delete your own account.')]);
         }
 
         DB::transaction(function () use ($user) {
@@ -101,7 +101,7 @@ class UserService extends BaseService
         $user = $this->get($id, $actor->company_id);
 
         if ($user->getAllPermissions()->pluck('name')->diff($actor->getAllPermissions()->pluck('name'))->isNotEmpty()) {
-            throw ValidationException::withMessages(['user' => 'This user has permissions you do not have, so you cannot change the account.']);
+            throw ValidationException::withMessages(['user' => __('This user has permissions you do not have, so you cannot change the account.')]);
         }
 
         return $user;
@@ -111,10 +111,10 @@ class UserService extends BaseService
     private function assertKeepsOwnAccess(User $user, array $data): void
     {
         $error = match (true) {
-            ! $data['is_active'] => ['is_active' => 'You cannot deactivate your own account.'],
+            ! $data['is_active'] => ['is_active' => __('You cannot deactivate your own account.')],
             $user->getRoleNames()->sort()->values()->all() !== collect($data['roles'])->sort()->values()->all()
-                                 => ['roles' => 'You cannot change your own roles.'],
-            ! empty($data['password']) => ['password' => 'Change your own password from My Account.'],
+                                 => ['roles' => __('You cannot change your own roles.')],
+            ! empty($data['password']) => ['password' => __('Change your own password from My Account.')],
             default              => null,
         };
 

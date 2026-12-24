@@ -5,8 +5,11 @@ import Link from 'next/link';
 import { useInvoices, useCancelInvoice, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useWarehouses } from '@/lib/hooks/useInventory';
+import { t, term } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
 import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { PdfButton } from '@/components/PdfButton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
@@ -16,6 +19,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { useListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
 
@@ -28,7 +33,8 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'outline' | 'destr
 };
 
 export default function InvoicesPage() {
-  const { data: invoices,   isLoading } = useInvoices();
+  const list = useListState('status', 'overdue', 'date_from', 'date_to');
+  const invoices = useInvoices(list.filters);
   const { data: warehouses }            = useWarehouses();
   const { hasPermission } = usePermissions();
   const confirmMutation = useConfirmInvoice();
@@ -56,14 +62,14 @@ export default function InvoicesPage() {
       { id: confirming.id, data: { warehouse_id: parseInt(warehouseId), due_date: dueDate || undefined, override_credit_limit: override || undefined } },
       {
         onSuccess: () => {
-          toast.success('Invoice confirmed — stock deducted');
+          toast.success(t('Invoice confirmed — stock deducted'));
           setConfirming(null);
           setWarehouseId('');
         },
         onError: (e: any) => {
           const overLimit = e?.response?.data?.errors?.credit_limit?.[0];
           if (!overLimit || !hasPermission('override-credit-limit')) toast.error(apiError(e));
-          else if (confirm(`${overLimit}\n\nConfirm the invoice anyway?`)) confirmInvoice(true);
+          else if (confirm(`${overLimit}\n\n${t('Confirm the invoice anyway?')}`)) confirmInvoice(true);
         },
       },
     );
@@ -72,7 +78,7 @@ export default function InvoicesPage() {
   function handleCancel(e: React.FormEvent) {
     e.preventDefault();
     cancelMutation.mutate({ id: cancelling.id, warehouseId: Number(returnTo) }, {
-      onSuccess: () => { toast.success(`${cancelling.invoice_number} cancelled — goods are back in stock`); setCancelling(null); },
+      onSuccess: () => { toast.success(t('{invoiceNumber} cancelled — goods are back in stock', { invoiceNumber: cancelling.invoice_number })); setCancelling(null); },
       onError: (err) => toast.error(apiError(err)),
     });
   }
@@ -84,41 +90,41 @@ export default function InvoicesPage() {
       { invoice_id: payingInvoice.id, amount: toCents(payAmount), method: payMethod, reference: payReference || undefined },
       {
         onSuccess: (voucher) => {
-          toast.success(`Payment recorded: ${voucher.number}`);
+          toast.success(t('Payment recorded: {number}', { number: voucher.number }));
           setPayReference('');
           setPayingInvoice(null);
           setPayAmount('');
         },
-        onError: (e: any) => toast.error(e?.response?.data?.message ?? 'Failed'),
+        onError: (e: any) => toast.error(apiError(e, t('Failed'))),
       },
     );
   }
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Invoices</h1>
+      <h1 className="text-2xl font-bold">{t('Invoices')}</h1>
 
       {/* Confirm invoice modal */}
       {confirming && (
         <div className="border rounded-xl p-6 bg-muted/20 space-y-3">
-          <h2 className="font-semibold">Confirm {confirming.invoice_number} — Select Warehouse for Stock Deduction</h2>
+          <h2 className="font-semibold">{t('Confirm {invoiceNumber} — Select Warehouse for Stock Deduction', { invoiceNumber: confirming.invoice_number })}</h2>
           <form onSubmit={handleConfirm} className="flex items-end gap-3">
             <div>
-              <label className="text-sm font-medium mb-1 block">Warehouse *</label>
+              <label className="text-sm font-medium mb-1 block">{t('Warehouse *')}</label>
               <select
                 className="border rounded-md px-3 py-2 text-sm bg-background"
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
                 required
               >
-                <option value="">Select warehouse…</option>
+                <option value="">{t('Select warehouse…')}</option>
                 {warehouses?.map((w: any) => (
                   <option key={w.id} value={w.id}>{w.name}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Due date</label>
+              <label className="text-sm font-medium mb-1 block">{t('Due date')}</label>
               <Input
                 type="date"
                 min={confirming.date}
@@ -128,24 +134,24 @@ export default function InvoicesPage() {
               />
             </div>
             <Button type="submit" disabled={!warehouseId || confirmMutation.isPending}>
-              {confirmMutation.isPending ? 'Confirming…' : 'Confirm'}
+              {confirmMutation.isPending ? t('Confirming…') : t('Confirm')}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>{t('Cancel')}</Button>
           </form>
         </div>
       )}
 
       {cancelling && (
-        <FormPanel title={`Cancel ${cancelling.invoice_number}`} onSubmit={handleCancel} onCancel={() => setCancelling(null)}
-          submitLabel="Yes, cancel invoice" pending={cancelMutation.isPending}>
-          <Field label="Goods go back to" required>
+        <FormPanel title={t('Cancel {invoiceNumber}', { invoiceNumber: cancelling.invoice_number })} onSubmit={handleCancel} onCancel={() => setCancelling(null)}
+          submitLabel={t('Yes, cancel invoice')} pending={cancelMutation.isPending}>
+          <Field label={t('Goods go back to')} required>
             <NativeSelect value={returnTo} onChange={(e) => setReturnTo(e.target.value)} required>
-              <option value="">Select warehouse…</option>
+              <option value="">{t('Select warehouse…')}</option>
               {warehouseChoices(warehouses, cancelling.warehouse).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </NativeSelect>
           </Field>
           <p className="text-sm text-muted-foreground self-center">
-            The invoice and its cost are reversed, and the customer no longer owes {formatCents(cancelling.total)}. Its sales order can be invoiced again.
+            {t('The invoice and its cost are reversed, and the customer no longer owes {total}. Its sales order can be invoiced again.', { total: formatCents(cancelling.total) })}
           </p>
         </FormPanel>
       )}
@@ -153,13 +159,13 @@ export default function InvoicesPage() {
       {/* Payment modal */}
       {payingInvoice && (
         <div className="border rounded-xl p-6 bg-muted/20 space-y-3">
-          <h2 className="font-semibold">Record Payment — {payingInvoice.invoice_number}</h2>
+          <h2 className="font-semibold">{t('Record Payment — {invoiceNumber}', { invoiceNumber: payingInvoice.invoice_number })}</h2>
           <p className="text-sm text-muted-foreground">
-            Balance due: <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due)}</span>
+            {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due)}</span>
           </p>
           <form onSubmit={handlePayment} className="flex items-end gap-3">
             <div>
-              <label className="text-sm font-medium mb-1 block">Amount *</label>
+              <label className="text-sm font-medium mb-1 block">{t('Amount *')}</label>
               <Input
                 type="number"
                 min="0.01"
@@ -173,73 +179,79 @@ export default function InvoicesPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Method</label>
+              <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
               <select
                 className="border rounded-md px-3 py-2 text-sm bg-background"
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value as VoucherMethod)}
               >
-                {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{methodLabel[m]}</option>)}
+                {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
               </select>
             </div>
             {payMethod !== 'cash' && (
               <div>
-                <label className="text-sm font-medium mb-1 block">Reference</label>
-                <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder="Cheque or transfer no." className="w-48" />
+                <label className="text-sm font-medium mb-1 block">{t('Reference')}</label>
+                <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder={t('Cheque or transfer no.')} className="w-48" />
               </div>
             )}
             <Button type="submit" disabled={paymentMutation.isPending}>
-              {paymentMutation.isPending ? 'Saving…' : 'Record Payment'}
+              {paymentMutation.isPending ? t('Saving…') : t('Record Payment')}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setPayingInvoice(null)}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={() => setPayingInvoice(null)}>{t('Cancel')}</Button>
           </form>
         </div>
       )}
 
-      {isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+      <ListFilters list={list} dates exportName="invoices" placeholder={t('Number or customer')}>
+        <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'unpaid', 'partial', 'paid', 'cancelled']} />
+        <FilterSelect list={list} name="overdue" all={t('Any due date')} options={[{ value: 1, label: t('Overdue') }]} />
+      </ListFilters>
+
+      {invoices.isLoading ? (
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : (
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Invoice #</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Due</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Balance Due</TableHead>
+                <TableHead>{t('Invoice #')}</TableHead>
+                <TableHead>{t('Customer')}</TableHead>
+                <TableHead>{t('Date')}</TableHead>
+                <TableHead>{t('Due')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead className="text-end">{t('Total')}</TableHead>
+                <TableHead className="text-end">{t('Balance Due')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {invoices?.length ? invoices.map((inv: any) => (
+              {invoices.data?.data.length ? invoices.data.data.map((inv: any) => (
                 <TableRow key={inv.id}>
                   <TableCell className="font-mono text-sm">{inv.invoice_number}</TableCell>
                   <TableCell className="font-medium">{inv.customer?.name ?? '—'}</TableCell>
-                  <TableCell className="text-sm">{inv.date}</TableCell>
-                  <TableCell className="text-sm">{inv.due_date}</TableCell>
+                  <TableCell className="text-sm">{formatDate(inv.date)}</TableCell>
+                  <TableCell className="text-sm">{formatDate(inv.due_date)}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[inv.status] ?? 'secondary'}>{inv.status}</Badge>
-                    {inv.credited_amount > 0 && <Badge variant="outline" className="ml-1">returned {formatCents(inv.credited_amount)}</Badge>}
-                    {inv.is_opening && <Badge variant="outline" className="ml-1">Opening</Badge>}
+                    <Badge variant={statusVariant[inv.status] ?? 'secondary'}>{term(inv.status)}</Badge>
+                    {inv.credited_amount > 0 && <Badge variant="outline" className="ms-1">{t('returned {creditedAmount}', { creditedAmount: formatCents(inv.credited_amount) })}</Badge>}
+                    {inv.is_opening && <Badge variant="outline" className="ms-1">{t('Opening')}</Badge>}
                   </TableCell>
-                  <TableCell className="text-right">
+                  <TableCell className="text-end">
                     {formatCents(inv.total)}
-                    {inv.tax > 0 && <span className="block text-xs text-muted-foreground">incl. VAT {formatCents(inv.tax)}</span>}
+                    {inv.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(inv.tax) })}</span>}
                   </TableCell>
-                  <TableCell className="text-right font-semibold">
+                  <TableCell className="text-end font-semibold">
                     {inv.balance_due > 0
                       ? <span className="text-destructive">{formatCents(inv.balance_due)}</span>
                       : <span className="text-green-600">—</span>}
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
+                      <PdfButton size="sm" variant="ghost" document={{ type: 'invoice', source_id: inv.id }} />
                       {inv.status === 'draft' && (
                         <PermissionGate permission="manage-invoices">
                           <Button size="sm" variant="outline" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); }}>
-                            Confirm
+                            {t('Confirm')}
                           </Button>
                         </PermissionGate>
                       )}
@@ -250,14 +262,14 @@ export default function InvoicesPage() {
                             variant="default"
                             onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); }}
                           >
-                            Pay
+                            {t('Pay')}
                           </Button>
                         </PermissionGate>
                       )}
                       {['unpaid', 'partial', 'paid'].includes(inv.status) && !inv.is_opening && (
                         <PermissionGate permission="manage-invoices">
                           <Link href={`/sales/returns/new?invoice_id=${inv.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-                            Return
+                            {t('Return')}
                           </Link>
                           {!inv.paid_amount && !inv.credited_amount && (
                             <Button
@@ -266,7 +278,7 @@ export default function InvoicesPage() {
                               className="text-destructive hover:text-destructive"
                               onClick={() => { setCancelling(inv); setReturnTo(String(inv.warehouse?.id ?? '')); }}
                             >
-                              Cancel
+                              {t('Cancel')}
                             </Button>
                           )}
                         </PermissionGate>
@@ -277,7 +289,7 @@ export default function InvoicesPage() {
               )) : (
                 <TableRow>
                   <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
-                    No invoices yet.
+                    {list.filtered ? t('Nothing matches the filters.') : t('No invoices yet.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -285,6 +297,7 @@ export default function InvoicesPage() {
           </Table>
         </div>
       )}
+      <ListPager list={list} query={invoices} />
     </div>
   );
 }

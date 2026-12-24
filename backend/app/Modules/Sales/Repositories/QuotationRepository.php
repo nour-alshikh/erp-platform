@@ -2,23 +2,28 @@
 
 namespace App\Modules\Sales\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\Quotation;
 use App\Modules\Sales\Repositories\Interfaces\QuotationRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class QuotationRepository extends BaseRepository implements QuotationRepositoryInterface
 {
+    protected const WITH = ['customer'];
+
+    protected const SEARCH = ['customer.name', 'notes'];
+
+    protected const NUMBER_PREFIX = 'QT';
+
+    protected const FILTERS = ['status', 'customer_id'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(Quotation $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with(['customer'])->orderByDesc('date')->paginate($perPage);
     }
 
     public function findOrFail(int $id): Quotation

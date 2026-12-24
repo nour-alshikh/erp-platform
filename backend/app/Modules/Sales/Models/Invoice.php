@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\VoucherAllocation;
 use App\Modules\Inventory\Models\Warehouse;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Invoice extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = [
         'company_id', 'sales_order_id', 'customer_id', 'warehouse_id', 'invoice_number',
         'date', 'due_date', 'status', 'cancelled_on', 'is_opening', 'subtotal', 'tax', 'total', 'paid_amount', 'credited_amount',

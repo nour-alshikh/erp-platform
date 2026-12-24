@@ -9,14 +9,15 @@ use App\Modules\Sales\Requests\UpdateCustomerRequest;
 use App\Modules\Sales\Resources\CustomerResource;
 use App\Modules\Sales\Services\SalesService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class CustomerController extends BaseController
 {
     public function __construct(private readonly SalesService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(CustomerResource::collection($this->service->listCustomers()));
+        return $this->paginated(CustomerResource::class, $this->service->listCustomers($request->query()));
     }
 
     public function show(int $id): JsonResponse

@@ -13,9 +13,9 @@ class LeaveController extends BaseController
 {
     public function __construct(private readonly LeaveService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(LeaveRequestResource::collection($this->service->list()));
+        return $this->paginated(LeaveRequestResource::class, $this->service->list($request->query()));
     }
 
     public function store(StoreLeaveRequestRequest $request): JsonResponse

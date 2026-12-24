@@ -2,12 +2,11 @@
 
 namespace App\Modules\Sales\Repositories\Interfaces;
 
+use App\Base\ListsRecords;
 use App\Modules\Sales\Models\Invoice;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface InvoiceRepositoryInterface
+interface InvoiceRepositoryInterface extends ListsRecords
 {
-    public function paginate(int $perPage = 15): LengthAwarePaginator;
     public function findOrFail(int $id): Invoice;
     public function lock(int $id): Invoice;
     public function create(array $data): Invoice;

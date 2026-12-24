@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Resources;
 
+use App\Helpers\BuiltinText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -12,7 +13,7 @@ class AccountResource extends JsonResource
         return [
             'id'        => $this->id,
             'code'      => $this->code,
-            'name'      => $this->name,
+            'name'      => BuiltinText::translate($this->name),
             'type'      => $this->type,
             'parent_id' => $this->parent_id,
             'is_cash'   => (bool) $this->is_cash,
@@ -20,7 +21,7 @@ class AccountResource extends JsonResource
             'parent'    => $this->whenLoaded('parent', fn () => [
                 'id'   => $this->parent->id,
                 'code' => $this->parent->code,
-                'name' => $this->parent->name,
+                'name' => BuiltinText::translate($this->parent->name),
             ]),
             'children' => $this->whenLoaded(
                 'children',

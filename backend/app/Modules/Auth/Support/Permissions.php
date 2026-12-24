@@ -53,6 +53,7 @@ final class Permissions
             'extra'   => [
                 'manage-users'   => 'Manage users and roles',
                 'manage-company' => 'Edit company settings',
+                'view-activity'  => 'See who changed what and when',
             ],
         ],
     ];

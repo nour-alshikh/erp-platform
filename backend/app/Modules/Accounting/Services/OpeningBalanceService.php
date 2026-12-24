@@ -3,10 +3,12 @@
 namespace App\Modules\Accounting\Services;
 
 use App\Base\BaseService;
+use App\Helpers\BuiltinText;
 use App\Models\Company;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\OpeningBalanceRepositoryInterface;
+use App\Modules\Accounting\Resources\AccountResource;
 use App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -41,8 +43,8 @@ class OpeningBalanceService extends BaseService
         $headings = $accounts->pluck('parent_id')->filter()->flip();
 
         return [
-            'accounts'   => $accounts->filter(fn (Account $a) => $a->is_active
-                && ! isset($headings[$a->id]) && ! in_array($a->code, self::NOT_ENTERED, true))->values(),
+            'accounts'   => AccountResource::collection($accounts->filter(fn (Account $a) => $a->is_active
+                && ! isset($headings[$a->id]) && ! in_array($a->code, self::NOT_ENTERED, true))->values()),
             'customers'  => $this->opening->customers(),
             'vendors'    => $this->opening->vendors(),
             'products'   => $this->opening->products(),
@@ -56,7 +58,7 @@ class OpeningBalanceService extends BaseService
             $company = $this->companies->lock($companyId);
 
             if ($company->opening_date) {
-                throw ValidationException::withMessages(['date' => 'Opening balances were already saved.']);
+                throw ValidationException::withMessages(['date' => __('Opening balances were already saved.')]);
             }
 
             $date     = $data['date'];
@@ -84,7 +86,7 @@ class OpeningBalanceService extends BaseService
             $balances = array_filter($balances);
 
             if (! $balances) {
-                throw ValidationException::withMessages(['accounts' => 'Enter at least one balance.']);
+                throw ValidationException::withMessages(['accounts' => __('Enter at least one balance.')]);
             }
 
             $entry = $this->accounting->createPostedEntry([
@@ -114,7 +116,7 @@ class OpeningBalanceService extends BaseService
 
             if (in_array($account->code, self::NOT_ENTERED, true)) {
                 throw ValidationException::withMessages([
-                    'accounts' => "{$account->name} is calculated by the system. Enter the invoices, bills or stock behind it instead.",
+                    'accounts' => __(':account is calculated by the system. Enter the invoices, bills or stock behind it instead.', ['account' => BuiltinText::translate($account->name)]),
                 ]);
             }
             $balances[$account->id] = $row['debit'] - $row['credit'];
@@ -143,6 +145,6 @@ class OpeningBalanceService extends BaseService
     private function systemAccount(string $code, int $companyId): int
     {
         return $this->accounts->findByCode($code, $companyId)?->id
-            ?? throw ValidationException::withMessages(['accounts' => "Account {$code} is missing from the chart of accounts."]);
+            ?? throw ValidationException::withMessages(['accounts' => __('Account :code is missing from the chart of accounts.', ['code' => $code])]);
     }
 }

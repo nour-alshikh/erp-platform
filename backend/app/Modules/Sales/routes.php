@@ -29,7 +29,6 @@ Route::prefix('sales')->middleware('permission:view-sales')->group(function () {
         ->middleware('permission:manage-invoices');
     Route::post('invoices/{id}/cancel',  [InvoiceController::class, 'cancel'])
         ->middleware('permission:manage-invoices');
-    Route::get('invoices/{id}/pdf',      [InvoiceController::class, 'pdf']);
 
     Route::post('payments', [PaymentController::class, 'store'])
         ->middleware('permission:manage-invoices');

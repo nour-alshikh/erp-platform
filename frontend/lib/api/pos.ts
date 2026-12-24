@@ -95,7 +95,6 @@ export interface PosReturn {
 }
 
 export const posApi = {
-  getSessions:   () => client.get('/pos/sessions'),
   getCurrentSession: () => client.get('/pos/sessions/current'),
   openSession:   (data: OpenSessionPayload) => client.post('/pos/sessions/open', data),
   closeSession:  (id: number, data: CloseSessionPayload) =>

@@ -5,11 +5,14 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useAccounts, useSaveAccount } from '@/lib/hooks/useAccounting';
 import type { AccountPayload } from '@/lib/api/accounting';
+import { msg, t, term } from '@/lib/i18n';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { toast } from 'sonner';
+import { SearchBox, matches } from '@/components/lists';
+import { ExportButtons } from '@/components/ExportButtons';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -26,21 +29,21 @@ const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as cons
 const SYSTEM_CODES = ['1010', '1015', '1020', '1030', '1040', '1050', '1060', '2010', '2020', '2030', '2040', '2050', '3010', '4010', '4020', '4030', '5010', '5020'];
 
 const typeHelp: Record<string, string> = {
-  asset:     'What the business owns (cash, stock, money customers owe you)',
-  liability: 'What the business owes (money owed to vendors, loans)',
-  equity:    'The owner’s investment and accumulated profit',
-  income:    'Money earned (sales, services)',
-  expense:   'Money spent to run the business (rent, salaries, utilities)',
+  asset:     msg('What the business owns (cash, stock, money customers owe you)'),
+  liability: msg('What the business owes (money owed to vendors, loans)'),
+  equity:    msg('The owner’s investment and accumulated profit'),
+  income:    msg('Money earned (sales, services)'),
+  expense:   msg('Money spent to run the business (rent, salaries, utilities)'),
 };
 
 const emptyForm: AccountPayload = { code: '', name: '', type: 'expense', parent_id: null, is_cash: false, is_active: true };
 
 const typeLabel: Record<string, string> = {
-  asset:     'Assets',
-  liability: 'Liabilities',
-  equity:    'Equity',
-  income:    'Income',
-  expense:   'Expenses',
+  asset:     msg('Assets'),
+  liability: msg('Liabilities'),
+  equity:    msg('Equity'),
+  income:    msg('Income'),
+  expense:   msg('Expenses'),
 };
 
 export default function ChartOfAccountsPage() {
@@ -49,6 +52,7 @@ export default function ChartOfAccountsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing]   = useState<any>(null);
   const [form, setForm]         = useState<AccountPayload>(emptyForm);
+  const [search, setSearch]     = useState('');
 
   function openCreate() { setEditing(null); setForm(emptyForm); setShowForm(true); }
   function openEdit(a: any) {
@@ -59,7 +63,7 @@ export default function ChartOfAccountsPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     save.mutate({ id: editing?.id, data: { ...form, parent_id: form.parent_id || null, is_cash: form.type === 'asset' && !!form.is_cash } }, {
-      onSuccess: () => { toast.success(editing ? 'Account updated' : 'Account created'); setShowForm(false); },
+      onSuccess: () => { toast.success(editing ? t('Account updated') : t('Account created')); setShowForm(false); },
       onError: (err) => toast.error(apiError(err)),
     });
   }
@@ -71,7 +75,9 @@ export default function ChartOfAccountsPage() {
     return acc;
   }, {} as Record<string, any[]>);
 
+  /** Children under their parent, or a plain list of what the search found. */
   const rows = (type: string): any[] => {
+    if (search) return grouped[type].filter((a) => matches(search, a.code, a.name)).map((a) => ({ ...a, depth: 0 }));
     const parents = grouped[type].filter((a: any) => !a.parent_id);
     const result: any[] = [];
     const add = (account: any, depth: number) => {
@@ -84,50 +90,55 @@ export default function ChartOfAccountsPage() {
     return result;
   };
 
-  if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
+  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">Chart of Accounts</h1>
+        <h1 className="text-2xl font-bold">{t('Chart of Accounts')}</h1>
         <PermissionGate permission="create-accounting">
-          <Button onClick={openCreate}>+ New Account</Button>
+          <Button onClick={openCreate}>{t('+ New Account')}</Button>
         </PermissionGate>
       </div>
 
       {showForm && (
-        <FormPanel title={editing ? 'Edit Account' : 'New Account'} onSubmit={handleSubmit}
-          onCancel={() => setShowForm(false)} submitLabel={editing ? 'Update' : 'Create'} pending={save.isPending}>
-          <Field label="Type" required hint={typeHelp[form.type]}>
+        <FormPanel title={editing ? t('Edit Account') : t('New Account')} onSubmit={handleSubmit}
+          onCancel={() => setShowForm(false)} submitLabel={editing ? t('Update') : t('Create')} pending={save.isPending}>
+          <Field label={t('Type')} required hint={t(typeHelp[form.type])}>
             <NativeSelect value={form.type} disabled={!!lockedCode}
               onChange={(e) => setForm({ ...form, type: e.target.value as AccountPayload['type'], parent_id: null })}>
-              {TYPE_ORDER.map((t) => <option key={t} value={t}>{typeLabel[t]}</option>)}
+              {TYPE_ORDER.map((type) => <option key={type} value={type}>{t(typeLabel[type])}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Parent account" hint="Optional — groups this account under another one">
+          <Field label={t('Parent account')} hint={t('Optional — groups this account under another one')}>
             <NativeSelect value={form.parent_id ?? ''} onChange={(e) => setForm({ ...form, parent_id: e.target.value ? Number(e.target.value) : null })}>
-              <option value="">— None (top level) —</option>
+              <option value="">{t('— None (top level) —')}</option>
               {parentOptions.map((a: any) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Code" required hint={lockedCode ? 'System account — the code cannot change because automatic entries use it' : 'A unique number, e.g. 5040. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses'}>
+          <Field label={t('Code')} required hint={lockedCode ? t('System account — the code cannot change because automatic entries use it') : t('A unique number, e.g. 5040. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses')}>
             <Input value={form.code} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
           </Field>
-          <Field label="Name" required>
-            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Electricity Expense" required />
+          <Field label={t('Name')} required>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('e.g. Electricity Expense')} required />
           </Field>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
             <input type="checkbox" checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
-            Active
+            {t('Active')}
           </label>
           {form.type === 'asset' && (
             <label className="flex items-center gap-2 text-sm sm:col-span-2">
               <input type="checkbox" checked={!!form.is_cash} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, is_cash: e.target.checked })} />
-              Cash or bank account (can be chosen in receipts and payments)
+              {t('Cash or bank account (can be chosen in receipts and payments)')}
             </label>
           )}
         </FormPanel>
       )}
+
+      <div className="flex flex-wrap items-center gap-2">
+        <SearchBox value={search} onChange={setSearch} placeholder={t('Code or name')} />
+        <ExportButtons className="ms-auto" name="accounts" />
+      </div>
 
       {TYPE_ORDER.map((type) => {
         const items = rows(type);
@@ -136,15 +147,15 @@ export default function ChartOfAccountsPage() {
         return (
           <div key={type}>
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-2">
-              {typeLabel[type]}
+              {t(typeLabel[type])}
             </h2>
             <div className="border rounded-lg overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="w-28">Code</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead className="w-24">Status</TableHead>
+                    <TableHead className="w-28">{t('Code')}</TableHead>
+                    <TableHead>{t('Name')}</TableHead>
+                    <TableHead className="w-24">{t('Status')}</TableHead>
                     <TableHead className="w-36" />
                   </TableRow>
                 </TableHeader>
@@ -153,22 +164,22 @@ export default function ChartOfAccountsPage() {
                     <TableRow key={account.id}>
                       <TableCell className="font-mono text-sm">{account.code}</TableCell>
                       <TableCell>
-                        <span style={{ paddingLeft: `${account.depth * 20}px` }}>
+                        <span style={{ paddingInlineStart: `${account.depth * 20}px` }}>
                           {account.depth > 0 && (
-                            <span className="text-muted-foreground mr-1">└</span>
+                            <span className="text-muted-foreground me-1">└</span>
                           )}
                           {account.name}
                         </span>
                       </TableCell>
                       <TableCell>
                         <Badge variant={account.is_active ? 'default' : 'secondary'}>
-                          {account.is_active ? 'Active' : 'Inactive'}
+                          {term(account.is_active ? 'active' : 'inactive')}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right whitespace-nowrap">
-                        <Link href={`/accounting/ledger?account_id=${account.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>Ledger</Link>
+                      <TableCell className="text-end whitespace-nowrap">
+                        <Link href={`/accounting/ledger?account_id=${account.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>{t('Ledger')}</Link>
                         <PermissionGate permission="edit-accounting">
-                          <Button size="sm" variant="ghost" onClick={() => openEdit(account)}>Edit</Button>
+                          <Button size="sm" variant="ghost" onClick={() => openEdit(account)}>{t('Edit')}</Button>
                         </PermissionGate>
                       </TableCell>
                     </TableRow>

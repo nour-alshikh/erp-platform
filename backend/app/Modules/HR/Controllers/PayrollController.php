@@ -18,9 +18,9 @@ class PayrollController extends BaseController
 {
     public function __construct(private readonly PayrollService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(PayrollRunResource::collection($this->service->list()));
+        return $this->paginated(PayrollRunResource::class, $this->service->list($request->query()));
     }
 
     public function run(RunPayrollRequest $request): JsonResponse

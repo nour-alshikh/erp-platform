@@ -1,6 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Filters } from '../api/list';
+import { useList, useOptions } from './useList';
 import {
   purchasingApi,
   type VendorPayload,
@@ -9,12 +11,9 @@ import {
   type PaymentPayload,
 } from '../api/purchasing';
 
-export function useVendors() {
-  return useQuery({
-    queryKey: ['vendors'],
-    queryFn: () => purchasingApi.getVendors().then((r) => r.data.data),
-  });
-}
+export const useVendors = (filters: Filters) => useList('vendors', '/purchasing/vendors', filters);
+
+export const useVendorOptions = () => useOptions('vendors', '/purchasing/vendors');
 
 export function useVendor(id: number) {
   return useQuery({
@@ -41,12 +40,9 @@ export function useDeleteVendor() {
   });
 }
 
-export function usePurchaseOrders() {
-  return useQuery({
-    queryKey: ['purchaseOrders'],
-    queryFn: () => purchasingApi.getOrders().then((r) => r.data.data),
-  });
-}
+export const usePurchaseOrders = (filters: Filters) => useList('purchaseOrders', '/purchasing/purchase-orders', filters);
+
+export const usePurchaseOrderOptions = (filters: Filters) => useOptions('purchaseOrders', '/purchasing/purchase-orders', filters);
 
 export function usePurchaseOrder(id: number) {
   return useQuery({
@@ -81,12 +77,7 @@ export function useSendPurchaseOrder() {
   });
 }
 
-export function useGrns() {
-  return useQuery({
-    queryKey: ['grns'],
-    queryFn: () => purchasingApi.getGrns().then((r) => r.data.data),
-  });
-}
+export const useGrns = (filters: Filters) => useList('grns', '/purchasing/grn', filters);
 
 export function useGrn(id: number) {
   return useQuery({
@@ -121,12 +112,7 @@ export function useConfirmGrn() {
   });
 }
 
-export function useVendorBills() {
-  return useQuery({
-    queryKey: ['vendorBills'],
-    queryFn: () => purchasingApi.getBills().then((r) => r.data.data),
-  });
-}
+export const useVendorBills = (filters: Filters) => useList('vendorBills', '/purchasing/bills', filters);
 
 export function useVendorBill(id: number) {
   return useQuery({

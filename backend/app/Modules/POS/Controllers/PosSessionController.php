@@ -15,9 +15,9 @@ class PosSessionController extends BaseController
 {
     public function __construct(private readonly PosService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(PosSessionResource::collection($this->service->listSessions()));
+        return $this->paginated(PosSessionResource::class, $this->service->listSessions($request->query()));
     }
 
     public function current(Request $request): JsonResponse

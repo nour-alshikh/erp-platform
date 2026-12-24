@@ -14,9 +14,9 @@ class LeaveService extends BaseService
         private readonly LeaveRequestRepositoryInterface $leaves,
     ) {}
 
-    public function list(): LengthAwarePaginator
+    public function list(array $filters = []): LengthAwarePaginator
     {
-        return $this->leaves->paginate();
+        return $this->leaves->list($filters);
     }
 
     public function store(array $data): LeaveRequest
@@ -29,7 +29,7 @@ class LeaveService extends BaseService
         $request = $this->leaves->findOrFail($id);
 
         if ($request->status !== 'pending') {
-            throw ValidationException::withMessages(['status' => 'Only pending requests can be approved.']);
+            throw ValidationException::withMessages(['status' => __('Only pending requests can be approved.')]);
         }
 
         return $this->leaves->update($request, [
@@ -43,7 +43,7 @@ class LeaveService extends BaseService
         $request = $this->leaves->findOrFail($id);
 
         if ($request->status !== 'pending') {
-            throw ValidationException::withMessages(['status' => 'Only pending requests can be rejected.']);
+            throw ValidationException::withMessages(['status' => __('Only pending requests can be rejected.')]);
         }
 
         return $this->leaves->update($request, [

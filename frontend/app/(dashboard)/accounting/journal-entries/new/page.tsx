@@ -5,12 +5,13 @@ import { useRouter } from 'next/navigation';
 import { useAccounts } from '@/lib/hooks/useAccounting';
 import { useCreateJournalEntry } from '@/lib/hooks/useAccounting';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { NativeSelect } from '@/components/forms';
+import { NativeSelect, apiError } from '@/components/forms';
 
 interface LineItem {
   account_id: number | null;
@@ -53,7 +54,7 @@ export default function NewJournalEntryPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!balanced) {
-      toast.error('Entry is unbalanced — debits must equal credits.');
+      toast.error(t('Entry is unbalanced — debits must equal credits.'));
       return;
     }
 
@@ -73,38 +74,38 @@ export default function NewJournalEntryPage() {
 
     createMutation.mutate(payload, {
       onSuccess: () => {
-        toast.success('Journal entry created');
+        toast.success(t('Journal entry created'));
         router.push('/accounting/journal-entries');
       },
       onError: (e: any) =>
-        toast.error(e.response?.data?.message ?? e.response?.data?.errors?.lines ?? 'Failed to create entry'),
+        toast.error(apiError(e, t('Failed to create entry'))),
     });
   }
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-bold">New Journal Entry</h1>
+      <h1 className="text-2xl font-bold">{t('New Journal Entry')}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card>
-          <CardHeader><CardTitle>Header</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t('Header')}</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-3 gap-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">Date *</label>
+              <label className="text-sm font-medium">{t('Date *')}</label>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
             </div>
             <div className="space-y-1">
-              <label className="text-sm font-medium">Reference</label>
+              <label className="text-sm font-medium">{t('Reference')}</label>
               <Input
-                placeholder="e.g. INV-001"
+                placeholder={t('e.g. INV-001')}
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
               />
             </div>
             <div className="space-y-1 col-span-1">
-              <label className="text-sm font-medium">Description</label>
+              <label className="text-sm font-medium">{t('Description')}</label>
               <Input
-                placeholder="Optional note"
+                placeholder={t('Optional note')}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -113,14 +114,14 @@ export default function NewJournalEntryPage() {
         </Card>
 
         <Card>
-          <CardHeader><CardTitle>Lines</CardTitle></CardHeader>
+          <CardHeader><CardTitle>{t('Lines')}</CardTitle></CardHeader>
           <CardContent className="space-y-2">
             {/* Header row */}
             <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 text-xs font-medium text-muted-foreground px-1">
-              <span>Account</span>
-              <span>Description</span>
-              <span className="text-right">Debit</span>
-              <span className="text-right">Credit</span>
+              <span>{t('Account')}</span>
+              <span>{t('Description')}</span>
+              <span className="text-end">{t('Debit')}</span>
+              <span className="text-end">{t('Credit')}</span>
               <span />
             </div>
 
@@ -131,7 +132,7 @@ export default function NewJournalEntryPage() {
                   value={line.account_id ? String(line.account_id) : ''}
                   onChange={(e) => updateLine(idx, 'account_id', e.target.value ? Number(e.target.value) : null)}
                 >
-                  <option value="">Select account</option>
+                  <option value="">{t('Select account')}</option>
                   {accounts?.map((a: any) => (
                     <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
                   ))}
@@ -139,13 +140,13 @@ export default function NewJournalEntryPage() {
 
                 <Input
                   className="h-8 text-sm"
-                  placeholder="Description"
+                  placeholder={t('Description')}
                   value={line.description}
                   onChange={(e) => updateLine(idx, 'description', e.target.value)}
                 />
 
                 <Input
-                  className="h-8 text-sm text-right"
+                  className="h-8 text-sm text-end"
                   type="number"
                   min="0"
                   step="0.01"
@@ -158,7 +159,7 @@ export default function NewJournalEntryPage() {
                 />
 
                 <Input
-                  className="h-8 text-sm text-right"
+                  className="h-8 text-sm text-end"
                   type="number"
                   min="0"
                   step="0.01"
@@ -182,15 +183,15 @@ export default function NewJournalEntryPage() {
             ))}
 
             <Button type="button" variant="ghost" size="sm" onClick={addLine}>
-              + Add Line
+              {t('+ Add Line')}
             </Button>
 
             {/* Totals */}
             <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 border-t pt-2 mt-2">
-              <span className="col-span-2 text-sm font-medium text-right pr-2">Totals</span>
+              <span className="col-span-2 text-sm font-medium text-end pe-2">{t('Totals')}</span>
               <span
                 className={cn(
-                  'text-right font-mono text-sm font-semibold',
+                  'text-end font-mono text-sm font-semibold',
                   balanced ? 'text-green-600' : 'text-destructive'
                 )}
               >
@@ -198,7 +199,7 @@ export default function NewJournalEntryPage() {
               </span>
               <span
                 className={cn(
-                  'text-right font-mono text-sm font-semibold',
+                  'text-end font-mono text-sm font-semibold',
                   balanced ? 'text-green-600' : 'text-destructive'
                 )}
               >
@@ -209,7 +210,7 @@ export default function NewJournalEntryPage() {
 
             {!balanced && totalDebit + totalCredit > 0 && (
               <p className="text-sm text-destructive">
-                Difference: {formatCents(Math.abs(totalDebit - totalCredit))} — entry must balance.
+                {t('Difference: {amount} — entry must balance.', { amount: formatCents(Math.abs(totalDebit - totalCredit)) })}
               </p>
             )}
           </CardContent>
@@ -217,14 +218,14 @@ export default function NewJournalEntryPage() {
 
         <div className="flex gap-3">
           <Button type="submit" disabled={!balanced || createMutation.isPending}>
-            {createMutation.isPending ? 'Saving…' : 'Save Draft'}
+            {createMutation.isPending ? t('Saving…') : t('Save Draft')}
           </Button>
           <Button
             type="button"
             variant="outline"
             onClick={() => router.push('/accounting/journal-entries')}
           >
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>

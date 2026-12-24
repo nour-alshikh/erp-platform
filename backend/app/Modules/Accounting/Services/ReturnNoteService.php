@@ -34,9 +34,9 @@ class ReturnNoteService extends BaseService
         private readonly AccountingService $accounting,
     ) {}
 
-    public function list(string $type): LengthAwarePaginator
+    public function list(string $type, array $filters = []): LengthAwarePaginator
     {
-        return $this->notes->ofType($type);
+        return $this->notes->list(['type' => $type] + $filters);
     }
 
     public function get(string $type, int $id): ReturnNote
@@ -129,7 +129,7 @@ class ReturnNoteService extends BaseService
             $this->assertDate($note, $data['date']);
 
             if ($data['amount'] > $note->remaining) {
-                throw ValidationException::withMessages(['amount' => 'The amount is more than the credit left on this return.']);
+                throw ValidationException::withMessages(['amount' => __('The amount is more than the credit left on this return.')]);
             }
 
             return $this->vouchers->refund($note, $data, $companyId);
@@ -139,7 +139,7 @@ class ReturnNoteService extends BaseService
     private function assertDate(ReturnNote $note, string $date): void
     {
         if ($date < $note->date->toDateString()) {
-            throw ValidationException::withMessages(['date' => 'The date cannot be before the return date.']);
+            throw ValidationException::withMessages(['date' => __('The date cannot be before the return date.')]);
         }
     }
 

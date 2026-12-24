@@ -77,3 +77,24 @@ export const settingsApi = {
   },
   removeLogo: () => client.delete('/settings/company/logo'),
 };
+
+export interface ActivityChange {
+  field: string;
+  /** The values are cents. */
+  money: boolean;
+  old: string | number | boolean | string[] | null;
+  new: string | number | boolean | string[] | null;
+}
+
+export interface ActivityEntry {
+  id: number;
+  event: 'created' | 'updated' | 'confirmed' | 'cancelled' | 'deleted';
+  subject_type: string;
+  subject_id: number;
+  /** What users call the record, such as its number or name. */
+  label: string;
+  /** Null for what the system did by itself. */
+  user: { id: number; name: string } | null;
+  created_at: string;
+  changes: ActivityChange[];
+}

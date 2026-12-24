@@ -8,14 +8,15 @@ use App\Modules\Inventory\Requests\UpdateProductRequest;
 use App\Modules\Inventory\Resources\ProductResource;
 use App\Modules\Inventory\Services\InventoryService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class ProductController extends BaseController
 {
     public function __construct(private readonly InventoryService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(ProductResource::collection($this->service->listProducts()));
+        return $this->paginated(ProductResource::class, $this->service->listProducts($request->query()));
     }
 
     public function show(int $id): JsonResponse

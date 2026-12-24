@@ -3,12 +3,15 @@
 namespace App\Modules\Purchasing\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PurchaseOrder extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = ['company_id', 'vendor_id', 'date', 'status', 'tax', 'total', 'notes'];
 
     protected function casts(): array
@@ -33,5 +36,10 @@ class PurchaseOrder extends BaseModel
     public function goodsReceivedNotes(): HasMany
     {
         return $this->hasMany(GoodsReceivedNote::class);
+    }
+
+    public function activityLabel(): string
+    {
+        return 'PO-'.$this->id;
     }
 }

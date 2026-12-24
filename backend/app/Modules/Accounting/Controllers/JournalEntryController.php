@@ -15,10 +15,7 @@ class JournalEntryController extends BaseController
 
     public function index(Request $request): JsonResponse
     {
-        $entries = $this->service->list(
-            $request->only(['date_from', 'date_to', 'type', 'status'])
-        );
-        return $this->success(JournalEntryResource::collection($entries));
+        return $this->paginated(JournalEntryResource::class, $this->service->list($request->query()));
     }
 
     public function store(StoreJournalEntryRequest $request): JsonResponse

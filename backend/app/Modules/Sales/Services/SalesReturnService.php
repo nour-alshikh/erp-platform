@@ -79,10 +79,10 @@ class SalesReturnService extends BaseService
     private function assertCanReturn(Invoice $invoice, string $date): void
     {
         $error = match (true) {
-            $invoice->is_opening => ['invoice_id' => 'Opening invoices have no products to return.'],
+            $invoice->is_opening => ['invoice_id' => __('Opening invoices have no products to return.')],
             ! in_array($invoice->status, ['unpaid', 'partial', 'paid'], true)
-                => ['invoice_id' => 'Only confirmed invoices can have returns.'],
-            $date < $invoice->date->toDateString() => ['date' => 'The return date cannot be before the invoice date.'],
+                => ['invoice_id' => __('Only confirmed invoices can have returns.')],
+            $date < $invoice->date->toDateString() => ['date' => __('The return date cannot be before the invoice date.')],
             default => null,
         };
 
@@ -94,13 +94,13 @@ class SalesReturnService extends BaseService
     private function assertCanCancel(Invoice $invoice, ?int $warehouseId): void
     {
         $error = match (true) {
-            $invoice->is_opening => ['status' => 'Opening invoices cannot be cancelled.'],
-            $invoice->status === 'draft' => ['status' => 'Only confirmed invoices can be cancelled.'],
-            $invoice->status === 'cancelled' => ['status' => 'This invoice is already cancelled.'],
-            $invoice->returnNotes()->exists() => ['status' => 'This invoice has returns. Return the rest of the goods instead of cancelling it.'],
-            $invoice->paid_amount > 0 => ['status' => 'This invoice has payments. Cancel their vouchers first.'],
-            $invoice->credited_amount > 0 => ['status' => 'Credit from a return was used on this invoice. Return its goods instead of cancelling it.'],
-            ! $warehouseId => ['warehouse_id' => 'Choose the warehouse the goods go back to.'],
+            $invoice->is_opening => ['status' => __('Opening invoices cannot be cancelled.')],
+            $invoice->status === 'draft' => ['status' => __('Only confirmed invoices can be cancelled.')],
+            $invoice->status === 'cancelled' => ['status' => __('This invoice is already cancelled.')],
+            $invoice->returnNotes()->exists() => ['status' => __('This invoice has returns. Return the rest of the goods instead of cancelling it.')],
+            $invoice->paid_amount > 0 => ['status' => __('This invoice has payments. Cancel their vouchers first.')],
+            $invoice->credited_amount > 0 => ['status' => __('Credit from a return was used on this invoice. Return its goods instead of cancelling it.')],
+            ! $warehouseId => ['warehouse_id' => __('Choose the warehouse the goods go back to.')],
             default => null,
         };
 
@@ -112,13 +112,13 @@ class SalesReturnService extends BaseService
     private function returnLine(Invoice $invoice, array $input): array
     {
         $line = $invoice->lines->find($input['invoice_line_id'])
-            ?? throw ValidationException::withMessages(['lines' => 'A selected line is not on this invoice.']);
+            ?? throw ValidationException::withMessages(['lines' => __('A selected line is not on this invoice.')]);
 
         $returned = (int) $line->returnLines->sum('qty');
         $left     = $line->qty - $returned;
 
         if ($input['qty'] > $left) {
-            throw ValidationException::withMessages(['lines' => "Only {$left} of {$line->product?->name} can still be returned."]);
+            throw ValidationException::withMessages(['lines' => __('Only :count of :product can still be returned.', ['count' => $left, 'product' => $line->product?->name])]);
         }
 
         return [

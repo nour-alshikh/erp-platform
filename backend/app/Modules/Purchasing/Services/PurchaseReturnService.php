@@ -31,10 +31,10 @@ class PurchaseReturnService extends BaseService
             $grn    = $this->grns->findOrFail($data['grn_id']);
 
             if ($grn->status !== 'confirmed' || ! $grn->vendorBill) {
-                throw ValidationException::withMessages(['grn_id' => 'Only confirmed goods received can be returned.']);
+                throw ValidationException::withMessages(['grn_id' => __('Only confirmed goods received can be returned.')]);
             }
             if ($data['date'] < $grn->date->toDateString()) {
-                throw ValidationException::withMessages(['date' => 'The return date cannot be before the goods were received.']);
+                throw ValidationException::withMessages(['date' => __('The return date cannot be before the goods were received.')]);
             }
 
             $bill  = $this->documents->lockDocument('vendor', $grn->vendorBill->id);
@@ -59,13 +59,13 @@ class PurchaseReturnService extends BaseService
     private function returnLine(GoodsReceivedNote $grn, array $input): array
     {
         $line = $grn->lines->find($input['grn_line_id'])
-            ?? throw ValidationException::withMessages(['lines' => 'A selected line is not on this delivery.']);
+            ?? throw ValidationException::withMessages(['lines' => __('A selected line is not on this delivery.')]);
 
         $returned = (int) $line->returnLines->sum('qty');
         $left     = $line->qty_received - $returned;
 
         if ($input['qty'] > $left) {
-            throw ValidationException::withMessages(['lines' => "Only {$left} of {$line->product?->name} can still be returned."]);
+            throw ValidationException::withMessages(['lines' => __('Only :count of :product can still be returned.', ['count' => $left, 'product' => $line->product?->name])]);
         }
 
         $value = $input['qty'] * $line->unit_cost;

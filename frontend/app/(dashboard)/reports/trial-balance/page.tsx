@@ -4,6 +4,9 @@ import { useState } from 'react';
 import { useTrialBalance } from '@/lib/hooks/useReports';
 import { useCompany } from '@/lib/hooks/useSettings';
 import { formatCents } from '@/lib/utils/money';
+import { t, term } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
+import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -25,55 +28,53 @@ export default function TrialBalancePage() {
 
   const { data, isLoading, isFetching } = useTrialBalance(query.from, query.to);
 
-  const typeLabel: Record<string, string> = {
-    asset: 'Asset', liability: 'Liability', equity: 'Equity',
-    income: 'Income', expense: 'Expense',
-  };
-
   return (
     <div className="space-y-6 print:space-y-4">
       {/* Header */}
       <div className="flex items-center justify-between print:hidden">
-        <h1 className="text-2xl font-bold">Trial Balance</h1>
-        <Button variant="outline" onClick={() => window.print()}>Print</Button>
+        <h1 className="text-2xl font-bold">{t('Trial Balance')}</h1>
+        <div className="flex gap-1">
+          <ExportButtons name="trial-balance" filters={query} />
+          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+        </div>
       </div>
-      <h1 className="hidden print:block text-2xl font-bold text-center">Trial Balance</h1>
+      <h1 className="hidden print:block text-2xl font-bold text-center">{t('Trial Balance')}</h1>
 
       {/* Filters */}
       <div className="flex items-end gap-3 print:hidden">
         <div>
-          <label className="text-sm font-medium mb-1 block">From</label>
+          <label className="text-sm font-medium mb-1 block">{t('From')}</label>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
         </div>
         <div>
-          <label className="text-sm font-medium mb-1 block">To</label>
+          <label className="text-sm font-medium mb-1 block">{t('To')}</label>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
         </div>
         <Button onClick={() => setQuery({ from, to })} disabled={isFetching}>
-          {isFetching ? 'Loading…' : 'Run Report'}
+          {isFetching ? t('Loading…') : t('Run Report')}
         </Button>
         {company && (
-          <Button variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}>This financial year</Button>
+          <Button variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}>{t('This financial year')}</Button>
         )}
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground print:text-center">
-            Period: {data.from_date} to {data.to_date}
+            {t('Period: {fromDate} to {toDate}', { fromDate: formatDate(data.from_date), toDate: formatDate(data.to_date) })}
           </p>
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead className="w-24">Code</TableHead>
-                  <TableHead>Account Name</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead className="text-right">Debit</TableHead>
-                  <TableHead className="text-right">Credit</TableHead>
-                  <TableHead className="text-right">Balance</TableHead>
+                  <TableHead className="w-24">{t('Code')}</TableHead>
+                  <TableHead>{t('Account Name')}</TableHead>
+                  <TableHead>{t('Type')}</TableHead>
+                  <TableHead className="text-end">{t('Debit')}</TableHead>
+                  <TableHead className="text-end">{t('Credit')}</TableHead>
+                  <TableHead className="text-end">{t('Balance')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -81,17 +82,17 @@ export default function TrialBalancePage() {
                   <TableRow key={i}>
                     <TableCell className="font-mono text-sm">{r.code}</TableCell>
                     <TableCell>{r.name}</TableCell>
-                    <TableCell className="text-sm text-muted-foreground capitalize">{typeLabel[r.type] ?? r.type}</TableCell>
-                    <TableCell className="text-right">{r.total_debit ? formatCents(r.total_debit) : '—'}</TableCell>
-                    <TableCell className="text-right">{r.total_credit ? formatCents(r.total_credit) : '—'}</TableCell>
-                    <TableCell className={`text-right font-medium ${r.balance < 0 ? 'text-destructive' : ''}`}>
-                      {formatCents(Math.abs(r.balance))}{r.balance < 0 ? ' Cr' : ''}
+                    <TableCell className="text-sm text-muted-foreground capitalize">{term(r.type)}</TableCell>
+                    <TableCell className="text-end">{r.total_debit ? formatCents(r.total_debit) : '—'}</TableCell>
+                    <TableCell className="text-end">{r.total_credit ? formatCents(r.total_credit) : '—'}</TableCell>
+                    <TableCell className={`text-end font-medium ${r.balance < 0 ? 'text-destructive' : ''}`}>
+                      {formatCents(Math.abs(r.balance))}{r.balance < 0 ? t(' Cr') : ''}
                     </TableCell>
                   </TableRow>
                 )) : (
                   <TableRow>
                     <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                      No posted journal entries in this period.
+                      {t('No posted journal entries in this period.')}
                     </TableCell>
                   </TableRow>
                 )}
@@ -99,11 +100,11 @@ export default function TrialBalancePage() {
               {data.rows?.length > 0 && (
                 <tfoot className="border-t bg-muted/30">
                   <tr>
-                    <td colSpan={3} className="px-4 py-3 font-bold text-sm">Totals</td>
-                    <td className="px-4 py-3 text-right font-bold">{formatCents(data.total_debit)}</td>
-                    <td className="px-4 py-3 text-right font-bold">{formatCents(data.total_credit)}</td>
-                    <td className={`px-4 py-3 text-right font-bold ${data.total_debit !== data.total_credit ? 'text-destructive' : 'text-green-600'}`}>
-                      {data.total_debit === data.total_credit ? 'Balanced ✓' : `Off by ${formatCents(Math.abs(data.total_debit - data.total_credit))}`}
+                    <td colSpan={3} className="px-4 py-3 font-bold text-sm">{t('Totals')}</td>
+                    <td className="px-4 py-3 text-end font-bold">{formatCents(data.total_debit)}</td>
+                    <td className="px-4 py-3 text-end font-bold">{formatCents(data.total_credit)}</td>
+                    <td className={`px-4 py-3 text-end font-bold ${data.total_debit !== data.total_credit ? 'text-destructive' : 'text-green-600'}`}>
+                      {data.total_debit === data.total_credit ? t('Balanced ✓') : t('Off by {amount}', { amount: formatCents(Math.abs(data.total_debit - data.total_credit)) })}
                     </td>
                   </tr>
                 </tfoot>

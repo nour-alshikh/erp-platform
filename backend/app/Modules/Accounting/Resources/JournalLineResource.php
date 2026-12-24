@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Resources;
 
+use App\Helpers\BuiltinText;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -15,12 +16,12 @@ class JournalLineResource extends JsonResource
             'account'     => $this->whenLoaded('account', fn () => [
                 'id'   => $this->account->id,
                 'code' => $this->account->code,
-                'name' => $this->account->name,
+                'name' => BuiltinText::translate($this->account->name),
                 'type' => $this->account->type,
             ]),
             'debit'       => $this->debit,
             'credit'      => $this->credit,
-            'description' => $this->description,
+            'description' => BuiltinText::translate($this->description),
         ];
     }
 }

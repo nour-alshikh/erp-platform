@@ -2,6 +2,8 @@
 
 import type { AllocationInput, OpenDocument } from '@/lib/api/vouchers';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { t } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -45,32 +47,32 @@ export function AllocationTable({
     <div className="space-y-2">
       <div className="flex justify-end">
         <Button type="button" size="sm" variant="outline" onClick={applyOldestFirst} disabled={!(available > 0)}>
-          Apply to oldest first
+          {t('Apply to oldest first')}
         </Button>
       </div>
       <div className="border rounded-lg overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Number</TableHead>
-              <TableHead>Due date</TableHead>
-              <TableHead className="text-right">Balance due</TableHead>
-              <TableHead className="w-40">Amount to apply</TableHead>
+              <TableHead>{t('Number')}</TableHead>
+              <TableHead>{t('Due date')}</TableHead>
+              <TableHead className="text-end">{t('Balance due')}</TableHead>
+              <TableHead className="w-40">{t('Amount to apply')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {documents.map((doc) => (
               <TableRow key={doc.id}>
                 <TableCell className="font-mono text-sm">{doc.number}</TableCell>
-                <TableCell>{doc.due_date ?? '—'}</TableCell>
-                <TableCell className="text-right">{formatCents(doc.balance_due)}</TableCell>
+                <TableCell>{formatDate(doc.due_date)}</TableCell>
+                <TableCell className="text-end">{formatCents(doc.balance_due)}</TableCell>
                 <TableCell>
                   <Input
                     type="number"
                     min="0"
                     step="0.01"
                     max={doc.balance_due / 100}
-                    aria-label={`Amount to apply to ${doc.number}`}
+                    aria-label={t('Amount to apply to {number}', { number: doc.number })}
                     value={value[doc.id] ?? ''}
                     onChange={(e) => onChange({ ...value, [doc.id]: e.target.value })}
                   />

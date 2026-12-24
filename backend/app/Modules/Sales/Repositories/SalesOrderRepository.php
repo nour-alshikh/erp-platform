@@ -2,23 +2,28 @@
 
 namespace App\Modules\Sales\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Repositories\Interfaces\SalesOrderRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class SalesOrderRepository extends BaseRepository implements SalesOrderRepositoryInterface
 {
+    protected const WITH = ['customer'];
+
+    protected const SEARCH = ['customer.name'];
+
+    protected const NUMBER_PREFIX = 'SO';
+
+    protected const FILTERS = ['status', 'customer_id'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(SalesOrder $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with(['customer'])->orderByDesc('date')->paginate($perPage);
     }
 
     public function findOrFail(int $id): SalesOrder

@@ -1,14 +1,17 @@
 'use client';
 
 import type { ReactNode, SelectHTMLAttributes } from 'react';
+import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 /** Pulls a readable message out of an axios/Laravel error response. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function apiError(e: any, fallback = 'Something went wrong'): string {
+export function apiError(e: any, fallback = t('Something went wrong')): string {
   const data = e?.response?.data;
   const firstFieldError = data?.errors ? Object.values(data.errors).flat()[0] : null;
+  // Laravel's own text for an unexpected error, which it never translates.
+  if (data?.message === 'Server Error') return fallback;
   return (firstFieldError as string) ?? data?.message ?? fallback;
 }
 
@@ -59,7 +62,7 @@ export function FormPanel({
   title,
   onSubmit,
   onCancel,
-  submitLabel = 'Save',
+  submitLabel = t('Save'),
   pending,
   children,
 }: {
@@ -77,10 +80,10 @@ export function FormPanel({
         {children}
         <div className="sm:col-span-2 flex gap-2">
           <Button type="submit" disabled={pending}>
-            {pending ? 'Saving…' : submitLabel}
+            {pending ? t('Saving…') : submitLabel}
           </Button>
           <Button type="button" variant="ghost" onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>

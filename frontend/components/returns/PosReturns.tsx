@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import type { PosReceipt } from '@/lib/api/pos';
 import { useCreatePosReturn, useFindReceipt, usePosReturns } from '@/lib/hooks/usePOS';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, formatNumber } from '@/lib/utils/money';
+import { isolate, t, term } from '@/lib/i18n';
+import { formatDateTime, formatTime } from '@/lib/utils/dates';
 import { Field, NativeSelect, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Button } from '@/components/ui/button';
@@ -18,19 +20,19 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-semibold">Returns in this session</h2>
+      <h2 className="text-lg font-semibold">{t('Returns in this session')}</h2>
       <PermissionGate permission="manage-pos-sessions"><NewReturn /></PermissionGate>
       {!!returns?.length && (
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Return #</TableHead>
-                <TableHead>Receipt #</TableHead>
-                <TableHead>Time</TableHead>
-                <TableHead>Items</TableHead>
-                <TableHead>Refunded by</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+                <TableHead>{t('Return #')}</TableHead>
+                <TableHead>{t('Receipt #')}</TableHead>
+                <TableHead>{t('Time')}</TableHead>
+                <TableHead>{t('Items')}</TableHead>
+                <TableHead>{t('Refunded by')}</TableHead>
+                <TableHead className="text-end">{t('Total')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -38,10 +40,10 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
                 <TableRow key={r.id}>
                   <TableCell className="font-mono text-xs">{r.return_number}</TableCell>
                   <TableCell className="font-mono text-xs">{r.transaction_number}</TableCell>
-                  <TableCell className="text-sm">{r.date.slice(11, 16)}</TableCell>
-                  <TableCell className="text-sm">{r.lines.map((l) => `${l.qty}× ${l.product?.name}`).join(', ')}</TableCell>
-                  <TableCell className="text-sm">{r.method}</TableCell>
-                  <TableCell className="text-right font-medium">{formatCents(r.total)}</TableCell>
+                  <TableCell className="text-sm">{formatTime(r.date)}</TableCell>
+                  <TableCell className="text-sm">{r.lines.map((l) => `${formatNumber(l.qty)}× ${isolate(l.product?.name)}`).join(t(', '))}</TableCell>
+                  <TableCell className="text-sm">{term(r.method)}</TableCell>
+                  <TableCell className="text-end font-medium">{formatCents(r.total)}</TableCell>
                 </TableRow>
               ))}
             </TableBody>
@@ -60,7 +62,7 @@ function NewReturn() {
   function handleFind(e: React.FormEvent) {
     e.preventDefault();
     find.mutate(number.trim(), {
-      onError: (err: any) => toast.error(err?.response?.status === 404 ? 'No receipt has this number' : apiError(err)),
+      onError: (err: any) => toast.error(err?.response?.status === 404 ? t('No receipt has this number') : apiError(err)),
     });
   }
 
@@ -72,12 +74,12 @@ function NewReturn() {
   return (
     <div className="border rounded-xl p-6 bg-muted/20 space-y-4">
       <form onSubmit={handleFind} className="flex items-end gap-3">
-        <Field label="Receipt number" className="w-64">
+        <Field label={t('Receipt number')} className="w-64">
           <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="TXN-20261224-0001" required />
         </Field>
-        <Button type="submit" variant="outline" disabled={find.isPending}>{find.isPending ? 'Searching…' : 'Find receipt'}</Button>
+        <Button type="submit" variant="outline" disabled={find.isPending}>{find.isPending ? t('Searching…') : t('Find receipt')}</Button>
       </form>
-      {receipt?.status === 'voided' && <p className="text-sm text-destructive">This sale was voided, so there is nothing to return.</p>}
+      {receipt?.status === 'voided' && <p className="text-sm text-destructive">{t('This sale was voided, so there is nothing to return.')}</p>}
       {receipt?.status === 'completed' && <ReturnReceipt key={receipt.id} receipt={receipt} onDone={handleDone} />}
     </div>
   );
@@ -93,14 +95,14 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
     e.preventDefault();
     const lines = chosenLines(qty);
     if (!lines.length) {
-      toast.error('Enter a quantity for at least one product');
+      toast.error(t('Enter a quantity for at least one product'));
       return;
     }
     create.mutate({
       pos_transaction_id: receipt.id, method,
       lines: lines.map((l) => ({ pos_transaction_line_id: l.id, qty: l.qty })),
     }, {
-      onSuccess: (saved) => { toast.success(`${saved.return_number}: give back ${formatCents(saved.total)}`); onDone(); },
+      onSuccess: (saved) => { toast.success(t('{returnNumber}: give back {total}', { returnNumber: saved.return_number, total: formatCents(saved.total) })); onDone(); },
       onError: (err) => toast.error(apiError(err)),
     });
   }
@@ -108,7 +110,7 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-sm">
-        <span className="font-mono">{receipt.transaction_number}</span> · {receipt.date.slice(0, 16)} · Total {formatCents(receipt.total)}
+        <span className="font-mono">{receipt.transaction_number}</span> · {formatDateTime(receipt.date)} {t('· Total')} {formatCents(receipt.total)}
       </p>
       <ReturnLines
         lines={receipt.lines.map((l) => ({ id: l.id, name: l.product?.name ?? '—', qty: l.qty, returned: l.returned_qty, total: l.total, tax: l.tax }))}
@@ -116,16 +118,16 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
         onChange={setQty}
       />
       <div className="flex items-end gap-3">
-        <Field label="Refund by" className="w-40">
+        <Field label={t('Refund by')} className="w-40">
           <NativeSelect value={method} onChange={(e) => setMethod(e.target.value as 'cash' | 'card')}>
-            <option value="cash">Cash</option>
-            {paidByCard && <option value="card">Card</option>}
+            <option value="cash">{t('Cash')}</option>
+            {paidByCard && <option value="card">{t('Card')}</option>}
           </NativeSelect>
         </Field>
-        <Button type="submit" disabled={create.isPending}>{create.isPending ? 'Saving…' : 'Save return'}</Button>
-        <Button type="button" variant="ghost" onClick={onDone}>Cancel</Button>
+        <Button type="submit" disabled={create.isPending}>{create.isPending ? t('Saving…') : t('Save return')}</Button>
+        <Button type="button" variant="ghost" onClick={onDone}>{t('Cancel')}</Button>
       </div>
-      <p className="text-xs text-muted-foreground">The goods go back to this session’s warehouse. A cash refund comes out of this session’s drawer.</p>
+      <p className="text-xs text-muted-foreground">{t('The goods go back to this session’s warehouse. A cash refund comes out of this session’s drawer.')}</p>
     </form>
   );
 }

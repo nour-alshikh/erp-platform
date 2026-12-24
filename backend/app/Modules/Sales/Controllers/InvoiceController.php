@@ -9,14 +9,15 @@ use App\Modules\Sales\Resources\InvoiceResource;
 use App\Modules\Sales\Services\SalesReturnService;
 use App\Modules\Sales\Services\SalesService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class InvoiceController extends BaseController
 {
     public function __construct(private readonly SalesService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(InvoiceResource::collection($this->service->listInvoices()));
+        return $this->paginated(InvoiceResource::class, $this->service->listInvoices($request->query()));
     }
 
     public function show(int $id): JsonResponse
@@ -39,10 +40,5 @@ class InvoiceController extends BaseController
     public function cancel(CancelInvoiceRequest $request, SalesReturnService $returns, int $id): JsonResponse
     {
         return $this->success(new InvoiceResource($returns->cancelInvoice($id, $request->validated('warehouse_id'))));
-    }
-
-    public function pdf(int $id): JsonResponse
-    {
-        return response()->json(['message' => 'PDF generation is queued. Check your notifications.']);
     }
 }

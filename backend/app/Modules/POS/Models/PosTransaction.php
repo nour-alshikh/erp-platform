@@ -3,11 +3,14 @@
 namespace App\Modules\POS\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PosTransaction extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = [
         'company_id', 'pos_session_id', 'transaction_number', 'date',
         'subtotal', 'discount', 'tax', 'total', 'status',

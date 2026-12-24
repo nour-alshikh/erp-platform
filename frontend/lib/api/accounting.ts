@@ -23,13 +23,6 @@ export interface JournalEntryPayload {
   lines: JournalLinePayload[];
 }
 
-export interface JournalEntryFilters {
-  date_from?: string;
-  date_to?: string;
-  type?: string;
-  status?: string;
-}
-
 export const accountingApi = {
   getAccounts:   () => client.get('/accounting/accounts'),
   getAccount:    (id: number) => client.get(`/accounting/accounts/${id}`),
@@ -37,8 +30,6 @@ export const accountingApi = {
   updateAccount: (id: number, data: Partial<AccountPayload>) =>
     client.put(`/accounting/accounts/${id}`, data),
 
-  getJournalEntries: (filters?: JournalEntryFilters) =>
-    client.get('/accounting/journal-entries', { params: filters }),
   getJournalEntry: (id: number) => client.get(`/accounting/journal-entries/${id}`),
   createJournalEntry: (data: JournalEntryPayload) =>
     client.post('/accounting/journal-entries', data),

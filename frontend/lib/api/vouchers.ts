@@ -63,11 +63,6 @@ export interface OpenDocument {
   balance_due: number;
 }
 
-export interface VoucherPage {
-  data: Voucher[];
-  meta: { current_page: number; last_page: number; total: number };
-}
-
 export interface StatementRow {
   date: string;
   reference: string | null;
@@ -103,8 +98,6 @@ export interface Period {
 const clean = (params: object) => Object.fromEntries(Object.entries(params).filter(([, v]) => v !== '' && v != null));
 
 export const vouchersApi = {
-  list: (filters: object) =>
-    client.get<VoucherPage>('/accounting/vouchers', { params: clean(filters) }).then((r) => r.data),
   get: (id: number) => client.get<{ data: Voucher }>(`/accounting/vouchers/${id}`).then((r) => r.data.data),
   create: (data: VoucherPayload) =>
     client.post<{ data: Voucher }>('/accounting/vouchers', data).then((r) => r.data.data),

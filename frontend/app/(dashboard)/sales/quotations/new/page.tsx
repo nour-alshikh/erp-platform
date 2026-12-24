@@ -3,12 +3,14 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCreateQuotation } from '@/lib/hooks/useSales';
-import { useCustomers } from '@/lib/hooks/useSales';
-import { useProducts } from '@/lib/hooks/useInventory';
+import { useCustomerOptions } from '@/lib/hooks/useSales';
+import { useProductOptions } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { priceLines } from '@/lib/utils/pricing';
+import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
 
 interface LineItem {
@@ -26,8 +28,8 @@ const lineTotal = (l: LineItem) => l.qty * cents(l.unit_price) - cents(l.discoun
 
 export default function NewQuotationPage() {
   const router = useRouter();
-  const { data: customers } = useCustomers();
-  const { data: products }  = useProducts();
+  const { data: customers } = useCustomerOptions();
+  const { data: products }  = useProductOptions();
   const createMutation      = useCreateQuotation();
 
   const [customerId,  setCustomerId]  = useState('');
@@ -67,8 +69,8 @@ export default function NewQuotationPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!customerId) { toast.error('Select a customer'); return; }
-    if (lines.length === 0) { toast.error('Add at least one line item'); return; }
+    if (!customerId) { toast.error(t('Select a customer')); return; }
+    if (lines.length === 0) { toast.error(t('Add at least one line item')); return; }
 
     createMutation.mutate(
       {
@@ -84,50 +86,50 @@ export default function NewQuotationPage() {
         })),
       },
       {
-        onSuccess: () => { toast.success('Quotation created'); router.push('/sales/quotations'); },
-        onError: (e: any) => toast.error(e?.response?.data?.message ?? 'Failed'),
+        onSuccess: () => { toast.success(t('Quotation created')); router.push('/sales/quotations'); },
+        onError: (e: any) => toast.error(apiError(e, t('Failed'))),
       },
     );
   }
 
   return (
     <div className="max-w-3xl space-y-6">
-      <h1 className="text-2xl font-bold">New Quotation</h1>
+      <h1 className="text-2xl font-bold">{t('New Quotation')}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Header fields */}
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2 sm:col-span-1">
-            <label className="text-sm font-medium mb-1 block">Customer *</label>
+            <label className="text-sm font-medium mb-1 block">{t('Customer *')}</label>
             <select
               className="border rounded-md px-3 py-2 text-sm bg-background w-full"
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
               required
             >
-              <option value="">Select customer…</option>
+              <option value="">{t('Select customer…')}</option>
               {customers?.map((c: any) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="text-sm font-medium mb-1 block">Date *</label>
+            <label className="text-sm font-medium mb-1 block">{t('Date *')}</label>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
           </div>
           <div>
-            <label className="text-sm font-medium mb-1 block">Valid Until</label>
+            <label className="text-sm font-medium mb-1 block">{t('Valid Until')}</label>
             <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
           </div>
           <div className="col-span-2">
-            <label className="text-sm font-medium mb-1 block">Notes</label>
-            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Optional notes…" />
+            <label className="text-sm font-medium mb-1 block">{t('Notes')}</label>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Optional notes…')} />
           </div>
         </div>
 
         {/* Line items */}
         <div className="space-y-3">
-          <h2 className="font-semibold">Line Items</h2>
+          <h2 className="font-semibold">{t('Line Items')}</h2>
 
           {/* Add product */}
           <div className="flex gap-2">
@@ -136,13 +138,13 @@ export default function NewQuotationPage() {
               value={productSel}
               onChange={(e) => setProductSel(e.target.value)}
             >
-              <option value="">Select product to add…</option>
+              <option value="">{t('Select product to add…')}</option>
               {products?.map((p: any) => (
                 <option key={p.id} value={p.id}>{p.name} — {formatCents(p.selling_price)}</option>
               ))}
             </select>
             <Button type="button" variant="outline" onClick={addLine} disabled={!productSel}>
-              Add
+              {t('Add')}
             </Button>
           </div>
 
@@ -152,26 +154,26 @@ export default function NewQuotationPage() {
               <table className="w-full text-sm">
                 <thead className="bg-muted/40">
                   <tr>
-                    <th className="text-left px-4 py-2 font-medium">Product</th>
-                    <th className="text-right px-4 py-2 font-medium w-24">Qty</th>
-                    <th className="text-right px-4 py-2 font-medium w-32">Unit Price</th>
-                    <th className="text-right px-4 py-2 font-medium w-28">Discount (amount)</th>
-                    <th className="text-right px-4 py-2 font-medium w-20">VAT</th>
-                    <th className="text-right px-4 py-2 font-medium w-28">Line Total</th>
+                    <th className="text-start px-4 py-2 font-medium">{t('Product')}</th>
+                    <th className="text-end px-4 py-2 font-medium w-24">{t('Qty')}</th>
+                    <th className="text-end px-4 py-2 font-medium w-32">{t('Unit Price')}</th>
+                    <th className="text-end px-4 py-2 font-medium w-28">{t('Discount (amount)')}</th>
+                    <th className="text-end px-4 py-2 font-medium w-20">{t('VAT')}</th>
+                    <th className="text-end px-4 py-2 font-medium w-28">{t('Line Total')}</th>
                     <th className="w-10" />
                   </tr>
                 </thead>
                 <tbody className="divide-y">
                   {lines.map((l, i) => (
                     <tr key={i}>
-                      <td className="px-4 py-2">{l.name}</td>
+                      <td className="px-4 py-2"><bdi>{l.name}</bdi></td>
                       <td className="px-4 py-2">
                         <Input
                           type="number"
                           min="1"
                           value={l.qty}
                           onChange={(e) => updateLine(i, 'qty', parseInt(e.target.value) || 1)}
-                          className="w-20 text-right h-8"
+                          className="w-20 text-end h-8"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -181,7 +183,7 @@ export default function NewQuotationPage() {
                           step="0.01"
                           value={l.unit_price}
                           onChange={(e) => updateLine(i, 'unit_price', e.target.value)}
-                          className="w-28 text-right h-8"
+                          className="w-28 text-end h-8"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -192,11 +194,11 @@ export default function NewQuotationPage() {
                           value={l.discount}
                           placeholder="0.00"
                           onChange={(e) => updateLine(i, 'discount', e.target.value)}
-                          className="w-24 text-right h-8"
+                          className="w-24 text-end h-8"
                         />
                       </td>
-                      <td className="px-4 py-2 text-right text-muted-foreground">{l.tax_rate}%</td>
-                      <td className="px-4 py-2 text-right font-medium">
+                      <td className="px-4 py-2 text-end text-muted-foreground">{l.tax_rate}%</td>
+                      <td className="px-4 py-2 text-end font-medium">
                         {formatCents(lineTotal(l))}
                       </td>
                       <td className="px-2 py-2 text-center">
@@ -213,18 +215,18 @@ export default function NewQuotationPage() {
                 </tbody>
                 <tfoot className="bg-muted/20 border-t">
                   <tr>
-                    <td colSpan={5} className="px-4 pt-2 text-right">Before VAT</td>
-                    <td className="px-4 pt-2 text-right">{formatCents(totals.net)}</td>
+                    <td colSpan={5} className="px-4 pt-2 text-end">{t('Before VAT')}</td>
+                    <td className="px-4 pt-2 text-end">{formatCents(totals.net)}</td>
                     <td />
                   </tr>
                   <tr>
-                    <td colSpan={5} className="px-4 py-1 text-right">VAT</td>
-                    <td className="px-4 py-1 text-right">{formatCents(totals.tax)}</td>
+                    <td colSpan={5} className="px-4 py-1 text-end">{t('VAT')}</td>
+                    <td className="px-4 py-1 text-end">{formatCents(totals.tax)}</td>
                     <td />
                   </tr>
                   <tr>
-                    <td colSpan={5} className="px-4 py-2 text-right font-semibold">Total</td>
-                    <td className="px-4 py-2 text-right font-bold">{formatCents(totals.total)}</td>
+                    <td colSpan={5} className="px-4 py-2 text-end font-semibold">{t('Total')}</td>
+                    <td className="px-4 py-2 text-end font-bold">{formatCents(totals.total)}</td>
                     <td />
                   </tr>
                 </tfoot>
@@ -235,10 +237,10 @@ export default function NewQuotationPage() {
 
         <div className="flex gap-2">
           <Button type="submit" disabled={createMutation.isPending}>
-            {createMutation.isPending ? 'Creating…' : 'Create Quotation'}
+            {createMutation.isPending ? t('Creating…') : t('Create Quotation')}
           </Button>
           <Button type="button" variant="ghost" onClick={() => router.back()}>
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>

@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Company extends Model
 {
-    use SoftDeletes;
+    use LogsActivity, SoftDeletes;
 
     protected $fillable = [
         'name', 'currency', 'tax_rate', 'social_insurance_rate', 'payroll_tax_rate', 'deduct_absences', 'working_days_per_month', 'address', 'tax_number', 'logo_path',
@@ -34,5 +35,15 @@ class Company extends Model
         $start = $this->fiscal_year_start_month ?: 1;
 
         return sprintf('%04d-%02d-01', $month >= $start ? $year : $year - 1, $start);
+    }
+
+    protected function activityCompanyId(): int
+    {
+        return $this->id;
+    }
+
+    protected function unloggedAttributes(): array
+    {
+        return ['logo_path', 'opening_entry_id'];
     }
 }

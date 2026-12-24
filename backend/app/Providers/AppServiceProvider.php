@@ -77,6 +77,20 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface::class,
             \App\Modules\Settings\Repositories\CompanyRepository::class,
         );
+        $this->app->bind(
+            \App\Modules\Settings\Repositories\Interfaces\ActivityLogRepositoryInterface::class,
+            \App\Modules\Settings\Repositories\ActivityLogRepository::class,
+        );
+
+        // ── Notifications & Documents Modules ────────────────────────────────
+        $this->app->bind(
+            \App\Modules\Notifications\Repositories\Interfaces\NotificationRepositoryInterface::class,
+            \App\Modules\Notifications\Repositories\NotificationRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\Documents\Repositories\Interfaces\DocumentFileRepositoryInterface::class,
+            \App\Modules\Documents\Repositories\DocumentFileRepository::class,
+        );
 
         // ── Inventory Module ─────────────────────────────────────────────────
         $this->app->bind(

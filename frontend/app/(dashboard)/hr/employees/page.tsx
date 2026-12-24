@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEmployees, useDeleteEmployee, useDepartments, usePositions } from '@/lib/hooks/useHR';
 import { hrApi, type EmployeePayload } from '@/lib/api/hr';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { t, term } from '@/lib/i18n';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { useListState } from '@/lib/hooks/useList';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   active:     'default',
@@ -43,7 +46,8 @@ const emptyForm: EmployeeForm = {
 
 export default function EmployeesPage() {
   const qc = useQueryClient();
-  const { data: employees, isLoading } = useEmployees();
+  const list = useListState('status', 'department_id');
+  const employees = useEmployees(list.filters);
   const { data: departments } = useDepartments();
   const { data: positions } = usePositions();
   const deleteMutation = useDeleteEmployee();
@@ -57,10 +61,10 @@ export default function EmployeesPage() {
       editingId ? hrApi.updateEmployee(editingId, payload) : hrApi.createEmployee(payload),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['employees'] });
-      toast.success(editingId ? 'Employee updated' : 'Employee added');
+      toast.success(editingId ? t('Employee updated') : t('Employee added'));
       setShowForm(false);
     },
-    onError: (e) => toast.error(apiError(e, 'Failed to save employee')),
+    onError: (e) => toast.error(apiError(e, t('Failed to save employee'))),
   });
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -101,66 +105,66 @@ export default function EmployeesPage() {
   }
 
   function handleDelete(id: number, name: string) {
-    if (!confirm(`Delete ${name}?`)) return;
+    if (!confirm(t('Delete {name}?', { name }))) return;
     deleteMutation.mutate(id, {
-      onSuccess: () => toast.success('Employee deleted'),
-      onError:   () => toast.error('Failed to delete employee'),
+      onSuccess: () => toast.success(t('Employee deleted')),
+      onError:   () => toast.error(t('Failed to delete employee')),
     });
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <h1 className="text-2xl font-bold">Employees</h1>
+        <h1 className="text-2xl font-bold">{t('Employees')}</h1>
         <div className="flex gap-2">
           <Link href="/hr/departments" className={buttonVariants({ variant: 'outline' })}>
-            Departments &amp; Positions
+            {t('Departments & Positions')}
           </Link>
           <PermissionGate permission="create-hr">
-            <Button onClick={openCreate}>+ New Employee</Button>
+            <Button onClick={openCreate}>{t('+ New Employee')}</Button>
           </PermissionGate>
         </div>
       </div>
 
       {showForm && (
         <FormPanel
-          title={editingId ? 'Edit Employee' : 'New Employee'}
+          title={editingId ? t('Edit Employee') : t('New Employee')}
           onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)}
-          submitLabel={editingId ? 'Update' : 'Add Employee'}
+          submitLabel={editingId ? t('Update') : t('Add Employee')}
           pending={save.isPending}
         >
-          <Field label="Full name" required>
+          <Field label={t('Full name')} required>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </Field>
-          <Field label="National ID">
+          <Field label={t('National ID')}>
             <Input value={form.national_id} onChange={(e) => setForm({ ...form, national_id: e.target.value })} />
           </Field>
-          <Field label="Department">
+          <Field label={t('Department')}>
             <NativeSelect
               value={form.department_id}
               onChange={(e) => setForm({ ...form, department_id: e.target.value, position_id: '' })}
             >
-              <option value="">— None —</option>
+              <option value="">{t('— None —')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {departments?.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Position" hint={form.department_id ? undefined : 'Choose a department first'}>
+          <Field label={t('Position')} hint={form.department_id ? undefined : t('Choose a department first')}>
             <NativeSelect
               value={form.position_id}
               onChange={(e) => setForm({ ...form, position_id: e.target.value })}
               disabled={!form.department_id}
             >
-              <option value="">— None —</option>
+              <option value="">{t('— None —')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {deptPositions.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </NativeSelect>
           </Field>
-          <Field label="Hire date">
+          <Field label={t('Hire date')}>
             <Input type="date" value={form.hire_date} onChange={(e) => setForm({ ...form, hire_date: e.target.value })} />
           </Field>
-          <Field label="Monthly base salary" required hint="Used by payroll every month">
+          <Field label={t('Monthly base salary')} required hint={t('Used by payroll every month')}>
             <Input
               type="number" min="0" step="0.01" placeholder="e.g. 7000.00"
               value={form.base_salary}
@@ -168,38 +172,44 @@ export default function EmployeesPage() {
               required
             />
           </Field>
-          <Field label="Status" hint="Only active employees are included in payroll">
+          <Field label={t('Status')} hint={t('Only active employees are included in payroll')}>
             <NativeSelect
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value as EmployeeForm['status'] })}
             >
-              <option value="active">Active</option>
-              <option value="inactive">Inactive</option>
-              <option value="terminated">Terminated</option>
+              <option value="active">{t('Active')}</option>
+              <option value="inactive">{t('Inactive')}</option>
+              <option value="terminated">{t('Terminated')}</option>
             </NativeSelect>
           </Field>
         </FormPanel>
       )}
 
-      {isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+      <ListFilters list={list} exportName="employees" placeholder={t('Name or national ID')}>
+        <FilterSelect list={list} name="status" all={t('All statuses')} values={['active', 'inactive', 'terminated']} />
+        <FilterSelect list={list} name="department_id" all={t('All departments')}
+          options={(departments ?? []).map((d: { id: number; name: string }) => ({ value: d.id, label: d.name }))} />
+      </ListFilters>
+
+      {employees.isLoading ? (
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : (
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Position</TableHead>
-                <TableHead>Base Salary</TableHead>
-                <TableHead>Status</TableHead>
+                <TableHead>{t('Name')}</TableHead>
+                <TableHead>{t('Department')}</TableHead>
+                <TableHead>{t('Position')}</TableHead>
+                <TableHead>{t('Base Salary')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {employees?.length ? (
+              {employees.data?.data.length ? (
                 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                employees.map((emp: any) => (
+                employees.data.data.map((emp: any) => (
                   <TableRow key={emp.id}>
                     <TableCell className="font-medium">
                       <Link href={`/hr/employees/${emp.id}`} className="hover:underline">
@@ -211,19 +221,19 @@ export default function EmployeesPage() {
                     <TableCell>{formatCents(emp.base_salary)}</TableCell>
                     <TableCell>
                       <Badge variant={statusVariant[emp.status] ?? 'secondary'}>
-                        {emp.status}
+                        {term(emp.status)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right space-x-2 whitespace-nowrap">
+                    <TableCell className="text-end space-x-2 whitespace-nowrap">
                       <Link
                         href={`/hr/employees/${emp.id}`}
                         className={buttonVariants({ variant: 'ghost', size: 'sm' })}
                       >
-                        View
+                        {t('View')}
                       </Link>
                       <PermissionGate permission="edit-hr">
                         <Button variant="outline" size="sm" onClick={() => openEdit(emp)}>
-                          Edit
+                          {t('Edit')}
                         </Button>
                       </PermissionGate>
                       <PermissionGate permission="delete-hr">
@@ -234,7 +244,7 @@ export default function EmployeesPage() {
                           onClick={() => handleDelete(emp.id, emp.name)}
                           disabled={deleteMutation.isPending}
                         >
-                          Delete
+                          {t('Delete')}
                         </Button>
                       </PermissionGate>
                     </TableCell>
@@ -243,7 +253,7 @@ export default function EmployeesPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                    No employees yet. Click “+ New Employee” to add the first one.
+                    {list.filtered ? t('Nothing matches the filters.') : t('No employees yet. Click “+ New Employee” to add the first one.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -251,6 +261,7 @@ export default function EmployeesPage() {
           </Table>
         </div>
       )}
+      <ListPager list={list} query={employees} />
     </div>
   );
 }

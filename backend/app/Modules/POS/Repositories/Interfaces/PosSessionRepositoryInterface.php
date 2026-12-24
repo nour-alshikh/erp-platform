@@ -2,12 +2,11 @@
 
 namespace App\Modules\POS\Repositories\Interfaces;
 
+use App\Base\ListsRecords;
 use App\Modules\POS\Models\PosSession;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface PosSessionRepositoryInterface
+interface PosSessionRepositoryInterface extends ListsRecords
 {
-    public function paginate(int $perPage = 15): LengthAwarePaginator;
     public function findOrFail(int $id): PosSession;
     public function create(array $data): PosSession;
     public function update(PosSession $session, array $data): PosSession;

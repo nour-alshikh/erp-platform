@@ -1,15 +1,11 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { vouchersApi, type AllocationInput, type PartyType, type Period, type VoucherPayload } from '../api/vouchers';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Filters } from '../api/list';
+import { vouchersApi, type AllocationInput, type PartyType, type Period, type Voucher, type VoucherPayload } from '../api/vouchers';
+import { useList } from './useList';
 
-export function useVouchers(filters: object) {
-  return useQuery({
-    queryKey: ['vouchers', filters],
-    queryFn: () => vouchersApi.list(filters),
-    placeholderData: keepPreviousData,
-  });
-}
+export const useVouchers = (filters: Filters) => useList<Voucher>('vouchers', '/accounting/vouchers', filters);
 
 export function useVoucher(id: number) {
   return useQuery({ queryKey: ['vouchers', id], queryFn: () => vouchersApi.get(id), enabled: !!id });

@@ -19,7 +19,6 @@ use App\Modules\Purchasing\Repositories\Interfaces\GrnRepositoryInterface;
 use App\Modules\Purchasing\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
 use App\Modules\Purchasing\Repositories\Interfaces\VendorBillRepositoryInterface;
 use App\Modules\Purchasing\Repositories\Interfaces\VendorRepositoryInterface;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -39,9 +38,9 @@ class PurchasingService extends BaseService
 
     // ── Vendors ───────────────────────────────────────────────────────────────
 
-    public function listVendors(): Collection
+    public function listVendors(array $filters = []): LengthAwarePaginator
     {
-        return $this->vendors->all();
+        return $this->vendors->list($filters);
     }
 
     public function getVendor(int $id)
@@ -71,9 +70,9 @@ class PurchasingService extends BaseService
 
     // ── Purchase Orders ───────────────────────────────────────────────────────
 
-    public function listOrders(): LengthAwarePaginator
+    public function listOrders(array $filters = []): LengthAwarePaginator
     {
-        return $this->pos->paginate();
+        return $this->pos->list($filters);
     }
 
     public function getOrder(int $id)
@@ -122,7 +121,7 @@ class PurchasingService extends BaseService
         $po = $this->pos->findOrFail($id);
 
         if ($po->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Only draft purchase orders can be edited.']);
+            throw ValidationException::withMessages(['status' => __('Only draft purchase orders can be edited.')]);
         }
 
         return $this->pos->update($po, $data);
@@ -133,7 +132,7 @@ class PurchasingService extends BaseService
         $po = $this->pos->findOrFail($id);
 
         if ($po->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Only draft purchase orders can be deleted.']);
+            throw ValidationException::withMessages(['status' => __('Only draft purchase orders can be deleted.')]);
         }
 
         $this->pos->delete($po);
@@ -144,7 +143,7 @@ class PurchasingService extends BaseService
         $po = $this->pos->findOrFail($id);
 
         if ($po->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Only draft purchase orders can be sent.']);
+            throw ValidationException::withMessages(['status' => __('Only draft purchase orders can be sent.')]);
         }
 
         return $this->pos->update($po, ['status' => 'sent']);
@@ -152,9 +151,9 @@ class PurchasingService extends BaseService
 
     // ── GRNs ──────────────────────────────────────────────────────────────────
 
-    public function listGrns(): LengthAwarePaginator
+    public function listGrns(array $filters = []): LengthAwarePaginator
     {
-        return $this->grns->paginate();
+        return $this->grns->list($filters);
     }
 
     public function getGrn(int $id)
@@ -167,7 +166,7 @@ class PurchasingService extends BaseService
         $po = $this->pos->findOrFail($data['purchase_order_id']);
         if (! in_array($po->status, ['sent', 'partially_received'], true)) {
             throw ValidationException::withMessages([
-                'purchase_order_id' => 'Goods can only be received against a purchase order that has been sent and is not fully received.',
+                'purchase_order_id' => __('Goods can only be received against a purchase order that has been sent and is not fully received.'),
             ]);
         }
 
@@ -214,7 +213,7 @@ class PurchasingService extends BaseService
         $grn = $this->grns->findOrFail($id);
 
         if ($grn->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Only draft GRNs can be deleted.']);
+            throw ValidationException::withMessages(['status' => __('Only draft GRNs can be deleted.')]);
         }
 
         $this->grns->delete($grn);
@@ -226,7 +225,7 @@ class PurchasingService extends BaseService
             $grn = $this->grns->findOrFail($id);
 
             if ($grn->status === 'confirmed') {
-                throw ValidationException::withMessages(['status' => 'GRN is already confirmed.']);
+                throw ValidationException::withMessages(['status' => __('GRN is already confirmed.')]);
             }
 
             $net  = 0;
@@ -296,9 +295,9 @@ class PurchasingService extends BaseService
 
     // ── Bills & Payments ─────────────────────────────────────────────────────
 
-    public function listBills(): LengthAwarePaginator
+    public function listBills(array $filters = []): LengthAwarePaginator
     {
-        return $this->bills->paginate();
+        return $this->bills->list($filters);
     }
 
     public function getBill(int $id)

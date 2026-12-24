@@ -36,11 +36,11 @@ class StoreOpeningBalancesRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'date.before_or_equal'       => 'The opening date cannot be in the future.',
-            '*.*.date.before_or_equal'   => 'Invoices and bills cannot be dated after the opening date.',
-            '*.*.due_date.after_or_equal' => 'The due date cannot be before the document date.',
-            '*.*.number.unique'          => 'The number :input is already used.',
-            '*.*.number.distinct'        => 'The number :input is entered twice.',
+            'date.before_or_equal'       => __('The opening date cannot be in the future.'),
+            '*.*.date.before_or_equal'   => __('Invoices and bills cannot be dated after the opening date.'),
+            '*.*.due_date.after_or_equal' => __('The due date cannot be before the document date.'),
+            '*.*.number.unique'          => __('The number :input is already used.'),
+            '*.*.number.distinct'        => __('The number :input is entered twice.'),
         ];
     }
 

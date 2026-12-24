@@ -5,6 +5,8 @@ import {
   useDepartments, useCreateDepartment, useDeleteDepartment,
   usePositions, useCreatePosition, useDeletePosition,
 } from '@/lib/hooks/useHR';
+import { t } from '@/lib/i18n';
+import { formatNumber } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
@@ -30,7 +32,7 @@ export default function DepartmentsPage() {
   function addDepartment(e: React.FormEvent) {
     e.preventDefault();
     createDept.mutate({ name: deptName }, {
-      onSuccess: () => { toast.success('Department added'); setDeptName(''); },
+      onSuccess: () => { toast.success(t('Department added')); setDeptName(''); },
       onError: (err) => toast.error(apiError(err)),
     });
   }
@@ -38,76 +40,76 @@ export default function DepartmentsPage() {
   function addPosition(e: React.FormEvent) {
     e.preventDefault();
     createPos.mutate({ name: posName, department_id: Number(posDept) }, {
-      onSuccess: () => { toast.success('Position added'); setPosName(''); },
+      onSuccess: () => { toast.success(t('Position added')); setPosName(''); },
       onError: (err) => toast.error(apiError(err)),
     });
   }
 
   function removeDept(id: number, name: string) {
-    if (!confirm(`Delete department “${name}”?`)) return;
+    if (!confirm(t('Delete department “{name}”?', { name }))) return;
     deleteDept.mutate(id, {
-      onSuccess: () => toast.success('Department deleted'),
-      onError: (err) => toast.error(apiError(err, 'Cannot delete this department')),
+      onSuccess: () => toast.success(t('Department deleted')),
+      onError: (err) => toast.error(apiError(err, t('Cannot delete this department'))),
     });
   }
 
   function removePos(id: number, name: string) {
-    if (!confirm(`Delete position “${name}”?`)) return;
+    if (!confirm(t('Delete position “{name}”?', { name }))) return;
     deletePos.mutate(id, {
-      onSuccess: () => toast.success('Position deleted'),
-      onError: (err) => toast.error(apiError(err, 'Cannot delete this position')),
+      onSuccess: () => toast.success(t('Position deleted')),
+      onError: (err) => toast.error(apiError(err, t('Cannot delete this position'))),
     });
   }
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold">Departments &amp; Positions</h1>
+        <h1 className="text-2xl font-bold">{t('Departments & Positions')}</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Departments group your employees (e.g. Sales, Warehouse). Positions are job titles inside a department.
+          {t('Departments group your employees (e.g. Sales, Warehouse). Positions are job titles inside a department.')}
         </p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-2">
         {/* Departments */}
         <section className="space-y-3">
-          <h2 className="font-semibold">Departments</h2>
+          <h2 className="font-semibold">{t('Departments')}</h2>
           <PermissionGate permission="create-hr">
             <form onSubmit={addDepartment} className="flex gap-2">
               <Input
-                placeholder="New department name"
+                placeholder={t('New department name')}
                 value={deptName}
                 onChange={(e) => setDeptName(e.target.value)}
                 required
               />
-              <Button type="submit" disabled={createDept.isPending}>Add</Button>
+              <Button type="submit" disabled={createDept.isPending}>{t('Add')}</Button>
             </form>
           </PermissionGate>
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead className="text-right">Employees</TableHead>
+                  <TableHead>{t('Name')}</TableHead>
+                  <TableHead className="text-end">{t('Employees')}</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
-                  <TableRow><TableCell colSpan={3} className="text-muted-foreground">Loading…</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={3} className="text-muted-foreground">{t('Loading…')}</TableCell></TableRow>
                 ) : departments?.length ? departments.map((d: any) => (
                   <TableRow key={d.id}>
                     <TableCell className="font-medium">{d.name}</TableCell>
-                    <TableCell className="text-right">{d.employees_count ?? 0}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">{formatNumber(d.employees_count ?? 0)}</TableCell>
+                    <TableCell className="text-end">
                       <PermissionGate permission="delete-hr">
                         <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
-                          onClick={() => removeDept(d.id, d.name)}>Delete</Button>
+                          onClick={() => removeDept(d.id, d.name)}>{t('Delete')}</Button>
                       </PermissionGate>
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">No departments yet.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">{t('No departments yet.')}</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>
@@ -116,28 +118,28 @@ export default function DepartmentsPage() {
 
         {/* Positions */}
         <section className="space-y-3">
-          <h2 className="font-semibold">Positions</h2>
+          <h2 className="font-semibold">{t('Positions')}</h2>
           <PermissionGate permission="create-hr">
             <form onSubmit={addPosition} className="flex gap-2">
               <NativeSelect value={posDept} onChange={(e) => setPosDept(e.target.value)} required className="max-w-[45%]">
-                <option value="">Department…</option>
+                <option value="">{t('Department…')}</option>
                 {departments?.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </NativeSelect>
               <Input
-                placeholder="Job title"
+                placeholder={t('Job title')}
                 value={posName}
                 onChange={(e) => setPosName(e.target.value)}
                 required
               />
-              <Button type="submit" disabled={createPos.isPending}>Add</Button>
+              <Button type="submit" disabled={createPos.isPending}>{t('Add')}</Button>
             </form>
           </PermissionGate>
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Title</TableHead>
-                  <TableHead>Department</TableHead>
+                  <TableHead>{t('Title')}</TableHead>
+                  <TableHead>{t('Department')}</TableHead>
                   <TableHead />
                 </TableRow>
               </TableHeader>
@@ -146,15 +148,15 @@ export default function DepartmentsPage() {
                   <TableRow key={p.id}>
                     <TableCell className="font-medium">{p.name}</TableCell>
                     <TableCell>{p.department?.name ?? '—'}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <PermissionGate permission="delete-hr">
                         <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
-                          onClick={() => removePos(p.id, p.name)}>Delete</Button>
+                          onClick={() => removePos(p.id, p.name)}>{t('Delete')}</Button>
                       </PermissionGate>
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">No positions yet.</TableCell></TableRow>
+                  <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">{t('No positions yet.')}</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>

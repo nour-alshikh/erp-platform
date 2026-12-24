@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { usePosSale } from '@/lib/hooks/usePOS';
 import { useCompany } from '@/lib/hooks/useSettings';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, formatNumber } from '@/lib/utils/money';
+import { t } from '@/lib/i18n';
+import { formatDateTime } from '@/lib/utils/dates';
 import { AmountRow } from '@/components/layout/PaperHeader';
 import { Button, buttonVariants } from '@/components/ui/button';
 
@@ -13,15 +15,15 @@ export default function ReceiptPage() {
   const { data: sale, isLoading } = usePosSale(Number(id));
   const { data: company } = useCompany();
 
-  if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
-  if (!sale) return <p className="text-destructive">Receipt not found.</p>;
+  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (!sale) return <p className="text-destructive">{t('Receipt not found.')}</p>;
 
   return (
     <div className="space-y-6">
       <div className="flex gap-2 print:hidden">
-        <Button onClick={() => window.print()}>Print receipt</Button>
-        <Link href="/pos/terminal" className={buttonVariants({ variant: 'outline' })}>Terminal</Link>
-        <Link href="/pos/sessions" className={buttonVariants({ variant: 'ghost' })}>Sessions</Link>
+        <Button onClick={() => window.print()}>{t('Print receipt')}</Button>
+        <Link href="/pos/terminal" className={buttonVariants({ variant: 'outline' })}>{t('Terminal')}</Link>
+        <Link href="/pos/sessions" className={buttonVariants({ variant: 'ghost' })}>{t('Sessions')}</Link>
       </div>
 
       {/* As wide as an 80 mm roll */}
@@ -30,34 +32,34 @@ export default function ReceiptPage() {
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
           {company?.logo && <img src={company.logo} alt="" className="mx-auto max-h-14 max-w-32 object-contain" />}
           <p className="text-sm font-bold">{company?.name}</p>
-          <p className="whitespace-pre-line">{company?.address}</p>
-          {company?.tax_number && <p>Tax No. {company.tax_number}</p>}
+          <p className="whitespace-pre-line"><bdi>{company?.address}</bdi></p>
+          {company?.tax_number && <p>{t('Tax No. {taxNumber}', { taxNumber: company.tax_number })}</p>}
         </div>
 
         <div className="border-y border-dashed py-2">
           <p className="font-mono">{sale.transaction_number}</p>
-          <p>{sale.date.slice(0, 16)}{sale.cashier && ` · ${sale.cashier}`}</p>
-          {sale.status === 'voided' && <p className="font-bold">VOIDED</p>}
+          <p>{formatDateTime(sale.date)}{sale.cashier && ` · ${sale.cashier}`}</p>
+          {sale.status === 'voided' && <p className="font-bold">{t('VOIDED')}</p>}
         </div>
 
         <div className="space-y-1">
           {sale.lines.map((l) => (
             <div key={l.id}>
-              <p className="font-medium">{l.product?.name}</p>
-              <p className="flex justify-between"><span>{l.qty} × {formatCents(l.unit_price)}</span><span>{formatCents(l.qty * l.unit_price)}</span></p>
+              <p className="font-medium"><bdi>{l.product?.name}</bdi></p>
+              <p className="flex justify-between"><span>{formatNumber(l.qty)} × {formatCents(l.unit_price)}</span><span>{formatCents(l.qty * l.unit_price)}</span></p>
             </div>
           ))}
         </div>
 
         <div className="border-t border-dashed pt-2">
-          <AmountRow label="Subtotal" value={formatCents(sale.subtotal)} />
-          {sale.discount > 0 && <AmountRow label="Discount" value={`−${formatCents(sale.discount)}`} />}
-          {sale.tax > 0 && <AmountRow label="VAT" value={formatCents(sale.tax)} />}
-          <AmountRow label="Total" value={formatCents(sale.total, company?.currency)} bold />
-          {sale.payments.map((p) => <AmountRow key={p.id} label={p.method === 'card' ? 'Card' : 'Cash'} value={formatCents(p.amount)} />)}
+          <AmountRow label={t('Subtotal')} value={formatCents(sale.subtotal)} />
+          {sale.discount > 0 && <AmountRow label={t('Discount')} value={`−${formatCents(sale.discount)}`} />}
+          {sale.tax > 0 && <AmountRow label={t('VAT')} value={formatCents(sale.tax)} />}
+          <AmountRow label={t('Total')} value={formatCents(sale.total, company?.currency)} bold />
+          {sale.payments.map((p) => <AmountRow key={p.id} label={p.method === 'card' ? t('Card') : t('Cash')} value={formatCents(p.amount)} />)}
         </div>
 
-        <p className="text-center">Thank you · شكرًا لزيارتكم</p>
+        <p className="text-center">{t('Thank you · شكرًا لزيارتكم')}</p>
       </div>
     </div>
   );

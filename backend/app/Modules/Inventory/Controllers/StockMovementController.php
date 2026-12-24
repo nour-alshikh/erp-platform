@@ -9,14 +9,15 @@ use App\Modules\Inventory\Requests\StockTransferRequest;
 use App\Modules\Inventory\Resources\StockMovementResource;
 use App\Modules\Inventory\Services\InventoryService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class StockMovementController extends BaseController
 {
     public function __construct(private readonly InventoryService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(StockMovementResource::collection($this->service->listMovements()));
+        return $this->paginated(StockMovementResource::class, $this->service->listMovements($request->query()));
     }
 
     public function stockIn(StockInRequest $request): JsonResponse

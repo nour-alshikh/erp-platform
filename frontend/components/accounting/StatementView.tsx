@@ -2,8 +2,12 @@
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import type { Filters } from '@/lib/api/list';
 import type { Period, Statement, StatementRow } from '@/lib/api/vouchers';
 import { formatCents } from '@/lib/utils/money';
+import { msg, t } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
+import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -12,13 +16,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 export const thisYear = (): Period => ({ from: '', to: '' });
 
 const kindLabel = {
-  invoice: 'Invoice',
-  bill: 'Vendor bill',
-  voucher: 'Voucher',
-  voucher_cancelled: 'Voucher cancelled',
-  invoice_cancelled: 'Invoice cancelled',
-  credit_note: 'Return (credit note)',
-  debit_note: 'Return (debit note)',
+  invoice: msg('Invoice'),
+  bill: msg('Vendor bill'),
+  voucher: msg('Voucher'),
+  voucher_cancelled: msg('Voucher cancelled'),
+  invoice_cancelled: msg('Invoice cancelled'),
+  credit_note: msg('Return (credit note)'),
+  debit_note: msg('Return (debit note)'),
 };
 
 function rowLink(row: StatementRow, accounting: boolean): string | null {
@@ -38,6 +42,8 @@ export function StatementView({
   period,
   onPeriodChange,
   filters,
+  exportName,
+  exportFilters,
   data,
   loading,
   error,
@@ -50,6 +56,9 @@ export function StatementView({
   period: Period;
   onPeriodChange: (period: Period) => void;
   filters?: ReactNode;
+  exportName: string;
+  /** Whose statement it is; the period is added. */
+  exportFilters: Filters;
   data?: Statement;
   loading: boolean;
   error?: boolean;
@@ -68,71 +77,74 @@ export function StatementView({
           {subtitle && <p className="font-medium">{subtitle}</p>}
           {note && <p className="text-sm text-muted-foreground print:hidden">{note}</p>}
         </div>
-        <Button variant="outline" className="print:hidden" onClick={() => window.print()} disabled={!data}>Print</Button>
+        <div className="flex gap-1 print:hidden">
+          <ExportButtons name={exportName} filters={{ ...exportFilters, from, to }} disabled={!data} />
+          <Button variant="outline" onClick={() => window.print()} disabled={!data}>{t('Print')}</Button>
+        </div>
       </div>
 
       <div className="flex items-end gap-3 flex-wrap print:hidden">
         {filters}
         <label className="text-sm font-medium space-y-1">
-          <span className="block">From</span>
+          <span className="block">{t('From')}</span>
           <Input type="date" className="w-40" value={from} max={to} onChange={(e) => onPeriodChange({ from: e.target.value, to })} />
         </label>
         <label className="text-sm font-medium space-y-1">
-          <span className="block">To</span>
+          <span className="block">{t('To')}</span>
           <Input type="date" className="w-40" value={to} min={from} onChange={(e) => onPeriodChange({ from, to: e.target.value })} />
         </label>
       </div>
 
       {loading ? (
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : error ? (
-        <p className="text-destructive">Could not load the statement. Check the dates and try again.</p>
+        <p className="text-destructive">{t('Could not load the statement. Check the dates and try again.')}</p>
       ) : data ? (
         <>
-          <p className="text-sm text-muted-foreground">Period: {data.from_date} to {data.to_date}</p>
+          <p className="text-sm text-muted-foreground">{t('Period: {fromDate} to {toDate}', { fromDate: formatDate(data.from_date), toDate: formatDate(data.to_date) })}</p>
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Reference</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead className="text-right">Debit</TableHead>
-                  <TableHead className="text-right">Credit</TableHead>
-                  <TableHead className="text-right">Balance</TableHead>
+                  <TableHead>{t('Date')}</TableHead>
+                  <TableHead>{t('Reference')}</TableHead>
+                  <TableHead>{t('Description')}</TableHead>
+                  <TableHead className="text-end">{t('Debit')}</TableHead>
+                  <TableHead className="text-end">{t('Credit')}</TableHead>
+                  <TableHead className="text-end">{t('Balance')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 <TableRow className="bg-muted/30">
-                  <TableCell colSpan={5} className="font-medium">Opening balance</TableCell>
-                  <TableCell className="text-right font-medium">{formatBalance(data.opening_balance)}</TableCell>
+                  <TableCell colSpan={5} className="font-medium">{t('Opening balance')}</TableCell>
+                  <TableCell className="text-end font-medium">{formatBalance(data.opening_balance)}</TableCell>
                 </TableRow>
                 {data.rows.map((row, i) => {
                   const href = rowLink(row, linkRows);
                   const reference = row.reference ?? (row.entry_id ? `#${row.entry_id}` : '—');
                   return (
                     <TableRow key={i}>
-                      <TableCell>{row.date}</TableCell>
+                      <TableCell>{formatDate(row.date)}</TableCell>
                       <TableCell className="font-mono text-sm">
                         {href ? <Link href={href} className="underline underline-offset-4">{reference}</Link> : reference}
                       </TableCell>
-                      <TableCell>{row.kind ? kindLabel[row.kind] : row.description ?? '—'}</TableCell>
-                      <TableCell className="text-right">{row.debit ? formatCents(row.debit) : '—'}</TableCell>
-                      <TableCell className="text-right">{row.credit ? formatCents(row.credit) : '—'}</TableCell>
-                      <TableCell className="text-right">{formatBalance(row.balance)}</TableCell>
+                      <TableCell>{row.kind ? t(kindLabel[row.kind]) : row.description ?? '—'}</TableCell>
+                      <TableCell className="text-end">{row.debit ? formatCents(row.debit) : '—'}</TableCell>
+                      <TableCell className="text-end">{row.credit ? formatCents(row.credit) : '—'}</TableCell>
+                      <TableCell className="text-end">{formatBalance(row.balance)}</TableCell>
                     </TableRow>
                   );
                 })}
                 {!data.rows.length && (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-6">No movements in this period.</TableCell>
+                    <TableCell colSpan={6} className="text-center text-muted-foreground py-6">{t('No movements in this period.')}</TableCell>
                   </TableRow>
                 )}
                 <TableRow className="bg-muted/30 font-bold">
-                  <TableCell colSpan={3}>Closing balance</TableCell>
-                  <TableCell className="text-right">{formatCents(data.total_debit)}</TableCell>
-                  <TableCell className="text-right">{formatCents(data.total_credit)}</TableCell>
-                  <TableCell className="text-right">{formatBalance(data.closing_balance)}</TableCell>
+                  <TableCell colSpan={3}>{t('Closing balance')}</TableCell>
+                  <TableCell className="text-end">{formatCents(data.total_debit)}</TableCell>
+                  <TableCell className="text-end">{formatCents(data.total_credit)}</TableCell>
+                  <TableCell className="text-end">{formatBalance(data.closing_balance)}</TableCell>
                 </TableRow>
               </TableBody>
             </Table>

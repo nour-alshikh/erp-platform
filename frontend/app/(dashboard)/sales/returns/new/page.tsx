@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useSearchParams } from 'next/navigation';
 import { useInvoice } from '@/lib/hooks/useSales';
 import { useWarehouses } from '@/lib/hooks/useInventory';
@@ -13,14 +14,14 @@ export default function NewSalesReturnPage() {
   const { data: invoice, isLoading } = useInvoice(Number(searchParams.get('invoice_id')));
   const { data: warehouses, isLoading: warehousesLoading } = useWarehouses();
 
-  if (isLoading || warehousesLoading) return <p className="text-muted-foreground">Loading…</p>;
-  if (!invoice) return <p className="text-destructive">Choose an invoice first: open Invoices and click Return.</p>;
+  if (isLoading || warehousesLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (!invoice) return <p className="text-destructive">{t('Choose an invoice first: open Invoices and click Return.')}</p>;
 
   return (
     <ReturnForm
       module="sales"
-      title={`Return from ${invoice.invoice_number}`}
-      note={`${invoice.customer?.name}. The value comes off what is unpaid on this invoice; anything above that stays as credit for the customer.`}
+      title={t('Return from {invoiceNumber}', { invoiceNumber: invoice.invoice_number })}
+      note={t('{customer}. The value comes off what is unpaid on this invoice; anything above that stays as credit for the customer.', { customer: invoice.customer?.name })}
       lines={invoice.lines.map((l: InvoiceLine) => ({
         id: l.id, name: l.product?.name ?? '—', qty: l.qty, returned: l.returned_qty, total: l.total, tax: l.tax,
       }))}

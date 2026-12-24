@@ -2,46 +2,31 @@
 
 namespace App\Modules\Accounting\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface;
 use App\Modules\Accounting\Models\JournalLine;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 class JournalEntryRepository extends BaseRepository implements JournalEntryRepositoryInterface
 {
+    protected const WITH = ['lines.account'];
+
+    protected const SEARCH = ['reference', 'description'];
+
+    protected const NUMBER_PREFIX = 'JE';
+
+    protected const FILTERS = ['type', 'status'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(JournalEntry $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with('lines.account')->orderByDesc('date')->orderByDesc('id')->paginate($perPage);
-    }
-
-    public function filter(array $filters, int $perPage = 15): LengthAwarePaginator
-    {
-        $q = $this->model->with('lines.account')->orderByDesc('date')->orderByDesc('id');
-
-        if (! empty($filters['date_from'])) {
-            $q->where('date', '>=', $filters['date_from']);
-        }
-        if (! empty($filters['date_to'])) {
-            $q->where('date', '<=', $filters['date_to']);
-        }
-        if (! empty($filters['type'])) {
-            $q->where('type', $filters['type']);
-        }
-        if (! empty($filters['status'])) {
-            $q->where('status', $filters['status']);
-        }
-
-        return $q->paginate($perPage);
     }
 
     public function findOrFail(int $id): JournalEntry

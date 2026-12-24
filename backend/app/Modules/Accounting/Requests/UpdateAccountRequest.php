@@ -2,10 +2,22 @@
 
 namespace App\Modules\Accounting\Requests;
 
+use App\Helpers\BuiltinText;
+use App\Modules\Accounting\Models\Account;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateAccountRequest extends FormRequest
 {
+    /** The form shows a basic account in the user's language. Saving it as shown must not rename it. */
+    protected function prepareForValidation(): void
+    {
+        $saved = Account::find($this->route('account'))?->name;
+
+        if ($saved !== null && $this->input('name') === BuiltinText::translate($saved)) {
+            $this->merge(['name' => $saved]);
+        }
+    }
+
     public function rules(): array
     {
         return [

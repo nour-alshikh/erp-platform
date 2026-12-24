@@ -7,13 +7,15 @@ import type { OpeningAccount, OpeningChoices, OpeningDocument } from '@/lib/api/
 import { useOpeningChoices, useOpeningStatus, useSaveOpeningBalances } from '@/lib/hooks/useOpeningBalances';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { formatCents } from '@/lib/utils/money';
+import { msg, t } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
 import { Field, apiError, today } from '@/components/forms';
 import { DocumentRows, StockRows, cents, stockValue, type DocumentRow, type StockRow } from '@/components/accounting/OpeningRows';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-const typeLabel = { asset: 'You own', liability: 'You owe', equity: 'Equity', income: 'Income this year', expense: 'Expenses this year' };
+const typeLabel = { asset: msg('You own'), liability: msg('You owe'), equity: msg('Equity'), income: msg('Income this year'), expense: msg('Expenses this year') };
 
 /** Assets and expenses are normally debit balances; the rest are credit. */
 const isDebit = (account: OpeningAccount) => account.type === 'asset' || account.type === 'expense';
@@ -28,27 +30,27 @@ export default function OpeningBalancesPage() {
   const { data: status, isLoading } = useOpeningStatus();
   const { data: choices } = useOpeningChoices(canSave && status?.is_saved === false);
 
-  if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
-  if (!status) return <p className="text-destructive">Could not load the opening balances.</p>;
+  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (!status) return <p className="text-destructive">{t('Could not load the opening balances.')}</p>;
 
   return (
     <div className="max-w-5xl space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Opening Balances</h1>
-        <p className="text-sm text-muted-foreground">What the business owned and owed on the day it started using this system. Saved once.</p>
+        <h1 className="text-2xl font-bold">{t('Opening Balances')}</h1>
+        <p className="text-sm text-muted-foreground">{t('What the business owned and owed on the day it started using this system. Saved once.')}</p>
       </div>
 
       {status.is_saved ? (
         <div className="border rounded-xl p-6 bg-muted/20 space-y-2">
-          <p className="font-medium">Opening balances were saved as of {status.date}.</p>
+          <p className="font-medium">{t('Opening balances were saved as of {date}.', { date: formatDate(status.date) })}</p>
           {status.journal_entry_id && (
-            <Link className="underline underline-offset-4 text-sm" href={`/accounting/journal-entries/${status.journal_entry_id}`}>See the opening entry</Link>
+            <Link className="underline underline-offset-4 text-sm" href={`/accounting/journal-entries/${status.journal_entry_id}`}>{t('See the opening entry')}</Link>
           )}
         </div>
       ) : !canSave ? (
-        <p>Opening balances are not saved yet. You do not have permission to enter them.</p>
+        <p>{t('Opening balances are not saved yet. You do not have permission to enter them.')}</p>
       ) : !choices ? (
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : (
         <OpeningForm choices={choices} />
       )}
@@ -80,8 +82,8 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
       .filter((a) => a.amount !== 0)
       .map((a) => ({ account_id: a.account_id, debit: Math.max(a.amount, 0), credit: Math.max(-a.amount, 0) }));
 
-    if (!accounts.length && !invoices.length && !bills.length && !stock.length) { toast.error('Enter at least one balance'); return; }
-    if (!confirm(`Save the opening balances as of ${date}?\n\nYou own: ${formatCents(owned)}\nYou owe: ${formatCents(owed)}\nOwner equity: ${formatCents(ownerEquity)}\n\nThis can be done only once and cannot be edited afterwards.`)) return;
+    if (!accounts.length && !invoices.length && !bills.length && !stock.length) { toast.error(t('Enter at least one balance')); return; }
+    if (!confirm(t('Save the opening balances as of {date}?\n\nYou own: {owned}\nYou owe: {owed}\nOwner equity: {ownerEquity}\n\nThis can be done only once and cannot be edited afterwards.', { date: formatDate(date), owned: formatCents(owned), owed: formatCents(owed), ownerEquity: formatCents(ownerEquity) }))) return;
 
     save.mutate({
       date, accounts,
@@ -89,7 +91,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
       bills: toDocuments(bills),
       stock: stock.map((r) => ({ product_id: Number(r.product), warehouse_id: Number(r.warehouse), qty: Number(r.qty), unit_cost: cents(r.cost) })),
     }, {
-      onSuccess: () => toast.success('Opening balances saved'),
+      onSuccess: () => toast.success(t('Opening balances saved')),
       onError: (err) => toast.error(apiError(err)),
     });
   }
@@ -97,32 +99,32 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
       <div className="border rounded-xl p-4 bg-muted/20 text-sm space-y-1">
-        <p>Add your customers, vendors, products and warehouses first, because you choose from them here.</p>
-        <p>If you already recorded capital or stock by hand, do not enter the same amounts again: these balances are added to what is recorded.</p>
+        <p>{t('Add your customers, vendors, products and warehouses first, because you choose from them here.')}</p>
+        <p>{t('If you already recorded capital or stock by hand, do not enter the same amounts again: these balances are added to what is recorded.')}</p>
       </div>
 
-      <Field label="Opening date" required className="max-w-52" hint="Enter the balances at the end of this day">
+      <Field label={t('Opening date')} required className="max-w-52" hint={t('Enter the balances at the end of this day')}>
         <Input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
       </Field>
 
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Accounts</h2>
+        <h2 className="text-lg font-semibold">{t('Accounts')}</h2>
         <p className="text-sm text-muted-foreground">
-          Cash, bank, loans and so on. Leave an account empty if it had nothing. Use a minus sign for the opposite, such as a bank overdraft.
+          {t('Cash, bank, loans and so on. Leave an account empty if it had nothing. Use a minus sign for the opposite, such as a bank overdraft.')}
         </p>
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
-              <TableRow><TableHead className="w-24">Code</TableHead><TableHead>Account</TableHead><TableHead>Kind</TableHead><TableHead className="w-48">Balance</TableHead></TableRow>
+              <TableRow><TableHead className="w-24">{t('Code')}</TableHead><TableHead>{t('Account')}</TableHead><TableHead>{t('Kind')}</TableHead><TableHead className="w-48">{t('Balance')}</TableHead></TableRow>
             </TableHeader>
             <TableBody>
               {choices.accounts.map((a) => (
                 <TableRow key={a.id}>
                   <TableCell className="font-mono text-sm">{a.code}</TableCell>
                   <TableCell>{a.name}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{typeLabel[a.type]}</TableCell>
+                  <TableCell className="text-sm text-muted-foreground">{t(typeLabel[a.type])}</TableCell>
                   <TableCell>
-                    <Input type="number" step="0.01" aria-label={`Balance of ${a.name}`} value={balances[a.id] ?? ''}
+                    <Input type="number" step="0.01" aria-label={t('Balance of {name}', { name: a.name })} value={balances[a.id] ?? ''}
                       onChange={(e) => setBalances({ ...balances, [a.id]: e.target.value })} />
                   </TableCell>
                 </TableRow>
@@ -138,12 +140,12 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
 
       <div className="border rounded-xl p-6 bg-muted/20 space-y-4">
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
-          <div><dt className="text-muted-foreground">You own</dt><dd className="text-lg font-semibold">{formatCents(owned)}</dd></div>
-          <div><dt className="text-muted-foreground">You owe</dt><dd className="text-lg font-semibold">{formatCents(owed)}</dd></div>
-          {other !== 0 && <div><dt className="text-muted-foreground">Other equity and profit</dt><dd className="text-lg font-semibold">{formatCents(other)}</dd></div>}
-          <div><dt className="text-muted-foreground">Owner equity (calculated)</dt><dd className="text-lg font-semibold">{formatCents(ownerEquity)}</dd></div>
+          <div><dt className="text-muted-foreground">{t('You own')}</dt><dd className="text-lg font-semibold">{formatCents(owned)}</dd></div>
+          <div><dt className="text-muted-foreground">{t('You owe')}</dt><dd className="text-lg font-semibold">{formatCents(owed)}</dd></div>
+          {other !== 0 && <div><dt className="text-muted-foreground">{t('Other equity and profit')}</dt><dd className="text-lg font-semibold">{formatCents(other)}</dd></div>}
+          <div><dt className="text-muted-foreground">{t('Owner equity (calculated)')}</dt><dd className="text-lg font-semibold">{formatCents(ownerEquity)}</dd></div>
         </dl>
-        <Button type="submit" disabled={save.isPending}>{save.isPending ? 'Saving…' : 'Save opening balances'}</Button>
+        <Button type="submit" disabled={save.isPending}>{save.isPending ? t('Saving…') : t('Save opening balances')}</Button>
       </div>
     </form>
   );

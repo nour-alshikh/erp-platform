@@ -2,12 +2,11 @@
 
 namespace App\Modules\Purchasing\Repositories\Interfaces;
 
+use App\Base\ListsRecords;
 use App\Modules\Purchasing\Models\PurchaseOrder;
-use Illuminate\Pagination\LengthAwarePaginator;
 
-interface PurchaseOrderRepositoryInterface
+interface PurchaseOrderRepositoryInterface extends ListsRecords
 {
-    public function paginate(int $perPage = 15): LengthAwarePaginator;
     public function findOrFail(int $id): PurchaseOrder;
     public function create(array $data): PurchaseOrder;
     public function update(PurchaseOrder $po, array $data): PurchaseOrder;

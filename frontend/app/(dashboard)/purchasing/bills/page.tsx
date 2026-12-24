@@ -3,9 +3,12 @@
 import { useState } from 'react';
 import { useVendorBills, usePayBill } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { t, term } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
+import { NativeSelect, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -16,6 +19,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { useListState, type ListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
 
@@ -24,6 +29,21 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   partial: 'default',
   paid:    'secondary',
 };
+
+/** "Overdue" and "due soon" are two filters of the API, but one choice here. */
+function DueFilter({ list }: { list: ListState }) {
+  const value = list.filters.overdue ? 'overdue' : list.filters.due_within ?? '';
+
+  return (
+    <NativeSelect className="w-auto" aria-label={t('Any due date')} value={value}
+      onChange={(e) => list.set({ overdue: e.target.value === 'overdue' ? '1' : '', due_within: e.target.value === 'overdue' ? '' : e.target.value })}>
+      <option value="">{t('Any due date')}</option>
+      <option value="overdue">{t('Overdue')}</option>
+      <option value="7">{t('Due in 7 days or overdue')}</option>
+      <option value="30">{t('Due in 30 days or overdue')}</option>
+    </NativeSelect>
+  );
+}
 
 interface PayForm {
   billId: number;
@@ -34,7 +54,8 @@ interface PayForm {
 }
 
 export default function BillsPage() {
-  const { data: bills, isLoading } = useVendorBills();
+  const list = useListState('status', 'overdue', 'due_within', 'date_from', 'date_to');
+  const bills = useVendorBills(list.filters);
   const payMutation = usePayBill();
   const [payForm, setPayForm] = useState<PayForm | null>(null);
 
@@ -62,19 +83,19 @@ export default function BillsPage() {
       },
       {
         onSuccess: (voucher) => {
-          toast.success(`Payment recorded: ${voucher.number}`);
+          toast.success(t('Payment recorded: {number}', { number: voucher.number }));
           setPayForm(null);
         },
         onError: (e: any) =>
-          toast.error(e?.response?.data?.message ?? 'Payment failed'),
+          toast.error(apiError(e, t('Payment failed'))),
       },
     );
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Vendor Bills</h1>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t('Vendor Bills')}</h1>
       </div>
 
       {payForm && (
@@ -83,9 +104,9 @@ export default function BillsPage() {
             onSubmit={handlePay}
             className="bg-background border rounded-xl p-6 w-96 space-y-4 shadow-xl"
           >
-            <h2 className="text-lg font-semibold">Record Payment</h2>
+            <h2 className="text-lg font-semibold">{t('Record Payment')}</h2>
             <div>
-              <label className="text-sm font-medium mb-1 block">Amount</label>
+              <label className="text-sm font-medium mb-1 block">{t('Amount')}</label>
               <Input
                 type="number"
                 min="0.01"
@@ -96,7 +117,7 @@ export default function BillsPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Date</label>
+              <label className="text-sm font-medium mb-1 block">{t('Date')}</label>
               <Input
                 type="date"
                 value={payForm.date}
@@ -105,74 +126,79 @@ export default function BillsPage() {
               />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Method</label>
+              <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
               <select
                 className="w-full border rounded-md px-3 py-2 text-sm bg-background"
                 value={payForm.method}
                 onChange={(e) => setPayForm({ ...payForm, method: e.target.value as PayForm['method'] })}
               >
-                {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{methodLabel[m]}</option>)}
+                {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
               </select>
             </div>
             {payForm.method !== 'cash' && (
               <div>
-                <label className="text-sm font-medium mb-1 block">Reference</label>
-                <Input value={payForm.reference} maxLength={100} placeholder="Cheque or transfer number" onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} />
+                <label className="text-sm font-medium mb-1 block">{t('Reference')}</label>
+                <Input value={payForm.reference} maxLength={100} placeholder={t('Cheque or transfer number')} onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} />
               </div>
             )}
             <div className="flex gap-3">
               <Button type="submit" disabled={payMutation.isPending}>
-                {payMutation.isPending ? 'Processing…' : 'Record Payment'}
+                {payMutation.isPending ? t('Processing…') : t('Record Payment')}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setPayForm(null)}>
-                Cancel
+                {t('Cancel')}
               </Button>
             </div>
           </form>
         </div>
       )}
 
-      {isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+      <ListFilters list={list} dates exportName="bills" placeholder={t('Number or vendor')}>
+        <FilterSelect list={list} name="status" all={t('All statuses')} values={['unpaid', 'partial', 'paid']} />
+        <DueFilter list={list} />
+      </ListFilters>
+
+      {bills.isLoading ? (
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : (
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Bill #</TableHead>
-                <TableHead>Vendor</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Due Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Paid</TableHead>
-                <TableHead className="text-right">Returned</TableHead>
-                <TableHead className="text-right">Balance Due</TableHead>
+                <TableHead>{t('Bill #')}</TableHead>
+                <TableHead>{t('Vendor')}</TableHead>
+                <TableHead>{t('Date')}</TableHead>
+                <TableHead>{t('Due Date')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead className="text-end">{t('Total')}</TableHead>
+                <TableHead className="text-end">{t('Paid')}</TableHead>
+                <TableHead className="text-end">{t('Returned')}</TableHead>
+                <TableHead className="text-end">{t('Balance Due')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {bills?.data?.length || bills?.length ? (
-                (bills?.data ?? bills).map((b: any) => (
+              {bills.data?.data.length ? (
+                bills.data.data.map((b: any) => (
                   <TableRow key={b.id}>
                     <TableCell className="font-medium">{b.bill_number ?? `BILL-${b.id}`}</TableCell>
                     <TableCell>{b.vendor?.name ?? '—'}</TableCell>
-                    <TableCell>{b.date}</TableCell>
-                    <TableCell>{b.due_date ?? '—'}</TableCell>
+                    <TableCell>{formatDate(b.date)}</TableCell>
+                    <TableCell>{formatDate(b.due_date)}</TableCell>
                     <TableCell>
                       <Badge variant={statusVariant[b.status] ?? 'secondary'}>
-                        {b.status}
+                        {term(b.status)}
                       </Badge>
-                      {b.is_opening && <Badge variant="outline" className="ml-1">Opening</Badge>}
+                      {b.is_opening && <Badge variant="outline" className="ms-1">{t('Opening')}</Badge>}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       {formatCents(b.total)}
-                      {b.tax > 0 && <span className="block text-xs text-muted-foreground">incl. VAT {formatCents(b.tax)}</span>}
+                      {b.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(b.tax) })}</span>}
                     </TableCell>
-                    <TableCell className="text-right">{formatCents(b.paid_amount)}</TableCell>
-                    <TableCell className="text-right">{b.credited_amount ? formatCents(b.credited_amount) : '—'}</TableCell>
-                    <TableCell className="text-right font-medium">{formatCents(b.balance_due)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">{formatCents(b.paid_amount)}</TableCell>
+                    <TableCell className="text-end">{b.credited_amount ? formatCents(b.credited_amount) : '—'}</TableCell>
+                    <TableCell className="text-end font-medium">{formatCents(b.balance_due)}</TableCell>
+                    <TableCell className="text-end">
                       {b.status !== 'paid' && (
                         <PermissionGate permission="manage-vendors">
                           <Button
@@ -180,7 +206,7 @@ export default function BillsPage() {
                             size="sm"
                             onClick={() => openPayForm(b)}
                           >
-                            Pay
+                            {t('Pay')}
                           </Button>
                         </PermissionGate>
                       )}
@@ -190,7 +216,7 @@ export default function BillsPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
-                    No vendor bills found.
+                    {list.filtered ? t('Nothing matches the filters.') : t('No vendor bills found.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -198,6 +224,7 @@ export default function BillsPage() {
           </Table>
         </div>
       )}
+      <ListPager list={list} query={bills} />
     </div>
   );
 }

@@ -20,6 +20,6 @@ class UpdateCompanyRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['currency.regex' => 'The currency must be a 3-letter code such as EGP or USD.'];
+        return ['currency.regex' => __('The currency must be a 3-letter code such as EGP or USD.')];
     }
 }

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useStatement } from '@/lib/hooks/useVouchers';
 import { usePermissions } from '@/lib/hooks/usePermissions';
+import { t } from '@/lib/i18n';
 import { StatementView, thisYear } from './StatementView';
 
 export function PartyStatement({ type }: { type: 'customer' | 'vendor' }) {
@@ -14,11 +15,13 @@ export function PartyStatement({ type }: { type: 'customer' | 'vendor' }) {
 
   return (
     <StatementView
-      title={type === 'customer' ? 'Customer Statement' : 'Vendor Statement'}
+      title={type === 'customer' ? t('Customer Statement') : t('Vendor Statement')}
       subtitle={data?.party?.name}
+      exportName={`${type}-statement`}
+      exportFilters={{ party_id: id }}
       note={type === 'customer'
-        ? 'The balance is what the customer owes you. A negative balance is money they paid in advance.'
-        : 'The balance is what you owe the vendor. A negative balance is money you paid in advance.'}
+        ? t('The balance is what the customer owes you. A negative balance is money they paid in advance.')
+        : t('The balance is what you owe the vendor. A negative balance is money you paid in advance.')}
       period={period}
       onPeriodChange={setPeriod}
       data={data}

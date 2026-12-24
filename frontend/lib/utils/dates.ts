@@ -1,5 +1,41 @@
-export const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'];
+import { intlLocale } from '@/lib/i18n';
+
+const formatters: Record<string, Intl.DateTimeFormat> = {};
+
+function format(date: Date, name: string, options: Intl.DateTimeFormatOptions): string {
+  const locale = intlLocale();
+  return (formatters[`${locale}:${name}`] ??= new Intl.DateTimeFormat(locale, options)).format(date);
+}
+
+/** "2026-03-05" → "5 Mar 2026", or "٥ مارس ٢٠٢٦" in Arabic. */
+export function formatDate(value: string | null | undefined): string {
+  if (!value) return '—';
+  const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+  return format(new Date(year, month - 1, day), 'date', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** Takes "2026-03-05 14:30:00", shown as it is, or an ISO time with its zone, shown in the user's own zone. */
+export function formatDateTime(value: string | null | undefined): string {
+  if (!value) return '—';
+  return format(new Date(value.replace(' ', 'T')), 'datetime', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+/** "14:30" out of a full time, or as it is. */
+export function formatTime(value: string | null | undefined): string {
+  if (!value) return '—';
+  const [hours, minutes] = value.slice(value.length > 8 ? 11 : 0).split(':').map(Number);
+  return format(new Date(2000, 0, 1, hours, minutes), 'time', { timeStyle: 'short' });
+}
+
+/** The twelve months in the user's language, January first. */
+export const monthNames = () => Array.from({ length: 12 }, (_, i) => format(new Date(2000, i, 1), 'month', { month: 'long' }));
 
 /** "March 2026" */
-export const monthName = (period: { month: number; year: number }) => `${MONTHS[period.month - 1]} ${period.year}`;
+export const monthName = ({ month, year }: { month: number; year: number }) =>
+  format(new Date(year, month - 1, 1), 'period', { month: 'long', year: 'numeric' });
+
+/** "2026-03" → "Mar 26", for the axis of a chart. */
+export function formatMonth(value: string): string {
+  const [year, month] = value.split('-').map(Number);
+  return format(new Date(year, month - 1, 1), 'short', { month: 'short', year: '2-digit' });
+}

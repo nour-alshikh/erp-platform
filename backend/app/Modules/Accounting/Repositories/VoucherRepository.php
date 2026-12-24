@@ -14,10 +14,10 @@ use App\Modules\Purchasing\Models\Vendor;
 use App\Modules\Purchasing\Models\VendorBill;
 use App\Modules\Sales\Models\Customer;
 use App\Modules\Sales\Models\Invoice;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder;
-use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection as SupportCollection;
 use Illuminate\Support\Facades\DB;
 
@@ -27,31 +27,27 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
 
     private const RELATIONS = ['party', 'cashAccount', 'counterAccount', 'allocations.invoice', 'allocations.vendorBill', 'returnNote'];
 
+    protected const WITH = self::RELATIONS;
+
+    protected const SEARCH = ['number', 'reference', 'notes'];
+
+    protected const FILTERS = ['type', 'party_type', 'party_id', 'method', 'status'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(Voucher $model)
     {
         parent::__construct($model);
     }
 
-    // ── Vouchers ──────────────────────────────────────────────────────────────
-
-    public function filter(array $filters, int $perPage = 15): LengthAwarePaginator
+    protected function applySearch(EloquentBuilder $query, string $like): void
     {
-        $query = $this->model->with(self::RELATIONS)->orderByDesc('date')->orderByDesc('id');
-
-        foreach (['type', 'party_type', 'party_id', 'method', 'status'] as $column) {
-            if (! empty($filters[$column])) {
-                $query->where($column, $filters[$column]);
-            }
-        }
-        if (! empty($filters['date_from'])) {
-            $query->where('date', '>=', $filters['date_from']);
-        }
-        if (! empty($filters['date_to'])) {
-            $query->where('date', '<=', $filters['date_to']);
-        }
-
-        return $query->paginate($perPage);
+        $query->orWhereHasMorph('party', '*', fn ($q) => $q->where('name', 'like', $like));
     }
+
+    // ── Vouchers ──────────────────────────────────────────────────────────────
 
     public function findOrFail(int $id): Voucher
     {

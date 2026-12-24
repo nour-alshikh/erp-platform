@@ -41,7 +41,6 @@ export interface ConfirmInvoicePayload {
 
 export const salesApi = {
   // Customers
-  getCustomers:   () => client.get('/sales/customers'),
   getCustomer:    (id: number) => client.get(`/sales/customers/${id}`),
   createCustomer: (data: StoreCustomerPayload) => client.post('/sales/customers', data),
   updateCustomer: (id: number, data: Partial<StoreCustomerPayload>) =>
@@ -49,7 +48,6 @@ export const salesApi = {
   deleteCustomer: (id: number) => client.delete(`/sales/customers/${id}`),
 
   // Quotations
-  getQuotations:    () => client.get('/sales/quotations'),
   getQuotation:     (id: number) => client.get(`/sales/quotations/${id}`),
   createQuotation:  (data: StoreQuotationPayload) => client.post('/sales/quotations', data),
   updateQuotation:  (id: number, data: StoreQuotationPayload) =>
@@ -57,12 +55,10 @@ export const salesApi = {
   convertQuotation: (id: number) => client.post(`/sales/quotations/${id}/convert`, {}),
 
   // Orders
-  getOrders:    () => client.get('/sales/orders'),
   getOrder:     (id: number) => client.get(`/sales/orders/${id}`),
   convertOrder: (id: number) => client.post(`/sales/orders/${id}/invoice`, {}),
 
   // Invoices
-  getInvoices:    () => client.get('/sales/invoices'),
   getInvoice:     (id: number) => client.get(`/sales/invoices/${id}`),
   confirmInvoice: (id: number, data: ConfirmInvoicePayload) =>
     client.post(`/sales/invoices/${id}/confirm`, data),

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Services;
 
+use App\Helpers\BuiltinText;
 use App\Base\BaseService;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface;
@@ -27,7 +28,7 @@ class StatementService extends BaseService
         [$from, $to] = $this->period($from, $to, $account->company_id);
 
         return [
-            'account' => $account->only(['id', 'code', 'name', 'type']),
+            'account' => ['name' => BuiltinText::translate($account->name)] + $account->only(['id', 'code', 'name', 'type']),
         ] + $this->build(
             $from, $to, 1,
             $this->entries->accountBalanceBefore($accountId, $from),
@@ -68,6 +69,9 @@ class StatementService extends BaseService
             unset($row['position']);
             $row['debit']  = (int) $row['debit'];
             $row['credit'] = (int) $row['credit'];
+            if (isset($row['description'])) {
+                $row['description'] = BuiltinText::translate($row['description']);
+            }
             $balance      += $sign * ($row['debit'] - $row['credit']);
 
             return $row + ['balance' => $balance];

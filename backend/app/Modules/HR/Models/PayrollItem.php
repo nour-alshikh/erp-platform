@@ -3,10 +3,13 @@
 namespace App\Modules\HR\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PayrollItem extends BaseModel
 {
+    use LogsActivity;
+
     /** What a user can add to a payroll => its type and usual description. The rest is calculated. */
     public const MANUAL = [
         'bonus'    => ['type' => 'earning',   'description' => 'Bonus'],
@@ -32,5 +35,16 @@ class PayrollItem extends BaseModel
     public function employee(): BelongsTo
     {
         return $this->belongsTo(Employee::class);
+    }
+
+    public function activityLabel(): string
+    {
+        return sprintf('%s — %s', $this->payrollRun->activityLabel(), $this->employee?->name);
+    }
+
+    /** Calculated amounts follow the salary, attendance and rates; only what a user typed is logged. */
+    protected function isActivityLogged(): bool
+    {
+        return ! $this->is_auto;
     }
 }

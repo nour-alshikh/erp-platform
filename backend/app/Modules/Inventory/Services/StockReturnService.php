@@ -46,7 +46,7 @@ class StockReturnService extends BaseService
 
         if ($available < $qty) {
             throw ValidationException::withMessages([
-                'lines' => "Only {$available} of the goods bought at this cost are still in the warehouse; {$qty} cannot be returned.",
+                'lines' => __('Only :available of the goods bought at this cost are still in the warehouse; :qty cannot be returned.', ['available' => $available, 'qty' => $qty]),
             ]);
         }
 

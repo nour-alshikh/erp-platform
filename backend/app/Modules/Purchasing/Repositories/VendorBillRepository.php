@@ -2,23 +2,39 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
-
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\VendorBill;
 use App\Modules\Purchasing\Repositories\Interfaces\VendorBillRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class VendorBillRepository extends BaseRepository implements VendorBillRepositoryInterface
 {
+    protected const WITH = ['vendor'];
+
+    protected const SEARCH = ['bill_number', 'vendor.name'];
+
+    protected const FILTERS = ['status', 'vendor_id'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(VendorBill $model)
     {
         parent::__construct($model);
     }
 
-    public function paginate(int $perPage = 15): LengthAwarePaginator
+    /** Bills not fully paid. overdue=1: the due date has passed; due_within=7: it is at most 7 days away, or passed. */
+    protected function applyFilters(Builder $query, array $filters): void
     {
-        return $this->model->with('vendor')->orderByDesc('date')->paginate($perPage);
+        if (! empty($filters['overdue'])) {
+            $query->whereIn('status', ['unpaid', 'partial'])->where('due_date', '<', now()->toDateString());
+        }
+        if (isset($filters['due_within'])) {
+            $query->whereIn('status', ['unpaid', 'partial'])
+                ->where('due_date', '<=', now()->addDays((int) $filters['due_within'])->toDateString());
+        }
     }
 
     public function findOrFail(int $id): VendorBill

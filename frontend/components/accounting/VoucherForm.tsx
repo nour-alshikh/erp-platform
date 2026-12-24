@@ -8,6 +8,7 @@ import type { Account } from '@/lib/types/accounting';
 import { useAccounts } from '@/lib/hooks/useAccounting';
 import { useCreateVoucher, useOpenDocuments, useParties } from '@/lib/hooks/useVouchers';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { msg, t } from '@/lib/i18n';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from './AllocationTable';
@@ -17,13 +18,13 @@ type Kind = PartyType | 'other';
 
 const kinds: Record<VoucherType, { value: Kind; label: string; hint: string }[]> = {
   receipt: [
-    { value: 'customer', label: 'Customer', hint: 'Payment for invoices, or money in advance' },
-    { value: 'other', label: 'Other (capital, loan, other income)', hint: 'Choose the account the money came from' },
+    { value: 'customer', label: msg('Customer'), hint: msg('Payment for invoices, or money in advance') },
+    { value: 'other', label: msg('Other (capital, loan, other income)'), hint: msg('Choose the account the money came from') },
   ],
   payment: [
-    { value: 'vendor', label: 'Vendor', hint: 'Payment for bills, or money in advance' },
-    { value: 'other', label: 'Expense or other (rent, electricity, transport)', hint: 'Choose the expense account' },
-    { value: 'employee', label: 'Employee advance', hint: 'Recorded as money the employee owes the company' },
+    { value: 'vendor', label: msg('Vendor'), hint: msg('Payment for bills, or money in advance') },
+    { value: 'other', label: msg('Expense or other (rent, electricity, transport)'), hint: msg('Choose the expense account') },
+    { value: 'employee', label: msg('Employee advance'), hint: msg('Recorded as money the employee owes the company') },
   ],
 };
 
@@ -32,7 +33,7 @@ const CONTROL_CODES = ['1020', '1030', '1040', '1050', '2010', '2020'];
 
 export function VoucherForm({ type }: { type: VoucherType }) {
   const router = useRouter();
-  const { one, path } = voucherLabel[type];
+  const { add, path } = voucherLabel[type];
   const create = useCreateVoucher();
   const { data: accounts } = useAccounts() as { data?: Account[] };
 
@@ -72,7 +73,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (applied > total) {
-      toast.error('The amounts applied are more than the voucher amount');
+      toast.error(t('The amounts applied are more than the voucher amount'));
       return;
     }
     create.mutate({
@@ -85,7 +86,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
         : { counter_account_id: Number(counterId) }),
     }, {
       onSuccess: (voucher) => {
-        toast.success(`${voucher.number} saved`);
+        toast.success(t('{number} saved', { number: voucher.number }));
         router.push(`/accounting/vouchers/${voucher.id}`);
       },
       onError: (err) => toast.error(apiError(err)),
@@ -94,71 +95,71 @@ export function VoucherForm({ type }: { type: VoucherType }) {
 
   return (
     <div className="max-w-4xl space-y-6">
-      <h1 className="text-2xl font-bold">New {one}</h1>
-      <FormPanel title="Voucher details" onSubmit={handleSubmit} onCancel={() => router.push(path)}
-        submitLabel="Save voucher" pending={create.isPending}>
-        <Field label={type === 'receipt' ? 'Received from' : 'Paid to'} required hint={kinds[type].find((k) => k.value === kind)?.hint}>
+      <h1 className="text-2xl font-bold">{t(add)}</h1>
+      <FormPanel title={t('Voucher details')} onSubmit={handleSubmit} onCancel={() => router.push(path)}
+        submitLabel={t('Save voucher')} pending={create.isPending}>
+        <Field label={type === 'receipt' ? t('Received from') : t('Paid to')} required hint={t(kinds[type].find((k) => k.value === kind)!.hint)}>
           <NativeSelect value={kind} onChange={(e) => changeKind(e.target.value as Kind)}>
-            {kinds[type].map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+            {kinds[type].map((k) => <option key={k.value} value={k.value}>{t(k.label)}</option>)}
           </NativeSelect>
         </Field>
 
         {partyType ? (
-          <Field label="Name" required>
+          <Field label={t('Name')} required>
             <NativeSelect value={partyId} onChange={(e) => { setPartyId(e.target.value); setAmounts({}); }} required>
-              <option value="">Select {partyType}…</option>
+              <option value="">{partyType === 'customer' ? t('Select customer…') : partyType === 'vendor' ? t('Select vendor…') : t('Select employee…')}</option>
               {parties?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </NativeSelect>
           </Field>
         ) : (
-          <Field label="Account" required hint="Add missing accounts in Chart of Accounts">
+          <Field label={t('Account')} required hint={t('Add missing accounts in Chart of Accounts')}>
             <NativeSelect value={counterId} onChange={(e) => setCounterId(e.target.value)} required>
-              <option value="">Select account…</option>
+              <option value="">{t('Select account…')}</option>
               {counterAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
             </NativeSelect>
           </Field>
         )}
 
-        <Field label="Amount" required>
+        <Field label={t('Amount')} required>
           <Input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
         </Field>
-        <Field label="Date" required>
+        <Field label={t('Date')} required>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
-        <Field label="Method" required>
+        <Field label={t('Method')} required>
           <NativeSelect value={method} onChange={(e) => { setMethod(e.target.value as VoucherMethod); setChosenCashId(''); }}>
-            {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{methodLabel[m]}</option>)}
+            {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
           </NativeSelect>
         </Field>
-        <Field label={type === 'receipt' ? 'Money goes into' : 'Money comes from'} required>
+        <Field label={type === 'receipt' ? t('Money goes into') : t('Money comes from')} required>
           <NativeSelect value={cashId} onChange={(e) => setChosenCashId(e.target.value)} required>
-            <option value="">Select account…</option>
+            <option value="">{t('Select account…')}</option>
             {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
           </NativeSelect>
         </Field>
-        <Field label="Reference" hint="Cheque or transfer number">
+        <Field label={t('Reference')} hint={t('Cheque or transfer number')}>
           <Input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />
         </Field>
-        <Field label="Notes">
-          <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={type === 'receipt' ? 'e.g. Down payment' : 'e.g. Shop rent for January'} />
+        <Field label={t('Notes')}>
+          <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={type === 'receipt' ? t('e.g. Down payment') : t('e.g. Shop rent for January')} />
         </Field>
 
         {settles && partyId && documents && (
           <div className="sm:col-span-2 space-y-2">
-            <h3 className="text-sm font-medium">{kind === 'customer' ? 'Unpaid invoices' : 'Unpaid bills'}</h3>
+            <h3 className="text-sm font-medium">{kind === 'customer' ? t('Unpaid invoices') : t('Unpaid bills')}</h3>
             {documents.length ? (
               <AllocationTable documents={documents} available={total} value={amounts} onChange={setAmounts} />
             ) : (
-              <p className="text-sm text-muted-foreground">Nothing is unpaid for this {kind}.</p>
+              <p className="text-sm text-muted-foreground">{kind === 'customer' ? t('This customer has no unpaid invoices.') : t('This vendor has no unpaid bills.')}</p>
             )}
             {total > applied && (
               <p className="text-sm text-muted-foreground">
-                {formatCents(total - applied)} is not applied and will be kept as an advance. You can apply it later from the voucher.
+                {t('{total} is not applied and will be kept as an advance. You can apply it later from the voucher.', { total: formatCents(total - applied) })}
               </p>
             )}
             {applied > total && (
               <p className="text-sm text-destructive">
-                The amounts applied are {formatCents(applied - total)} more than the voucher amount.
+                {t('The amounts applied are {applied} more than the voucher amount.', { applied: formatCents(applied - total) })}
               </p>
             )}
           </div>

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Reports\Services;
 
+use App\Helpers\BuiltinText;
 use App\Base\BaseService;
 use Illuminate\Support\Facades\DB;
 
@@ -30,7 +31,7 @@ class ReportService extends BaseService
             ->get()
             ->map(fn ($r) => [
                 'code'         => $r->code,
-                'name'         => $r->name,
+                'name'         => BuiltinText::translate($r->name),
                 'type'         => $r->type,
                 'total_debit'  => (int) $r->total_debit,
                 'total_credit' => (int) $r->total_credit,
@@ -70,7 +71,7 @@ class ReportService extends BaseService
             ->get()
             ->map(fn ($r) => [
                 'code'         => $r->code,
-                'name'         => $r->name,
+                'name'         => BuiltinText::translate($r->name),
                 'type'         => $r->type,
                 'total_debit'  => (int) $r->total_debit,
                 'total_credit' => (int) $r->total_credit,
@@ -117,7 +118,7 @@ class ReportService extends BaseService
             ->get()
             ->map(fn ($r) => [
                 'code'         => $r->code,
-                'name'         => $r->name,
+                'name'         => BuiltinText::translate($r->name),
                 'type'         => $r->type,
                 'total_debit'  => (int) $r->total_debit,
                 'total_credit' => (int) $r->total_credit,
@@ -143,7 +144,7 @@ class ReportService extends BaseService
         if ((int) $pl !== 0) {
             $rows->push([
                 'code'         => '',
-                'name'         => 'Current Year Earnings',
+                'name'         => BuiltinText::translate('Current Year Earnings'),
                 'type'         => 'equity',
                 'total_debit'  => 0,
                 'total_credit' => 0,

@@ -2,24 +2,25 @@
 
 namespace App\Modules\HR\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\Employee;
 use App\Modules\HR\Repositories\Interfaces\EmployeeRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class EmployeeRepository extends BaseRepository implements EmployeeRepositoryInterface
 {
+    protected const WITH = ['department', 'position'];
+
+    protected const SEARCH = ['name', 'national_id'];
+
+    protected const FILTERS = ['status', 'department_id'];
+
+    protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
+
     public function __construct(Employee $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with(['department', 'position'])->paginate($perPage);
     }
 
     public function findOrFail(int $id): Employee

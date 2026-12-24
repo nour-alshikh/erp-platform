@@ -105,7 +105,6 @@ export const hrApi = {
   updatePosition: (id: number, data: Partial<PositionPayload>) => client.put(`/hr/positions/${id}`, data),
   deletePosition: (id: number) => client.delete(`/hr/positions/${id}`),
 
-  getEmployees: () => client.get('/hr/employees'),
   getEmployee:  (id: number) => client.get(`/hr/employees/${id}`),
   createEmployee: (data: EmployeePayload) => client.post('/hr/employees', data),
   updateEmployee: (id: number, data: Partial<EmployeePayload>) => client.put(`/hr/employees/${id}`, data),
@@ -122,12 +121,10 @@ export const hrApi = {
   updateLeaveType: (id: number, data: LeaveTypePayload) => client.put(`/hr/leaves/types/${id}`, data),
   deleteLeaveType: (id: number) => client.delete(`/hr/leaves/types/${id}`),
 
-  getLeaves:    () => client.get('/hr/leaves'),
   createLeave:  (data: LeaveRequestPayload) => client.post('/hr/leaves', data),
   approveLeave: (id: number) => client.put(`/hr/leaves/${id}/approve`, {}),
   rejectLeave:  (id: number) => client.put(`/hr/leaves/${id}/reject`, {}),
 
-  getPayrolls: () => client.get<{ data: PayrollRun[] }>('/hr/payroll').then((r) => r.data.data),
   getPayroll:  (id: number) => client.get<{ data: PayrollRun }>(`/hr/payroll/${id}`).then(payrollRun),
   runPayroll:  (data: RunPayrollPayload) => client.post<{ data: PayrollRun }>('/hr/payroll/run', data).then(payrollRun),
   recalculatePayroll: (id: number) => client.post<{ data: PayrollRun }>(`/hr/payroll/${id}/recalculate`, {}).then(payrollRun),

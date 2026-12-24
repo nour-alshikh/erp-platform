@@ -9,14 +9,15 @@ use App\Modules\Sales\Resources\QuotationResource;
 use App\Modules\Sales\Resources\SalesOrderResource;
 use App\Modules\Sales\Services\SalesService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class QuotationController extends BaseController
 {
     public function __construct(private readonly SalesService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(QuotationResource::collection($this->service->listQuotations()));
+        return $this->paginated(QuotationResource::class, $this->service->listQuotations($request->query()));
     }
 
     public function show(int $id): JsonResponse

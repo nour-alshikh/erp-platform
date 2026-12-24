@@ -10,6 +10,7 @@ use App\Modules\Accounting\Resources\ReturnNoteResource;
 use App\Modules\Accounting\Resources\VoucherResource;
 use App\Modules\Accounting\Services\ReturnNoteService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 /** What credit notes (Sales) and debit notes (Purchasing) share. Each module adds its own store action. */
 abstract class ReturnNoteController extends BaseController
@@ -19,10 +20,9 @@ abstract class ReturnNoteController extends BaseController
 
     public function __construct(private readonly ReturnNoteService $notes) {}
 
-    /** Returned with pagination meta so the list can page. */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return ReturnNoteResource::collection($this->notes->list(static::TYPE))->response();
+        return $this->paginated(ReturnNoteResource::class, $this->notes->list(static::TYPE, $request->query()));
     }
 
     public function show(int $id): JsonResponse

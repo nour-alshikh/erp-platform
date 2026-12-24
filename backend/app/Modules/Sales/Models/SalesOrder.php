@@ -3,12 +3,15 @@
 namespace App\Modules\Sales\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class SalesOrder extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = [
         'company_id', 'quotation_id', 'customer_id', 'date', 'status', 'subtotal', 'tax', 'total',
     ];
@@ -42,5 +45,10 @@ class SalesOrder extends BaseModel
     public function invoice(): HasOne
     {
         return $this->hasOne(Invoice::class)->where('status', '!=', 'cancelled');
+    }
+
+    public function activityLabel(): string
+    {
+        return 'SO-'.$this->id;
     }
 }

@@ -23,10 +23,10 @@ class RoleController extends BaseController
     public function permissions(): JsonResponse
     {
         return $this->success(array_map(fn (array $module) => [
-            'label'   => $module['label'],
+            'label'   => __($module['label']),
             'actions' => (object) $module['actions'],
             'extra'   => array_map(
-                fn (string $name, string $label) => compact('name', 'label'),
+                fn (string $name, string $label) => ['name' => $name, 'label' => __($label)],
                 array_keys($module['extra']), $module['extra'],
             ),
         ], array_values(Permissions::MODULES)));

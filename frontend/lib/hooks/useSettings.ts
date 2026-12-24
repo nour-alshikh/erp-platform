@@ -1,7 +1,11 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { settingsApi, type CompanyPayload, type RolePayload, type UserPayload } from '../api/settings';
+import type { Filters } from '../api/list';
+import { settingsApi, type ActivityEntry, type CompanyPayload, type RolePayload, type UserPayload } from '../api/settings';
+import { useList } from './useList';
+
+export const useActivity = (filters: Filters) => useList<ActivityEntry>('activity', '/settings/activity', filters);
 
 export const useUsers = () => useQuery({ queryKey: ['users'], queryFn: settingsApi.users });
 

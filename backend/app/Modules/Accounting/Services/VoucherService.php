@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Services;
 
 use App\Base\BaseService;
+use App\Helpers\BuiltinText;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\Voucher;
@@ -41,7 +42,7 @@ class VoucherService extends BaseService
 
     public function list(array $filters): LengthAwarePaginator
     {
-        return $this->vouchers->filter($filters);
+        return $this->vouchers->list($filters);
     }
 
     public function get(int $id): Voucher
@@ -151,7 +152,7 @@ class VoucherService extends BaseService
             $voucher = $this->lockPosted($id);
 
             if ($data['date'] < $voucher->date->toDateString()) {
-                throw ValidationException::withMessages(['date' => 'The date cannot be before the voucher date.']);
+                throw ValidationException::withMessages(['date' => __('The date cannot be before the voucher date.')]);
             }
 
             $party     = $voucher->party;
@@ -178,7 +179,7 @@ class VoucherService extends BaseService
             $date    = max(now()->toDateString(), $voucher->date->toDateString());
 
             if ($voucher->party_type === 'employee' && $this->vouchers->lockEmployeeAdvance($voucher->party_id) < $voucher->amount) {
-                throw ValidationException::withMessages(['status' => 'This advance was already taken from a salary, so it cannot be cancelled.']);
+                throw ValidationException::withMessages(['status' => __('This advance was already taken from a salary, so it cannot be cancelled.')]);
             }
 
             foreach ($voucher->allocations as $allocation) {
@@ -217,7 +218,7 @@ class VoucherService extends BaseService
         $voucher = $this->vouchers->lock($id);
 
         if ($voucher->status !== 'posted') {
-            throw ValidationException::withMessages(['status' => 'This voucher is cancelled.']);
+            throw ValidationException::withMessages(['status' => __('This voucher is cancelled.')]);
         }
 
         return $voucher;
@@ -226,11 +227,11 @@ class VoucherService extends BaseService
     private function findParty(string $voucherType, string $partyType, int $partyId): Model
     {
         if (self::PARTIES[$partyType]['voucher'] !== $voucherType) {
-            throw ValidationException::withMessages(['party_type' => "A {$voucherType} voucher cannot be made for a {$partyType}."]);
+            throw ValidationException::withMessages(['party_type' => __("A {$voucherType} voucher cannot be made for a {$partyType}.")]);
         }
 
         return $this->vouchers->findParty($partyType, $partyId)
-            ?? throw ValidationException::withMessages(['party_id' => "The selected {$partyType} was not found."]);
+            ?? throw ValidationException::withMessages(['party_id' => __("The selected {$partyType} was not found.")]);
     }
 
     /** The chosen cash or bank account, or the usual one for the payment method. */
@@ -241,7 +242,7 @@ class VoucherService extends BaseService
             : $this->accounts->find($data['cash_account_id']);
 
         if (! $account || ! $account->is_cash || ! $account->is_active) {
-            throw ValidationException::withMessages(['cash_account_id' => 'Choose an active cash or bank account.']);
+            throw ValidationException::withMessages(['cash_account_id' => __('Choose an active cash or bank account.')]);
         }
 
         return $account;
@@ -252,9 +253,9 @@ class VoucherService extends BaseService
         $account = $this->accounts->find($data['counter_account_id']);
 
         $error = match (true) {
-            ! $account || ! $account->is_active                        => 'Choose an active account.',
-            $account->id === $cash->id                                 => 'The account must be different from the cash or bank account.',
-            in_array($account->code, self::CONTROL_CODES, true)        => "{$account->name} is updated by the system. Choose the customer, vendor or employee instead.",
+            ! $account || ! $account->is_active                        => __('Choose an active account.'),
+            $account->id === $cash->id                                 => __('The account must be different from the cash or bank account.'),
+            in_array($account->code, self::CONTROL_CODES, true)        => __(':account is updated by the system. Choose the customer, vendor or employee instead.', ['account' => BuiltinText::translate($account->name)]),
             default                                                    => null,
         };
 
@@ -264,7 +265,7 @@ class VoucherService extends BaseService
     private function systemAccount(string $code, int $companyId): Account
     {
         return $this->accounts->findByCode($code, $companyId)
-            ?? throw ValidationException::withMessages(['account' => "Account {$code} is missing from the chart of accounts."]);
+            ?? throw ValidationException::withMessages(['account' => __('Account :code is missing from the chart of accounts.', ['code' => $code])]);
     }
 
     /**
@@ -279,27 +280,27 @@ class VoucherService extends BaseService
         }
 
         if (! in_array($partyType, ['customer', 'vendor'], true)) {
-            throw ValidationException::withMessages(['allocations' => 'Only customer and vendor vouchers can pay documents.']);
+            throw ValidationException::withMessages(['allocations' => __('Only customer and vendor vouchers can pay documents.')]);
         }
 
         if (array_sum(array_column($allocations, 'amount')) > $available) {
-            throw ValidationException::withMessages(['allocations' => 'The amounts applied are more than the amount available.']);
+            throw ValidationException::withMessages(['allocations' => __('The amounts applied are more than the amount available.')]);
         }
 
         return array_map(function (array $allocation) use ($partyType, $party) {
             $document = $this->vouchers->lockDocument($partyType, $allocation['document_id']);
 
             if (! $document || $document->{$partyType.'_id'} !== $party->id) {
-                throw ValidationException::withMessages(['allocations' => "A selected document does not belong to this {$partyType}."]);
+                throw ValidationException::withMessages(['allocations' => __("A selected document does not belong to this {$partyType}.")]);
             }
 
             $number = $document->invoice_number ?? $document->bill_number;
 
             if (! in_array($document->status, ['unpaid', 'partial'], true)) {
-                throw ValidationException::withMessages(['allocations' => "{$number} is not open for payment."]);
+                throw ValidationException::withMessages(['allocations' => __(':number is not open for payment.', ['number' => $number])]);
             }
             if ($allocation['amount'] > $document->balance_due) {
-                throw ValidationException::withMessages(['allocations' => "The amount for {$number} is more than its balance due."]);
+                throw ValidationException::withMessages(['allocations' => __('The amount for :number is more than its balance due.', ['number' => $number])]);
             }
 
             return ['document' => $document, 'amount' => $allocation['amount']];

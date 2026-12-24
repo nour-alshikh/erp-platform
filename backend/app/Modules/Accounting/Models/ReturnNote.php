@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use App\Models\Company;
 use App\Modules\Inventory\Models\Warehouse;
 use App\Modules\Purchasing\Models\VendorBill;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 /** Credit note (a customer returned goods) or debit note (goods sent back to a vendor). */
 class ReturnNote extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = [
         'company_id', 'type', 'number', 'date', 'party_type', 'party_id', 'invoice_id', 'vendor_bill_id',
         'warehouse_id', 'tax', 'total', 'applied_amount', 'notes', 'journal_entry_id',

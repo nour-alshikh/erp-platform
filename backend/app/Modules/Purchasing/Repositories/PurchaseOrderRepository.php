@@ -2,23 +2,28 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderRepositoryInterface
 {
+    protected const WITH = ['vendor'];
+
+    protected const SEARCH = ['vendor.name', 'notes'];
+
+    protected const NUMBER_PREFIX = 'PO';
+
+    protected const FILTERS = ['status', 'vendor_id'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(PurchaseOrder $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with('vendor')->orderByDesc('date')->paginate($perPage);
     }
 
     public function findOrFail(int $id): PurchaseOrder

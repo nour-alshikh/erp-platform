@@ -6,7 +6,9 @@ import { useAuth } from '@/lib/hooks/useAuth';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useCompany } from '@/lib/hooks/useSettings';
-import { useDirection } from '@/providers/DirectionProvider';
+import { useLocale } from '@/providers/LocaleProvider';
+import { msg, t } from '@/lib/i18n';
+import { NotificationBell } from './NotificationBell';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Moon, Sun, X, Languages } from 'lucide-react';
@@ -16,57 +18,58 @@ type NavLink = { label: string; href: string; permission?: string };
 type NavGroup = { label: string; permission: string | null; links: NavLink[] };
 
 const navGroups: NavGroup[] = [
-  { label: '', permission: null, links: [{ label: 'Dashboard', href: '/dashboard' }] },
-  { label: 'HR', permission: 'view-hr', links: [
-    { label: 'Employees',  href: '/hr/employees' },
-    { label: 'Departments', href: '/hr/departments' },
-    { label: 'Attendance', href: '/hr/attendance' },
-    { label: 'Leaves',     href: '/hr/leaves' },
-    { label: 'Payroll',    href: '/hr/payroll' },
+  { label: '', permission: null, links: [{ label: msg('Dashboard'), href: '/dashboard' }] },
+  { label: msg('HR'), permission: 'view-hr', links: [
+    { label: msg('Employees'),  href: '/hr/employees' },
+    { label: msg('Departments'), href: '/hr/departments' },
+    { label: msg('Attendance'), href: '/hr/attendance' },
+    { label: msg('Leaves'),     href: '/hr/leaves' },
+    { label: msg('Payroll'),    href: '/hr/payroll' },
   ] },
-  { label: 'Accounting', permission: 'view-accounting', links: [
-    { label: 'Chart of Accounts', href: '/accounting/chart-of-accounts' },
-    { label: 'Journal Entries',   href: '/accounting/journal-entries' },
-    { label: 'Receipts',          href: '/accounting/receipts' },
-    { label: 'Payments',          href: '/accounting/payments' },
-    { label: 'Ledger',            href: '/accounting/ledger' },
-    { label: 'Opening Balances',  href: '/accounting/opening-balances', permission: 'manage-journals' },
+  { label: msg('Accounting'), permission: 'view-accounting', links: [
+    { label: msg('Chart of Accounts'), href: '/accounting/chart-of-accounts' },
+    { label: msg('Journal Entries'),   href: '/accounting/journal-entries' },
+    { label: msg('Receipts'),          href: '/accounting/receipts' },
+    { label: msg('Payments'),          href: '/accounting/payments' },
+    { label: msg('Ledger'),            href: '/accounting/ledger' },
+    { label: msg('Opening Balances'),  href: '/accounting/opening-balances', permission: 'manage-journals' },
   ] },
-  { label: 'Inventory', permission: 'view-inventory', links: [
-    { label: 'Products',   href: '/inventory/products' },
-    { label: 'Warehouses', href: '/inventory/warehouses' },
-    { label: 'Stock Movements', href: '/inventory/stock' },
+  { label: msg('Inventory'), permission: 'view-inventory', links: [
+    { label: msg('Products'),   href: '/inventory/products' },
+    { label: msg('Warehouses'), href: '/inventory/warehouses' },
+    { label: msg('Stock Movements'), href: '/inventory/stock' },
   ] },
-  { label: 'Sales', permission: 'view-sales', links: [
-    { label: 'Customers',    href: '/sales/customers' },
-    { label: 'Quotations',   href: '/sales/quotations' },
-    { label: 'Sales Orders', href: '/sales/orders' },
-    { label: 'Invoices',     href: '/sales/invoices' },
-    { label: 'Returns',      href: '/sales/returns' },
+  { label: msg('Sales'), permission: 'view-sales', links: [
+    { label: msg('Customers'),    href: '/sales/customers' },
+    { label: msg('Quotations'),   href: '/sales/quotations' },
+    { label: msg('Sales Orders'), href: '/sales/orders' },
+    { label: msg('Invoices'),     href: '/sales/invoices' },
+    { label: msg('Returns'),      href: '/sales/returns' },
   ] },
-  { label: 'Purchasing', permission: 'view-purchasing', links: [
-    { label: 'Vendors',         href: '/purchasing/vendors' },
-    { label: 'Purchase Orders', href: '/purchasing/purchase-orders' },
-    { label: 'Goods Received',  href: '/purchasing/grn' },
-    { label: 'Vendor Bills',    href: '/purchasing/bills' },
-    { label: 'Returns',         href: '/purchasing/returns' },
+  { label: msg('Purchasing'), permission: 'view-purchasing', links: [
+    { label: msg('Vendors'),         href: '/purchasing/vendors' },
+    { label: msg('Purchase Orders'), href: '/purchasing/purchase-orders' },
+    { label: msg('Goods Received'),  href: '/purchasing/grn' },
+    { label: msg('Vendor Bills'),    href: '/purchasing/bills' },
+    { label: msg('Returns'),         href: '/purchasing/returns' },
   ] },
-  { label: 'POS', permission: 'use-pos', links: [
-    { label: 'Sessions', href: '/pos/sessions' },
-    { label: 'Terminal', href: '/pos/terminal' },
+  { label: msg('POS'), permission: 'use-pos', links: [
+    { label: msg('Sessions'), href: '/pos/sessions' },
+    { label: msg('Terminal'), href: '/pos/terminal' },
   ] },
-  { label: 'Reports', permission: 'view-reports', links: [
-    { label: 'Trial Balance',    href: '/reports/trial-balance' },
-    { label: 'Income Statement', href: '/reports/income-statement' },
-    { label: 'Balance Sheet',    href: '/reports/balance-sheet' },
-    { label: 'VAT Return',       href: '/reports/vat-return' },
-    { label: 'AR Aging',         href: '/reports/ar-aging' },
-    { label: 'AP Aging',         href: '/reports/ap-aging' },
+  { label: msg('Reports'), permission: 'view-reports', links: [
+    { label: msg('Trial Balance'),    href: '/reports/trial-balance' },
+    { label: msg('Income Statement'), href: '/reports/income-statement' },
+    { label: msg('Balance Sheet'),    href: '/reports/balance-sheet' },
+    { label: msg('VAT Return'),       href: '/reports/vat-return' },
+    { label: msg('AR Aging'),         href: '/reports/ar-aging' },
+    { label: msg('AP Aging'),         href: '/reports/ap-aging' },
   ] },
-  { label: 'Settings', permission: null, links: [
-    { label: 'Users',   href: '/settings/users',   permission: 'manage-users' },
-    { label: 'Roles',   href: '/settings/roles',   permission: 'manage-users' },
-    { label: 'Company', href: '/settings/company', permission: 'manage-company' },
+  { label: msg('Settings'), permission: null, links: [
+    { label: msg('Users'),   href: '/settings/users',   permission: 'manage-users' },
+    { label: msg('Roles'),   href: '/settings/roles',   permission: 'manage-users' },
+    { label: msg('Company'), href: '/settings/company', permission: 'manage-company' },
+    { label: msg('Activity Log'), href: '/settings/activity', permission: 'view-activity' },
   ] },
 ];
 
@@ -75,7 +78,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   const { user, logout } = useAuth();
   const { hasPermission } = usePermissions();
   const { theme, toggle: toggleTheme } = useTheme();
-  const { dir, toggle: toggleDir } = useDirection();
+  const { locale, toggle: toggleLocale } = useLocale();
 
   const { data: company } = useCompany();
 
@@ -88,16 +91,17 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     <aside className="w-60 h-full bg-background border-e flex flex-col">
       <div className="p-4 border-b flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-bold text-lg truncate">{company?.name ?? 'ERP System'}</h2>
-          <Link href="/account" onClick={onClose} title="My Account" className="block text-xs text-muted-foreground truncate hover:underline">
-            {user?.name} · My Account
+          <h2 className="font-bold text-lg truncate">{company?.name ?? t('ERP System')}</h2>
+          <Link href="/account" onClick={onClose} title={t('My Account')} className="block text-xs text-muted-foreground truncate hover:underline">
+            {t('{name} · My Account', { name: user?.name })}
           </Link>
         </div>
+        {!onClose && <NotificationBell align="start" />}
         {onClose && (
           <button
             onClick={onClose}
             className="p-1 rounded hover:bg-muted shrink-0"
-            aria-label="Close menu"
+            aria-label={t('Close menu')}
           >
             <X className="h-4 w-4" />
           </button>
@@ -109,7 +113,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           <div key={group.label || 'main'} className="pb-2">
             {group.label && (
               <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
-                {group.label}
+                {t(group.label)}
               </p>
             )}
             {group.links.map((item) => (
@@ -122,7 +126,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                   )}
                 >
-                  {item.label}
+                  {t(item.label)}
                 </span>
               </Link>
             ))}
@@ -139,20 +143,20 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
             onClick={toggleTheme}
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            {theme === 'dark' ? 'Light' : 'Dark'}
+            {theme === 'dark' ? t('Light') : t('Dark')}
           </Button>
           <Button
             variant="ghost"
             size="sm"
             className="flex-1 justify-start gap-2"
-            onClick={toggleDir}
+            onClick={toggleLocale}
           >
             <Languages className="h-4 w-4" />
-            {dir === 'ltr' ? 'AR' : 'EN'}
+            {locale === 'en' ? 'العربية' : t('English')}
           </Button>
         </div>
         <Button variant="ghost" size="sm" className="w-full justify-start" onClick={logout}>
-          Sign Out
+          {t('Sign Out')}
         </Button>
       </div>
     </aside>

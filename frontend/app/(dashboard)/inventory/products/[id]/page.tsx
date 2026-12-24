@@ -1,9 +1,10 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useParams } from 'next/navigation';
 import { useProduct } from '@/lib/hooks/useInventory';
 import { useStockLevels } from '@/lib/hooks/useInventory';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, formatNumber } from '@/lib/utils/money';
 import {
   Table,
   TableBody,
@@ -22,57 +23,57 @@ export default function ProductDetailPage() {
 
   const productLevels = levels?.filter((l: any) => l.product?.id === productId) ?? [];
 
-  if (loadingProduct) return <p className="text-muted-foreground">Loading…</p>;
-  if (!product) return <p className="text-muted-foreground">Product not found.</p>;
+  if (loadingProduct) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (!product) return <p className="text-muted-foreground">{t('Product not found.')}</p>;
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-2xl font-bold mb-4">{product.name}</h1>
+        <h1 className="text-2xl font-bold mb-4"><bdi>{product.name}</bdi></h1>
         <div className="border rounded-lg p-6 grid grid-cols-2 gap-4 text-sm">
           <div>
-            <span className="text-muted-foreground">SKU</span>
+            <span className="text-muted-foreground">{t('SKU')}</span>
             <p className="font-medium">{product.sku ?? '—'}</p>
           </div>
           <div>
-            <span className="text-muted-foreground">Barcode</span>
+            <span className="text-muted-foreground">{t('Barcode')}</span>
             <p className="font-medium">{product.barcode ?? '—'}</p>
           </div>
           <div>
-            <span className="text-muted-foreground">Unit of Measure</span>
+            <span className="text-muted-foreground">{t('Unit of Measure')}</span>
             <p className="font-medium">{product.unit_of_measure ?? '—'}</p>
           </div>
           <div>
-            <span className="text-muted-foreground">Reorder Point</span>
-            <p className="font-medium">{product.reorder_point}</p>
+            <span className="text-muted-foreground">{t('Reorder Point')}</span>
+            <p className="font-medium">{formatNumber(product.reorder_point)}</p>
           </div>
           <div>
-            <span className="text-muted-foreground">Cost Price</span>
+            <span className="text-muted-foreground">{t('Cost Price')}</span>
             <p className="font-medium">{formatCents(product.cost_price)}</p>
           </div>
           <div>
-            <span className="text-muted-foreground">Selling Price</span>
+            <span className="text-muted-foreground">{t('Selling Price')}</span>
             <p className="font-medium">{formatCents(product.selling_price)}</p>
           </div>
           <div>
-            <span className="text-muted-foreground">VAT</span>
-            <p className="font-medium">{product.effective_tax_rate}%{product.tax_rate == null && ' (company rate)'}</p>
+            <span className="text-muted-foreground">{t('VAT')}</span>
+            <p className="font-medium">{formatNumber(product.effective_tax_rate)}%{product.tax_rate == null && ` ${t('(company rate)')}`}</p>
           </div>
         </div>
       </div>
 
       <div>
-        <h2 className="text-lg font-semibold mb-3">Stock by Warehouse</h2>
+        <h2 className="text-lg font-semibold mb-3">{t('Stock by Warehouse')}</h2>
         {loadingLevels ? (
-          <p className="text-muted-foreground">Loading stock levels…</p>
+          <p className="text-muted-foreground">{t('Loading stock levels…')}</p>
         ) : (
           <div className="border rounded-lg overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Warehouse</TableHead>
-                  <TableHead>Location</TableHead>
-                  <TableHead className="text-right">Qty on Hand</TableHead>
+                  <TableHead>{t('Warehouse')}</TableHead>
+                  <TableHead>{t('Location')}</TableHead>
+                  <TableHead className="text-end">{t('Qty on Hand')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -80,14 +81,14 @@ export default function ProductDetailPage() {
                   productLevels.map((l: any, i: number) => (
                     <TableRow key={i}>
                       <TableCell className="font-medium">{l.warehouse?.name}</TableCell>
-                      <TableCell>{l.warehouse?.location ?? '—'}</TableCell>
-                      <TableCell className="text-right">{l.qty}</TableCell>
+                      <TableCell><bdi>{l.warehouse?.location ?? '—'}</bdi></TableCell>
+                      <TableCell className="text-end">{formatNumber(l.qty)}</TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
                     <TableCell colSpan={3} className="text-center text-muted-foreground py-6">
-                      No stock recorded for this product.
+                      {t('No stock recorded for this product.')}
                     </TableCell>
                   </TableRow>
                 )}

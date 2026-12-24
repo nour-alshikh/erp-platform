@@ -1,6 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Filters } from '../api/list';
+import { useList, useOptions } from './useList';
 import {
   salesApi,
   type StoreCustomerPayload,
@@ -11,12 +13,9 @@ import {
 
 // ── Customers ────────────────────────────────────────────────────────────────
 
-export function useCustomers() {
-  return useQuery({
-    queryKey: ['customers'],
-    queryFn: () => salesApi.getCustomers().then((r) => r.data.data),
-  });
-}
+export const useCustomers = (filters: Filters) => useList('customers', '/sales/customers', filters);
+
+export const useCustomerOptions = () => useOptions('customers', '/sales/customers');
 
 export function useCreateCustomer() {
   const qc = useQueryClient();
@@ -46,12 +45,7 @@ export function useDeleteCustomer() {
 
 // ── Quotations ───────────────────────────────────────────────────────────────
 
-export function useQuotations() {
-  return useQuery({
-    queryKey: ['quotations'],
-    queryFn: () => salesApi.getQuotations().then((r) => r.data.data),
-  });
-}
+export const useQuotations = (filters: Filters) => useList('quotations', '/sales/quotations', filters);
 
 export function useQuotation(id: number) {
   return useQuery({
@@ -83,12 +77,7 @@ export function useConvertQuotation() {
 
 // ── Orders ───────────────────────────────────────────────────────────────────
 
-export function useOrders() {
-  return useQuery({
-    queryKey: ['orders'],
-    queryFn: () => salesApi.getOrders().then((r) => r.data.data),
-  });
-}
+export const useOrders = (filters: Filters) => useList('orders', '/sales/orders', filters);
 
 export function useConvertOrder() {
   const qc = useQueryClient();
@@ -103,12 +92,7 @@ export function useConvertOrder() {
 
 // ── Invoices ─────────────────────────────────────────────────────────────────
 
-export function useInvoices() {
-  return useQuery({
-    queryKey: ['invoices'],
-    queryFn: () => salesApi.getInvoices().then((r) => r.data.data),
-  });
-}
+export const useInvoices = (filters: Filters) => useList('invoices', '/sales/invoices', filters);
 
 export function useInvoice(id: number) {
   return useQuery({

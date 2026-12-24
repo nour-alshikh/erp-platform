@@ -41,7 +41,6 @@ export interface StockTransferPayload {
 }
 
 export const inventoryApi = {
-  getProducts:   () => client.get('/inventory/products'),
   getProduct:    (id: number) => client.get(`/inventory/products/${id}`),
   createProduct: (data: ProductPayload) => client.post('/inventory/products', data),
   updateProduct: (id: number, data: Partial<ProductPayload>) =>
@@ -55,7 +54,6 @@ export const inventoryApi = {
     client.put(`/inventory/warehouses/${id}`, data),
   deleteWarehouse: (id: number) => client.delete(`/inventory/warehouses/${id}`),
 
-  getMovements: () => client.get('/inventory/stock'),
   stockIn:      (data: StockInPayload) => client.post('/inventory/stock/in', data),
   stockOut:     (data: StockOutPayload) => client.post('/inventory/stock/out', data),
   transfer:     (data: StockTransferPayload) => client.post('/inventory/stock/transfer', data),

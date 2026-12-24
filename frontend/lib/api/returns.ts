@@ -27,11 +27,6 @@ export interface ReturnNote {
   company?: Voucher['company'];
 }
 
-export interface ReturnPage {
-  data: ReturnNote[];
-  meta: { current_page: number; last_page: number; total: number };
-}
-
 export interface SalesReturnPayload {
   invoice_id: number;
   warehouse_id: number;
@@ -55,8 +50,6 @@ export interface RefundPayload {
 }
 
 export const returnsApi = {
-  list: (module: ReturnModule, page: number) =>
-    client.get<ReturnPage>(`/${module}/returns`, { params: { page } }).then((r) => r.data),
   get: (module: ReturnModule, id: number) =>
     client.get<{ data: ReturnNote }>(`/${module}/returns/${id}`).then((r) => r.data.data),
   create: (module: ReturnModule, data: SalesReturnPayload | PurchaseReturnPayload) =>

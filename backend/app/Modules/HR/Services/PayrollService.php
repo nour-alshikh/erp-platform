@@ -39,9 +39,9 @@ class PayrollService extends BaseService
         private readonly AccountingService $accounting,
     ) {}
 
-    public function list(): LengthAwarePaginator
+    public function list(array $filters = []): LengthAwarePaginator
     {
-        return $this->runs->paginate();
+        return $this->runs->list($filters);
     }
 
     public function get(int $id): PayrollRun
@@ -64,7 +64,7 @@ class PayrollService extends BaseService
     public function run(int $month, int $year, int $companyId): PayrollRun
     {
         if ($this->runs->forMonthYear($month, $year)) {
-            throw ValidationException::withMessages(['month' => 'Payroll for this period already exists.']);
+            throw ValidationException::withMessages(['month' => __('Payroll for this period already exists.')]);
         }
 
         return DB::transaction(function () use ($month, $year, $companyId) {
@@ -93,7 +93,7 @@ class PayrollService extends BaseService
 
             // One advance repayment per salary: a typed amount replaces the last one.
             if ($category === 'advance') {
-                $this->runs->removeItems($run, ['employee_id' => $employee->id, 'category' => 'advance']);
+                $this->runs->items($run, $employee->id)->where('category', 'advance')->each($this->runs->removeItem(...));
             }
 
             $this->runs->addItem($run, [
@@ -114,10 +114,10 @@ class PayrollService extends BaseService
             $item = $this->runs->items($run)->find($itemId) ?? throw new ModelNotFoundException();
 
             if ($item->is_auto) {
-                throw ValidationException::withMessages(['item' => 'This amount is calculated and cannot be removed.']);
+                throw ValidationException::withMessages(['item' => __('This amount is calculated and cannot be removed.')]);
             }
 
-            $this->runs->removeItems($run, ['id' => $itemId]);
+            $this->runs->removeItem($item);
             $this->calculate($run, $this->employeeIn($run, $item->employee_id));
         });
     }
@@ -136,7 +136,7 @@ class PayrollService extends BaseService
         $run = $this->runs->lock($id);
 
         if ($run->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'This payroll is already approved.']);
+            throw ValidationException::withMessages(['status' => __('This payroll is already approved.')]);
         }
 
         return $run;
@@ -145,7 +145,7 @@ class PayrollService extends BaseService
     private function employeeIn(PayrollRun $run, int $employeeId): Employee
     {
         return $this->runs->items($run, $employeeId)->first()?->employee
-            ?? throw ValidationException::withMessages(['employee_id' => 'This employee is not in this payroll.']);
+            ?? throw ValidationException::withMessages(['employee_id' => __('This employee is not in this payroll.')]);
     }
 
     // ── Calculation ───────────────────────────────────────────────────────────
@@ -175,7 +175,7 @@ class PayrollService extends BaseService
         $gross   = $salary + $sum('earning') - $absence - $sum('deduction');
 
         if ($gross < 0) {
-            throw ValidationException::withMessages(['amount' => "The deductions of {$employee->name} are more than the salary."]);
+            throw ValidationException::withMessages(['amount' => __('The deductions of :name are more than the salary.', ['name' => $employee->name])]);
         }
 
         $insurance = min(MoneyHelper::percent($salary, $company->social_insurance_rate), $gross);
@@ -193,8 +193,8 @@ class PayrollService extends BaseService
         if (! $typed) {
             $this->addAuto($run, $employee, 'advance', PayrollItem::MANUAL['advance']['description'], max($limit, 0));
         } elseif ($typed->amount > max($limit, 0)) {
-            throw ValidationException::withMessages(['amount' => sprintf(
-                'At most %s can be taken from the salary of %s for advances.', MoneyHelper::format(max($limit, 0)), $employee->name,
+            throw ValidationException::withMessages(['amount' => __(
+                'At most :amount can be taken from the salary of :name for advances.', ['amount' => MoneyHelper::format(max($limit, 0)), 'name' => $employee->name],
             )]);
         }
     }
@@ -237,7 +237,7 @@ class PayrollService extends BaseService
         foreach ($items->where('category', 'advance')->where('amount', '>', 0)->sortBy('employee_id') as $item) {
             if ($item->amount > $this->vouchers->lockEmployeeAdvance($item->employee_id)) {
                 throw ValidationException::withMessages([
-                    'advance' => "The advances of {$item->employee?->name} have changed. Recalculate this payroll, then approve it.",
+                    'advance' => __('The advances of :name have changed. Recalculate this payroll, then approve it.', ['name' => $item->employee?->name]),
                 ]);
             }
         }

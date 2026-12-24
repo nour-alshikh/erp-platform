@@ -6,18 +6,22 @@ use App\Base\BaseRepository;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Repositories\Interfaces\StockMovementRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class StockMovementRepository extends BaseRepository implements StockMovementRepositoryInterface
 {
+    protected const WITH = ['product', 'warehouse'];
+
+    protected const SEARCH = ['product.name', 'product.sku'];
+
+    protected const FILTERS = ['type', 'product_id', 'warehouse_id'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(StockMovement $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with(['product', 'warehouse'])->orderByDesc('date')->paginate($perPage);
     }
 
     public function create(array $data): StockMovement

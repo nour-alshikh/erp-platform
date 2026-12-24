@@ -18,6 +18,7 @@ Covers: HR, Accounting, Inventory, Sales, Purchasing, POS.
 - `npm run build`  — production build
 - `npm run lint`   — ESLint check
 - `npm run types`  — TypeScript check
+- `npm run i18n:check` — every screen text has an Arabic translation
 
 ## Architecture Decisions
 - Modular Laravel: each ERP module in `app/Modules/{ModuleName}/`

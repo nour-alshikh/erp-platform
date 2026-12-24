@@ -3,10 +3,13 @@
 namespace App\Modules\Inventory\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Product extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = [
         'company_id', 'name', 'sku', 'barcode',
         'unit_of_measure', 'reorder_point', 'cost_price', 'selling_price', 'tax_rate',

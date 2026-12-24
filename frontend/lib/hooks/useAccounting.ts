@@ -1,10 +1,11 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Filters } from '../api/list';
+import { useList } from './useList';
 import {
   accountingApi,
   type AccountPayload,
-  type JournalEntryFilters,
   type JournalEntryPayload,
 } from '../api/accounting';
 
@@ -41,12 +42,7 @@ export function useUpdateAccount(id: number) {
   });
 }
 
-export function useJournalEntries(filters?: JournalEntryFilters) {
-  return useQuery({
-    queryKey: ['journal-entries', filters],
-    queryFn: () => accountingApi.getJournalEntries(filters).then((r) => r.data.data),
-  });
-}
+export const useJournalEntries = (filters: Filters) => useList('journal-entries', '/accounting/journal-entries', filters);
 
 export function useJournalEntry(id: number) {
   return useQuery({

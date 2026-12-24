@@ -3,13 +3,19 @@
 import Link from 'next/link';
 import { useQuotations, useConvertQuotation } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
+import { t, term } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
+import { PdfButton } from '@/components/PdfButton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
+import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { useListState } from '@/lib/hooks/useList';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'outline'> = {
   draft:    'secondary',
@@ -18,74 +24,82 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'outline'> = {
 };
 
 export default function QuotationsPage() {
-  const { data: quotations, isLoading } = useQuotations();
+  const list = useListState('status', 'date_from', 'date_to');
+  const quotations = useQuotations(list.filters);
   const convertMutation = useConvertQuotation();
 
   function handleConvert(id: number) {
-    if (!confirm('Convert this quotation to a Sales Order?')) return;
+    if (!confirm(t('Convert this quotation to a Sales Order?'))) return;
     convertMutation.mutate(id, {
-      onSuccess: () => toast.success('Sales order created'),
-      onError: (e: any) => toast.error(e?.response?.data?.message ?? 'Failed'),
+      onSuccess: () => toast.success(t('Sales order created')),
+      onError: (e: any) => toast.error(apiError(e, t('Failed'))),
     });
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Quotations</h1>
+        <h1 className="text-2xl font-bold">{t('Quotations')}</h1>
         <PermissionGate permission="create-sales">
           <Link href="/sales/quotations/new" className={buttonVariants()}>
-            + New Quotation
+            {t('+ New Quotation')}
           </Link>
         </PermissionGate>
       </div>
 
-      {isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+      <ListFilters list={list} dates exportName="quotations" placeholder={t('Number or customer')}>
+        <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'accepted']} />
+      </ListFilters>
+
+      {quotations.isLoading ? (
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : (
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>#</TableHead>
-                <TableHead>Customer</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Valid Until</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+                <TableHead>{t('Customer')}</TableHead>
+                <TableHead>{t('Date')}</TableHead>
+                <TableHead>{t('Valid Until')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead className="text-end">{t('Total')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {quotations?.length ? quotations.map((q: any) => (
+              {quotations.data?.data.length ? quotations.data.data.map((q: any) => (
                 <TableRow key={q.id}>
                   <TableCell className="font-mono text-sm">{q.id}</TableCell>
                   <TableCell className="font-medium">{q.customer?.name ?? '—'}</TableCell>
-                  <TableCell className="text-sm">{q.date}</TableCell>
-                  <TableCell className="text-sm">{q.valid_until ?? '—'}</TableCell>
+                  <TableCell className="text-sm">{formatDate(q.date)}</TableCell>
+                  <TableCell className="text-sm">{formatDate(q.valid_until)}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[q.status] ?? 'secondary'}>{q.status}</Badge>
+                    <Badge variant={statusVariant[q.status] ?? 'secondary'}>{term(q.status)}</Badge>
                   </TableCell>
-                  <TableCell className="text-right font-semibold">{formatCents(q.total)}</TableCell>
+                  <TableCell className="text-end font-semibold">{formatCents(q.total)}</TableCell>
                   <TableCell>
-                    {q.status === 'draft' && (
-                      <PermissionGate permission="manage-invoices">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleConvert(q.id)}
-                          disabled={convertMutation.isPending}
-                        >
-                          → Order
-                        </Button>
-                      </PermissionGate>
-                    )}
+                    <div className="flex justify-end gap-1">
+                      <PdfButton size="sm" variant="ghost" document={{ type: 'quotation', source_id: q.id }} />
+                      {q.status === 'draft' && (
+                        <PermissionGate permission="manage-invoices">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => handleConvert(q.id)}
+                            disabled={convertMutation.isPending}
+                          >
+                            {t('→ Order')}
+                          </Button>
+                        </PermissionGate>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               )) : (
                 <TableRow>
                   <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
-                    No quotations yet.
+                    {list.filtered ? t('Nothing matches the filters.') : t('No quotations yet.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -93,6 +107,7 @@ export default function QuotationsPage() {
           </Table>
         </div>
       )}
+      <ListPager list={list} query={quotations} />
     </div>
   );
 }

@@ -8,14 +8,15 @@ use App\Modules\Purchasing\Requests\UpdatePurchaseOrderRequest;
 use App\Modules\Purchasing\Resources\PurchaseOrderResource;
 use App\Modules\Purchasing\Services\PurchasingService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class PurchaseOrderController extends BaseController
 {
     public function __construct(private readonly PurchasingService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(PurchaseOrderResource::collection($this->service->listOrders()));
+        return $this->paginated(PurchaseOrderResource::class, $this->service->listOrders($request->query()));
     }
 
     public function show(int $id): JsonResponse

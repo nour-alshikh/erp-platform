@@ -2,11 +2,12 @@
 
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { useVendors } from '@/lib/hooks/usePurchasing';
-import { useProducts } from '@/lib/hooks/useInventory';
+import { useVendorOptions } from '@/lib/hooks/usePurchasing';
+import { useProductOptions } from '@/lib/hooks/useInventory';
 import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { priceLines } from '@/lib/utils/pricing';
+import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -23,8 +24,8 @@ const priced = (l: LineItem) => ({ qty: parseInt(l.qty) || 0, unit_price: l.unit
 
 export default function NewPurchaseOrderPage() {
   const router = useRouter();
-  const { data: vendors } = useVendors();
-  const { data: products } = useProducts();
+  const { data: vendors } = useVendorOptions();
+  const { data: products } = useProductOptions();
   const createMutation = useCreatePurchaseOrder();
 
   const [vendorId, setVendorId] = useState('');
@@ -61,7 +62,7 @@ export default function NewPurchaseOrderPage() {
 
     const validLines = lines.filter((l) => l.product_id && parseInt(l.qty) > 0);
     if (!vendorId || validLines.length === 0) {
-      toast.error('Select a vendor and add at least one product line.');
+      toast.error(t('Select a vendor and add at least one product line.'));
       return;
     }
 
@@ -79,36 +80,36 @@ export default function NewPurchaseOrderPage() {
       },
       {
         onSuccess: () => {
-          toast.success('Purchase order created');
+          toast.success(t('Purchase order created'));
           router.push('/purchasing/purchase-orders');
         },
-        onError: (err: any) => toast.error(err?.response?.data?.message ?? 'Failed to create purchase order'),
+        onError: (err: any) => toast.error(err?.response?.data?.message ?? t('Failed to create purchase order')),
       },
     );
   }
 
   return (
     <div className="max-w-3xl">
-      <h1 className="text-2xl font-bold mb-6">New Purchase Order</h1>
+      <h1 className="text-2xl font-bold mb-6">{t('New Purchase Order')}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="text-sm font-medium mb-1 block">Vendor</label>
+            <label className="text-sm font-medium mb-1 block">{t('Vendor')}</label>
             <select
               className="w-full border rounded-md px-3 py-2 text-sm bg-background"
               value={vendorId}
               onChange={(e) => setVendorId(e.target.value)}
               required
             >
-              <option value="">Select vendor…</option>
+              <option value="">{t('Select vendor…')}</option>
               {vendors?.map((v: any) => (
                 <option key={v.id} value={v.id}>{v.name}</option>
               ))}
             </select>
           </div>
           <div>
-            <label className="text-sm font-medium mb-1 block">Date</label>
+            <label className="text-sm font-medium mb-1 block">{t('Date')}</label>
             <Input
               type="date"
               value={date}
@@ -119,19 +120,19 @@ export default function NewPurchaseOrderPage() {
         </div>
 
         <div>
-          <label className="text-sm font-medium mb-1 block">Notes</label>
+          <label className="text-sm font-medium mb-1 block">{t('Notes')}</label>
           <Input
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Optional notes…"
+            placeholder={t('Optional notes…')}
           />
         </div>
 
         <div>
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium">Lines</span>
+            <span className="text-sm font-medium">{t('Lines')}</span>
             <Button type="button" variant="ghost" size="sm" onClick={addLine}>
-              + Add Line
+              {t('+ Add Line')}
             </Button>
           </div>
 
@@ -139,11 +140,11 @@ export default function NewPurchaseOrderPage() {
             <table className="w-full text-sm">
               <thead className="border-b bg-muted/40">
                 <tr>
-                  <th className="px-3 py-2 text-left font-medium">Product</th>
-                  <th className="px-3 py-2 text-left font-medium w-24">Qty</th>
-                  <th className="px-3 py-2 text-left font-medium w-32">Unit Cost</th>
-                  <th className="px-3 py-2 text-left font-medium w-24">VAT %</th>
-                  <th className="px-3 py-2 text-right font-medium w-28">Line Total</th>
+                  <th className="px-3 py-2 text-start font-medium">{t('Product')}</th>
+                  <th className="px-3 py-2 text-start font-medium w-24">{t('Qty')}</th>
+                  <th className="px-3 py-2 text-start font-medium w-32">{t('Unit Cost')}</th>
+                  <th className="px-3 py-2 text-start font-medium w-24">{t('VAT %')}</th>
+                  <th className="px-3 py-2 text-end font-medium w-28">{t('Line Total')}</th>
                   <th className="w-10" />
                 </tr>
               </thead>
@@ -156,7 +157,7 @@ export default function NewPurchaseOrderPage() {
                         value={line.product_id}
                         onChange={(e) => updateLine(i, 'product_id', e.target.value)}
                       >
-                        <option value="">Select product…</option>
+                        <option value="">{t('Select product…')}</option>
                         {products?.map((p: any) => (
                           <option key={p.id} value={p.id}>{p.name}</option>
                         ))}
@@ -184,13 +185,13 @@ export default function NewPurchaseOrderPage() {
                     </td>
                     <td className="px-3 py-2">
                       <Input
-                        type="number" min="0" max="100" step="0.01" aria-label="VAT %"
+                        type="number" min="0" max="100" step="0.01" aria-label={t('VAT %')}
                         value={line.tax_rate}
                         onChange={(e) => updateLine(i, 'tax_rate', e.target.value)}
                         className="w-full"
                       />
                     </td>
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-3 py-2 text-end">
                       {formatCents((parseInt(line.qty) || 0) * (line.unit_cost ? toCents(line.unit_cost) : 0))}
                     </td>
                     <td className="px-3 py-2">
@@ -209,18 +210,18 @@ export default function NewPurchaseOrderPage() {
               </tbody>
               <tfoot className="border-t bg-muted/20">
                 <tr>
-                  <td colSpan={4} className="px-3 pt-2 text-right">Before VAT</td>
-                  <td className="px-3 pt-2 text-right">{formatCents(totals.net)}</td>
+                  <td colSpan={4} className="px-3 pt-2 text-end">{t('Before VAT')}</td>
+                  <td className="px-3 pt-2 text-end">{formatCents(totals.net)}</td>
                   <td />
                 </tr>
                 <tr>
-                  <td colSpan={4} className="px-3 py-1 text-right">VAT</td>
-                  <td className="px-3 py-1 text-right">{formatCents(totals.tax)}</td>
+                  <td colSpan={4} className="px-3 py-1 text-end">{t('VAT')}</td>
+                  <td className="px-3 py-1 text-end">{formatCents(totals.tax)}</td>
                   <td />
                 </tr>
                 <tr>
-                  <td colSpan={4} className="px-3 py-2 text-right font-medium">Total</td>
-                  <td className="px-3 py-2 text-right font-semibold">{formatCents(totals.total)}</td>
+                  <td colSpan={4} className="px-3 py-2 text-end font-medium">{t('Total')}</td>
+                  <td className="px-3 py-2 text-end font-semibold">{formatCents(totals.total)}</td>
                   <td />
                 </tr>
               </tfoot>
@@ -230,14 +231,14 @@ export default function NewPurchaseOrderPage() {
 
         <div className="flex gap-3">
           <Button type="submit" disabled={createMutation.isPending}>
-            {createMutation.isPending ? 'Creating…' : 'Create Purchase Order'}
+            {createMutation.isPending ? t('Creating…') : t('Create Purchase Order')}
           </Button>
           <Button
             type="button"
             variant="ghost"
             onClick={() => router.push('/purchasing/purchase-orders')}
           >
-            Cancel
+            {t('Cancel')}
           </Button>
         </div>
       </form>

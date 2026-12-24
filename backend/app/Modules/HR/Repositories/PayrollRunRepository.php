@@ -2,25 +2,22 @@
 
 namespace App\Modules\HR\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\PayrollItem;
 use App\Modules\HR\Models\PayrollRun;
 use App\Modules\HR\Repositories\Interfaces\PayrollRunRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class PayrollRunRepository extends BaseRepository implements PayrollRunRepositoryInterface
 {
+    protected const FILTERS = ['status', 'year'];
+
+    protected const ORDER = ['year' => 'desc', 'month' => 'desc'];
+
     public function __construct(PayrollRun $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->orderByDesc('year')->orderByDesc('month')->paginate($perPage);
     }
 
     public function findOrFail(int $id): PayrollRun
@@ -59,6 +56,12 @@ class PayrollRunRepository extends BaseRepository implements PayrollRunRepositor
     public function removeItems(PayrollRun $run, array $conditions): void
     {
         $run->payrollItems()->where($conditions)->forceDelete();
+    }
+
+    /** Deleted through the model, so the activity log records it. */
+    public function removeItem(PayrollItem $item): void
+    {
+        $item->forceDelete();
     }
 
     public function removeOtherEmployees(PayrollRun $run, array $employeeIds): void

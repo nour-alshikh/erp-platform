@@ -1,13 +1,14 @@
 'use client';
 
 import type { PermissionModule, RoleAction } from '@/lib/api/settings';
+import { msg, t } from '@/lib/i18n';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const ACTIONS: { key: RoleAction; label: string }[] = [
-  { key: 'view', label: 'View' },
-  { key: 'create', label: 'Create' },
-  { key: 'edit', label: 'Edit' },
-  { key: 'delete', label: 'Delete' },
+  { key: 'view', label: msg('View') },
+  { key: 'create', label: msg('Create') },
+  { key: 'edit', label: msg('Edit') },
+  { key: 'delete', label: msg('Delete') },
 ];
 
 const namesOf = (module: PermissionModule) => [...Object.values(module.actions), ...module.extra.map((e) => e.name)];
@@ -44,9 +45,9 @@ export function PermissionTable({
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Module</TableHead>
-            {ACTIONS.map((a) => <TableHead key={a.key} className="text-center w-20">{a.label}</TableHead>)}
-            <TableHead>Also allow</TableHead>
+            <TableHead>{t('Module')}</TableHead>
+            {ACTIONS.map((a) => <TableHead key={a.key} className="text-center w-20">{t(a.label)}</TableHead>)}
+            <TableHead>{t('Also allow')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

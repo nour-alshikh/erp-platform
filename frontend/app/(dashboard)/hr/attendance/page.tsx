@@ -1,7 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import { useEmployees, useAttendance, useClockIn, useClockOut, useManualAttendance } from '@/lib/hooks/useHR';
+import { useEmployeeOptions, useAttendance, useClockIn, useClockOut, useManualAttendance } from '@/lib/hooks/useHR';
+import { t, term } from '@/lib/i18n';
+import { formatDate, formatTime } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
@@ -21,7 +23,7 @@ export default function AttendancePage() {
   const [employeeId, setEmployeeId] = useState<number | null>(null);
   const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
 
-  const { data: employees } = useEmployees();
+  const { data: employees } = useEmployeeOptions();
   const { data: attendance, isLoading } = useAttendance(employeeId ?? 0, month);
   const clockIn  = useClockIn();
   const clockOut = useClockOut();
@@ -33,7 +35,7 @@ export default function AttendancePage() {
     if (!employeeId) return;
     const m = kind === 'in' ? clockIn : clockOut;
     m.mutate(employeeId, {
-      onSuccess: () => toast.success(kind === 'in' ? 'Clocked in' : 'Clocked out'),
+      onSuccess: () => toast.success(kind === 'in' ? t('Clocked in') : t('Clocked out')),
       onError: (e) => toast.error(apiError(e)),
     });
   }
@@ -49,14 +51,14 @@ export default function AttendancePage() {
       clock_in:  timed ? manualForm.clock_in || null : null,
       clock_out: timed ? manualForm.clock_out || null : null,
     }, {
-      onSuccess: () => { toast.success('Attendance recorded'); setShowManual(false); },
+      onSuccess: () => { toast.success(t('Attendance recorded')); setShowManual(false); },
       onError: (err) => toast.error(apiError(err)),
     });
   }
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Attendance</h1>
+      <h1 className="text-2xl font-bold">{t('Attendance')}</h1>
 
       <div className="flex gap-3 items-center">
         <NativeSelect
@@ -64,7 +66,7 @@ export default function AttendancePage() {
           defaultValue=""
           onChange={(e) => setEmployeeId(e.target.value ? Number(e.target.value) : null)}
         >
-          <option value="">Select employee</option>
+          <option value="">{t('Select employee')}</option>
           {employees?.map((emp: any) => (
             <option key={emp.id} value={emp.id}>{emp.name}</option>
           ))}
@@ -80,36 +82,36 @@ export default function AttendancePage() {
         {employeeId && (
           <div className="flex gap-2 ms-auto flex-wrap">
             <PermissionGate permission="create-hr">
-              <Button onClick={() => punch('in')} disabled={clockIn.isPending}>Clock In</Button>
+              <Button onClick={() => punch('in')} disabled={clockIn.isPending}>{t('Clock In')}</Button>
             </PermissionGate>
             <PermissionGate permission="create-hr">
-              <Button variant="outline" onClick={() => punch('out')} disabled={clockOut.isPending}>Clock Out</Button>
+              <Button variant="outline" onClick={() => punch('out')} disabled={clockOut.isPending}>{t('Clock Out')}</Button>
             </PermissionGate>
             <PermissionGate permission="manage-employees">
-              <Button variant="ghost" onClick={() => setShowManual((v) => !v)}>+ Manual Entry</Button>
+              <Button variant="ghost" onClick={() => setShowManual((v) => !v)}>{t('+ Manual Entry')}</Button>
             </PermissionGate>
           </div>
         )}
       </div>
 
       {employeeId && showManual && (
-        <FormPanel title="Manual attendance entry" onSubmit={submitManual} onCancel={() => setShowManual(false)} pending={manual.isPending}>
-          <Field label="Date" required>
+        <FormPanel title={t('Manual attendance entry')} onSubmit={submitManual} onCancel={() => setShowManual(false)} pending={manual.isPending}>
+          <Field label={t('Date')} required>
             <Input type="date" value={manualForm.date} onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })} required />
           </Field>
-          <Field label="Type" required>
+          <Field label={t('Type')} required>
             <NativeSelect value={manualForm.type} onChange={(e) => setManualForm({ ...manualForm, type: e.target.value })}>
-              <option value="present">Present</option>
-              <option value="absent">Absent</option>
-              <option value="leave">On leave</option>
+              <option value="present">{t('Present')}</option>
+              <option value="absent">{t('Absent')}</option>
+              <option value="leave">{t('On leave')}</option>
             </NativeSelect>
           </Field>
           {manualForm.type === 'present' && (
             <>
-              <Field label="Clock in">
+              <Field label={t('Clock in')}>
                 <Input type="time" value={manualForm.clock_in} onChange={(e) => setManualForm({ ...manualForm, clock_in: e.target.value })} />
               </Field>
-              <Field label="Clock out">
+              <Field label={t('Clock out')}>
                 <Input type="time" value={manualForm.clock_out} onChange={(e) => setManualForm({ ...manualForm, clock_out: e.target.value })} />
               </Field>
             </>
@@ -118,30 +120,30 @@ export default function AttendancePage() {
       )}
 
       {!employeeId ? (
-        <p className="text-muted-foreground text-sm">Select an employee to view attendance.</p>
+        <p className="text-muted-foreground text-sm">{t('Select an employee to view attendance.')}</p>
       ) : isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : (
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Clock In</TableHead>
-                <TableHead>Clock Out</TableHead>
-                <TableHead>Type</TableHead>
+                <TableHead>{t('Date')}</TableHead>
+                <TableHead>{t('Clock In')}</TableHead>
+                <TableHead>{t('Clock Out')}</TableHead>
+                <TableHead>{t('Type')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {attendance?.length ? (
                 attendance.map((a: any) => (
                   <TableRow key={a.id}>
-                    <TableCell>{a.date}</TableCell>
-                    <TableCell>{a.clock_in ?? '—'}</TableCell>
-                    <TableCell>{a.clock_out ?? '—'}</TableCell>
+                    <TableCell>{formatDate(a.date)}</TableCell>
+                    <TableCell>{formatTime(a.clock_in)}</TableCell>
+                    <TableCell>{formatTime(a.clock_out)}</TableCell>
                     <TableCell>
                       <Badge variant={a.type === 'present' ? 'default' : 'secondary'}>
-                        {a.type}
+                        {term(a.type)}
                       </Badge>
                     </TableCell>
                   </TableRow>
@@ -149,7 +151,7 @@ export default function AttendancePage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
-                    No records for this period.
+                    {t('No records for this period.')}
                   </TableCell>
                 </TableRow>
               )}

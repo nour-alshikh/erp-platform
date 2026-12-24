@@ -3,12 +3,15 @@
 namespace App\Modules\HR\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Employee extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = [
         'company_id', 'user_id', 'name', 'national_id',
         'department_id', 'position_id', 'hire_date', 'base_salary', 'status',

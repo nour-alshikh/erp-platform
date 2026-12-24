@@ -1,6 +1,8 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Filters } from '../api/list';
+import { useList, useOptions } from './useList';
 import {
   inventoryApi,
   type ProductPayload,
@@ -10,12 +12,9 @@ import {
   type StockTransferPayload,
 } from '../api/inventory';
 
-export function useProducts() {
-  return useQuery({
-    queryKey: ['products'],
-    queryFn: () => inventoryApi.getProducts().then((r) => r.data.data),
-  });
-}
+export const useProducts = (filters: Filters) => useList('products', '/inventory/products', filters);
+
+export const useProductOptions = () => useOptions('products', '/inventory/products');
 
 export function useProduct(id: number) {
   return useQuery({
@@ -86,12 +85,7 @@ export function useDeleteWarehouse() {
   });
 }
 
-export function useStockMovements() {
-  return useQuery({
-    queryKey: ['stockMovements'],
-    queryFn: () => inventoryApi.getMovements().then((r) => r.data.data),
-  });
-}
+export const useStockMovements = (filters: Filters) => useList('stockMovements', '/inventory/stock', filters);
 
 export function useStockLevels() {
   return useQuery({

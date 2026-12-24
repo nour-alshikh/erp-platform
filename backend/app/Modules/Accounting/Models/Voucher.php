@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Models;
 
 use App\Models\BaseModel;
+use App\Models\Concerns\LogsActivity;
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Voucher extends BaseModel
 {
+    use LogsActivity;
+
     protected $fillable = [
         'company_id', 'type', 'number', 'date', 'amount', 'method', 'reference', 'notes',
         'party_type', 'party_id', 'return_note_id', 'cash_account_id', 'counter_account_id',

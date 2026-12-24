@@ -27,6 +27,6 @@ class StoreVoucherRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['counter_account_id.required_without' => 'Choose a party or an account.'];
+        return ['counter_account_id.required_without' => __('Choose a party or an account.')];
     }
 }

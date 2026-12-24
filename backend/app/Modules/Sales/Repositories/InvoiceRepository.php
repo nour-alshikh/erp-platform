@@ -2,23 +2,35 @@
 
 namespace App\Modules\Sales\Repositories;
 
-
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\Invoice;
 use App\Modules\Sales\Repositories\Interfaces\InvoiceRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInterface
 {
+    protected const WITH = ['customer', 'warehouse'];
+
+    protected const SEARCH = ['invoice_number', 'customer.name'];
+
+    protected const FILTERS = ['status', 'customer_id'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
+
     public function __construct(Invoice $model)
     {
         parent::__construct($model);
     }
 
-    public function paginate(int $perPage = 15): LengthAwarePaginator
+    /** overdue=1: not fully paid, and the due date has passed. */
+    protected function applyFilters(Builder $query, array $filters): void
     {
-        return $this->model->with(['customer', 'warehouse'])->orderByDesc('date')->paginate($perPage);
+        if (! empty($filters['overdue'])) {
+            $query->whereIn('status', ['unpaid', 'partial'])->where('due_date', '<', now()->toDateString());
+        }
     }
 
     public function findOrFail(int $id): Invoice

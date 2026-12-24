@@ -1,6 +1,7 @@
 'use client';
 
-import { formatCents } from '@/lib/utils/money';
+import { t } from '@/lib/i18n';
+import { formatCents, formatNumber } from '@/lib/utils/money';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -39,11 +40,11 @@ export function ReturnLines({ lines, value, onChange }: {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Product</TableHead>
-            <TableHead className="text-right">Quantity</TableHead>
-            <TableHead className="text-right">Already returned</TableHead>
-            <TableHead className="w-32">Return now</TableHead>
-            <TableHead className="text-right">Value incl. VAT</TableHead>
+            <TableHead>{t('Product')}</TableHead>
+            <TableHead className="text-end">{t('Quantity')}</TableHead>
+            <TableHead className="text-end">{t('Already returned')}</TableHead>
+            <TableHead className="w-32">{t('Return now')}</TableHead>
+            <TableHead className="text-end">{t('Value incl. VAT')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -51,25 +52,25 @@ export function ReturnLines({ lines, value, onChange }: {
             const left = line.qty - line.returned;
             return (
               <TableRow key={line.id}>
-                <TableCell className="font-medium">{line.name}</TableCell>
-                <TableCell className="text-right">{line.qty}</TableCell>
-                <TableCell className="text-right">{line.returned || '—'}</TableCell>
+                <TableCell className="font-medium"><bdi>{line.name}</bdi></TableCell>
+                <TableCell className="text-end">{formatNumber(line.qty)}</TableCell>
+                <TableCell className="text-end">{line.returned ? formatNumber(line.returned) : '—'}</TableCell>
                 <TableCell>
                   <Input
                     type="number" min="0" max={left} step="1" disabled={!left}
-                    aria-label={`Quantity of ${line.name} to return`}
+                    aria-label={t('Quantity of {name} to return', { name: line.name })}
                     value={value[line.id] ?? ''}
                     placeholder="0"
                     onChange={(e) => onChange({ ...value, [line.id]: e.target.value })}
                   />
                 </TableCell>
-                <TableCell className="text-right">{formatCents(valueOf(line, Number(value[line.id] || 0)))}</TableCell>
+                <TableCell className="text-end">{formatCents(valueOf(line, Number(value[line.id] || 0)))}</TableCell>
               </TableRow>
             );
           })}
           <TableRow className="bg-muted/30 font-bold">
-            <TableCell colSpan={4}>Total</TableCell>
-            <TableCell className="text-right">{formatCents(total)}</TableCell>
+            <TableCell colSpan={4}>{t('Total')}</TableCell>
+            <TableCell className="text-end">{formatCents(total)}</TableCell>
           </TableRow>
         </TableBody>
       </Table>

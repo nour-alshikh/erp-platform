@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import type { OpeningChoices } from '@/lib/api/opening';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { t } from '@/lib/i18n';
 import { NativeSelect } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,7 +45,7 @@ function Rows({ title, hint, total, headings, addLabel, onAdd, children }: {
 }
 
 const RemoveCell = ({ onClick }: { onClick: () => void }) => (
-  <TableCell><Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={onClick}>Remove</Button></TableCell>
+  <TableCell><Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={onClick}>{t('Remove')}</Button></TableCell>
 );
 
 /** Unpaid customer invoices or vendor bills from before the opening date. */
@@ -56,31 +57,30 @@ export function DocumentRows({ kind, parties, openingDate, rows, onChange }: {
   onChange: (rows: DocumentRow[]) => void;
 }) {
   const isCustomer = kind === 'customer';
-  const document = isCustomer ? 'invoice' : 'bill';
   const set = (key: number, change: Partial<DocumentRow>) => onChange(rows.map((r) => (r.key === key ? { ...r, ...change } : r)));
 
   return (
     <Rows
-      title={isCustomer ? 'Unpaid customer invoices' : 'Unpaid vendor bills'}
-      hint={isCustomer ? 'One line for each old invoice a customer has not fully paid. Enter only what is still unpaid.'
-        : 'One line for each old bill you have not fully paid. Enter only what is still unpaid.'}
+      title={isCustomer ? t('Unpaid customer invoices') : t('Unpaid vendor bills')}
+      hint={isCustomer ? t('One line for each old invoice a customer has not fully paid. Enter only what is still unpaid.')
+        : t('One line for each old bill you have not fully paid. Enter only what is still unpaid.')}
       total={rows.reduce((sum, r) => sum + cents(r.amount), 0)}
-      headings={[isCustomer ? 'Customer' : 'Vendor', 'Number', 'Date', 'Due date', 'Unpaid amount']}
-      addLabel={`+ Add ${document}`}
+      headings={[t(isCustomer ? 'Customer' : 'Vendor'), t('Number'), t('Date'), t('Due date'), t('Unpaid amount')]}
+      addLabel={isCustomer ? t('+ Add invoice') : t('+ Add bill')}
       onAdd={() => onChange([...rows, newDocument()])}
     >
       {rows.map((row) => (
         <TableRow key={row.key}>
           <TableCell className="min-w-44">
-            <NativeSelect aria-label={`Select ${kind}`} value={row.party} onChange={(e) => set(row.key, { party: e.target.value })} required>
-              <option value="">Select {kind}…</option>
+            <NativeSelect aria-label={isCustomer ? t('Customer') : t('Vendor')} value={row.party} onChange={(e) => set(row.key, { party: e.target.value })} required>
+              <option value="">{isCustomer ? t('Select customer…') : t('Select vendor…')}</option>
               {parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </NativeSelect>
           </TableCell>
-          <TableCell className="min-w-32"><Input aria-label="Number" value={row.number} maxLength={50} placeholder="Automatic" onChange={(e) => set(row.key, { number: e.target.value })} /></TableCell>
-          <TableCell><Input type="date" aria-label="Date" value={row.date} max={openingDate} onChange={(e) => set(row.key, { date: e.target.value })} required /></TableCell>
-          <TableCell><Input type="date" aria-label="Due date" title="Empty = use the payment terms" value={row.due} min={row.date} onChange={(e) => set(row.key, { due: e.target.value })} /></TableCell>
-          <TableCell className="min-w-32"><Input type="number" aria-label="Unpaid amount" min="0.01" step="0.01" value={row.amount} onChange={(e) => set(row.key, { amount: e.target.value })} required /></TableCell>
+          <TableCell className="min-w-32"><Input aria-label={t('Number')} value={row.number} maxLength={50} placeholder={t('Automatic')} onChange={(e) => set(row.key, { number: e.target.value })} /></TableCell>
+          <TableCell><Input type="date" aria-label={t('Date')} value={row.date} max={openingDate} onChange={(e) => set(row.key, { date: e.target.value })} required /></TableCell>
+          <TableCell><Input type="date" aria-label={t('Due date')} title={t('Empty = use the payment terms')} value={row.due} min={row.date} onChange={(e) => set(row.key, { due: e.target.value })} /></TableCell>
+          <TableCell className="min-w-32"><Input type="number" aria-label={t('Unpaid amount')} min="0.01" step="0.01" value={row.amount} onChange={(e) => set(row.key, { amount: e.target.value })} required /></TableCell>
           <RemoveCell onClick={() => onChange(rows.filter((r) => r.key !== row.key))} />
         </TableRow>
       ))}
@@ -103,30 +103,30 @@ export function StockRows({ products, warehouses, rows, onChange }: {
 
   return (
     <Rows
-      title="Stock on hand"
-      hint="The quantity of each product in each warehouse, and what one unit cost you. Use two lines if the same product was bought at two costs."
+      title={t('Stock on hand')}
+      hint={t('The quantity of each product in each warehouse, and what one unit cost you. Use two lines if the same product was bought at two costs.')}
       total={rows.reduce((sum, r) => sum + stockValue(r), 0)}
-      headings={['Product', 'Warehouse', 'Quantity', 'Unit cost', 'Value']}
-      addLabel="+ Add product"
+      headings={[t('Product'), t('Warehouse'), t('Quantity'), t('Unit cost'), t('Value')]}
+      addLabel={t('+ Add product')}
       onAdd={() => onChange([...rows, newStock(rows.at(-1)?.warehouse ?? String(warehouses[0]?.id ?? ''))])}
     >
       {rows.map((row) => (
         <TableRow key={row.key}>
           <TableCell className="min-w-52">
-            <NativeSelect aria-label="Select product" value={row.product} onChange={(e) => chooseProduct(row.key, e.target.value)} required>
-              <option value="">Select product…</option>
+            <NativeSelect aria-label={t('Select product')} value={row.product} onChange={(e) => chooseProduct(row.key, e.target.value)} required>
+              <option value="">{t('Select product…')}</option>
               {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>)}
             </NativeSelect>
           </TableCell>
           <TableCell className="min-w-40">
-            <NativeSelect aria-label="Select warehouse" value={row.warehouse} onChange={(e) => set(row.key, { warehouse: e.target.value })} required>
-              <option value="">Select warehouse…</option>
+            <NativeSelect aria-label={t('Select warehouse')} value={row.warehouse} onChange={(e) => set(row.key, { warehouse: e.target.value })} required>
+              <option value="">{t('Select warehouse…')}</option>
               {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </NativeSelect>
           </TableCell>
-          <TableCell className="min-w-24"><Input type="number" aria-label="Quantity" min="1" step="1" value={row.qty} onChange={(e) => set(row.key, { qty: e.target.value })} required /></TableCell>
-          <TableCell className="min-w-28"><Input type="number" aria-label="Unit cost" min="0" step="0.01" value={row.cost} onChange={(e) => set(row.key, { cost: e.target.value })} required /></TableCell>
-          <TableCell className="text-right">{formatCents(stockValue(row))}</TableCell>
+          <TableCell className="min-w-24"><Input type="number" aria-label={t('Quantity')} min="1" step="1" value={row.qty} onChange={(e) => set(row.key, { qty: e.target.value })} required /></TableCell>
+          <TableCell className="min-w-28"><Input type="number" aria-label={t('Unit cost')} min="0" step="0.01" value={row.cost} onChange={(e) => set(row.key, { cost: e.target.value })} required /></TableCell>
+          <TableCell className="text-end">{formatCents(stockValue(row))}</TableCell>
           <RemoveCell onClick={() => onChange(rows.filter((r) => r.key !== row.key))} />
         </TableRow>
       ))}

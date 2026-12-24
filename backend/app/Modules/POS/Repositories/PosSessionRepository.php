@@ -2,7 +2,6 @@
 
 namespace App\Modules\POS\Repositories;
 
-
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
@@ -11,18 +10,22 @@ use App\Modules\POS\Models\PosReturn;
 use App\Modules\POS\Models\PosSession;
 use App\Modules\POS\Models\PosTransaction;
 use App\Modules\POS\Repositories\Interfaces\PosSessionRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class PosSessionRepository extends BaseRepository implements PosSessionRepositoryInterface
 {
+    protected const WITH = ['openedBy', 'warehouse'];
+
+    protected const SEARCH = ['openedBy.name', 'warehouse.name'];
+
+    protected const FILTERS = ['status'];
+
+    protected const DATE = 'opened_at';
+
+    protected const ORDER = ['opened_at' => 'desc', 'id' => 'desc'];
+
     public function __construct(PosSession $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with(['openedBy', 'warehouse'])->orderByDesc('opened_at')->paginate($perPage);
     }
 
     public function findOrFail(int $id): PosSession

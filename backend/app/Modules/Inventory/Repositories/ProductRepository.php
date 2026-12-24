@@ -2,23 +2,20 @@
 
 namespace App\Modules\Inventory\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Inventory\Models\Product;
 use App\Modules\Inventory\Repositories\Interfaces\ProductRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class ProductRepository extends BaseRepository implements ProductRepositoryInterface
 {
+    protected const SEARCH = ['name', 'sku', 'barcode'];
+
+    protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
+
     public function __construct(Product $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->paginate($perPage);
     }
 
     public function findOrFail(int $id): Product

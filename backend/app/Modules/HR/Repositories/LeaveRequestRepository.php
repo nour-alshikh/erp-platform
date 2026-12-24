@@ -2,23 +2,24 @@
 
 namespace App\Modules\HR\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\LeaveRequest;
 use App\Modules\HR\Repositories\Interfaces\LeaveRequestRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class LeaveRequestRepository extends BaseRepository implements LeaveRequestRepositoryInterface
 {
+    protected const WITH = ['employee', 'leaveType'];
+
+    protected const SEARCH = ['employee.name', 'notes'];
+
+    protected const FILTERS = ['status', 'leave_type_id', 'employee_id'];
+
+    protected const DATE = 'from_date';
+
     public function __construct(LeaveRequest $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with(['employee', 'leaveType'])->latest()->paginate($perPage);
     }
 
     public function findOrFail(int $id): LeaveRequest

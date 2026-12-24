@@ -2,23 +2,20 @@
 
 namespace App\Modules\Sales\Repositories;
 
-
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\Customer;
 use App\Modules\Sales\Repositories\Interfaces\CustomerRepositoryInterface;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class CustomerRepository extends BaseRepository implements CustomerRepositoryInterface
 {
+    protected const SEARCH = ['name', 'email', 'phone'];
+
+    protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
+
     public function __construct(Customer $model)
     {
         parent::__construct($model);
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->orderBy('name')->paginate($perPage);
     }
 
     public function findOrFail(int $id): Customer

@@ -13,9 +13,9 @@ class EmployeeService extends BaseService
         private readonly EmployeeRepositoryInterface $employees,
     ) {}
 
-    public function list(): LengthAwarePaginator
+    public function list(array $filters = []): LengthAwarePaginator
     {
-        return $this->employees->paginate();
+        return $this->employees->list($filters);
     }
 
     public function get(int $id): Employee

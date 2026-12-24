@@ -13,9 +13,9 @@ class GrnController extends BaseController
 {
     public function __construct(private readonly PurchasingService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(GrnResource::collection($this->service->listGrns()));
+        return $this->paginated(GrnResource::class, $this->service->listGrns($request->query()));
     }
 
     public function show(int $id): JsonResponse

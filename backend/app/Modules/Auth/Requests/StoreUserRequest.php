@@ -24,8 +24,8 @@ class StoreUserRequest extends FormRequest
     {
         return [
             // Deleted users keep their email because old documents still point to them.
-            'email.unique'   => 'This email is already used by another user, or by a deleted one.',
-            'roles.required' => 'Choose at least one role.',
+            'email.unique'   => __('This email is already used by another user, or by a deleted one.'),
+            'roles.required' => __('Choose at least one role.'),
         ];
     }
 

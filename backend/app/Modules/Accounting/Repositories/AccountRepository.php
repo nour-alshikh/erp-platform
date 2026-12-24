@@ -8,7 +8,6 @@ use App\Base\BaseRepository;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class AccountRepository extends BaseRepository implements AccountRepositoryInterface
 {
@@ -20,11 +19,6 @@ class AccountRepository extends BaseRepository implements AccountRepositoryInter
     public function all(): Collection
     {
         return $this->model->with('parent')->orderBy('code')->get();
-    }
-
-    public function paginate(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->model->with('parent')->orderBy('code')->paginate($perPage);
     }
 
     public function findOrFail(int $id): Account

@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Resources;
 
+use App\Helpers\BuiltinText;
 use App\Modules\Settings\Services\CompanyService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -10,7 +11,7 @@ class VoucherResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $account = fn ($a) => $a ? ['id' => $a->id, 'code' => $a->code, 'name' => $a->name] : null;
+        $account = fn ($a) => $a ? ['id' => $a->id, 'code' => $a->code, 'name' => BuiltinText::translate($a->name)] : null;
 
         return [
             'id'                      => $this->id,

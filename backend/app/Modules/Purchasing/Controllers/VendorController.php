@@ -9,14 +9,15 @@ use App\Modules\Purchasing\Requests\UpdateVendorRequest;
 use App\Modules\Purchasing\Resources\VendorResource;
 use App\Modules\Purchasing\Services\PurchasingService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class VendorController extends BaseController
 {
     public function __construct(private readonly PurchasingService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(VendorResource::collection($this->service->listVendors()));
+        return $this->paginated(VendorResource::class, $this->service->listVendors($request->query()));
     }
 
     public function show(int $id): JsonResponse

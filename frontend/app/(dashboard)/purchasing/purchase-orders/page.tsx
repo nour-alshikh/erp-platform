@@ -3,6 +3,9 @@
 import Link from 'next/link';
 import { usePurchaseOrders, useDeletePurchaseOrder, useSendPurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents } from '@/lib/utils/money';
+import { t, term } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
+import { PdfButton } from '@/components/PdfButton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
@@ -15,6 +18,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { useListState } from '@/lib/hooks/useList';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   draft:               'secondary',
@@ -24,65 +29,71 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
 };
 
 export default function PurchaseOrdersPage() {
-  const { data: orders, isLoading } = usePurchaseOrders();
+  const list = useListState('status', 'date_from', 'date_to');
+  const orders = usePurchaseOrders(list.filters);
   const deleteMutation = useDeletePurchaseOrder();
   const sendMutation   = useSendPurchaseOrder();
 
   function handleDelete(id: number) {
-    if (!confirm('Delete this purchase order?')) return;
+    if (!confirm(t('Delete this purchase order?'))) return;
     deleteMutation.mutate(id, {
-      onSuccess: () => toast.success('Purchase order deleted'),
-      onError:   () => toast.error('Failed to delete purchase order'),
+      onSuccess: () => toast.success(t('Purchase order deleted')),
+      onError:   () => toast.error(t('Failed to delete purchase order')),
     });
   }
 
   function handleSend(id: number) {
     sendMutation.mutate(id, {
-      onSuccess: () => toast.success('Purchase order sent'),
-      onError:   () => toast.error('Failed to send purchase order'),
+      onSuccess: () => toast.success(t('Purchase order sent')),
+      onError:   () => toast.error(t('Failed to send purchase order')),
     });
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-2xl font-bold">Purchase Orders</h1>
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-bold">{t('Purchase Orders')}</h1>
         <PermissionGate permission="create-purchasing">
           <Link href="/purchasing/purchase-orders/new" className={buttonVariants({ size: 'sm' })}>
-            New PO
+            {t('New PO')}
           </Link>
         </PermissionGate>
       </div>
 
-      {isLoading ? (
-        <p className="text-muted-foreground">Loading…</p>
+      <ListFilters list={list} dates exportName="purchase-orders" placeholder={t('Number or vendor')}>
+        <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'sent', 'partially_received', 'received']} />
+      </ListFilters>
+
+      {orders.isLoading ? (
+        <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : (
         <div className="border rounded-lg overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>PO #</TableHead>
-                <TableHead>Vendor</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Total</TableHead>
+                <TableHead>{t('PO #')}</TableHead>
+                <TableHead>{t('Vendor')}</TableHead>
+                <TableHead>{t('Date')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead className="text-end">{t('Total')}</TableHead>
                 <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
-              {orders?.data?.length || orders?.length ? (
-                (orders?.data ?? orders).map((po: any) => (
+              {orders.data?.data.length ? (
+                orders.data.data.map((po: any) => (
                   <TableRow key={po.id}>
                     <TableCell className="font-medium">PO-{po.id}</TableCell>
                     <TableCell>{po.vendor?.name ?? '—'}</TableCell>
-                    <TableCell>{po.date}</TableCell>
+                    <TableCell>{formatDate(po.date)}</TableCell>
                     <TableCell>
                       <Badge variant={statusVariant[po.status] ?? 'secondary'}>
-                        {po.status.replace('_', ' ')}
+                        {term(po.status)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">{formatCents(po.total)}</TableCell>
-                    <TableCell className="text-right space-x-2">
+                    <TableCell className="text-end">{formatCents(po.total)}</TableCell>
+                    <TableCell className="text-end space-x-2">
+                      <PdfButton size="sm" variant="ghost" document={{ type: 'purchase_order', source_id: po.id }} />
                       {po.status === 'draft' && (
                         <>
                           <PermissionGate permission="edit-purchasing">
@@ -92,7 +103,7 @@ export default function PurchaseOrdersPage() {
                               onClick={() => handleSend(po.id)}
                               disabled={sendMutation.isPending}
                             >
-                              Send
+                              {t('Send')}
                             </Button>
                           </PermissionGate>
                           <PermissionGate permission="delete-purchasing">
@@ -103,7 +114,7 @@ export default function PurchaseOrdersPage() {
                               onClick={() => handleDelete(po.id)}
                               disabled={deleteMutation.isPending}
                             >
-                              Delete
+                              {t('Delete')}
                             </Button>
                           </PermissionGate>
                         </>
@@ -114,7 +125,7 @@ export default function PurchaseOrdersPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
-                    No purchase orders found.
+                    {list.filtered ? t('Nothing matches the filters.') : t('No purchase orders found.')}
                   </TableCell>
                 </TableRow>
               )}
@@ -122,6 +133,7 @@ export default function PurchaseOrdersPage() {
           </Table>
         </div>
       )}
+      <ListPager list={list} query={orders} />
     </div>
   );
 }

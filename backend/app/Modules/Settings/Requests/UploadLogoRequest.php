@@ -17,8 +17,8 @@ class UploadLogoRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'logo.mimes' => 'The logo must be a PNG, JPG or WebP image.',
-            'logo.max'   => 'The logo must be 512 KB or smaller.',
+            'logo.mimes' => __('The logo must be a PNG, JPG or WebP image.'),
+            'logo.max'   => __('The logo must be 512 KB or smaller.'),
         ];
     }
 }

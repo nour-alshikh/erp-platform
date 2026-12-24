@@ -4,7 +4,7 @@ import './globals.css';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
-import { DirectionProvider } from '@/providers/DirectionProvider';
+import { LocaleProvider } from '@/providers/LocaleProvider';
 import { Toaster } from 'sonner';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
@@ -20,14 +20,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${cairo.variable} ${inter.className}`}>
         <ThemeProvider>
-          <DirectionProvider>
+          <LocaleProvider>
             <QueryProvider>
               <AuthProvider>
                 {children}
-                <Toaster richColors position="top-right" />
+                <Toaster richColors position="top-center" />
               </AuthProvider>
             </QueryProvider>
-          </DirectionProvider>
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>

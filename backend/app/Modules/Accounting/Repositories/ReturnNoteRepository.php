@@ -7,22 +7,31 @@ use App\Models\Company;
 use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Repositories\Interfaces\ReturnNoteRepositoryInterface;
 use App\Modules\Sales\Models\Invoice;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Pagination\LengthAwarePaginator;
 
 class ReturnNoteRepository extends BaseRepository implements ReturnNoteRepositoryInterface
 {
     private const RELATIONS = ['party', 'invoice', 'vendorBill', 'allocations', 'refunds'];
+
+    protected const WITH = self::RELATIONS;
+
+    protected const SEARCH = ['number', 'notes', 'invoice.invoice_number', 'vendorBill.bill_number'];
+
+    protected const FILTERS = ['type'];
+
+    protected const DATE = 'date';
+
+    protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
     public function __construct(ReturnNote $model)
     {
         parent::__construct($model);
     }
 
-    public function ofType(string $type, int $perPage = 15): LengthAwarePaginator
+    protected function applySearch(Builder $query, string $like): void
     {
-        return $this->model->with(self::RELATIONS)->where('type', $type)
-            ->orderByDesc('date')->orderByDesc('id')->paginate($perPage);
+        $query->orWhereHasMorph('party', '*', fn ($q) => $q->where('name', 'like', $like));
     }
 
     public function findOfType(string $type, int $id): ReturnNote

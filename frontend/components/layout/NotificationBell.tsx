@@ -1,0 +1,118 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { Bell } from 'lucide-react';
+import type { AppNotification } from '@/lib/api/notifications';
+import { useMarkRead, useNotifications } from '@/lib/hooks/useNotifications';
+import { usePermissions } from '@/lib/hooks/usePermissions';
+import { t } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
+import { formatCents, formatNumber } from '@/lib/utils/money';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+
+function describe(n: AppNotification): { title: string; detail: string } {
+  switch (n.type) {
+    case 'low_stock':
+      return {
+        title: t('Low stock: {product}', { product: n.data.product_name }),
+        detail: t('{qty} left in {warehouse}. Reorder at {point}.', {
+          qty: formatNumber(n.data.qty), warehouse: n.data.warehouse_name, point: formatNumber(n.data.reorder_point),
+        }),
+      };
+    case 'invoice_overdue':
+      return {
+        title: t('Overdue invoice {number}', { number: n.data.number }),
+        detail: t('{party} owes {amount} since {date}', { party: n.data.party, amount: formatCents(n.data.amount), date: formatDate(n.data.due_date) }),
+      };
+    case 'bill_due':
+      return {
+        title: n.data.days < 0 ? t('Overdue vendor bill {number}', { number: n.data.number }) : t('Vendor bill {number} is due soon', { number: n.data.number }),
+        detail: t('{amount} to {party}, due {date}', { party: n.data.party, amount: formatCents(n.data.amount), date: formatDate(n.data.due_date) }),
+      };
+    case 'leave_pending':
+      return {
+        title: t('Leave request from {employee}', { employee: n.data.employee }),
+        detail: t('{type}: {from} to {to}', { type: n.data.type, from: formatDate(n.data.from), to: formatDate(n.data.to) }),
+      };
+  }
+}
+
+/** Alerts about stock, invoices, bills and leaves. Each opens the record it is about. */
+export function NotificationBell({ align }: { align: 'start' | 'end' }) {
+  const { data: all = [] } = useNotifications();
+  const { hasPermission } = usePermissions();
+  const markRead = useMarkRead();
+  const [open, setOpen] = useState(false);
+  const unread = all.filter((n) => !n.read);
+
+  /** Null when the user is told about something they cannot open. */
+  function linkOf(n: AppNotification): string | null {
+    switch (n.type) {
+      case 'low_stock': return hasPermission('view-inventory') ? `/inventory/products?search=${encodeURIComponent(n.data.product_name)}` : null;
+      case 'invoice_overdue': return hasPermission('view-sales') ? `/sales/invoices?search=${encodeURIComponent(n.data.number)}` : '/reports/ar-aging';
+      case 'bill_due': return `/purchasing/bills?search=${encodeURIComponent(n.data.number)}`;
+      case 'leave_pending': return hasPermission('view-hr') ? '/hr/leaves?status=pending' : null;
+    }
+  }
+
+  function choose(n: AppNotification) {
+    if (!n.read) markRead.mutate([n.key]);
+    setOpen(false);
+  }
+
+  return (
+    <div className="relative" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
+      <button
+        onClick={() => setOpen(!open)}
+        className="relative rounded-md p-1.5 hover:bg-muted"
+        aria-expanded={open}
+        aria-label={unread.length ? t('Notifications: {count} unread', { count: formatNumber(unread.length) }) : t('Notifications')}
+      >
+        <Bell className="h-5 w-5" />
+        {unread.length > 0 && (
+          <span className="absolute -top-0.5 -end-0.5 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-4 text-white">
+            {unread.length > 99 ? `${formatNumber(99)}+` : formatNumber(unread.length)}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className={cn('absolute top-full z-50 mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover text-popover-foreground shadow-lg', align === 'start' ? 'start-0' : 'end-0')}>
+            <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
+              <h2 className="text-sm font-semibold">{t('Notifications')}</h2>
+              {unread.length > 0 && (
+                <Button size="sm" variant="ghost" onClick={() => markRead.mutate(unread.map((n) => n.key))}>{t('Mark all as read')}</Button>
+              )}
+            </div>
+            <ul className="max-h-96 divide-y overflow-y-auto">
+              {all.map((n) => {
+                const { title, detail } = describe(n);
+                const href = linkOf(n);
+                const className = cn('block w-full px-3 py-2 text-start hover:bg-muted', n.read && 'opacity-60');
+                const content = (
+                  <>
+                    <span className="flex items-center gap-1.5 text-sm font-medium">
+                      {!n.read && <span className="h-2 w-2 shrink-0 rounded-full bg-red-600" />}{title}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{detail}</span>
+                  </>
+                );
+                return (
+                  <li key={n.key}>
+                    {href ? <Link href={href} className={className} onClick={() => choose(n)}>{content}</Link>
+                      : <button className={className} onClick={() => choose(n)}>{content}</button>}
+                  </li>
+                );
+              })}
+              {!all.length && <li className="px-3 py-8 text-center text-sm text-muted-foreground">{t('Nothing needs your attention.')}</li>}
+            </ul>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

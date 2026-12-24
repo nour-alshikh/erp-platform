@@ -1,3 +1,4 @@
+import { t } from '@/lib/i18n';
 import type { ReactNode } from 'react';
 
 /** Top of a printed page: the company on one side, the document on the other. */
@@ -13,8 +14,8 @@ export function PaperHeader({ company, title, children }: {
         {company?.logo && <img src={company.logo} alt="" className="max-h-16 max-w-32 object-contain" />}
         <div>
           <p className="text-lg font-bold">{company?.name}</p>
-          <p className="text-sm text-muted-foreground whitespace-pre-line">{company?.address}</p>
-          {company?.tax_number && <p className="text-sm text-muted-foreground">Tax No. {company.tax_number}</p>}
+          <p className="text-sm text-muted-foreground whitespace-pre-line"><bdi>{company?.address}</bdi></p>
+          {company?.tax_number && <p className="text-sm text-muted-foreground">{t('Tax No. {taxNumber}', { taxNumber: company.tax_number })}</p>}
         </div>
       </div>
       <div className="text-end">

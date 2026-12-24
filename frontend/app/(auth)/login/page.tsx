@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { apiError } from '@/components/forms';
+import { t } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,9 +26,9 @@ export default function LoginPage() {
       await login({ email, password });
       router.push('/dashboard');
     } catch (err: any) {
-      const msg = err?.response?.data?.message ?? 'Login failed.';
-      setError(msg);
-      toast.error(msg);
+      const message = apiError(err, t('Could not sign in. Try again.'));
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }
@@ -36,16 +38,16 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle className="text-2xl text-center">ERP System</CardTitle>
-          <p className="text-sm text-center text-muted-foreground">Sign in to your account</p>
+          <CardTitle className="text-2xl text-center">{t('ERP System')}</CardTitle>
+          <p className="text-sm text-center text-muted-foreground">{t('Sign in to your account')}</p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1">
-              <label className="text-sm font-medium">Email</label>
+              <label className="text-sm font-medium">{t('Email')}</label>
               <Input
                 type="email"
-                placeholder="admin@erp.test"
+                placeholder={t('admin@erp.test')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -53,7 +55,7 @@ export default function LoginPage() {
               />
             </div>
             <div className="space-y-1">
-              <label className="text-sm font-medium">Password</label>
+              <label className="text-sm font-medium">{t('Password')}</label>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -64,7 +66,7 @@ export default function LoginPage() {
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? 'Signing in…' : 'Sign In'}
+              {loading ? t('Signing in…') : t('Sign In')}
             </Button>
           </form>
         </CardContent>

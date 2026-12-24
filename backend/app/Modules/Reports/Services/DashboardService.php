@@ -82,7 +82,7 @@ class DashboardService extends BaseService
             $date = now()->subMonths($i)->startOfMonth();
             $key  = "{$date->year}-{$date->month}";
             return [
-                'month'   => $date->format('M y'),
+                'month'   => $date->format('Y-m'),
                 'revenue' => isset($rows[$key]) ? (int) $rows[$key]->revenue : 0,
             ];
         })->values()->all();
@@ -140,6 +140,7 @@ class DashboardService extends BaseService
             ->join('products',   'stock_layers.product_id',   '=', 'products.id')
             ->join('warehouses', 'stock_layers.warehouse_id', '=', 'warehouses.id')
             ->where('stock_layers.company_id', $companyId)
+            ->whereNull('products.deleted_at')
             ->groupBy(
                 'stock_layers.product_id',
                 'stock_layers.warehouse_id',
@@ -189,7 +190,7 @@ class DashboardService extends BaseService
             ->limit(5)
             ->selectRaw("
                 transaction_number as reference,
-                'POS Sale'         as party,
+                null               as party,
                 total              as amount,
                 status,
                 created_at,
@@ -203,7 +204,7 @@ class DashboardService extends BaseService
             ->map(fn ($r) => [
                 'type'      => $r->type,
                 'reference' => $r->reference,
-                'party'     => $r->party,
+                'party'     => $r->party ?? __('POS sale'),
                 'amount'    => (int) $r->amount,
                 'status'    => $r->status,
                 'date'      => $r->created_at,

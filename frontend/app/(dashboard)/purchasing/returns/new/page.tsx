@@ -1,5 +1,6 @@
 'use client';
 
+import { t } from '@/lib/i18n';
 import { useSearchParams } from 'next/navigation';
 import { useGrn } from '@/lib/hooks/usePurchasing';
 import { ReturnForm } from '@/components/returns/ReturnForm';
@@ -10,14 +11,14 @@ export default function NewPurchaseReturnPage() {
   const searchParams = useSearchParams();
   const { data: grn, isLoading } = useGrn(Number(searchParams.get('grn_id')));
 
-  if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
-  if (!grn) return <p className="text-destructive">Choose a delivery first: open Goods Received and click Return.</p>;
+  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (!grn) return <p className="text-destructive">{t('Choose a delivery first: open Goods Received and click Return.')}</p>;
 
   return (
     <ReturnForm
       module="purchasing"
-      title={`Return from GRN-${grn.id}`}
-      note={`${grn.purchase_order?.vendor?.name}. The goods leave ${grn.warehouse?.name}, and their cost comes off ${grn.vendor_bill?.bill_number ?? 'the bill'}.`}
+      title={t('Return from GRN-{id}', { id: grn.id })}
+      note={t('{vendor}. The goods leave {warehouse}, and their cost comes off {bill}.', { vendor: grn.purchase_order?.vendor?.name, warehouse: grn.warehouse?.name, bill: grn.vendor_bill?.bill_number ?? t('the bill') })}
       lines={grn.lines.filter((l: GrnLine) => l.qty_received > 0).map((l: GrnLine) => ({
         id: l.id, name: l.product?.name ?? '—', qty: l.qty_received, returned: l.returned_qty, total: l.qty_received * l.unit_cost, tax: l.tax,
       }))}

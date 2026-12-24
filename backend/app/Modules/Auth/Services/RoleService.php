@@ -46,7 +46,7 @@ class RoleService extends BaseService
         $users = $this->roles->userCounts()[$role->id] ?? 0;
 
         if ($users > 0) {
-            throw ValidationException::withMessages(['role' => "This role is used by {$users} user(s). Give them another role first."]);
+            throw ValidationException::withMessages(['role' => __('This role is used by :count user(s). Give them another role first.', ['count' => $users])]);
         }
 
         $this->roles->delete($role);
@@ -63,7 +63,7 @@ class RoleService extends BaseService
         $role = $this->roles->findWithPermissions($id);
 
         if ($role->name === Permissions::SUPER_ADMIN) {
-            throw ValidationException::withMessages(['role' => 'The Super Admin role always has every permission and cannot be changed.']);
+            throw ValidationException::withMessages(['role' => __('The Super Admin role always has every permission and cannot be changed.')]);
         }
         $this->assertHolds($actor, $role->permissions->pluck('name')->all());
 
@@ -73,7 +73,7 @@ class RoleService extends BaseService
     private function assertHolds(User $actor, array $permissions, string $field = 'permissions'): void
     {
         if (array_diff($permissions, $actor->getAllPermissions()->pluck('name')->all())) {
-            throw ValidationException::withMessages([$field => 'You cannot give or change permissions that you do not have yourself.']);
+            throw ValidationException::withMessages([$field => __('You cannot give or change permissions that you do not have yourself.')]);
         }
     }
 }

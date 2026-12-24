@@ -1,5 +1,7 @@
 'use client';
 
+import { formatDate } from '@/lib/utils/dates';
+import { msg, t, term } from '@/lib/i18n';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import type { JournalEntry } from '@/lib/types/accounting';
@@ -11,15 +13,15 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 
 /** Where each kind of source document can be seen, and who may open it. */
 const sources: Record<string, { label: string; permission: string; href: (id: number) => string }> = {
-  voucher:         { label: 'Voucher',        permission: 'view-accounting', href: (id) => `/accounting/vouchers/${id}` },
-  invoice:         { label: 'Sales invoice',  permission: 'view-sales',      href: () => '/sales/invoices' },
-  credit_note:     { label: 'Sales return',    permission: 'view-sales',      href: (id) => `/sales/returns/${id}` },
-  debit_note:      { label: 'Purchase return', permission: 'view-purchasing', href: (id) => `/purchasing/returns/${id}` },
-  pos_return:      { label: 'POS return',      permission: 'use-pos',         href: () => '/pos/sessions' },
-  grn:             { label: 'Goods received', permission: 'view-purchasing', href: () => '/purchasing/grn' },
-  pos_transaction: { label: 'POS sale',       permission: 'use-pos',         href: () => '/pos/sessions' },
-  opening_balance: { label: 'Opening balances', permission: 'view-accounting', href: () => '/accounting/opening-balances' },
-  payroll_run:     { label: 'Payroll',        permission: 'view-hr',         href: () => '/hr/payroll' },
+  voucher:         { label: msg('Voucher'),        permission: 'view-accounting', href: (id) => `/accounting/vouchers/${id}` },
+  invoice:         { label: msg('Sales invoice'),  permission: 'view-sales',      href: () => '/sales/invoices' },
+  credit_note:     { label: msg('Sales return'),    permission: 'view-sales',      href: (id) => `/sales/returns/${id}` },
+  debit_note:      { label: msg('Purchase return'), permission: 'view-purchasing', href: (id) => `/purchasing/returns/${id}` },
+  pos_return:      { label: msg('POS return'),      permission: 'use-pos',         href: () => '/pos/sessions' },
+  grn:             { label: msg('Goods received'), permission: 'view-purchasing', href: () => '/purchasing/grn' },
+  pos_transaction: { label: msg('POS sale'),       permission: 'use-pos',         href: () => '/pos/sessions' },
+  opening_balance: { label: msg('Opening balances'), permission: 'view-accounting', href: () => '/accounting/opening-balances' },
+  payroll_run:     { label: msg('Payroll'),        permission: 'view-hr',         href: () => '/hr/payroll' },
 };
 
 export default function JournalEntryPage() {
@@ -27,33 +29,33 @@ export default function JournalEntryPage() {
   const { hasPermission } = usePermissions();
   const { data: entry, isLoading } = useJournalEntry(Number(id)) as { data?: JournalEntry; isLoading: boolean };
 
-  if (isLoading) return <p className="text-muted-foreground">Loading…</p>;
-  if (!entry) return <p className="text-destructive">Journal entry not found.</p>;
+  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (!entry) return <p className="text-destructive">{t('Journal entry not found.')}</p>;
 
   const source = entry.source && sources[entry.source.type];
 
   return (
     <div className="max-w-4xl space-y-6">
       <Link href="/accounting/journal-entries" className="text-sm text-muted-foreground hover:underline print:hidden">
-        Back to journal entries
+        {t('Back to journal entries')}
       </Link>
       <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold">Journal Entry {entry.reference ?? `#${entry.id}`}</h1>
-        <Badge variant={entry.status === 'posted' ? 'default' : 'secondary'}>{entry.status}</Badge>
+        <h1 className="text-2xl font-bold">{t('Journal Entry {reference}', { reference: entry.reference ?? `#${entry.id}` })}</h1>
+        <Badge variant={entry.status === 'posted' ? 'default' : 'secondary'}>{term(entry.status)}</Badge>
       </div>
 
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border rounded-xl p-4 text-sm">
-        <div><dt className="text-muted-foreground">Date</dt><dd className="font-medium">{entry.date}</dd></div>
-        <div><dt className="text-muted-foreground">Type</dt><dd className="font-medium capitalize">{entry.type}</dd></div>
-        <div><dt className="text-muted-foreground">Description</dt><dd className="font-medium">{entry.description ?? '—'}</dd></div>
+        <div><dt className="text-muted-foreground">{t('Date')}</dt><dd className="font-medium">{formatDate(entry.date)}</dd></div>
+        <div><dt className="text-muted-foreground">{t('Type')}</dt><dd className="font-medium capitalize">{term(entry.type)}</dd></div>
+        <div><dt className="text-muted-foreground">{t('Description')}</dt><dd className="font-medium">{entry.description ?? '—'}</dd></div>
         <div>
-          <dt className="text-muted-foreground">Created from</dt>
+          <dt className="text-muted-foreground">{t('Created from')}</dt>
           <dd className="font-medium">
             {source && entry.source ? (
               hasPermission(source.permission)
-                ? <Link href={source.href(entry.source.id)} className="underline underline-offset-4">{source.label} {entry.reference}</Link>
-                : `${source.label} ${entry.reference ?? ''}`
-            ) : entry.type === 'manual' ? 'Manual or stock adjustment' : '—'}
+                ? <Link href={source.href(entry.source.id)} className="underline underline-offset-4">{t(source.label)} {entry.reference}</Link>
+                : `${t(source.label)} ${entry.reference ?? ''}`
+            ) : entry.type === 'manual' ? t('Manual or stock adjustment') : '—'}
           </dd>
         </div>
       </dl>
@@ -62,10 +64,10 @@ export default function JournalEntryPage() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Account</TableHead>
-              <TableHead>Description</TableHead>
-              <TableHead className="text-right">Debit</TableHead>
-              <TableHead className="text-right">Credit</TableHead>
+              <TableHead>{t('Account')}</TableHead>
+              <TableHead>{t('Description')}</TableHead>
+              <TableHead className="text-end">{t('Debit')}</TableHead>
+              <TableHead className="text-end">{t('Credit')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -77,14 +79,14 @@ export default function JournalEntryPage() {
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{line.description ?? '—'}</TableCell>
-                <TableCell className="text-right">{line.debit ? formatCents(line.debit) : '—'}</TableCell>
-                <TableCell className="text-right">{line.credit ? formatCents(line.credit) : '—'}</TableCell>
+                <TableCell className="text-end">{line.debit ? formatCents(line.debit) : '—'}</TableCell>
+                <TableCell className="text-end">{line.credit ? formatCents(line.credit) : '—'}</TableCell>
               </TableRow>
             ))}
             <TableRow className="bg-muted/30 font-bold">
-              <TableCell colSpan={2}>Totals</TableCell>
-              <TableCell className="text-right">{formatCents(entry.total_debit)}</TableCell>
-              <TableCell className="text-right">{formatCents(entry.total_credit)}</TableCell>
+              <TableCell colSpan={2}>{t('Totals')}</TableCell>
+              <TableCell className="text-end">{formatCents(entry.total_debit)}</TableCell>
+              <TableCell className="text-end">{formatCents(entry.total_credit)}</TableCell>
             </TableRow>
           </TableBody>
         </Table>

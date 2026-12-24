@@ -41,9 +41,9 @@ class SalesService extends BaseService
 
     // ── Customers ─────────────────────────────────────────────────────────────
 
-    public function listCustomers(): LengthAwarePaginator
+    public function listCustomers(array $filters = []): LengthAwarePaginator
     {
-        return $this->customers->paginate();
+        return $this->customers->list($filters);
     }
 
     public function getCustomer(int $id): Customer
@@ -73,9 +73,9 @@ class SalesService extends BaseService
 
     // ── Quotations ────────────────────────────────────────────────────────────
 
-    public function listQuotations(): LengthAwarePaginator
+    public function listQuotations(array $filters = []): LengthAwarePaginator
     {
-        return $this->quotations->paginate();
+        return $this->quotations->list($filters);
     }
 
     public function getQuotation(int $id): Quotation
@@ -112,13 +112,14 @@ class SalesService extends BaseService
         $quotation = $this->quotations->findOrFail($id);
 
         if ($quotation->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Only draft quotations can be edited.']);
+            throw ValidationException::withMessages(['status' => __('Only draft quotations can be edited.')]);
         }
 
         return DB::transaction(function () use ($quotation, $data, $companyId) {
             $lines = $this->priceLines($data['lines'], $companyId);
             [$subtotal, $tax, $total] = $this->sumLines($lines);
 
+            $before = $quotation->activityLines();
             $quotation->lines()->delete();
 
             $this->quotations->update($quotation, [
@@ -132,6 +133,7 @@ class SalesService extends BaseService
             ]);
 
             $this->createQuotationLines($quotation, $lines, $companyId);
+            $quotation->logLineChanges($before);
 
             return $this->quotations->findOrFail($quotation->id);
         });
@@ -142,7 +144,7 @@ class SalesService extends BaseService
         $quotation = $this->quotations->findOrFail($id);
 
         if ($quotation->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Only draft quotations can be converted.']);
+            throw ValidationException::withMessages(['status' => __('Only draft quotations can be converted.')]);
         }
 
         return DB::transaction(function () use ($quotation, $companyId) {
@@ -178,9 +180,9 @@ class SalesService extends BaseService
 
     // ── Sales Orders ──────────────────────────────────────────────────────────
 
-    public function listOrders(): LengthAwarePaginator
+    public function listOrders(array $filters = []): LengthAwarePaginator
     {
-        return $this->orders->paginate();
+        return $this->orders->list($filters);
     }
 
     public function getOrder(int $id): SalesOrder
@@ -193,11 +195,11 @@ class SalesService extends BaseService
         $order = $this->orders->findOrFail($id);
 
         if (!in_array($order->status, ['confirmed', 'draft'])) {
-            throw ValidationException::withMessages(['status' => 'Order cannot be invoiced in its current state.']);
+            throw ValidationException::withMessages(['status' => __('Order cannot be invoiced in its current state.')]);
         }
 
         if ($order->invoice) {
-            throw ValidationException::withMessages(['invoice' => 'This order already has an invoice.']);
+            throw ValidationException::withMessages(['invoice' => __('This order already has an invoice.')]);
         }
 
         $termsDays = $order->customer?->payment_terms_days ?? Customer::DEFAULT_PAYMENT_TERMS_DAYS;
@@ -238,9 +240,9 @@ class SalesService extends BaseService
 
     // ── Invoices ──────────────────────────────────────────────────────────────
 
-    public function listInvoices(): LengthAwarePaginator
+    public function listInvoices(array $filters = []): LengthAwarePaginator
     {
-        return $this->invoices->paginate();
+        return $this->invoices->list($filters);
     }
 
     public function getInvoice(int $id): Invoice
@@ -255,10 +257,10 @@ class SalesService extends BaseService
             $invoice = $this->invoices->lock($id);
 
             if ($invoice->status !== 'draft') {
-                throw ValidationException::withMessages(['status' => 'Only draft invoices can be confirmed.']);
+                throw ValidationException::withMessages(['status' => __('Only draft invoices can be confirmed.')]);
             }
             if ($dueDate && $dueDate < $invoice->date->toDateString()) {
-                throw ValidationException::withMessages(['due_date' => 'The due date cannot be before the invoice date.']);
+                throw ValidationException::withMessages(['due_date' => __('The due date cannot be before the invoice date.')]);
             }
 
             // Locked, so two invoices confirmed together cannot both fit under the limit.
@@ -315,9 +317,9 @@ class SalesService extends BaseService
         $owed = $customer->balance + $total;
 
         if ($customer->credit_limit > 0 && $owed > $customer->credit_limit) {
-            throw ValidationException::withMessages(['credit_limit' => sprintf(
-                '%s would owe %s, which is over the credit limit of %s.',
-                $customer->name, MoneyHelper::format($owed), MoneyHelper::format($customer->credit_limit),
+            throw ValidationException::withMessages(['credit_limit' => __(
+                ':name would owe :owed, which is over the credit limit of :limit.',
+                ['name' => $customer->name, 'owed' => MoneyHelper::format($owed), 'limit' => MoneyHelper::format($customer->credit_limit)],
             )]);
         }
     }
@@ -330,7 +332,7 @@ class SalesService extends BaseService
             $line['total']      = $line['qty'] * $line['unit_price'] - $line['discount'];
 
             if ($line['total'] < 0) {
-                throw ValidationException::withMessages(['lines' => 'A discount cannot be more than the price of its line.']);
+                throw ValidationException::withMessages(['lines' => __('A discount cannot be more than the price of its line.')]);
             }
 
             return $line;
@@ -386,7 +388,7 @@ class SalesService extends BaseService
 
         if ($remaining > 0) {
             throw ValidationException::withMessages([
-                'warehouse_id' => 'Not enough stock in this warehouse. Available: '.($qty - $remaining).", needed: {$qty}.",
+                'warehouse_id' => __('Not enough stock in this warehouse. Available: :available, needed: :needed.', ['available' => $qty - $remaining, 'needed' => $qty]),
             ]);
         }
 

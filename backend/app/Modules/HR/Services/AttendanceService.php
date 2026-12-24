@@ -27,7 +27,7 @@ class AttendanceService extends BaseService
 
         if ($existing) {
             if ($existing->clock_in) {
-                throw ValidationException::withMessages(['clock_in' => 'Already clocked in today.']);
+                throw ValidationException::withMessages(['clock_in' => __('Already clocked in today.')]);
             }
             return $this->attendance->update($existing, ['clock_in' => now()->toTimeString(), 'type' => 'present']);
         }
@@ -47,11 +47,11 @@ class AttendanceService extends BaseService
             ->first(fn ($a) => $a->date?->toDateString() === $today);
 
         if (! $existing || ! $existing->clock_in) {
-            throw ValidationException::withMessages(['clock_out' => 'No clock-in found for today.']);
+            throw ValidationException::withMessages(['clock_out' => __('No clock-in found for today.')]);
         }
 
         if ($existing->clock_out) {
-            throw ValidationException::withMessages(['clock_out' => 'Already clocked out today.']);
+            throw ValidationException::withMessages(['clock_out' => __('Already clocked out today.')]);
         }
 
         return $this->attendance->update($existing, ['clock_out' => now()->toTimeString()]);

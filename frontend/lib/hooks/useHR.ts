@@ -1,11 +1,14 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Filters } from '../api/list';
+import { useList, useOptions } from './useList';
 import {
   hrApi,
   type DepartmentPayload,
   type EmployeePayload,
   type LeaveTypePayload,
+  type PayrollRun,
   type PositionPayload,
   type LeaveRequestPayload,
 } from '../api/hr';
@@ -24,12 +27,9 @@ export function usePositions() {
   });
 }
 
-export function useEmployees() {
-  return useQuery({
-    queryKey: ['employees'],
-    queryFn: () => hrApi.getEmployees().then((r) => r.data.data),
-  });
-}
+export const useEmployees = (filters: Filters) => useList('employees', '/hr/employees', filters);
+
+export const useEmployeeOptions = () => useOptions('employees', '/hr/employees');
 
 export function useEmployee(id: number) {
   return useQuery({
@@ -83,12 +83,7 @@ export function useLeaveTypes() {
   });
 }
 
-export function useLeaves() {
-  return useQuery({
-    queryKey: ['leaves'],
-    queryFn: () => hrApi.getLeaves().then((r) => r.data.data),
-  });
-}
+export const useLeaves = (filters: Filters) => useList('leaves', '/hr/leaves', filters);
 
 export function useCreateLeave() {
   const qc = useQueryClient();
@@ -115,7 +110,7 @@ export function useRejectLeave() {
   });
 }
 
-export const usePayrolls = () => useQuery({ queryKey: ['payrolls'], queryFn: hrApi.getPayrolls });
+export const usePayrolls = (filters: Filters) => useList<PayrollRun>('payrolls', '/hr/payroll', filters);
 
 export const usePayroll = (id: number) =>
   useQuery({ queryKey: ['payrolls', id], queryFn: () => hrApi.getPayroll(id), enabled: !!id });

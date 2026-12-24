@@ -17,6 +17,6 @@ class ChangePasswordRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['current_password.current_password' => 'The current password is not correct.'];
+        return ['current_password.current_password' => __('The current password is not correct.')];
     }
 }
