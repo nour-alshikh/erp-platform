@@ -18,6 +18,9 @@ class ProductResource extends JsonResource
             'reorder_point'   => $this->reorder_point,
             'cost_price'      => $this->cost_price,
             'selling_price'   => $this->selling_price,
+            'tax_rate'        => $this->tax_rate,
+            // The rate that is really used: the product's own, or the company's.
+            'effective_tax_rate' => $this->tax_rate ?? $request->user()->company->tax_rate,
         ];
     }
 }

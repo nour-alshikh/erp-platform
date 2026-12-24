@@ -56,6 +56,12 @@ export function usePosTransactions(sessionId: number) {
   });
 }
 
+export const usePosSale = (id: number) =>
+  useQuery({ queryKey: ['posSale', id], queryFn: () => posApi.getTransaction(id), enabled: !!id });
+
+export const usePosSessionReport = (id: number) =>
+  useQuery({ queryKey: ['posSessionReport', id], queryFn: () => posApi.getSessionReport(id), enabled: !!id, staleTime: 0 });
+
 export function useCreateTransaction() {
   const qc = useQueryClient();
   return useMutation({

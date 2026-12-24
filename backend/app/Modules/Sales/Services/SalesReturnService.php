@@ -126,6 +126,7 @@ class SalesReturnService extends BaseService
             'product_id'      => $line->product_id,
             'qty'             => $input['qty'],
             'total'           => MoneyHelper::share($line->total, $line->qty, $returned, $input['qty']),
+            'tax'             => MoneyHelper::share($line->tax, $line->qty, $returned, $input['qty']),
             'cost_total'      => MoneyHelper::share($line->cost_total, $line->qty, $returned, $input['qty']),
         ];
     }

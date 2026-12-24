@@ -5,6 +5,7 @@ namespace App\Modules\POS\Controllers;
 use App\Base\BaseController;
 use App\Modules\POS\Requests\CloseSessionRequest;
 use App\Modules\POS\Requests\OpenSessionRequest;
+use App\Modules\POS\Resources\PosSessionReportResource;
 use App\Modules\POS\Resources\PosSessionResource;
 use App\Modules\POS\Services\PosService;
 use Illuminate\Http\JsonResponse;
@@ -34,6 +35,11 @@ class PosSessionController extends BaseController
             $request->validated('warehouse_id'),
         );
         return $this->created(new PosSessionResource($session));
+    }
+
+    public function report(Request $request, int $id): JsonResponse
+    {
+        return $this->success(new PosSessionReportResource($this->service->sessionReport($id, $request->user())));
     }
 
     public function close(CloseSessionRequest $request, int $id): JsonResponse

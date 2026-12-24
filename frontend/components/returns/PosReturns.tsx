@@ -111,7 +111,7 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
         <span className="font-mono">{receipt.transaction_number}</span> · {receipt.date.slice(0, 16)} · Total {formatCents(receipt.total)}
       </p>
       <ReturnLines
-        lines={receipt.lines.map((l) => ({ id: l.id, name: l.product?.name ?? '—', qty: l.qty, returned: l.returned_qty, total: l.total }))}
+        lines={receipt.lines.map((l) => ({ id: l.id, name: l.product?.name ?? '—', qty: l.qty, returned: l.returned_qty, total: l.total, tax: l.tax }))}
         value={qty}
         onChange={setQty}
       />

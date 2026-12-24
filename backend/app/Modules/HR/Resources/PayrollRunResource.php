@@ -14,6 +14,7 @@ class PayrollRunResource extends JsonResource
             'month'  => $this->month,
             'year'   => $this->year,
             'status' => $this->status,
+            'paid_from' => $this->paid_from,
             'items'  => $this->whenLoaded(
                 'payrollItems',
                 fn () => PayrollItemResource::collection($this->payrollItems)

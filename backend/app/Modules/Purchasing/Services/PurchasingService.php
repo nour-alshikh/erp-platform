@@ -3,13 +3,13 @@
 namespace App\Modules\Purchasing\Services;
 
 use App\Base\BaseService;
-use App\Modules\Accounting\Models\Account;
-use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\Accounting\Models\Voucher;
+use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\Accounting\Services\StatementService;
 use App\Modules\Accounting\Services\VoucherService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
+use App\Modules\Inventory\Services\ProductTaxService;
 use App\Modules\Purchasing\Models\GoodsReceivedNote;
 use App\Modules\Purchasing\Models\GrnLine;
 use App\Modules\Purchasing\Models\PurchaseOrder;
@@ -33,6 +33,8 @@ class PurchasingService extends BaseService
         private readonly VendorBillRepositoryInterface   $bills,
         private readonly VoucherService                  $vouchers,
         private readonly StatementService                $statements,
+        private readonly ProductTaxService               $taxes,
+        private readonly AccountingService               $accounting,
     ) {}
 
     // ── Vendors ───────────────────────────────────────────────────────────────
@@ -91,21 +93,25 @@ class PurchasingService extends BaseService
                 'notes'      => $data['notes'] ?? null,
             ]);
 
-            $total = 0;
-            foreach ($data['lines'] as $line) {
-                $lineTotal = $line['qty'] * $line['unit_cost'];
+            $lines = $this->taxes->addTo(array_map(
+                fn (array $line) => $line + ['total' => $line['qty'] * $line['unit_cost']], $data['lines'],
+            ), $companyId);
+
+            foreach ($lines as $line) {
                 PurchaseOrderLine::create([
                     'company_id'        => $companyId,
                     'purchase_order_id' => $po->id,
                     'product_id'        => $line['product_id'],
                     'qty'               => $line['qty'],
                     'unit_cost'         => $line['unit_cost'],
-                    'total'             => $lineTotal,
+                    'total'             => $line['total'],
+                    'tax_rate'          => $line['tax_rate'],
+                    'tax'               => $line['tax'],
                 ]);
-                $total += $lineTotal;
             }
 
-            $po->update(['total' => $total]);
+            $tax = array_sum(array_column($lines, 'tax'));
+            $po->update(['tax' => $tax, 'total' => array_sum(array_column($lines, 'total')) + $tax]);
 
             return $this->pos->findOrFail($po->id);
         });
@@ -178,16 +184,24 @@ class PurchasingService extends BaseService
 
             // Build qty_ordered map from the PO lines
             $po = PurchaseOrder::with('lines')->findOrFail($data['purchase_order_id']);
-            $poQtyMap = $po->lines->keyBy('product_id')->map(fn ($l) => $l->qty);
+            $ordered = $po->lines->keyBy('product_id');
 
-            foreach ($data['lines'] as $line) {
+            // VAT follows the order unless the vendor charged another rate.
+            $lines = $this->taxes->addTo(array_map(fn (array $line) => [
+                'total'    => $line['qty_received'] * $line['unit_cost'],
+                'tax_rate' => $line['tax_rate'] ?? $ordered->get($line['product_id'])?->tax_rate,
+            ] + $line, $data['lines']), $companyId);
+
+            foreach ($lines as $line) {
                 GrnLine::create([
                     'company_id'   => $companyId,
                     'grn_id'       => $grn->id,
                     'product_id'   => $line['product_id'],
-                    'qty_ordered'  => $poQtyMap[$line['product_id']] ?? $line['qty_received'],
+                    'qty_ordered'  => $ordered->get($line['product_id'])?->qty ?? $line['qty_received'],
                     'qty_received' => $line['qty_received'],
                     'unit_cost'    => $line['unit_cost'],
+                    'tax_rate'     => $line['tax_rate'],
+                    'tax'          => $line['tax'],
                 ]);
             }
 
@@ -215,8 +229,9 @@ class PurchasingService extends BaseService
                 throw ValidationException::withMessages(['status' => 'GRN is already confirmed.']);
             }
 
-            $total = 0;
-            $date  = $grn->date->toDateString();
+            $net  = 0;
+            $tax  = (int) $grn->lines->sum('tax');
+            $date = $grn->date->toDateString();
 
             foreach ($grn->lines as $line) {
                 StockMovement::create([
@@ -238,13 +253,14 @@ class PurchasingService extends BaseService
                     'date'          => $date,
                 ]);
 
-                $total += $line->qty_received * $line->unit_cost;
+                $net += $line->qty_received * $line->unit_cost;
             }
 
             $this->grns->update($grn, ['status' => 'confirmed']);
 
             $this->refreshPurchaseOrderStatus($grn->purchaseOrder);
 
+            $total   = $net + $tax;
             $vendor  = $grn->purchaseOrder->vendor;
             $dueDate = $grn->due_date ?? $grn->date->copy()->addDays($vendor->payment_terms_days);
 
@@ -257,6 +273,7 @@ class PurchasingService extends BaseService
                 'date'        => $date,
                 'due_date'    => $dueDate->toDateString(),
                 'status'      => 'unpaid',
+                'tax'         => $tax,
                 'total'       => $total,
                 'paid_amount' => 0,
             ]);
@@ -264,8 +281,14 @@ class PurchasingService extends BaseService
             // Increase vendor AP balance
             $vendor->increment('balance', $total);
 
-            // Journal entry: DR Inventory / CR Accounts Payable
-            $this->journalForGrn($companyId, $total, $grn->id, $date);
+            $this->accounting->postAmounts(['1030' => $net, '1060' => $tax, '2010' => -$total], [
+                'date'        => $date,
+                'reference'   => "GRN-{$grn->id}",
+                'description' => 'Goods received — inventory purchased on account',
+                'type'        => 'purchase',
+                'source_type' => 'grn',
+                'source_id'   => $grn->id,
+            ], $companyId);
 
             return $this->grns->findOrFail($grn->id);
         });
@@ -301,35 +324,7 @@ class PurchasingService extends BaseService
         ], $companyId);
     }
 
-    // ── Journal entry helpers ─────────────────────────────────────────────────
-
-    private function journalForGrn(int $companyId, int $amount, int $grnId, string $date): ?JournalEntry
-    {
-        $inventory = Account::where('code', '1030')->first();
-        $ap        = Account::where('code', '2010')->first();
-
-        if (!$inventory || !$ap) {
-            return null;
-        }
-
-        $entry = JournalEntry::create([
-            'company_id'  => $companyId,
-            'date'        => $date,
-            'reference'   => "GRN-{$grnId}",
-            'description' => 'Goods received — inventory purchased on account',
-            'type'        => 'purchase',
-            'source_type' => 'grn',
-            'source_id'   => $grnId,
-            'status'      => 'posted',
-        ]);
-
-        $entry->lines()->createMany([
-            ['company_id' => $companyId, 'account_id' => $inventory->id, 'debit' => $amount,  'credit' => 0],
-            ['company_id' => $companyId, 'account_id' => $ap->id,        'debit' => 0,        'credit' => $amount],
-        ]);
-
-        return $entry;
-    }
+    // ── Helpers ───────────────────────────────────────────────────────────────
 
     /** Sets a PO to received / partially_received from the quantities on its confirmed GRNs. */
     private function refreshPurchaseOrderStatus(PurchaseOrder $po): void

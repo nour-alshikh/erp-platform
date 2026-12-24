@@ -1,0 +1,48 @@
+'use client';
+
+import { useState } from 'react';
+import { toast } from 'sonner';
+import type { PayrollSettings } from '@/lib/api/hr';
+import { useUpdatePayrollSettings } from '@/lib/hooks/useHR';
+import { Field, FormPanel, apiError } from '@/components/forms';
+import { Input } from '@/components/ui/input';
+
+export function PayrollSettingsForm({ settings, onClose }: { settings: PayrollSettings; onClose: () => void }) {
+  const update = useUpdatePayrollSettings();
+  const [insurance, setInsurance] = useState(String(settings.social_insurance_rate));
+  const [tax, setTax] = useState(String(settings.payroll_tax_rate));
+  const [days, setDays] = useState(String(settings.working_days_per_month));
+  const [absences, setAbsences] = useState(settings.deduct_absences);
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    update.mutate({
+      social_insurance_rate: Number(insurance),
+      payroll_tax_rate: Number(tax),
+      deduct_absences: absences,
+      working_days_per_month: Number(days),
+    }, {
+      onSuccess: () => { toast.success('Payroll settings saved — recalculate open drafts to use them'); onClose(); },
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
+
+  return (
+    <FormPanel title="Payroll settings" onSubmit={handleSubmit} onCancel={onClose} pending={update.isPending}>
+      <Field label="Social insurance %" required hint="The employee’s share, taken from the base salary. Goes to 2030.">
+        <Input type="number" min="0" max="100" step="0.01" value={insurance} onChange={(e) => setInsurance(e.target.value)} required />
+      </Field>
+      <Field label="Payroll tax %" required hint="Taken from the salary after absence, penalties and insurance. Goes to 2040.">
+        <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} required />
+      </Field>
+      <Field label="Absence" hint="Counts the days marked “absent” in Attendance">
+        <label className="flex items-center gap-2 h-9 text-sm">
+          <input type="checkbox" checked={absences} onChange={(e) => setAbsences(e.target.checked)} /> Deduct absent days from the salary
+        </label>
+      </Field>
+      <Field label="Working days per month" required hint="One day’s pay = base salary ÷ this number">
+        <Input type="number" min="1" max="31" value={days} onChange={(e) => setDays(e.target.value)} required />
+      </Field>
+    </FormPanel>
+  );
+}

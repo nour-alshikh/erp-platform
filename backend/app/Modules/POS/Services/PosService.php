@@ -3,24 +3,31 @@
 namespace App\Modules\POS\Services;
 
 use App\Base\BaseService;
-use App\Modules\Accounting\Models\Account;
-use App\Modules\Accounting\Models\JournalEntry;
+use App\Models\User;
+use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
+use App\Modules\Inventory\Services\ProductTaxService;
 use App\Modules\Inventory\Services\StockReturnService;
 use App\Modules\POS\Models\PosPayment;
 use App\Modules\POS\Models\PosTransaction;
 use App\Modules\POS\Models\PosTransactionLine;
 use App\Modules\POS\Repositories\Interfaces\PosSessionRepositoryInterface;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PosService extends BaseService
 {
+    /** Where the money of each payment method goes: the drawer, or the bank for cards. */
+    public const MONEY_ACCOUNTS = ['cash' => '1010', 'card' => '1015'];
+
     public function __construct(
         private readonly PosSessionRepositoryInterface $sessions,
         private readonly StockReturnService $stock,
+        private readonly ProductTaxService $taxes,
+        private readonly AccountingService $accounting,
     ) {}
 
     // ── Sessions ──────────────────────────────────────────────────────────────
@@ -72,28 +79,16 @@ class PosService extends BaseService
         ]);
     }
 
-    public function sessionSummary(int $sessionId): array
+    /** The Z-report of a session. Cashiers see their own; others need to manage sessions. */
+    public function sessionReport(int $sessionId, User $user): array
     {
         $session = $this->sessions->findOrFail($sessionId);
 
-        $cashSales = PosTransaction::where('pos_session_id', $sessionId)
-            ->where('status', 'completed')
-            ->with('payments')
-            ->get()
-            ->flatMap(fn ($t) => $t->payments)
-            ->where('method', 'cash')
-            ->sum('amount');
+        if ($session->opened_by !== $user->id && ! $user->can('manage-pos-sessions')) {
+            throw new AuthorizationException('This session belongs to another cashier.');
+        }
 
-        return [
-            'session'       => $session,
-            'opening_float' => $session->opening_float,
-            'cash_sales'    => $cashSales,
-            'expected_cash' => $session->expected_cash,
-            'actual_cash'   => $session->actual_cash,
-            'variance'      => $session->actual_cash !== null
-                ? $session->actual_cash - $session->expected_cash
-                : null,
-        ];
+        return ['session' => $session] + $this->sessions->totals($sessionId);
     }
 
     // ── Transactions ──────────────────────────────────────────────────────────
@@ -108,7 +103,7 @@ class PosService extends BaseService
 
     public function getTransaction(int $id): PosTransaction
     {
-        return PosTransaction::with(['lines.product', 'payments', 'session'])->findOrFail($id);
+        return PosTransaction::with(['lines.product', 'payments', 'session.openedBy'])->findOrFail($id);
     }
 
     public function createTransaction(array $data, int $companyId): PosTransaction
@@ -124,12 +119,11 @@ class PosService extends BaseService
 
             $warehouseId = $session->warehouse_id;
 
-            // Compute totals
-            $subtotal = 0;
-            foreach ($data['lines'] as $line) {
-                $subtotal += $line['qty'] * $line['unit_price'];
-            }
-            $total = $subtotal; // tax = 0 for MVP
+            $lines    = $this->priceLines($data['lines'], $data['discount'] ?? 0, $companyId);
+            $discount = array_sum(array_column($lines, 'discount'));
+            $net      = array_sum(array_column($lines, 'total'));
+            $tax      = array_sum(array_column($lines, 'tax'));
+            $total    = $net + $tax;
 
             // Validate payments cover total
             $totalPaid = (int) array_sum(array_column($data['payments'], 'amount'));
@@ -144,15 +138,16 @@ class PosService extends BaseService
                 'pos_session_id'     => $session->id,
                 'transaction_number' => $this->nextTransactionNumber(),
                 'date'               => now(),
-                'subtotal'           => $subtotal,
-                'tax'                => 0,
+                'subtotal'           => $net + $discount,
+                'discount'           => $discount,
+                'tax'                => $tax,
                 'total'              => $total,
                 'status'             => 'completed',
             ]);
 
             $totalCogs = 0;
 
-            foreach ($data['lines'] as $line) {
+            foreach ($lines as $line) {
                 $cogs = $this->fifoDeduct($companyId, $line['product_id'], $warehouseId, $line['qty']);
                 $costPerUnit = $line['qty'] > 0 ? intdiv($cogs, $line['qty']) : 0;
 
@@ -164,7 +159,10 @@ class PosService extends BaseService
                     'unit_price'         => $line['unit_price'],
                     'cost_per_unit'      => $costPerUnit,
                     'cost_total'         => $cogs,
-                    'total'              => $line['qty'] * $line['unit_price'],
+                    'discount'           => $line['discount'],
+                    'total'              => $line['total'],
+                    'tax_rate'           => $line['tax_rate'],
+                    'tax'                => $line['tax'],
                 ]);
 
                 $totalCogs += $cogs;
@@ -207,8 +205,7 @@ class PosService extends BaseService
                 $session->increment('expected_cash', $cashReceived);
             }
 
-            // Journal entries
-            $this->journalForSale($companyId, $total, $totalCogs, $transaction->id);
+            $this->journalForSale($transaction, $cashReceived, $totalCogs);
 
             return $transaction->load(['lines.product', 'payments']);
         });
@@ -247,8 +244,7 @@ class PosService extends BaseService
                 $session->decrement('expected_cash', $cashPaid);
             }
 
-            // Create reversing journal entry
-            $this->journalForVoid($companyId, $transaction);
+            $this->accounting->reverseSource('pos_transaction', $transaction->id, now()->toDateString());
 
             $transaction->update(['status' => 'voided']);
 
@@ -313,92 +309,63 @@ class PosService extends BaseService
         return 'TXN-' . now()->format('Ymd') . '-' . str_pad($count, 4, '0', STR_PAD_LEFT);
     }
 
-    // ── Journal entry helpers ─────────────────────────────────────────────────
+    // ── Prices and entries ────────────────────────────────────────────────────
 
-    private function journalForSale(int $companyId, int $total, int $cogs, int $txId): void
+    /**
+     * Shares the discount on the sale between the lines by their value, so that VAT and later returns
+     * are based on what was really paid for each product.
+     */
+    private function priceLines(array $lines, int $saleDiscount, int $companyId): array
     {
-        $cash      = Account::where('code', '1010')->first();
-        $revenue   = Account::where('code', '4020')->first();
-        $cogsAcct  = Account::where('code', '5010')->first();
-        $inventory = Account::where('code', '1030')->first();
+        foreach ($lines as &$line) {
+            $line['discount'] ??= 0;
+            $line['total']      = $line['qty'] * $line['unit_price'] - $line['discount'];
 
-        if ($cash && $revenue) {
-            $entry = JournalEntry::create([
-                'company_id'  => $companyId,
-                'date'        => now()->toDateString(),
-                'reference'   => "POS-TXN-{$txId}",
-                'description' => 'POS sale',
-                'type'        => 'pos',
-                'source_type' => 'pos_transaction',
-                'source_id'   => $txId,
-                'status'      => 'posted',
-            ]);
-            $entry->lines()->createMany([
-                ['company_id' => $companyId, 'account_id' => $cash->id,    'debit' => $total, 'credit' => 0],
-                ['company_id' => $companyId, 'account_id' => $revenue->id, 'debit' => 0,     'credit' => $total],
-            ]);
+            if ($line['total'] < 0) {
+                throw ValidationException::withMessages(['lines' => 'A discount cannot be more than the price of its line.']);
+            }
+        }
+        unset($line);
+
+        $value = array_sum(array_column($lines, 'total'));
+        if ($saleDiscount > $value) {
+            throw ValidationException::withMessages(['discount' => 'The discount cannot be more than the sale.']);
         }
 
-        if ($cogs > 0 && $cogsAcct && $inventory) {
-            $entry = JournalEntry::create([
-                'company_id'  => $companyId,
-                'date'        => now()->toDateString(),
-                'reference'   => "POS-COGS-{$txId}",
-                'description' => 'POS cost of goods sold',
-                'type'        => 'pos',
-                'source_type' => 'pos_transaction',
-                'source_id'   => $txId,
-                'status'      => 'posted',
-            ]);
-            $entry->lines()->createMany([
-                ['company_id' => $companyId, 'account_id' => $cogsAcct->id,  'debit' => $cogs, 'credit' => 0],
-                ['company_id' => $companyId, 'account_id' => $inventory->id, 'debit' => 0,     'credit' => $cogs],
-            ]);
+        $seen = 0;
+        foreach ($lines as &$line) {
+            $before = $seen;
+            $seen  += $line['total'];
+            // Rounding on the running total makes the shares add up to the discount.
+            $share  = $value ? intdiv($saleDiscount * $seen, $value) - intdiv($saleDiscount * $before, $value) : 0;
+            $line['discount'] += $share;
+            $line['total']    -= $share;
         }
+        unset($line);
+
+        return $this->taxes->addTo($lines, $companyId);
     }
 
-    private function journalForVoid(int $companyId, PosTransaction $transaction): void
+    /** One entry for the money and one for the goods. $cash is what stayed in the drawer; the rest was paid by card. */
+    private function journalForSale(PosTransaction $sale, int $cash, int $cogs): void
     {
-        $cash      = Account::where('code', '1010')->first();
-        $revenue   = Account::where('code', '4020')->first();
-        $cogsAcct  = Account::where('code', '5010')->first();
-        $inventory = Account::where('code', '1030')->first();
+        $entry = [
+            'date'        => now()->toDateString(),
+            'type'        => 'pos',
+            'source_type' => 'pos_transaction',
+            'source_id'   => $sale->id,
+        ];
 
-        $total = $transaction->total;
-        $cogs  = (int) $transaction->lines->sum('cost_total');
+        $this->accounting->postAmounts([
+            self::MONEY_ACCOUNTS['cash'] => $cash,
+            self::MONEY_ACCOUNTS['card'] => $sale->total - $cash,
+            '4020' => $sale->tax - $sale->total,
+            '2050' => -$sale->tax,
+        ], $entry + ['reference' => "POS-TXN-{$sale->id}", 'description' => 'POS sale'], $sale->company_id);
 
-        if ($cash && $revenue) {
-            $entry = JournalEntry::create([
-                'company_id'  => $companyId,
-                'date'        => now()->toDateString(),
-                'reference'   => "VOID-TXN-{$transaction->id}",
-                'description' => "Void POS transaction {$transaction->transaction_number}",
-                'type'        => 'pos',
-                'source_type' => 'pos_transaction',
-                'source_id'   => $transaction->id,
-                'status'      => 'posted',
-            ]);
-            $entry->lines()->createMany([
-                ['company_id' => $companyId, 'account_id' => $revenue->id, 'debit' => $total, 'credit' => 0],
-                ['company_id' => $companyId, 'account_id' => $cash->id,    'debit' => 0,     'credit' => $total],
-            ]);
-        }
-
-        if ($cogs > 0 && $cogsAcct && $inventory) {
-            $entry = JournalEntry::create([
-                'company_id'  => $companyId,
-                'date'        => now()->toDateString(),
-                'reference'   => "VOID-COGS-{$transaction->id}",
-                'description' => "Void COGS for {$transaction->transaction_number}",
-                'type'        => 'pos',
-                'source_type' => 'pos_transaction',
-                'source_id'   => $transaction->id,
-                'status'      => 'posted',
-            ]);
-            $entry->lines()->createMany([
-                ['company_id' => $companyId, 'account_id' => $inventory->id, 'debit' => $cogs, 'credit' => 0],
-                ['company_id' => $companyId, 'account_id' => $cogsAcct->id,  'debit' => 0,     'credit' => $cogs],
-            ]);
-        }
+        $this->accounting->postAmounts(
+            ['5010' => $cogs, '1030' => -$cogs],
+            $entry + ['reference' => "POS-COGS-{$sale->id}", 'description' => 'POS cost of goods sold'], $sale->company_id,
+        );
     }
 }

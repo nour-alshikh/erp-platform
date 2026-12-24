@@ -93,6 +93,12 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
               <td className="py-1 text-end">{formatCents(l.total)}</td>
             </tr>
           ))}
+          {note.tax > 0 && (
+            <tr>
+              <td className="py-1" colSpan={2}>VAT</td>
+              <td className="py-1 text-end">{formatCents(note.tax)}</td>
+            </tr>
+          )}
           <tr className="font-bold">
             <td className="py-2" colSpan={2}>Total</td>
             <td className="py-2 text-end">{formatCents(note.total, note.company?.currency)}</td>

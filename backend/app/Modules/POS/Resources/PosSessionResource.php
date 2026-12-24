@@ -29,6 +29,7 @@ class PosSessionResource extends JsonResource
                 'id'   => $this->openedBy->id,
                 'name' => $this->openedBy->name,
             ]),
+            'closed_by'      => $this->whenLoaded('closedBy', fn () => $this->closedBy?->only(['id', 'name'])),
         ];
     }
 }

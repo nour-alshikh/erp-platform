@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   usePosSessions, useCurrentSession, useOpenSession, useCloseSession,
   usePosTransactions, useVoidTransaction,
@@ -23,6 +24,7 @@ import {
 import { toast } from 'sonner';
 
 export default function PosSessionsPage() {
+  const router = useRouter();
   const { data: sessions, isLoading } = usePosSessions();
   const { data: currentSession }      = useCurrentSession();
   const { data: warehouses }          = useWarehouses();
@@ -63,7 +65,7 @@ export default function PosSessionsPage() {
     closeMutation.mutate(
       { id: currentSession.id, data: { actual_cash: toCents(actualCash || '0') } },
       {
-        onSuccess: () => { toast.success('Session closed'); setActualCash(''); setShowCloseForm(false); },
+        onSuccess: () => { toast.success('Session closed'); router.push(`/pos/sessions/${currentSession.id}`); },
         onError:   (e: any) => toast.error(e?.response?.data?.message ?? 'Failed to close session'),
       },
     );
@@ -104,9 +106,12 @@ export default function PosSessionsPage() {
           </div>
 
           {!showCloseForm ? (
-            <Button variant="destructive" size="sm" onClick={() => setShowCloseForm(true)}>
-              Close Session
-            </Button>
+            <div className="flex gap-2">
+              <Button variant="destructive" size="sm" onClick={() => setShowCloseForm(true)}>
+                Close Session
+              </Button>
+              <Link href={`/pos/sessions/${currentSession.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>Report so far</Link>
+            </div>
           ) : (
             <form onSubmit={handleClose} className="flex items-end gap-3 mt-2">
               <div>
@@ -201,6 +206,7 @@ export default function PosSessionsPage() {
                       {tx.returned_total > 0 && <Badge variant="outline" className="ml-1">returned {formatCents(tx.returned_total)}</Badge>}
                     </TableCell>
                     <TableCell className="text-right">
+                      <Link href={`/pos/receipts/${tx.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>Receipt</Link>
                       {tx.status !== 'voided' && !tx.returned_total && (
                         <Button
                           size="sm"
@@ -247,6 +253,7 @@ export default function PosSessionsPage() {
                   <TableHead className="text-right">Expected Cash</TableHead>
                   <TableHead className="text-right">Actual Cash</TableHead>
                   <TableHead className="text-right">Variance</TableHead>
+                  <TableHead />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -271,11 +278,14 @@ export default function PosSessionsPage() {
                           ? (s.variance > 0 ? '+' : s.variance < 0 ? '-' : '') + formatCents(Math.abs(s.variance))
                           : '—'}
                       </TableCell>
+                      <TableCell className="text-right">
+                        <Link href={`/pos/sessions/${s.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>Report</Link>
+                      </TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                    <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
                       No sessions found.
                     </TableCell>
                   </TableRow>

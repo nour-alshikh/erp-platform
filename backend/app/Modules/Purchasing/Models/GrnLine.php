@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class GrnLine extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'grn_id', 'product_id', 'qty_ordered', 'qty_received', 'unit_cost',
+        'company_id', 'grn_id', 'product_id', 'qty_ordered', 'qty_received', 'unit_cost', 'tax_rate', 'tax',
     ];
 
     protected function casts(): array
@@ -20,6 +20,8 @@ class GrnLine extends BaseModel
             'qty_ordered'  => 'integer',
             'qty_received' => 'integer',
             'unit_cost'    => 'integer',
+            'tax_rate'     => 'float',
+            'tax'          => 'integer',
         ];
     }
 

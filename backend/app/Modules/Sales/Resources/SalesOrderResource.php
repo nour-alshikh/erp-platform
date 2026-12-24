@@ -26,6 +26,8 @@ class SalesOrderResource extends JsonResource
                 'qty'        => $l->qty,
                 'unit_price' => $l->unit_price,
                 'total'      => $l->total,
+                'tax_rate'   => $l->tax_rate,
+                'tax'        => $l->tax,
             ])),
         ];
     }

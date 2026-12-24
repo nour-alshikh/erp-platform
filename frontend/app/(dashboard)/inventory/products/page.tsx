@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useProducts, useDeleteProduct } from '@/lib/hooks/useInventory';
+import { useCompany } from '@/lib/hooks/useSettings';
 import { inventoryApi, type ProductPayload } from '@/lib/api/inventory';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Input } from '@/components/ui/input';
@@ -22,9 +23,10 @@ import { toast } from 'sonner';
 
 export default function ProductsPage() {
   const { data: products, isLoading } = useProducts();
+  const { data: company } = useCompany();
   const deleteMutation = useDeleteProduct();
   const qc = useQueryClient();
-  const empty = { name: '', sku: '', barcode: '', unit_of_measure: 'pcs', reorder_point: '0', cost_price: '', selling_price: '' };
+  const empty = { name: '', sku: '', barcode: '', unit_of_measure: 'pcs', reorder_point: '0', cost_price: '', selling_price: '', tax_rate: '' };
   const [showForm, setShowForm]   = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm]           = useState(empty);
@@ -48,6 +50,7 @@ export default function ProductsPage() {
       name: p.name, sku: p.sku ?? '', barcode: p.barcode ?? '', unit_of_measure: p.unit_of_measure ?? 'pcs',
       reorder_point: String(p.reorder_point ?? 0),
       cost_price: String(p.cost_price / 100), selling_price: String(p.selling_price / 100),
+      tax_rate: p.tax_rate == null ? '' : String(p.tax_rate),
     });
     setShowForm(true);
   }
@@ -61,6 +64,7 @@ export default function ProductsPage() {
       reorder_point: Number(form.reorder_point || 0),
       cost_price: toCents(form.cost_price || '0'),
       selling_price: toCents(form.selling_price || '0'),
+      tax_rate: form.tax_rate === '' ? null : Number(form.tax_rate),
     });
   }
 
@@ -99,8 +103,11 @@ export default function ProductsPage() {
           <Field label="Cost price" required hint="What you usually pay the vendor per unit">
             <Input type="number" min="0" step="0.01" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} required />
           </Field>
-          <Field label="Selling price" required hint="What the customer pays per unit">
+          <Field label="Selling price" required hint="Before VAT">
             <Input type="number" min="0" step="0.01" value={form.selling_price} onChange={(e) => setForm({ ...form, selling_price: e.target.value })} required />
+          </Field>
+          <Field label="VAT %" hint={`Leave empty to use the company rate (${company?.tax_rate ?? 0}%). 0 means exempt.`}>
+            <Input type="number" min="0" max="100" step="0.01" value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} />
           </Field>
           <Field label="Unit of measure" hint="e.g. pcs, kg, box">
             <Input value={form.unit_of_measure} onChange={(e) => setForm({ ...form, unit_of_measure: e.target.value })} />
@@ -123,6 +130,7 @@ export default function ProductsPage() {
                 <TableHead>UOM</TableHead>
                 <TableHead>Cost Price</TableHead>
                 <TableHead>Selling Price</TableHead>
+                <TableHead>VAT</TableHead>
                 <TableHead>Reorder Point</TableHead>
                 <TableHead />
               </TableRow>
@@ -140,6 +148,7 @@ export default function ProductsPage() {
                     <TableCell>{p.unit_of_measure ?? '—'}</TableCell>
                     <TableCell>{formatCents(p.cost_price)}</TableCell>
                     <TableCell>{formatCents(p.selling_price)}</TableCell>
+                    <TableCell>{p.effective_tax_rate}%</TableCell>
                     <TableCell>{p.reorder_point}</TableCell>
                     <TableCell className="text-right space-x-2">
                       <Link
@@ -169,7 +178,7 @@ export default function ProductsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
                     No products found.
                   </TableCell>
                 </TableRow>

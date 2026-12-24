@@ -10,12 +10,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PosReturn extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'pos_session_id', 'pos_transaction_id', 'return_number', 'date', 'method', 'total', 'notes', 'journal_entry_id',
+        'company_id', 'pos_session_id', 'pos_transaction_id', 'return_number', 'date', 'method', 'tax', 'total', 'notes', 'journal_entry_id',
     ];
 
     protected function casts(): array
     {
-        return ['date' => 'datetime', 'total' => 'integer'];
+        return ['date' => 'datetime', 'tax' => 'integer', 'total' => 'integer'];
     }
 
     public function transaction(): BelongsTo

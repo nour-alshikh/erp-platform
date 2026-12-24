@@ -27,6 +27,8 @@ class QuotationResource extends JsonResource
                 'unit_price' => $l->unit_price,
                 'discount'   => $l->discount,
                 'total'      => $l->total,
+                'tax_rate'   => $l->tax_rate,
+                'tax'        => $l->tax,
             ])),
         ];
     }

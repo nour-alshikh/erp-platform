@@ -3,9 +3,13 @@
 namespace App\Modules\POS\Repositories;
 
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
+use App\Modules\POS\Models\PosPayment;
+use App\Modules\POS\Models\PosReturn;
 use App\Modules\POS\Models\PosSession;
+use App\Modules\POS\Models\PosTransaction;
 use App\Modules\POS\Repositories\Interfaces\PosSessionRepositoryInterface;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -23,7 +27,7 @@ class PosSessionRepository extends BaseRepository implements PosSessionRepositor
 
     public function findOrFail(int $id): PosSession
     {
-        return $this->model->with(['openedBy', 'warehouse', 'transactions'])->findOrFail($id);
+        return $this->model->with(['openedBy', 'closedBy', 'warehouse'])->findOrFail($id);
     }
 
     public function create(array $data): PosSession
@@ -35,6 +39,36 @@ class PosSessionRepository extends BaseRepository implements PosSessionRepositor
     {
         $session->update($data);
         return $session->fresh();
+    }
+
+    /** Totals of a session. Voided sales are only counted under `voids`. */
+    public function totals(int $sessionId): array
+    {
+        $sales   = fn (string $status) => PosTransaction::where('pos_session_id', $sessionId)->where('status', $status);
+        $paid    = PosPayment::whereIn('pos_transaction_id', $sales('completed')->select('id'))
+            ->groupBy('method')->selectRaw('method, SUM(amount) as amount')->pluck('amount', 'method');
+        $returns = PosReturn::where('pos_session_id', $sessionId)->get(['method', 'tax', 'total']);
+
+        return [
+            'sales'    => $this->sums($sales('completed'), ['subtotal', 'discount', 'tax', 'total']),
+            'payments' => ['cash' => (int) ($paid['cash'] ?? 0), 'card' => (int) ($paid['card'] ?? 0)],
+            'voids'    => $this->sums($sales('voided'), ['total']),
+            'returns'  => [
+                'count' => $returns->count(),
+                'tax'   => $returns->sum('tax'),
+                'total' => $returns->sum('total'),
+                'cash'  => $returns->where('method', 'cash')->sum('total'),
+                'card'  => $returns->where('method', 'card')->sum('total'),
+            ],
+        ];
+    }
+
+    /** @return array<string, int> the number of rows and the sum of each column */
+    private function sums(Builder $query, array $columns): array
+    {
+        $sums = array_map(fn (string $column) => "SUM({$column}) as {$column}", $columns);
+
+        return array_map('intval', (array) $query->toBase()->selectRaw('COUNT(*) as count, '.implode(', ', $sums))->first());
     }
 
     public function activeForUser(int $userId): ?PosSession

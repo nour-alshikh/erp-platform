@@ -232,6 +232,69 @@ class ReportService extends BaseService
         ];
     }
 
+    // ── VAT return ────────────────────────────────────────────────────────────
+
+    /** Documents that charge or pay VAT => [side, account that holds the amount before VAT]. */
+    private const VAT_SOURCES = [
+        'invoice'         => ['sales', '4010'],
+        'pos_transaction' => ['sales', '4020'],
+        'credit_note'     => ['sales', '4030'],
+        'pos_return'      => ['sales', '4030'],
+        'grn'             => ['purchases', '1030'],
+        'debit_note'      => ['purchases', '1030'],
+    ];
+
+    /**
+     * VAT on sales less VAT on purchases. Read from the posted entries, so it always agrees with
+     * accounts 2050 and 1060. Returns and cancellations count in the period they were made.
+     */
+    public function vatReturn(int $companyId, string $fromDate, string $toDate): array
+    {
+        // Debit − credit for each source and account.
+        $amounts = DB::table('journal_lines')
+            ->join('accounts', 'journal_lines.account_id', '=', 'accounts.id')
+            ->join('journal_entries', 'journal_lines.journal_entry_id', '=', 'journal_entries.id')
+            ->where('journal_entries.status', 'posted')
+            ->whereNull('journal_lines.deleted_at')
+            ->where('journal_entries.company_id', $companyId)
+            ->whereBetween('journal_entries.date', [$fromDate, $toDate])
+            ->whereIn('accounts.code', ['1030', '1060', '2050', '4010', '4020', '4030'])
+            ->groupBy('journal_entries.source_type', 'accounts.code')
+            ->selectRaw('journal_entries.source_type as source, accounts.code, CAST(SUM(journal_lines.debit) - SUM(journal_lines.credit) AS SIGNED) as amount')
+            ->get();
+        $amount = fn (string $source, string $code) => (int) $amounts->where('source', $source)->where('code', $code)->sum('amount');
+
+        $rows = ['sales' => [], 'purchases' => []];
+        foreach (self::VAT_SOURCES as $source => [$side, $netAccount]) {
+            $sign = $side === 'sales' ? -1 : 1;
+            $rows[$side][] = [
+                'source' => $source,
+                'net'    => $sign * $amount($source, $netAccount),
+                'tax'    => $sign * $amount($source, $side === 'sales' ? '2050' : '1060'),
+            ];
+        }
+
+        $sections = array_map(fn (array $list) => [
+            'rows' => $list,
+            'net'  => array_sum(array_column($list, 'net')),
+            'tax'  => array_sum(array_column($list, 'tax')),
+        ], $rows);
+
+        // Manual entries and vouchers: VAT on expenses, or paying the tax authority. Shown for review, not counted.
+        $others = $amounts->whereNotIn('source', array_keys(self::VAT_SOURCES));
+
+        return [
+            'from_date' => $fromDate,
+            'to_date'   => $toDate,
+            ...$sections,
+            'payable'   => $sections['sales']['tax'] - $sections['purchases']['tax'],
+            'other'     => [
+                'vat_payable'    => -(int) $others->where('code', '2050')->sum('amount'),
+                'vat_receivable' => (int) $others->where('code', '1060')->sum('amount'),
+            ],
+        ];
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private function buildBuckets(array $rows, string $amtKey, string $daysKey): array

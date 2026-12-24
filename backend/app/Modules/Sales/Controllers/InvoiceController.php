@@ -31,6 +31,7 @@ class InvoiceController extends BaseController
             $request->validated('warehouse_id'),
             $request->user()->company_id,
             $request->validated('due_date'),
+            $request->overridesCreditLimit(),
         );
         return $this->success(new InvoiceResource($invoice));
     }

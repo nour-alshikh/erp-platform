@@ -11,6 +11,13 @@ class ConfirmInvoiceRequest extends FormRequest
         return [
             'warehouse_id' => ['required', 'integer', 'exists:warehouses,id'],
             'due_date'     => ['nullable', 'date_format:Y-m-d'],
+            'override_credit_limit' => ['sometimes', 'boolean'],
         ];
+    }
+
+    /** Asking for it is not enough: without the permission the limit still applies. */
+    public function overridesCreditLimit(): bool
+    {
+        return $this->boolean('override_credit_limit') && $this->user()->can('override-credit-limit');
     }
 }

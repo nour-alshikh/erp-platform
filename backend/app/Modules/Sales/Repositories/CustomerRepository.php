@@ -26,6 +26,11 @@ class CustomerRepository extends BaseRepository implements CustomerRepositoryInt
         return $this->model->findOrFail($id);
     }
 
+    public function lock(int $id): Customer
+    {
+        return $this->model->withTrashed()->lockForUpdate()->findOrFail($id);
+    }
+
     public function create(array $data): Customer
     {
         return $this->model->create($data);

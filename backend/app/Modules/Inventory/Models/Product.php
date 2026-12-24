@@ -9,7 +9,7 @@ class Product extends BaseModel
 {
     protected $fillable = [
         'company_id', 'name', 'sku', 'barcode',
-        'unit_of_measure', 'reorder_point', 'cost_price', 'selling_price',
+        'unit_of_measure', 'reorder_point', 'cost_price', 'selling_price', 'tax_rate',
     ];
 
     protected function casts(): array
@@ -18,6 +18,7 @@ class Product extends BaseModel
             'reorder_point' => 'integer',
             'cost_price'    => 'integer',
             'selling_price' => 'integer',
+            'tax_rate'      => 'float', // null: the company's rate
         ];
     }
 

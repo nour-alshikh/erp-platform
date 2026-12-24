@@ -23,7 +23,7 @@ import {
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
 /** Accounts the system posts to automatically, looked up by code. */
-const SYSTEM_CODES = ['1010', '1015', '1020', '1030', '1040', '1050', '2010', '2020', '3010', '4010', '4020', '4030', '5010', '5020'];
+const SYSTEM_CODES = ['1010', '1015', '1020', '1030', '1040', '1050', '1060', '2010', '2020', '2030', '2040', '2050', '3010', '4010', '4020', '4030', '5010', '5020'];
 
 const typeHelp: Record<string, string> = {
   asset:     'What the business owns (cash, stock, money customers owe you)',

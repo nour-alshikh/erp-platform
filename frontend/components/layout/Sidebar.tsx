@@ -59,6 +59,7 @@ const navGroups: NavGroup[] = [
     { label: 'Trial Balance',    href: '/reports/trial-balance' },
     { label: 'Income Statement', href: '/reports/income-statement' },
     { label: 'Balance Sheet',    href: '/reports/balance-sheet' },
+    { label: 'VAT Return',       href: '/reports/vat-return' },
     { label: 'AR Aging',         href: '/reports/ar-aging' },
     { label: 'AP Aging',         href: '/reports/ap-aging' },
   ] },

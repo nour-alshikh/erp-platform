@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { Sidebar } from '@/components/layout/Sidebar';
@@ -66,7 +66,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </header>
 
         <main className="flex-1 overflow-y-auto p-4 md:p-6 print:overflow-visible print:p-0">
-          {children}
+          {/* For pages that read the query string */}
+          <Suspense>{children}</Suspense>
         </main>
       </div>
     </div>

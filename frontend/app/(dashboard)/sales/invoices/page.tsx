@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useInvoices, useCancelInvoice, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
@@ -29,6 +30,7 @@ const statusVariant: Record<string, 'default' | 'secondary' | 'outline' | 'destr
 export default function InvoicesPage() {
   const { data: invoices,   isLoading } = useInvoices();
   const { data: warehouses }            = useWarehouses();
+  const { hasPermission } = usePermissions();
   const confirmMutation = useConfirmInvoice();
   const paymentMutation = useCreatePayment();
   const cancelMutation  = useCancelInvoice();
@@ -45,16 +47,24 @@ export default function InvoicesPage() {
 
   function handleConfirm(e: React.FormEvent) {
     e.preventDefault();
+    confirmInvoice(false);
+  }
+
+  function confirmInvoice(override: boolean) {
     if (!confirming || !warehouseId) return;
     confirmMutation.mutate(
-      { id: confirming.id, data: { warehouse_id: parseInt(warehouseId), due_date: dueDate || undefined } },
+      { id: confirming.id, data: { warehouse_id: parseInt(warehouseId), due_date: dueDate || undefined, override_credit_limit: override || undefined } },
       {
         onSuccess: () => {
           toast.success('Invoice confirmed — stock deducted');
           setConfirming(null);
           setWarehouseId('');
         },
-        onError: (e: any) => toast.error(e?.response?.data?.message ?? 'Failed'),
+        onError: (e: any) => {
+          const overLimit = e?.response?.data?.errors?.credit_limit?.[0];
+          if (!overLimit || !hasPermission('override-credit-limit')) toast.error(apiError(e));
+          else if (confirm(`${overLimit}\n\nConfirm the invoice anyway?`)) confirmInvoice(true);
+        },
       },
     );
   }
@@ -215,7 +225,10 @@ export default function InvoicesPage() {
                     {inv.credited_amount > 0 && <Badge variant="outline" className="ml-1">returned {formatCents(inv.credited_amount)}</Badge>}
                     {inv.is_opening && <Badge variant="outline" className="ml-1">Opening</Badge>}
                   </TableCell>
-                  <TableCell className="text-right">{formatCents(inv.total)}</TableCell>
+                  <TableCell className="text-right">
+                    {formatCents(inv.total)}
+                    {inv.tax > 0 && <span className="block text-xs text-muted-foreground">incl. VAT {formatCents(inv.tax)}</span>}
+                  </TableCell>
                   <TableCell className="text-right font-semibold">
                     {inv.balance_due > 0
                       ? <span className="text-destructive">{formatCents(inv.balance_due)}</span>

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class PurchaseOrderLine extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'purchase_order_id', 'product_id', 'qty', 'unit_cost', 'total',
+        'company_id', 'purchase_order_id', 'product_id', 'qty', 'unit_cost', 'total', 'tax_rate', 'tax',
     ];
 
     protected function casts(): array
@@ -18,6 +18,8 @@ class PurchaseOrderLine extends BaseModel
             'qty'       => 'integer',
             'unit_cost' => 'integer',
             'total'     => 'integer',
+            'tax_rate'  => 'float',
+            'tax'       => 'integer',
         ];
     }
 

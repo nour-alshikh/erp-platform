@@ -9,6 +9,7 @@ use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Models\VoucherAllocation;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
 use App\Modules\HR\Models\Employee;
+use App\Modules\HR\Models\PayrollItem;
 use App\Modules\Purchasing\Models\Vendor;
 use App\Modules\Purchasing\Models\VendorBill;
 use App\Modules\Sales\Models\Customer;
@@ -116,6 +117,22 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
     public function changePartyBalance(Model $party, int $cents): void
     {
         $party->increment('balance', $cents);
+    }
+
+    /**
+     * What an employee still owes from advances: vouchers paid to them less what approved payrolls took back.
+     * Locks the employee, and reads with locks, so a payroll and a cancellation cannot use the same advance.
+     */
+    public function lockEmployeeAdvance(int $employeeId): int
+    {
+        Employee::withTrashed()->whereKey($employeeId)->lockForUpdate()->first();
+
+        $paid   = $this->model->newQuery()->where('party_type', 'employee')->where('party_id', $employeeId)
+            ->where('status', 'posted')->lockForUpdate()->sum('amount');
+        $repaid = PayrollItem::where('employee_id', $employeeId)->where('category', 'advance')
+            ->whereHas('payrollRun', fn ($q) => $q->where('status', '!=', 'draft'))->lockForUpdate()->sum('amount');
+
+        return (int) $paid - (int) $repaid;
     }
 
     public function openDocuments(string $partyType, int $partyId): Collection

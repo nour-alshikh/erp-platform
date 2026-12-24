@@ -10,7 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class PosTransactionLine extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'pos_transaction_id', 'product_id', 'qty', 'unit_price', 'cost_per_unit', 'cost_total', 'total',
+        'company_id', 'pos_transaction_id', 'product_id', 'qty', 'unit_price', 'discount', 'cost_per_unit', 'cost_total',
+        'total', 'tax_rate', 'tax',
     ];
 
     protected function casts(): array
@@ -20,7 +21,10 @@ class PosTransactionLine extends BaseModel
             'unit_price'   => 'integer',
             'cost_per_unit' => 'integer',
             'cost_total'   => 'integer',
-            'total'        => 'integer',
+            'discount'     => 'integer',
+            'total'        => 'integer', // after discount, before VAT
+            'tax_rate'     => 'float',
+            'tax'          => 'integer',
         ];
     }
 

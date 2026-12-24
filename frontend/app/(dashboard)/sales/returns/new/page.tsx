@@ -1,14 +1,16 @@
 'use client';
 
+import { useSearchParams } from 'next/navigation';
 import { useInvoice } from '@/lib/hooks/useSales';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { warehouseChoices } from '@/components/returns/labels';
 import { ReturnForm } from '@/components/returns/ReturnForm';
 
-interface InvoiceLine { id: number; product: { name: string } | null; qty: number; returned_qty: number; total: number }
+interface InvoiceLine { id: number; product: { name: string } | null; qty: number; returned_qty: number; total: number; tax: number }
 
-export default function NewSalesReturnPage({ searchParams }: { searchParams: { invoice_id?: string } }) {
-  const { data: invoice, isLoading } = useInvoice(Number(searchParams.invoice_id));
+export default function NewSalesReturnPage() {
+  const searchParams = useSearchParams();
+  const { data: invoice, isLoading } = useInvoice(Number(searchParams.get('invoice_id')));
   const { data: warehouses, isLoading: warehousesLoading } = useWarehouses();
 
   if (isLoading || warehousesLoading) return <p className="text-muted-foreground">Loading…</p>;
@@ -20,7 +22,7 @@ export default function NewSalesReturnPage({ searchParams }: { searchParams: { i
       title={`Return from ${invoice.invoice_number}`}
       note={`${invoice.customer?.name}. The value comes off what is unpaid on this invoice; anything above that stays as credit for the customer.`}
       lines={invoice.lines.map((l: InvoiceLine) => ({
-        id: l.id, name: l.product?.name ?? '—', qty: l.qty, returned: l.returned_qty, total: l.total,
+        id: l.id, name: l.product?.name ?? '—', qty: l.qty, returned: l.returned_qty, total: l.total, tax: l.tax,
       }))}
       minDate={invoice.date}
       warehouses={warehouseChoices(warehouses, invoice.warehouse)}

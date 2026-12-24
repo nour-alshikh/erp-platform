@@ -11,6 +11,7 @@ export interface PurchaseOrderLineInput {
   product_id: number;
   qty: number;
   unit_cost: number;
+  tax_rate?: number;
 }
 
 export interface PurchaseOrderPayload {
@@ -24,6 +25,7 @@ export interface GrnLineInput {
   product_id: number;
   qty_received: number;
   unit_cost: number;
+  tax_rate?: number;
 }
 
 export interface GrnPayload {

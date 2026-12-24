@@ -13,7 +13,6 @@ class CompanySeeder extends Seeder
             ['name' => 'Demo Company'],
             [
                 'currency' => 'USD',
-                'tax_rate' => 15.00,
                 'address'  => '123 Business Ave, Commerce City',
                 'is_active' => true,
             ]

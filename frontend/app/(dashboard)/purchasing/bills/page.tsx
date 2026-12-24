@@ -165,7 +165,10 @@ export default function BillsPage() {
                       </Badge>
                       {b.is_opening && <Badge variant="outline" className="ml-1">Opening</Badge>}
                     </TableCell>
-                    <TableCell className="text-right">{formatCents(b.total)}</TableCell>
+                    <TableCell className="text-right">
+                      {formatCents(b.total)}
+                      {b.tax > 0 && <span className="block text-xs text-muted-foreground">incl. VAT {formatCents(b.tax)}</span>}
+                    </TableCell>
                     <TableCell className="text-right">{formatCents(b.paid_amount)}</TableCell>
                     <TableCell className="text-right">{b.credited_amount ? formatCents(b.credited_amount) : '—'}</TableCell>
                     <TableCell className="text-right font-medium">{formatCents(b.balance_due)}</TableCell>

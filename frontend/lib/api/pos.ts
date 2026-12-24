@@ -13,6 +13,8 @@ export interface TransactionLineInput {
   product_id: number;
   qty: number;
   unit_price: number;
+  /** Cents, on the whole line. */
+  discount?: number;
 }
 
 export interface TransactionPaymentInput {
@@ -22,8 +24,47 @@ export interface TransactionPaymentInput {
 
 export interface CreateTransactionPayload {
   pos_session_id: number;
+  /** Cents, on the whole sale. */
+  discount?: number;
   lines: TransactionLineInput[];
   payments: TransactionPaymentInput[];
+}
+
+/** A sale as printed on its receipt. Amounts in cents. */
+export interface PosSale {
+  id: number;
+  transaction_number: string;
+  date: string;
+  cashier: string | null;
+  subtotal: number;
+  discount: number;
+  tax: number;
+  total: number;
+  status: 'completed' | 'voided';
+  lines: { id: number; product: { name: string } | null; qty: number; unit_price: number }[];
+  payments: { id: number; method: 'cash' | 'card'; amount: number }[];
+}
+
+/** Z-report of a session. Amounts in cents. */
+export interface PosSessionReport {
+  session: {
+    id: number;
+    status: 'open' | 'closed';
+    opened_at: string;
+    closed_at: string | null;
+    opened_by: { name: string } | null;
+    closed_by: { name: string } | null;
+    warehouse: { name: string } | null;
+    opening_float: number;
+    expected_cash: number;
+    actual_cash: number | null;
+    variance: number | null;
+  };
+  /** Without voided sales. */
+  sales: { count: number; subtotal: number; discount: number; tax: number; total: number };
+  payments: { cash: number; card: number };
+  voids: { count: number; total: number };
+  returns: { count: number; tax: number; total: number; cash: number; card: number };
 }
 
 /** A past sale with what was already returned from it. */
@@ -33,7 +74,7 @@ export interface PosReceipt {
   date: string;
   total: number; // cents
   status: 'completed' | 'voided';
-  lines: { id: number; product: { id: number; name: string } | null; qty: number; returned_qty: number; total: number }[];
+  lines: { id: number; product: { id: number; name: string } | null; qty: number; returned_qty: number; total: number; tax: number }[];
   payments: { method: 'cash' | 'card'; amount: number }[];
 }
 
@@ -60,9 +101,13 @@ export const posApi = {
   closeSession:  (id: number, data: CloseSessionPayload) =>
     client.post(`/pos/sessions/${id}/close`, data),
 
+  getSessionReport: (id: number) =>
+    client.get<{ data: PosSessionReport }>(`/pos/sessions/${id}/report`).then((r) => r.data.data),
+
   getTransactions:  (sessionId: number) =>
     client.get('/pos/transactions', { params: { session_id: sessionId } }),
-  getTransaction:   (id: number) => client.get(`/pos/transactions/${id}`),
+  getTransaction:   (id: number) =>
+    client.get<{ data: PosSale }>(`/pos/transactions/${id}`).then((r) => r.data.data),
   createTransaction: (data: CreateTransactionPayload) =>
     client.post('/pos/transactions', data),
   voidTransaction:  (id: number) => client.post(`/pos/transactions/${id}/void`, {}),

@@ -31,6 +31,16 @@ class ReportController extends BaseController
         );
     }
 
+    public function vatReturn(Request $request): JsonResponse
+    {
+        $from = $request->query('from', now()->startOfMonth()->toDateString());
+        $to   = $request->query('to',   now()->toDateString());
+
+        return $this->success(
+            $this->service->vatReturn($request->user()->company_id, $from, $to)
+        );
+    }
+
     public function balanceSheet(Request $request): JsonResponse
     {
         $asOf = $request->query('as_of', now()->toDateString());

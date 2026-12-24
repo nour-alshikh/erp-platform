@@ -32,6 +32,14 @@ class AttendanceRepository extends BaseRepository implements AttendanceRepositor
         return $attendance->fresh();
     }
 
+    public function absentDays(int $month, int $year): array
+    {
+        return $this->model->where('type', 'absent')
+            ->whereYear('date', $year)->whereMonth('date', $month)
+            ->groupBy('employee_id')->selectRaw('employee_id, COUNT(*) as days')
+            ->pluck('days', 'employee_id')->map(fn ($days) => (int) $days)->all();
+    }
+
     public function forEmployee(int $employeeId, string $month): Collection
     {
         return $this->model

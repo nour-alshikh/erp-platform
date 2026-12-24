@@ -6,6 +6,7 @@ import { useVendors } from '@/lib/hooks/usePurchasing';
 import { useProducts } from '@/lib/hooks/useInventory';
 import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { priceLines } from '@/lib/utils/pricing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -14,9 +15,11 @@ interface LineItem {
   product_id: string;
   qty: string;
   unit_cost: string;
+  tax_rate: string;
 }
 
-const emptyLine = (): LineItem => ({ product_id: '', qty: '', unit_cost: '' });
+const emptyLine = (): LineItem => ({ product_id: '', qty: '', unit_cost: '', tax_rate: '' });
+const priced = (l: LineItem) => ({ qty: parseInt(l.qty) || 0, unit_price: l.unit_cost ? toCents(l.unit_cost) : 0, tax_rate: Number(l.tax_rate || 0) });
 
 export default function NewPurchaseOrderPage() {
   const router = useRouter();
@@ -29,19 +32,17 @@ export default function NewPurchaseOrderPage() {
   const [notes, setNotes]       = useState('');
   const [lines, setLines]       = useState<LineItem[]>([emptyLine()]);
 
-  const total = useMemo(
-    () => lines.reduce((sum, l) => sum + (parseInt(l.qty) || 0) * (l.unit_cost ? toCents(l.unit_cost) : 0), 0),
-    [lines],
-  );
+  const totals = useMemo(() => priceLines(lines.map(priced)), [lines]);
 
   function updateLine(index: number, field: keyof LineItem, value: string) {
     setLines((prev) => prev.map((l, i) => {
       if (i !== index) return l;
       const next = { ...l, [field]: value };
-      // Pre-fill the unit cost from the product card when a product is picked.
-      if (field === 'product_id' && !l.unit_cost) {
+      // Pre-fill the unit cost and VAT from the product card when a product is picked.
+      if (field === 'product_id') {
         const p = products?.find((x: any) => String(x.id) === value);
-        if (p) next.unit_cost = String(p.cost_price / 100);
+        if (p && !l.unit_cost) next.unit_cost = String(p.cost_price / 100);
+        if (p) next.tax_rate = String(p.effective_tax_rate);
       }
       return next;
     }));
@@ -73,6 +74,7 @@ export default function NewPurchaseOrderPage() {
           product_id: Number(l.product_id),
           qty:        parseInt(l.qty),
           unit_cost:  l.unit_cost ? toCents(l.unit_cost) : 0,
+          tax_rate:   Number(l.tax_rate || 0),
         })),
       },
       {
@@ -140,6 +142,7 @@ export default function NewPurchaseOrderPage() {
                   <th className="px-3 py-2 text-left font-medium">Product</th>
                   <th className="px-3 py-2 text-left font-medium w-24">Qty</th>
                   <th className="px-3 py-2 text-left font-medium w-32">Unit Cost</th>
+                  <th className="px-3 py-2 text-left font-medium w-24">VAT %</th>
                   <th className="px-3 py-2 text-right font-medium w-28">Line Total</th>
                   <th className="w-10" />
                 </tr>
@@ -179,6 +182,14 @@ export default function NewPurchaseOrderPage() {
                         placeholder="0.00"
                       />
                     </td>
+                    <td className="px-3 py-2">
+                      <Input
+                        type="number" min="0" max="100" step="0.01" aria-label="VAT %"
+                        value={line.tax_rate}
+                        onChange={(e) => updateLine(i, 'tax_rate', e.target.value)}
+                        className="w-full"
+                      />
+                    </td>
                     <td className="px-3 py-2 text-right">
                       {formatCents((parseInt(line.qty) || 0) * (line.unit_cost ? toCents(line.unit_cost) : 0))}
                     </td>
@@ -198,8 +209,18 @@ export default function NewPurchaseOrderPage() {
               </tbody>
               <tfoot className="border-t bg-muted/20">
                 <tr>
-                  <td colSpan={3} className="px-3 py-2 text-right font-medium">Total</td>
-                  <td className="px-3 py-2 text-right font-semibold">{formatCents(total)}</td>
+                  <td colSpan={4} className="px-3 pt-2 text-right">Before VAT</td>
+                  <td className="px-3 pt-2 text-right">{formatCents(totals.net)}</td>
+                  <td />
+                </tr>
+                <tr>
+                  <td colSpan={4} className="px-3 py-1 text-right">VAT</td>
+                  <td className="px-3 py-1 text-right">{formatCents(totals.tax)}</td>
+                  <td />
+                </tr>
+                <tr>
+                  <td colSpan={4} className="px-3 py-2 text-right font-medium">Total</td>
+                  <td className="px-3 py-2 text-right font-semibold">{formatCents(totals.total)}</td>
                   <td />
                 </tr>
               </tfoot>

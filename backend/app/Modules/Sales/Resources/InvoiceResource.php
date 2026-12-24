@@ -34,6 +34,8 @@ class InvoiceResource extends JsonResource
                 'returned_qty' => (int) $l->returnLines->sum('qty'),
                 'unit_price' => $l->unit_price,
                 'total'      => $l->total,
+                'tax_rate'   => $l->tax_rate,
+                'tax'        => $l->tax,
             ])),
             'returns'        => $this->whenLoaded('returnNotes', fn () => $this->returnNotes->map(fn ($n) => [
                 'id'     => $n->id,

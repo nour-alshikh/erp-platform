@@ -34,6 +34,8 @@ export interface CompanyPayload {
   address: string | null;
   tax_number: string | null;
   currency: string;
+  /** VAT %, for products without a rate of their own. */
+  tax_rate: number;
   fiscal_year_start_month: number;
 }
 

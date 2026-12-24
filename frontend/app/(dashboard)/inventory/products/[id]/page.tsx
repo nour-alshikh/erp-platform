@@ -54,6 +54,10 @@ export default function ProductDetailPage() {
             <span className="text-muted-foreground">Selling Price</span>
             <p className="font-medium">{formatCents(product.selling_price)}</p>
           </div>
+          <div>
+            <span className="text-muted-foreground">VAT</span>
+            <p className="font-medium">{product.effective_tax_rate}%{product.tax_rate == null && ' (company rate)'}</p>
+          </div>
         </div>
       </div>
 

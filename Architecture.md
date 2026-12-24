@@ -175,8 +175,6 @@ backend/
         Resources/
           EmployeeResource.php
           PayslipResource.php
-        Jobs/
-          GeneratePayslipJob.php
         routes.php
       Accounting/
         Controllers/

@@ -21,6 +21,7 @@ interface VoucherRepositoryInterface
     public function parties(string $type): Collection;
     public function findParty(string $type, int $id): ?Model;
     public function changePartyBalance(Model $party, int $cents): void;
+    public function lockEmployeeAdvance(int $employeeId): int;
     public function openDocuments(string $partyType, int $partyId): Collection;
     public function lockDocument(string $partyType, int $id): ?Model;
     public function changePaidAmount(Model $document, int $cents): void;

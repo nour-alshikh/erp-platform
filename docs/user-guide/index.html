@@ -252,7 +252,7 @@ footer a{color:var(--lime)}
     <h2>أول يوم تشغيل: 10 خطوات بهذا الترتيب</h2>
     <p class="intro">الترتيب مهم: الأرصدة الافتتاحية مثلًا تختار فيها من العملاء والموردين والمنتجات، فلا بد أن تضيفهم قبلها. نفّذ الخطوات مرة واحدة عند بداية استخدام النظام.</p>
     <ol class="setup">
-      <li><b>اكتب بيانات الشركة</b><span>الاسم والشعار والعنوان والرقم الضريبي، لتظهر في السندات المطبوعة. <a href="#company">الطريقة</a></span></li>
+      <li><b>اكتب بيانات الشركة</b><span>الاسم والشعار والعنوان والرقم الضريبي ونسبة ضريبة القيمة المضافة. <a href="#company">الطريقة</a></span></li>
       <li><b>أضف المستخدمين</b><span>حساب لكل موظف يستخدم النظام، وبصلاحيات عمله فقط. <a href="#users">الطريقة</a></span></li>
       <li><b>أضف المخازن</b><span>كل مكان تُخزَّن فيه بضاعة: مخزن رئيسي، فرع… <a href="#warehouses">الطريقة</a></span></li>
       <li><b>عرّف المنتجات</b><span>الاسم، سعر الشراء، سعر البيع، والباركود. <a href="#products">الطريقة</a></span></li>
@@ -260,7 +260,7 @@ footer a{color:var(--lime)}
       <li><b>أضف العملاء</b><span>من يشترون منك بالفاتورة. <a href="#customers">الطريقة</a></span></li>
       <li><b>أدخل الأرصدة الافتتاحية</b><span>الفلوس والبضاعة الموجودة عندك، وما لك عند العملاء، وما عليك للموردين. مرة واحدة فقط. <a href="#opening">الطريقة</a></span></li>
       <li><b>أنشئ الأقسام والوظائف</b><span>مثل: مبيعات ← مندوب مبيعات. <a href="#departments">الطريقة</a></span></li>
-      <li><b>أضف الموظفين</b><span>بالراتب الأساسي الشهري. <a href="#employees">الطريقة</a></span></li>
+      <li><b>أضف الموظفين</b><span>بالراتب الأساسي الشهري، ثم اضبط نسب التأمينات والضرائب من <a href="#payroll">إعدادات الرواتب</a>. <a href="#employees">الطريقة</a></span></li>
       <li><b>أضف أنواع الإجازات</b><span>سنوية، مرضية… وعدد أيامها. <a href="#leaves">الطريقة</a></span></li>
     </ol>
   </div>
@@ -283,7 +283,7 @@ footer a{color:var(--lime)}
           <li><span class="ui">Code</span> رقم فريد. ابدأه بـ 1 للأصول، 2 للالتزامات، 3 لحقوق الملكية، 4 للإيرادات، 5 أو 6 للمصروفات.</li>
           <li>اكتب <span class="ui">Name</span> ثم <span class="ui">Create</span>. للتعديل لاحقًا اضغط <span class="ui">Edit</span> بجانب الحساب.</li>
         </ol>
-        <div class="warn"><b>انتبه:</b> حسابات النقدية (1010) والبنك (1015) والعملاء (1020) والمخزون (1030) والدفعات المقدمة للموردين (1040) وسلف الموظفين (1050) والموردين (2010) وعرابين العملاء (2020) ورأس المال (3010) والمبيعات (4010، 4020) وتكلفة البضاعة (5010) والرواتب (5020) يستخدمها النظام تلقائيًا، لذلك رقمها مقفول ولا يمكن تغييره. يمكنك تعديل اسمها فقط.</div>
+        <div class="warn"><b>انتبه:</b> حسابات النقدية (1010) والبنك (1015) والعملاء (1020) والمخزون (1030) والدفعات المقدمة للموردين (1040) وسلف الموظفين (1050) وضريبة المشتريات (1060) والموردين (2010) وعرابين العملاء (2020) والتأمينات (2030) وضريبة الرواتب (2040) وضريبة المبيعات (2050) ورأس المال (3010) والمبيعات (4010، 4020) وتكلفة البضاعة (5010) والرواتب (5020) يستخدمها النظام تلقائيًا، لذلك رقمها مقفول ولا يمكن تغييره. يمكنك تعديل اسمها فقط.</div>
       </div>
       <div class="figs">
         <figure><img src="img/20-account-form.jpg" alt="نموذج إضافة حساب جديد" loading="lazy" width="1200" height="755"><figcaption>إضافة حساب «Electricity Expense» من نوع المصروفات.</figcaption></figure>
@@ -371,6 +371,8 @@ footer a{color:var(--lime)}
           <tr><td>دفعت إيجار المحل نقدًا</td><td class="d">5030 Rent Expense</td><td class="c">1010 Cash</td></tr>
           <tr><td>دفعت فاتورة الكهرباء</td><td class="d">حساب مصروف الكهرباء الذي أضفته</td><td class="c">1010 Cash</td></tr>
           <tr><td>أخذت قرضًا من البنك</td><td class="d">1010 Cash</td><td class="c">حساب التزام جديد «قرض بنكي»</td></tr>
+          <tr><td>دفعت ضريبة القيمة المضافة للدولة</td><td class="d">2050 VAT Payable</td><td class="c">1015 Bank</td></tr>
+          <tr><td>دفعت التأمينات المخصومة من الرواتب</td><td class="d">2030 Social Insurance Payable</td><td class="c">1015 Bank</td></tr>
           <tr><td>سحب صاحب الشركة فلوسًا لنفسه</td><td class="d">3010 Owner Equity</td><td class="c">1010 Cash</td></tr>
         </tbody>
       </table>
@@ -398,7 +400,8 @@ footer a{color:var(--lime)}
         <ol class="how">
           <li>اضغط <span class="ui">+ New Product</span>.</li>
           <li><span class="ui">Cost price</span>: ما تدفعه للمورد عادةً في القطعة. يُستخدم كقيمة مقترحة عند الشراء.</li>
-          <li><span class="ui">Selling price</span>: سعر البيع للعميل، ويظهر تلقائيًا في عروض الأسعار وعلى الكاشير.</li>
+          <li><span class="ui">Selling price</span>: سعر البيع للعميل، ويظهر تلقائيًا في عروض الأسعار وعلى الكاشير. اكتبه قبل الضريبة.</li>
+          <li><span class="ui">VAT %</span>: اتركها فارغة ليأخذ المنتج نسبة الشركة. اكتب نسبة أخرى لو كانت له نسبة خاصة، أو 0 لو كان معفى.</li>
           <li><span class="ui">Barcode</span>: لو كتبته، يمكن إيجاد المنتج على الكاشير بالمسح أو بالبحث.</li>
           <li><span class="ui">Reorder point</span>: عندما تصل الكمية لهذا الرقم أو أقل، يظهر المنتج في «المخزون المنخفض» على لوحة التحكم.</li>
           <li>اضغط <span class="ui">Add Product</span>. للتعديل <span class="ui">Edit</span>، ولرؤية الكمية في كل مخزن <span class="ui">View</span>.</li>
@@ -459,14 +462,14 @@ footer a{color:var(--lime)}
         <h3>2. أمر الشراء <span class="en">Purchasing → Purchase Orders</span></h3>
         <ol class="how">
           <li>اضغط <span class="ui">New PO</span> واختر المورد والتاريخ.</li>
-          <li>في كل سطر اختر المنتج والكمية. <span class="ui">Unit Cost</span> يُملأ تلقائيًا من سعر الشراء في كارت المنتج، ويمكنك تعديله للسعر المتفق عليه.</li>
+          <li>في كل سطر اختر المنتج والكمية. <span class="ui">Unit Cost</span> يُملأ تلقائيًا من سعر الشراء في كارت المنتج، ويمكنك تعديله للسعر المتفق عليه. <span class="ui">VAT %</span> نسبة الضريبة التي يضيفها المورد؛ اكتب 0 لو كان لا يحسب ضريبة.</li>
           <li>احفظ. الأمر يُحفظ مسودة <span class="ui">draft</span> ويمكن حذفه.</li>
           <li>بعد إرساله للمورد اضغط <span class="ui">Send</span>. الحالة تصبح <span class="ui">sent</span>، ولا يمكن استلام بضاعة على أمر لم يُرسل.</li>
         </ol>
         <p class="tip">أمر الشراء لا يغيّر المخزون ولا الحسابات؛ هو طلب فقط.</p>
       </div>
       <div class="figs">
-        <figure><img src="img/40-po-form.jpg" alt="نموذج أمر شراء جديد" loading="lazy" width="1200" height="755"><figcaption>أمر شراء 10 كراسي؛ السعر جاء من كارت المنتج.</figcaption></figure>
+        <figure><img src="img/40-po-form.jpg" alt="نموذج أمر شراء جديد" loading="lazy" width="1200" height="755"><figcaption>أمر شراء 10 أجهزة لابتوب؛ السعر ونسبة الضريبة جاءا من كارت المنتج.</figcaption></figure>
       </div>
     </div>
 
@@ -476,7 +479,7 @@ footer a{color:var(--lime)}
         <ol class="how">
           <li>عندما تصل البضاعة اضغط <span class="ui">+ Receive Goods</span>.</li>
           <li>اختر أمر الشراء (تظهر فقط الأوامر المرسلة) والمخزن الذي ستدخله البضاعة.</li>
-          <li>تظهر أسطر الأمر تلقائيًا. عدّل <span class="ui">Received</span> للكمية التي وصلت فعلًا، واكتب 0 لما لم يصل.</li>
+          <li>تظهر أسطر الأمر تلقائيًا. عدّل <span class="ui">Received</span> للكمية التي وصلت فعلًا، واكتب 0 لما لم يصل. راجع السعر ونسبة الضريبة على فاتورة المورد الورقية.</li>
           <li><span class="ui">Bill due date</span> اختياري: اتركه فارغًا ليُحسب من مدة سداد المورد، أو اكتب تاريخًا إذا اتفقت على موعد مختلف لهذه الفاتورة.</li>
           <li><span class="ui">Save GRN</span> يحفظ الاستلام مسودة. راجع البضاعة ثم اضغط <span class="ui">Confirm</span>.</li>
         </ol>
@@ -484,8 +487,8 @@ footer a{color:var(--lime)}
           <h4>عند الضغط على Confirm يحدث تلقائيًا:</h4>
           <ul>
             <li>الكمية تزيد في المخزن المختار، بتكلفة الشراء الفعلية.</li>
-            <li>تُنشأ <b>فاتورة مورد</b> بقيمة البضاعة المستلمة، ويزيد ما عليك للمورد.</li>
-            <li>قيد: مدين المخزون / دائن الموردين.</li>
+            <li>تُنشأ <b>فاتورة مورد</b> بقيمة البضاعة المستلمة وضريبتها، ويزيد ما عليك للمورد.</li>
+            <li>قيد: مدين المخزون وضريبة المشتريات (1060) / دائن الموردين. الضريبة لا تدخل في تكلفة البضاعة، لأنك تخصمها في <a href="#vat">الإقرار الضريبي</a>.</li>
             <li>أمر الشراء يصبح <span class="ui">received</span>، أو <span class="ui">partially received</span> إذا وصل جزء فقط؛ ويمكنك استلام الباقي لاحقًا بنفس الطريقة.</li>
           </ul>
         </div>
@@ -539,14 +542,14 @@ footer a{color:var(--lime)}
       <div>
         <h3 id="customers" style="margin-top:0">العملاء <span class="en">Sales → Customers</span></h3>
         <p><span class="ui">+ New Customer</span> ثم الاسم والبريد والهاتف و<span class="ui">Credit Limit</span> (الحد الائتماني) و<span class="ui">Payment terms (days)</span> (مدة السداد بالأيام، والافتراضي 30). عمود <span class="ui">Balance (AR)</span> يوضح كم لك عند كل عميل.</p>
-        <p class="tip">الحد الائتماني للعلم فقط حاليًا: النظام لا يمنع البيع إذا تجاوزه العميل، فراجعه بنفسك قبل البيع بالآجل.</p>
+        <p class="tip"><b>الحد الائتماني</b> أقصى مبلغ تسمح أن يكون لك عند العميل. لو تجاوزه رصيده مع الفاتورة الجديدة، يرفض النظام تأكيدها. 0 يعني بلا حد.</p>
         <p class="tip">تغيير مدة السداد لعميل أو مورد يسري على الفواتير الجديدة فقط، ولا يغيّر الفواتير السابقة.</p>
 
         <h3>عرض السعر <span class="en">Sales → Quotations</span></h3>
         <ol class="how">
           <li><span class="ui">+ New Quotation</span>، ثم اختر العميل والتاريخ وتاريخ انتهاء العرض.</li>
           <li>اختر منتجًا واضغط <span class="ui">Add</span>. السعر يأتي من سعر البيع ويمكن تعديله، و<span class="ui">Discount</span> خصم بالمبلغ على السطر كله.</li>
-          <li>الإجمالي يُحسب أمامك. احفظ.</li>
+          <li>الضريبة والإجمالي يُحسبان أمامك، وينتقلان كما هما إلى أمر البيع والفاتورة. احفظ.</li>
           <li>عندما يوافق العميل اضغط <span class="ui">→ Order</span> لتحويله إلى أمر بيع.</li>
         </ol>
 
@@ -555,7 +558,7 @@ footer a{color:var(--lime)}
         <p class="tip">عرض السعر وأمر البيع والفاتورة المسودة لا تؤثر على المخزون ولا الحسابات.</p>
       </div>
       <div class="figs">
-        <figure><img src="img/51-quotation-form.jpg" alt="نموذج عرض سعر جديد" loading="lazy" width="1200" height="755"><figcaption>عرض سعر لـ 4 كراسي؛ الإجمالي 4800.</figcaption></figure>
+        <figure><img src="img/51-quotation-form.jpg" alt="نموذج عرض سعر جديد مع الضريبة والإجمالي" loading="lazy" width="1200" height="755"><figcaption>لابتوب بسعر 1200، وضريبة 14%، فالإجمالي 1368.</figcaption></figure>
       </div>
     </div>
 
@@ -571,12 +574,13 @@ footer a{color:var(--lime)}
           <h4>عند التأكيد:</h4>
           <ul>
             <li>البضاعة تُخصم من المخزن، وتكلفتها تُحسب بطريقة FIFO.</li>
-            <li>العميل يصبح مدينًا لك بقيمة الفاتورة، وتُسجَّل الإيرادات (مدين العملاء / دائن المبيعات).</li>
+            <li>العميل يصبح مدينًا لك بقيمة الفاتورة، وتُسجَّل الإيرادات والضريبة (مدين العملاء / دائن المبيعات وضريبة المبيعات 2050).</li>
             <li>تكلفة البضاعة تُسجَّل مصروفًا (مدين تكلفة البضاعة / دائن المخزون).</li>
           </ul>
           <h4 style="margin-top:10px">عند التحصيل:</h4>
           <ul><li>الخزنة تزيد لو الدفع نقدًا، أو البنك لو بأي طريقة أخرى، وما لك عند العميل يقل (مدين النقدية أو البنك / دائن العملاء).</li></ul>
         </div>
+        <p class="tip"><b>العميل تجاوز حده الائتماني؟</b> حصّل منه أولًا، أو ارفع حده من صفحة العملاء. ومن لديه صلاحية تجاوز الحد يسأله النظام: هل تؤكد الفاتورة رغم ذلك؟</p>
         <div class="warn"><b>راجع قبل التأكيد:</b> الفاتورة المؤكدة لا تُعدَّل. لو فيها خطأ <a href="#cancel-invoice">ألغِها</a>، ولو رجع جزء من البضاعة اعمل <a href="#sales-returns">مرتجعًا</a>.</div>
       </div>
       <div class="figs">
@@ -601,7 +605,7 @@ footer a{color:var(--lime)}
         <div class="books">
           <h4>في الحسابات:</h4>
           <ul>
-            <li>قيمة المرتجع تُخصم من المبيعات، وما لك عند العميل يقل (مدين مرتجعات المبيعات 4030 / دائن العملاء).</li>
+            <li>قيمة المرتجع تُخصم من المبيعات، وما لك عند العميل يقل (مدين مرتجعات المبيعات 4030 وضريبة المبيعات 2050 / دائن العملاء).</li>
             <li>البضاعة ترجع للمخزن بنفس التكلفة التي خرجت بها (مدين المخزون / دائن تكلفة البضاعة).</li>
           </ul>
         </div>
@@ -638,12 +642,14 @@ footer a{color:var(--lime)}
         <ol class="how">
           <li>اضغط على المنتج ليُضاف للسلة، أو ابحث بالاسم أو الباركود (زر <span class="ui">/</span> يفتح البحث).</li>
           <li>عدّل الكمية من السلة بأزرار + و −.</li>
+          <li>للخصم على منتج اكتب المبلغ في <span class="ui">Discount</span> تحت اسمه. وللخصم على البيعة كلها استخدم <span class="ui">Discount on the sale</span>: مبلغ <span class="ui">Amount</span> أو نسبة <span class="ui">%</span>. الضريبة تُحسب بعد الخصم.</li>
           <li>اكتب ما دفعه العميل في <span class="ui">Cash</span> أو <span class="ui">Card</span> أو الاثنين. لو دفع نقدًا أكثر من المطلوب، يظهر الباقي الذي تردّه له، والنظام يخصمه من الدرج تلقائيًا. مبلغ الكارت لا يمكن أن يزيد عن المطلوب.</li>
-          <li>اضغط <span class="ui">Complete Sale</span> أو Enter.</li>
+          <li>اضغط <span class="ui">Complete Sale</span> أو Enter، ثم <span class="ui">Print receipt</span> لطباعة الإيصال. ولإعادة طباعته لاحقًا اضغط <span class="ui">Receipt</span> بجانب البيعة في صفحة <span class="ui">Sessions</span>.</li>
         </ol>
       </div>
       <div class="figs">
-        <figure><img src="img/61-pos-terminal.jpg" alt="شاشة الكاشير: المنتجات على اليسار والسلة والدفع على اليمين" loading="lazy" width="1200" height="755"><figcaption>شاشة الكاشير: اضغط المنتج، اكتب المدفوع، أكمل البيع.</figcaption></figure>
+        <figure><img src="img/61-pos-terminal.jpg" alt="شاشة الكاشير: المنتجات على اليسار والسلة والدفع على اليمين" loading="lazy" width="1200" height="755"><figcaption>خصم 5 على اللابتوب، ثم 10% على البيعة كلها، ثم الضريبة.</figcaption></figure>
+        <figure><img src="img/64-receipt.jpg" alt="إيصال البيع قبل طباعته" loading="lazy" width="1200" height="755"><figcaption>الإيصال بعرض ورق الكاشير (80 مم).</figcaption></figure>
       </div>
     </div>
 
@@ -665,22 +671,24 @@ footer a{color:var(--lime)}
         <ol class="how">
           <li>عُدّ الفلوس في الدرج فعليًا.</li>
           <li>اضغط <span class="ui">Close Session</span> واكتب المبلغ في <span class="ui">Actual Cash Count</span>.</li>
-          <li>النظام يحسب المفروض أن يكون في الدرج (الفكة + المبيعات النقدية − المرتجعات النقدية)، ويعرض الفرق: بالسالب عجز، وبالموجب زيادة.</li>
+          <li>النظام يحسب المفروض أن يكون في الدرج (الفكة + المبيعات النقدية − المرتجعات النقدية)، ويعرض الفرق: عجز <span class="ui">Shortage</span> أو زيادة <span class="ui">Overage</span>.</li>
+          <li>يفتح <b>تقرير الوردية</b> (Z) وحده: المبيعات والخصومات والضريبة والإلغاءات والمرتجعات، والمدفوع نقدًا وبالكارت، وعدّ الدرج. اطبعه ووقّعه مع الكاشير.</li>
         </ol>
+        <p class="tip">لتقرير أي وردية سابقة اضغط <span class="ui">Report</span> بجانبها، ولمتابعة الوردية قبل إغلاقها <span class="ui">Report so far</span>. الكاشير يرى تقارير وردياته فقط.</p>
         <div class="books">
           <h4>مع كل بيعة:</h4>
           <ul>
-            <li>النقدية تزيد ويُسجَّل إيراد الكاشير (مدين النقدية / دائن POS Revenue).</li>
+            <li>المدفوع نقدًا يزيد الخزنة (1010)، والمدفوع بالكارت يزيد البنك (1015)، ويُسجَّل إيراد الكاشير 4020 وضريبة المبيعات 2050.</li>
             <li>البضاعة تُخصم وتكلفتها تُسجَّل (مدين تكلفة البضاعة / دائن المخزون).</li>
             <li>الإلغاء يعكس القيدين.</li>
-            <li>المرتجع يُخصم من الإيرادات والنقدية، والبضاعة ترجع بتكلفتها (مدين مرتجعات المبيعات 4030 / دائن النقدية).</li>
+            <li>المرتجع يُخصم من الإيرادات والضريبة، ويخرج من الخزنة أو البنك حسب طريقة ردّه، والبضاعة ترجع بتكلفتها.</li>
           </ul>
-          <p class="tip" style="margin:.6em 0 0">مدفوعات الكارت تُسجَّل حاليًا في حساب النقدية نفسه، لكن الفرق في إغلاق الوردية يُحسب على النقدي فقط.</p>
         </div>
       </div>
       <div class="figs">
         <figure><img src="img/62-pos-sessions.jpg" alt="صفحة الورديات ومبيعات الوردية الحالية مع زر الإلغاء" loading="lazy" width="1200" height="755"><figcaption>مبيعات الوردية؛ الثانية أُلغيت.</figcaption></figure>
         <figure><img src="img/63-pos-return.jpg" alt="مرتجع كاشير على إيصال من وردية سابقة" loading="lazy" width="1200" height="755"><figcaption>مرتجع على إيصال من وردية مغلقة، يُدفع من درج الوردية المفتوحة.</figcaption></figure>
+        <figure><img src="img/65-z-report.jpg" alt="تقرير الوردية: المبيعات والمرتجعات وعدّ الدرج" loading="lazy" width="1200" height="1010"><figcaption>تقرير وردية فيها عجز 5 في الدرج.</figcaption></figure>
       </div>
     </div>
   </div>
@@ -734,18 +742,23 @@ footer a{color:var(--lime)}
 
     <div class="grid2">
       <div>
-        <h3 style="margin-top:0">الرواتب <span class="en">HR → Payroll</span></h3>
+        <h3 id="payroll" style="margin-top:0">الرواتب <span class="en">HR → Payroll</span></h3>
         <ol class="how">
-          <li>اختر الشهر والسنة واضغط <span class="ui">Run Payroll</span>. النظام يجمع الراتب الأساسي لكل موظف <span class="ui">Active</span>.</li>
-          <li>راجع الجدول: اسم كل موظف ومبلغه، وفي الأسفل الإجمالي المطلوب دفعه.</li>
-          <li>اضغط <span class="ui">Approve &amp; Pay</span> بعد صرف الرواتب. الحالة تصبح <span class="ui">approved</span>.</li>
-          <li>كل شهر يُشغَّل مرة واحدة فقط، والرواتب القديمة تبقى في القائمة على اليمين.</li>
+          <li>اختر الشهر والسنة واضغط <span class="ui">Run Payroll</span>. النظام يحسب راتب كل موظف <span class="ui">Active</span>: الأساسي، ناقص الغياب والتأمينات والضريبة وسلفته.</li>
+          <li>لإضافة حافز أو ساعات إضافية أو جزاء اضغط <span class="ui">Add / deduct</span> بجانب الموظف. وما أضفته تحذفه بعلامة ×.</li>
+          <li>لو غيّرت راتبًا أو سجّلت غيابًا أو دفعت سلفة بعد الحساب، اضغط <span class="ui">Recalculate</span>. ما أضفته بنفسك يبقى.</li>
+          <li>راجع الصافي <span class="ui">Net salary</span> لكل موظف، واختر <span class="ui">Pay from</span>: الخزنة أو البنك، ثم <span class="ui">Approve &amp; Pay</span> بعد صرف الرواتب.</li>
+          <li>اضغط <span class="ui">Payslip</span> لطباعة قسيمة الموظف. ولتحميلها ملفًا اختر «حفظ كـ PDF» من نافذة الطباعة.</li>
+          <li>كل شهر يُشغَّل مرة واحدة فقط، والرواتب القديمة تبقى في القائمة.</li>
         </ol>
-        <div class="books"><h4>عند الاعتماد:</h4><ul><li>إجمالي الرواتب يُسجَّل مصروفًا، والنقدية تقل بنفس المبلغ (مدين مصروف الرواتب / دائن النقدية)، بتاريخ آخر يوم في الشهر.</li></ul></div>
-        <div class="warn"><b>حدود حالية:</b> الرواتب تحسب الراتب الأساسي فقط؛ الغياب والإجازات والحوافز والخصومات لا تُحسب تلقائيًا. الاعتماد نهائي، فراجع الجدول أولًا.</div>
+        <p><b>الإعدادات:</b> اضغط <span class="ui">Settings</span> مرة واحدة في البداية، واكتب نسبة التأمينات (من الراتب الأساسي) ونسبة الضريبة (من الراتب بعد الغياب والجزاءات والتأمينات). واختر هل تُخصم أيام الغياب، وعلى كم يوم عمل يُقسم الراتب. النسب تبدأ بصفر؛ اسأل محاسبك عن النسب الصحيحة.</p>
+        <p><b>السلف:</b> سلفة الموظف تُخصم وحدها من أول راتب، وما لا يكفيه الراتب ينتقل للشهر التالي. لتقسيطها اختر <span class="ui">Advance repayment</span> من <span class="ui">Add / deduct</span> واكتب قسط هذا الشهر، أو 0 لتأجيلها.</p>
+        <div class="books"><h4>عند الاعتماد، بتاريخ آخر يوم في الشهر:</h4><ul><li>الراتب قبل الخصومات يُسجَّل مصروفًا، وينقص منه الغياب والجزاءات (مدين مصروف الرواتب 5020).</li><li>الصافي يخرج من الخزنة أو البنك، والسلفة المخصومة تُقفل من سلف الموظفين (1050).</li><li>التأمينات (2030) والضريبة (2040) تبقى التزامًا عليك حتى تدفعها للجهة المختصة بـ<a href="#vouchers">سند صرف</a> على نفس الحساب.</li></ul></div>
+        <div class="warn"><b>الاعتماد نهائي:</b> لا يُعدَّل ولا يُلغى، فراجع الجدول أولًا. والتأمينات هنا حصة الموظف فقط؛ حصة الشركة سجّلها بسند صرف على حساب مصروف.</div>
       </div>
       <div class="figs">
-        <figure><img src="img/16-payroll-draft.jpg" alt="شاشة الرواتب: مسودة شهر للمراجعة قبل الاعتماد" loading="lazy" width="1200" height="755"><figcaption>رواتب الشهر قبل الاعتماد، والإجمالي في الأسفل.</figcaption></figure>
+        <figure><img src="img/16-payroll-draft.jpg" alt="شاشة الرواتب: مسودة شهر للمراجعة قبل الاعتماد" loading="lazy" width="1200" height="755"><figcaption>أليس: حافز 500، وغياب يومين، وسلفة 1000 خُصمت تلقائيًا.</figcaption></figure>
+        <figure><img src="img/18-payslip.jpg" alt="قسيمة راتب جاهزة للطباعة" loading="lazy" width="1200" height="755"><figcaption>قسيمة الراتب: المستحقات والخصومات والصافي.</figcaption></figure>
       </div>
     </div>
   </div>
@@ -765,6 +778,7 @@ footer a{color:var(--lime)}
           <tr><td><span class="ui">Income Statement</span><br>قائمة الدخل</td><td>هل كسبنا أم خسرنا في هذه الفترة؟</td><td>الإيرادات − المصروفات = صافي الربح. اختر من تاريخ إلى تاريخ، أو اضغط <span class="ui">This financial year</span> للسنة المالية كلها.</td></tr>
           <tr><td><span class="ui">Balance Sheet</span><br>الميزانية</td><td>ماذا نملك وماذا علينا في يوم معيّن؟</td><td>الأصول في جهة، والالتزامات وحقوق الملكية في الأخرى، ويجب أن يتساويا. سطر <span class="ui">Current Year Earnings</span> هو الأرباح المتراكمة.</td></tr>
           <tr><td><span class="ui">Trial Balance</span><br>ميزان المراجعة</td><td>هل الدفاتر سليمة؟</td><td>كل حساب ومجموع مدينه ودائنه. مجموع العمود المدين = مجموع العمود الدائن دائمًا.</td></tr>
+          <tr><td><span class="ui">VAT Return</span><br>الإقرار الضريبي</td><td>كم ندفع لمصلحة الضرائب عن هذه الفترة؟</td><td>ضريبة المبيعات − ضريبة المشتريات، بعد خصم المرتجعات. <a href="#vat">الشرح تحت الجدول</a>.</td></tr>
           <tr><td><span class="ui">AR Aging</span></td><td>مَن يدين لنا ومنذ متى؟</td><td>ديون العملاء مقسّمة: لم تستحق بعد، متأخرة 1–30 يومًا، 31–60، 61–90، وأكثر من 90. ابدأ التحصيل بالأقدم.</td></tr>
           <tr><td><span class="ui">AP Aging</span></td><td>لِمَن ندين ومنذ متى؟</td><td>نفس الفكرة لفواتير الموردين غير المدفوعة.</td></tr>
         </tbody>
@@ -774,6 +788,24 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <figure><img src="img/72-income-statement.jpg" alt="قائمة الدخل" loading="lazy" width="1200" height="755"><figcaption>قائمة الدخل: الإيرادات والمصروفات وصافي الربح.</figcaption></figure>
       <figure><img src="img/73-balance-sheet.jpg" alt="الميزانية العمومية متوازنة" loading="lazy" width="1200" height="755"><figcaption>الميزانية: الأصول = الالتزامات + حقوق الملكية.</figcaption></figure>
+    </div>
+
+    <h3 id="vat">ضريبة القيمة المضافة <span class="en">Reports → VAT Return</span></h3>
+    <div class="grid2">
+      <div>
+        <p>الضريبة ليست ربحًا ولا خسارة: تحصّلها من العميل وتدفعها للمورد، وما يزيد تسدده للدولة. النظام يسجلها وحده مع كل فاتورة وبيعة واستلام ومرتجع.</p>
+        <ol class="how">
+          <li>اكتب نسبة الضريبة في <a href="#company">بيانات الشركة</a>. تبدأ بصفر، أي بدون ضريبة.</li>
+          <li>في نهاية الفترة افتح <span class="ui">VAT Return</span> واختر من تاريخ إلى تاريخ ثم <span class="ui">Run Report</span>.</li>
+          <li><span class="ui">To pay to the tax authority</span> ما عليك دفعه. و<span class="ui">In your favour</span> يعني أن ضريبة مشترياتك أكبر من مبيعاتك.</li>
+          <li>عند الدفع اعمل <a href="#vouchers">سند صرف</a>: <span class="ui">Expense</span>، على الحساب <span class="ui">2050 · VAT Payable</span>.</li>
+          <li>ثم اقفل ضريبة المشتريات التي خصمتها بـ<a href="#je">قيد يدوي</a>: مدين 2050 ودائن 1060 بمبلغها.</li>
+        </ol>
+        <p class="tip">السندات والقيود اليدوية على حسابي الضريبة تظهر وحدها تحت <span class="ui">Not counted above</span> ولا تدخل في الإجمالي. راجعها قبل تقديم الإقرار.</p>
+      </div>
+      <div class="figs">
+        <figure><img src="img/74-vat-return.jpg" alt="تقرير الإقرار الضريبي لشهر" loading="lazy" width="1200" height="900"><figcaption>ضريبة المشتريات أكبر من المبيعات، فالفرق لصالح الشركة.</figcaption></figure>
+      </div>
     </div>
   </div>
 </section>
@@ -789,8 +821,9 @@ footer a{color:var(--lime)}
       <div>
         <ol class="how">
           <li>ارفع الشعار (<span class="ui">Logo</span>): صورة PNG أو JPG أو WebP حتى 512 كيلوبايت.</li>
-          <li>اكتب الاسم والعنوان والرقم الضريبي (<span class="ui">Tax number</span>). تظهر كلها مع الشعار في السندات المطبوعة.</li>
+          <li>اكتب الاسم والعنوان والرقم الضريبي (<span class="ui">Tax number</span>). تظهر مع الشعار في السندات والإيصالات والقسائم المطبوعة.</li>
           <li><span class="ui">Currency</span> عملة الشركة. تغييرها يغيّر الاسم فقط ولا يحوّل المبالغ المسجلة.</li>
+          <li><span class="ui">VAT rate %</span> نسبة ضريبة القيمة المضافة، وتُضاف فوق سعر البيع. 0 يعني بدون ضريبة. تغييرها يسري على المستندات الجديدة فقط.</li>
           <li><span class="ui">Financial year starts in</span> أول شهر في السنة المالية. دفتر الأستاذ وكشوف الحساب تبدأ منه.</li>
           <li><span class="ui">Save</span>.</li>
         </ol>
@@ -818,7 +851,7 @@ footer a{color:var(--lime)}
         <ol class="how">
           <li>النظام يأتي بأدوار جاهزة. لدور جديد اضغط <span class="ui">+ New Role</span> واكتب اسمه.</li>
           <li>أمام كل قسم اختر المسموح: عرض <span class="ui">View</span>، إضافة <span class="ui">Create</span>، تعديل <span class="ui">Edit</span>، حذف <span class="ui">Delete</span>.</li>
-          <li>خانة <span class="ui">Also allow</span> للخطوات التي تؤثر على الحسابات، مثل تأكيد الفواتير وصرف الرواتب. أعطها لمن تثق في مراجعته.</li>
+          <li>خانة <span class="ui">Also allow</span> للخطوات التي تؤثر على الحسابات، مثل تأكيد الفواتير وتجاوز الحد الائتماني وصرف الرواتب. أعطها لمن تثق في مراجعته.</li>
           <li><span class="ui">Create Role</span>. تعديل الدور يسري على كل من يحمله عندما يفتح النظام في المرة التالية.</li>
         </ol>
         <p class="tip">من يبيع أو يشتري يحتاج أيضًا <span class="ui">View</span> على المخزون، ليختار المنتجات والمخازن. دور <span class="ui">Super Admin</span> يرى كل شيء ولا يمكن تعديله.</p>
@@ -838,7 +871,7 @@ footer a{color:var(--lime)}
     <details><summary>اشتريت بضاعة: أستخدم Stock In أم استلام البضاعة؟</summary><p>استلام البضاعة دائمًا، لأنه ينشئ فاتورة المورد ويسجّل ما عليك له. <span class="ui">Stock In</span> لزيادة الجرد فقط، وبضاعة أول يوم مكانها <a href="#opening">الأرصدة الافتتاحية</a>.</p></details>
     <details><summary>تأكيد الفاتورة يرفض ويقول إن الكمية غير كافية.</summary><p>المخزن الذي اخترته لا يكفي. اختر مخزنًا آخر، أو انقل البضاعة إليه من <span class="ui">Stock Movements</span> ← <span class="ui">Transfer</span>.</p></details>
     <details><summary>عميل أرجع بضاعة اشتراها من الكاشير.</summary><p>لو أرجع البيعة كلها وورديتها ما زالت مفتوحة، ألغِها بـ <span class="ui">Void</span>. ولو أرجع جزءًا منها أو أُغلقت الوردية، اعمل <a href="#pos-returns">مرتجعًا على الإيصال</a>. ولو اشترى بفاتورة، فمن <a href="#sales-returns">مرتجعات المبيعات</a>.</p></details>
-    <details><summary>هل يخصم النظام أيام الغياب من الراتب؟</summary><p>لا، حاليًا الرواتب تحسب الراتب الأساسي فقط. الحضور والإجازات للتسجيل والمتابعة.</p></details>
+    <details><summary>هل يخصم النظام أيام الغياب من الراتب؟</summary><p>نعم، لو فعّلت <span class="ui">Deduct absent days from the salary</span> من <a href="#payroll">إعدادات الرواتب</a>. يُخصم أجر اليوم عن كل يوم مسجّل <span class="ui">absent</span> في الحضور. الإجازات لا تُخصم.</p></details>
     <details><summary>ما الفرق بين المبيعات (4010) وإيراد الكاشير (4020)؟</summary><p>الأول من الفواتير، والثاني من نقطة البيع. الاثنان إيرادات ويُجمعان في قائمة الدخل؛ الفصل فقط ليعرف المدير مصدر كل جزء.</p></details>
     <details><summary>لماذا لا أرى بعض الأقسام أو الأزرار؟</summary><p>النظام يعرض ما تسمح به صلاحياتك فقط. اطلب من مدير النظام تعديل <a href="#roles">دورك</a>، ثم أعد فتح النظام.</p></details>
     <details><summary>أخطأت في الأرصدة الافتتاحية بعد حفظها.</summary><p>لا تُعدَّل بعد الحفظ. صحّح الفرق: للخزنة أو البنك بسند قبض أو صرف على حساب <span class="ui">3010 · Owner Equity</span>، وللبضاعة بـ <span class="ui">Stock In</span> أو <span class="ui">Stock Out</span>. نقص البضاعة بـ <span class="ui">Stock Out</span> يُسجَّل مصروفًا.</p></details>

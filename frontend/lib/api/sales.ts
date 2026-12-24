@@ -35,6 +35,8 @@ export interface StorePaymentPayload {
 export interface ConfirmInvoicePayload {
   warehouse_id: number;
   due_date?: string;
+  /** Needs the override-credit-limit permission. */
+  override_credit_limit?: boolean;
 }
 
 export const salesApi = {

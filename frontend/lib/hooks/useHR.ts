@@ -8,7 +8,6 @@ import {
   type LeaveTypePayload,
   type PositionPayload,
   type LeaveRequestPayload,
-  type RunPayrollPayload,
 } from '../api/hr';
 
 export function useDepartments() {
@@ -116,37 +115,27 @@ export function useRejectLeave() {
   });
 }
 
-export function usePayrolls() {
-  return useQuery({
-    queryKey: ['payrolls'],
-    queryFn: () => hrApi.getPayrolls().then((r) => r.data.data),
-  });
-}
+export const usePayrolls = () => useQuery({ queryKey: ['payrolls'], queryFn: hrApi.getPayrolls });
 
-export function usePayroll(id: number) {
-  return useQuery({
-    queryKey: ['payrolls', id],
-    queryFn: () => hrApi.getPayroll(id).then((r) => r.data.data),
-    enabled: !!id,
-  });
-}
+export const usePayroll = (id: number) =>
+  useQuery({ queryKey: ['payrolls', id], queryFn: () => hrApi.getPayroll(id), enabled: !!id });
 
-export function useRunPayroll() {
+export const usePayslip = (runId: number, employeeId: number) =>
+  useQuery({ queryKey: ['payrolls', runId, 'payslip', employeeId], queryFn: () => hrApi.getPayslip(runId, employeeId) });
+
+export const usePayrollSettings = () => useQuery({ queryKey: ['payroll-settings'], queryFn: hrApi.getPayrollSettings });
+
+function usePayrollMutation<T, R>(mutationFn: (data: T) => Promise<R>, key = 'payrolls') {
   const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (data: RunPayrollPayload) =>
-      hrApi.runPayroll(data).then((r) => r.data.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['payrolls'] }),
-  });
+  return useMutation({ mutationFn, onSuccess: () => { qc.invalidateQueries({ queryKey: [key] }); } });
 }
 
-export function useApprovePayroll() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => hrApi.approvePayroll(id).then((r) => r.data.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['payrolls'] }),
-  });
-}
+export const useRunPayroll = () => usePayrollMutation(hrApi.runPayroll);
+export const useRecalculatePayroll = () => usePayrollMutation(hrApi.recalculatePayroll);
+export const useAddPayrollItem = () => usePayrollMutation(hrApi.addPayrollItem);
+export const useRemovePayrollItem = () => usePayrollMutation(hrApi.removePayrollItem);
+export const useApprovePayroll = () => usePayrollMutation(hrApi.approvePayroll);
+export const useUpdatePayrollSettings = () => usePayrollMutation(hrApi.updatePayrollSettings, 'payroll-settings');
 
 // ── Departments & positions ─────────────────────────────────────────────────
 

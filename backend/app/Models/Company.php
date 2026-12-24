@@ -10,13 +10,18 @@ class Company extends Model
     use SoftDeletes;
 
     protected $fillable = [
-        'name', 'currency', 'tax_rate', 'address', 'tax_number', 'logo_path',
+        'name', 'currency', 'tax_rate', 'social_insurance_rate', 'payroll_tax_rate', 'deduct_absences', 'working_days_per_month', 'address', 'tax_number', 'logo_path',
         'fiscal_year_start_month', 'opening_date', 'opening_entry_id', 'is_active',
     ];
 
     protected function casts(): array
     {
         return [
+            'tax_rate'                => 'float',
+            'social_insurance_rate'   => 'float',
+            'payroll_tax_rate'        => 'float',
+            'deduct_absences'         => 'boolean',
+            'working_days_per_month'  => 'integer',
             'fiscal_year_start_month' => 'integer',
             'opening_date'            => 'date',
         ];

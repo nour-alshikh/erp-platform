@@ -177,6 +177,10 @@ class VoucherService extends BaseService
             $voucher = $this->lockPosted($id);
             $date    = max(now()->toDateString(), $voucher->date->toDateString());
 
+            if ($voucher->party_type === 'employee' && $this->vouchers->lockEmployeeAdvance($voucher->party_id) < $voucher->amount) {
+                throw ValidationException::withMessages(['status' => 'This advance was already taken from a salary, so it cannot be cancelled.']);
+            }
+
             foreach ($voucher->allocations as $allocation) {
                 $document = $this->vouchers->lockDocument($voucher->party_type, $allocation->invoice_id ?? $allocation->vendor_bill_id);
                 if ($document) {

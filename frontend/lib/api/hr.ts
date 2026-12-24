@@ -38,6 +38,60 @@ export interface RunPayrollPayload {
   year: number;
 }
 
+/** What a user can add to a draft payroll. */
+export type PayrollAddition = 'bonus' | 'overtime' | 'penalty' | 'advance';
+
+export interface PayrollItem {
+  id: number;
+  employee_id: number;
+  employee?: { id: number; name: string };
+  type: 'earning' | 'deduction';
+  category: PayrollAddition | 'base' | 'absence' | 'insurance' | 'tax';
+  /** Calculated, so it cannot be removed. */
+  is_auto: boolean;
+  description: string;
+  amount: number; // cents
+}
+
+export interface PayrollRun {
+  id: number;
+  month: number;
+  year: number;
+  status: 'draft' | 'approved' | 'paid';
+  paid_from: 'cash' | 'bank' | null;
+  items?: PayrollItem[];
+}
+
+export interface PayrollItemPayload {
+  employee_id: number;
+  category: PayrollAddition;
+  amount: number; // cents
+  description?: string;
+}
+
+export interface PayrollSettings {
+  social_insurance_rate: number;
+  payroll_tax_rate: number;
+  deduct_absences: boolean;
+  working_days_per_month: number;
+}
+
+/** Amounts in cents. */
+export interface Payslip {
+  month: number;
+  year: number;
+  status: PayrollRun['status'];
+  paid_from: PayrollRun['paid_from'];
+  employee: { id: number; name: string; national_id: string | null; department: string | null; position: string | null };
+  items: PayrollItem[];
+  earnings: number;
+  deductions: number;
+  net: number;
+  company: { name: string; address: string | null; currency: string; logo: string | null };
+}
+
+const payrollRun = (r: { data: { data: PayrollRun } }) => r.data.data;
+
 export const hrApi = {
   getDepartments: () => client.get('/hr/departments'),
   getDepartment:  (id: number) => client.get(`/hr/departments/${id}`),
@@ -73,10 +127,18 @@ export const hrApi = {
   approveLeave: (id: number) => client.put(`/hr/leaves/${id}/approve`, {}),
   rejectLeave:  (id: number) => client.put(`/hr/leaves/${id}/reject`, {}),
 
-  getPayrolls: () => client.get('/hr/payroll'),
-  getPayroll:  (id: number) => client.get(`/hr/payroll/${id}`),
-  runPayroll:  (data: RunPayrollPayload) => client.post('/hr/payroll/run', data),
-  approvePayroll: (id: number) => client.post(`/hr/payroll/${id}/approve`, {}),
-  generatePayslip: (runId: number, empId: number) =>
-    client.get(`/hr/payroll/${runId}/payslip/${empId}`),
+  getPayrolls: () => client.get<{ data: PayrollRun[] }>('/hr/payroll').then((r) => r.data.data),
+  getPayroll:  (id: number) => client.get<{ data: PayrollRun }>(`/hr/payroll/${id}`).then(payrollRun),
+  runPayroll:  (data: RunPayrollPayload) => client.post<{ data: PayrollRun }>('/hr/payroll/run', data).then(payrollRun),
+  recalculatePayroll: (id: number) => client.post<{ data: PayrollRun }>(`/hr/payroll/${id}/recalculate`, {}).then(payrollRun),
+  addPayrollItem: ({ id, data }: { id: number; data: PayrollItemPayload }) =>
+    client.post<{ data: PayrollRun }>(`/hr/payroll/${id}/items`, data).then(payrollRun),
+  removePayrollItem: ({ id, itemId }: { id: number; itemId: number }) =>
+    client.delete<{ data: PayrollRun }>(`/hr/payroll/${id}/items/${itemId}`).then(payrollRun),
+  approvePayroll: ({ id, paidFrom }: { id: number; paidFrom: 'cash' | 'bank' }) =>
+    client.post<{ data: PayrollRun }>(`/hr/payroll/${id}/approve`, { paid_from: paidFrom }).then(payrollRun),
+  getPayslip: (runId: number, employeeId: number) =>
+    client.get<{ data: Payslip }>(`/hr/payroll/${runId}/payslip/${employeeId}`).then((r) => r.data.data),
+  getPayrollSettings: () => client.get<{ data: PayrollSettings }>('/hr/payroll/settings').then((r) => r.data.data),
+  updatePayrollSettings: (data: PayrollSettings) => client.put('/hr/payroll/settings', data),
 };

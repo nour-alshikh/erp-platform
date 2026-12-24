@@ -45,7 +45,9 @@ class PosReturnService extends BaseService
             }
 
             $lines = array_map(fn (array $line) => $this->returnLine($receipt, $line), $data['lines']);
-            $total = array_sum(array_column($lines, 'total'));
+            $net   = array_sum(array_column($lines, 'total'));
+            $tax   = array_sum(array_column($lines, 'tax'));
+            $total = $net + $tax;
             $cost  = array_sum(array_column($lines, 'cost_total'));
             $this->assertCanRefund($receipt, $session->expected_cash, $data['method'], $total);
 
@@ -56,6 +58,7 @@ class PosReturnService extends BaseService
                 'return_number'      => $number,
                 'date'               => now(),
                 'method'             => $data['method'],
+                'tax'                => $tax,
                 'total'              => $total,
                 'notes'              => $data['notes'] ?? null,
             ], $lines);
@@ -68,8 +71,10 @@ class PosReturnService extends BaseService
                 $this->returns->takeFromDrawer($session, $total);
             }
 
-            // Card sales are on 1010 too, so a card refund leaves from the same account.
-            $entry = $this->accounting->postAmounts(['4030' => $total, '1010' => -$total, '1030' => $cost, '5010' => -$cost], [
+            $entry = $this->accounting->postAmounts([
+                '4030' => $net, '2050' => $tax, PosService::MONEY_ACCOUNTS[$data['method']] => -$total,
+                '1030' => $cost, '5010' => -$cost,
+            ], [
                 'date'        => now()->toDateString(),
                 'reference'   => $number,
                 'description' => "POS return — {$receipt->transaction_number}",
@@ -111,6 +116,7 @@ class PosReturnService extends BaseService
             'product_id'              => $line->product_id,
             'qty'                     => $input['qty'],
             'total'                   => MoneyHelper::share($line->total, $line->qty, $returned, $input['qty']),
+            'tax'                     => MoneyHelper::share($line->tax, $line->qty, $returned, $input['qty']),
             'cost_total'              => MoneyHelper::share($line->cost_total, $line->qty, $returned, $input['qty']),
         ];
     }

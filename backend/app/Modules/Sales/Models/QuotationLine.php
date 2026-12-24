@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class QuotationLine extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'quotation_id', 'product_id', 'qty', 'unit_price', 'discount', 'total',
+        'company_id', 'quotation_id', 'product_id', 'qty', 'unit_price', 'discount', 'total', 'tax_rate', 'tax',
     ];
 
     protected function casts(): array
@@ -19,6 +19,8 @@ class QuotationLine extends BaseModel
             'unit_price' => 'integer',
             'discount'   => 'integer',
             'total'      => 'integer',
+            'tax_rate'   => 'float',
+            'tax'        => 'integer',
         ];
     }
 

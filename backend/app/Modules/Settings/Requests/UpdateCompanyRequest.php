@@ -13,6 +13,7 @@ class UpdateCompanyRequest extends FormRequest
             'address'                 => ['nullable', 'string', 'max:1000'],
             'tax_number'              => ['nullable', 'string', 'max:50'],
             'currency'                => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
+            'tax_rate'                => ['sometimes', 'required', 'numeric', 'decimal:0,2', 'between:0,100'],
             'fiscal_year_start_month' => ['required', 'integer', 'between:1,12'],
         ];
     }

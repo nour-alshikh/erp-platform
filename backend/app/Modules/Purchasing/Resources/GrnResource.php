@@ -37,6 +37,8 @@ class GrnResource extends JsonResource
                     'qty_received' => $l->qty_received,
                     'returned_qty' => $l->relationLoaded('returnLines') ? (int) $l->returnLines->sum('qty') : 0,
                     'unit_cost'    => $l->unit_cost,
+                    'tax_rate'     => $l->tax_rate,
+                    'tax'          => $l->tax,
                 ])
             ),
             'vendor_bill' => $this->whenLoaded('vendorBill', fn () =>

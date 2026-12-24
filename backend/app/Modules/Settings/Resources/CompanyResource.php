@@ -16,6 +16,7 @@ class CompanyResource extends JsonResource
             'address'                 => $this->address,
             'tax_number'              => $this->tax_number,
             'currency'                => $this->currency,
+            'tax_rate'                => $this->tax_rate,
             'fiscal_year_start_month' => $this->fiscal_year_start_month,
             'fiscal_year_start'       => $this->fiscalYearStart(now()->toDateString()),
             'logo'                    => CompanyService::logoData($this->resource),

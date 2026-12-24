@@ -118,13 +118,13 @@ class DashboardService extends BaseService
             ->groupBy('customers.id', 'customers.name')
             ->orderByDesc('revenue')
             ->limit(5)
-            ->selectRaw('customers.name as customer, CAST(SUM(invoices.total) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
+            ->selectRaw('customers.name as customer, CAST(SUM(invoices.total - invoices.tax) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
             ->get()
             ->map(fn ($r) => ['customer' => $r->customer, 'revenue' => (int) $r->revenue])
             ->all();
     }
 
-    /** Value of customer returns per invoice or invoice line, taken off the top lists. */
+    /** Value of customer returns before VAT, per invoice or invoice line, taken off the top lists. */
     private function returned(string $key): Builder
     {
         return DB::table('return_note_lines')

@@ -19,6 +19,14 @@ export function useIncomeStatement(from: string, to: string) {
   });
 }
 
+export function useVatReturn(from: string, to: string) {
+  return useQuery({
+    queryKey: ['vatReturn', from, to],
+    queryFn:  () => reportsApi.vatReturn({ from, to }),
+    enabled:  !!from && !!to,
+  });
+}
+
 export function useBalanceSheet(asOf: string) {
   return useQuery({
     queryKey: ['balanceSheet', asOf],

@@ -54,14 +54,16 @@ class ReturnNoteService extends BaseService
      * Saves and posts a note. The caller has locked $document and moved the stock.
      *
      * @param array $data  type, number, date, warehouse_id, notes
-     * @param array $lines product_id, qty, total, cost_total, and invoice_line_id or grn_line_id
+     * @param array $lines product_id, qty, total (before VAT), tax, cost_total, and invoice_line_id or grn_line_id
      */
     public function create(array $data, Model $document, array $lines, int $companyId): ReturnNote
     {
         ['party' => $partyType, 'settles' => $settles, 'advance' => $advance] = self::TYPES[$data['type']];
 
         $party   = $this->documents->findParty($partyType, $document->{$partyType.'_id'});
-        $total   = array_sum(array_column($lines, 'total'));
+        $net     = array_sum(array_column($lines, 'total'));
+        $tax     = array_sum(array_column($lines, 'tax'));
+        $total   = $net + $tax;
         $cost    = array_sum(array_column($lines, 'cost_total'));
         $applied = min($total, max($document->balance_due, 0));
 
@@ -70,13 +72,14 @@ class ReturnNoteService extends BaseService
             'party_type'     => $partyType,
             'party_id'       => $party->id,
             $data['type'] === 'credit' ? 'invoice_id' : 'vendor_bill_id' => $document->id,
+            'tax'            => $tax,
             'total'          => $total,
             'applied_amount' => $applied,
         ], $lines);
 
         $entry = $this->post($note, $data['date'], $data['type'] === 'credit'
-            ? ['4030' => $total, $settles => -$applied, $advance => $applied - $total, '1030' => $cost, '5010' => -$cost]
-            : [$settles => $applied, $advance => $total - $applied, '1030' => -$cost],
+            ? ['4030' => $net, '2050' => $tax, $settles => -$applied, $advance => $applied - $total, '1030' => $cost, '5010' => -$cost]
+            : [$settles => $applied, $advance => $total - $applied, '1030' => -$cost, '1060' => -$tax],
             ($data['type'] === 'credit' ? 'Credit note' : 'Debit note')." — {$party->name}");
         $this->notes->update($note, ['journal_entry_id' => $entry?->id]);
 

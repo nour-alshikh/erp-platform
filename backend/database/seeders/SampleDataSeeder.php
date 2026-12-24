@@ -37,10 +37,14 @@ class SampleDataSeeder extends Seeder
             ['code' => '1030', 'name' => 'Inventory',              'type' => 'asset',     'parent_code' => '1000'],
             ['code' => '1040', 'name' => 'Vendor Advances',        'type' => 'asset',     'parent_code' => '1000'],
             ['code' => '1050', 'name' => 'Employee Advances',      'type' => 'asset',     'parent_code' => '1000'],
+            ['code' => '1060', 'name' => 'VAT Receivable',         'type' => 'asset',     'parent_code' => '1000'],
             // Liabilities
             ['code' => '2000', 'name' => 'Liabilities',            'type' => 'liability', 'parent_id' => null],
             ['code' => '2010', 'name' => 'Accounts Payable',       'type' => 'liability', 'parent_code' => '2000'],
             ['code' => '2020', 'name' => 'Customer Advances',      'type' => 'liability', 'parent_code' => '2000'],
+            ['code' => '2030', 'name' => 'Social Insurance Payable', 'type' => 'liability', 'parent_code' => '2000'],
+            ['code' => '2040', 'name' => 'Payroll Tax Payable',    'type' => 'liability', 'parent_code' => '2000'],
+            ['code' => '2050', 'name' => 'VAT Payable',            'type' => 'liability', 'parent_code' => '2000'],
             // Equity
             ['code' => '3000', 'name' => 'Equity',                 'type' => 'equity',    'parent_id' => null],
             ['code' => '3010', 'name' => 'Owner Equity',           'type' => 'equity',    'parent_code' => '3000'],

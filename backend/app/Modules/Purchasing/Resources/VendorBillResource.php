@@ -16,6 +16,7 @@ class VendorBillResource extends JsonResource
             'due_date'    => $this->due_date?->toDateString(),
             'status'      => $this->status,
             'is_opening'  => $this->is_opening,
+            'tax'         => $this->tax,
             'total'       => $this->total,
             'paid_amount' => $this->paid_amount,
             'credited_amount' => $this->credited_amount,

@@ -35,6 +35,6 @@ export const useDeleteRole = () => useSettingsMutation(settingsApi.deleteRole, A
 export const useChangePassword = () => useSettingsMutation(settingsApi.changePassword, []);
 
 export const useUpdateCompany = () =>
-  useSettingsMutation((data: CompanyPayload) => settingsApi.updateCompany(data), ['company', 'vouchers']);
+  useSettingsMutation((data: CompanyPayload) => settingsApi.updateCompany(data), ['company', 'vouchers', 'products']);
 export const useUploadLogo = () => useSettingsMutation(settingsApi.uploadLogo, ['company', 'vouchers']);
 export const useRemoveLogo = () => useSettingsMutation(() => settingsApi.removeLogo(), ['company', 'vouchers']);

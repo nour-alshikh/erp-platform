@@ -13,6 +13,7 @@ class PurchaseOrderResource extends JsonResource
             'id'        => $this->id,
             'date'      => $this->date?->toDateString(),
             'status'    => $this->status,
+            'tax'       => $this->tax,
             'total'     => $this->total,
             'notes'     => $this->notes,
             'vendor_id' => $this->vendor_id,
@@ -28,6 +29,8 @@ class PurchaseOrderResource extends JsonResource
                     'qty'        => $l->qty,
                     'unit_cost'  => $l->unit_cost,
                     'total'      => $l->total,
+                    'tax_rate'   => $l->tax_rate,
+                    'tax'        => $l->tax,
                 ])
             ),
         ];

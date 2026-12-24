@@ -16,6 +16,7 @@ class StoreProductRequest extends FormRequest
             'reorder_point'   => ['sometimes', 'integer', 'min:0'],
             'cost_price'      => ['required', 'integer', 'min:0'],
             'selling_price'   => ['required', 'integer', 'min:0'],
+            'tax_rate'        => ['nullable', 'numeric', 'decimal:0,2', 'between:0,100'],
         ];
     }
 }

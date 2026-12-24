@@ -40,8 +40,13 @@ Route::prefix('hr')->middleware('permission:view-hr')->group(function () {
 
     Route::prefix('payroll')->middleware('permission:manage-payroll')->group(function () {
         Route::get('/',                    [PayrollController::class, 'index']);
+        Route::get('/settings',            [PayrollController::class, 'settings']);
+        Route::put('/settings',            [PayrollController::class, 'updateSettings']);
         Route::post('/run',                [PayrollController::class, 'run']);
         Route::get('/{id}',               [PayrollController::class, 'show']);
+        Route::post('/{id}/recalculate',  [PayrollController::class, 'recalculate']);
+        Route::post('/{id}/items',        [PayrollController::class, 'storeItem']);
+        Route::delete('/{id}/items/{item}', [PayrollController::class, 'destroyItem']);
         Route::post('/{id}/approve',      [PayrollController::class, 'approve']);
         Route::get('/{id}/payslip/{emp}', [PayrollController::class, 'payslip']);
     });

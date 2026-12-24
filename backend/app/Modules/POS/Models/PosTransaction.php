@@ -10,7 +10,7 @@ class PosTransaction extends BaseModel
 {
     protected $fillable = [
         'company_id', 'pos_session_id', 'transaction_number', 'date',
-        'subtotal', 'tax', 'total', 'status',
+        'subtotal', 'discount', 'tax', 'total', 'status',
     ];
 
     protected function casts(): array
@@ -18,6 +18,7 @@ class PosTransaction extends BaseModel
         return [
             'date'     => 'datetime',
             'subtotal' => 'integer',
+            'discount' => 'integer',
             'tax'      => 'integer',
             'total'    => 'integer',
         ];

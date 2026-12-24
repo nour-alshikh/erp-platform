@@ -30,7 +30,7 @@ final class Permissions
         'sales' => [
             'label'   => 'Sales',
             'actions' => ['view' => 'view-sales', 'create' => 'create-sales', 'edit' => 'edit-sales', 'delete' => 'delete-sales'],
-            'extra'   => ['manage-invoices' => 'Convert to orders, confirm and cancel invoices, take payments and returns'],
+            'extra'   => ['manage-invoices' => 'Convert to orders, confirm and cancel invoices, take payments and returns', 'override-credit-limit' => 'Confirm invoices over the customer’s credit limit'],
         ],
         'purchasing' => [
             'label'   => 'Purchasing',

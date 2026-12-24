@@ -17,6 +17,7 @@ class ReturnNoteResource extends JsonResource
             'date'             => $this->date->toDateString(),
             'party'            => $this->party ? ['id' => $this->party->id, 'name' => $this->party->name] : null,
             'document_number'  => $this->invoice?->invoice_number ?? $this->vendorBill?->bill_number,
+            'tax'              => $this->tax,
             'total'            => $this->total,
             'applied_amount'   => $this->applied_amount,
             'remaining'        => $this->remaining,
@@ -28,6 +29,7 @@ class ReturnNoteResource extends JsonResource
                 'product' => $l->product?->only(['id', 'name']),
                 'qty'     => $l->qty,
                 'total'   => $l->total,
+                'tax'     => $l->tax,
             ])),
             'allocations'      => $this->whenLoaded('allocations', fn () => $this->allocations->map(fn ($a) => [
                 'id'     => $a->id,

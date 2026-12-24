@@ -14,11 +14,13 @@ class PosTransactionResource extends JsonResource
             'transaction_number' => $this->transaction_number,
             'date'               => $this->date?->toDateTimeString(),
             'subtotal'           => $this->subtotal,
+            'discount'           => $this->discount,
             'tax'                => $this->tax,
             'total'              => $this->total,
             'status'             => $this->status,
             'returned_total'     => $this->whenLoaded('returns', fn () => (int) $this->returns->sum('total')),
             'pos_session_id'     => $this->pos_session_id,
+            'cashier'            => $this->whenLoaded('session', fn () => $this->session->openedBy?->name),
             'lines'              => $this->whenLoaded('lines', fn () =>
                 $this->lines->map(fn ($l) => [
                     'id'           => $l->id,
@@ -30,7 +32,10 @@ class PosTransactionResource extends JsonResource
                     'returned_qty' => $l->relationLoaded('returnLines') ? (int) $l->returnLines->sum('qty') : 0,
                     'unit_price'   => $l->unit_price,
                     'cost_per_unit' => $l->cost_per_unit,
+                    'discount'     => $l->discount,
                     'total'        => $l->total,
+                    'tax_rate'     => $l->tax_rate,
+                    'tax'          => $l->tax,
                 ])
             ),
             'payments' => $this->whenLoaded('payments', fn () =>

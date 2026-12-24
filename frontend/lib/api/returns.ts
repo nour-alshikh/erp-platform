@@ -11,6 +11,7 @@ export interface ReturnNote {
   date: string;
   party: { id: number; name: string } | null;
   document_number: string | null;
+  tax: number;            // cents, part of the total
   total: number;          // cents
   /** Taken off the invoice or bill itself. */
   applied_amount: number; // cents

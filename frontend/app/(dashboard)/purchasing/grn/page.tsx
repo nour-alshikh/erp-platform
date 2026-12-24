@@ -9,6 +9,7 @@ import {
 } from '@/lib/hooks/usePurchasing';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { priceLines } from '@/lib/utils/pricing';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
@@ -30,6 +31,7 @@ interface LineInput {
   ordered: number;
   qty: string;
   cost: string;
+  taxRate: string;
 }
 
 export default function GrnPage() {
@@ -62,8 +64,11 @@ export default function GrnPage() {
       ordered: l.qty,
       qty: String(l.qty),
       cost: String(l.unit_cost / 100),
+      taxRate: String(l.tax_rate),
     })));
   }, [po, poId]);
+
+  const totals = priceLines(lines.map((l) => ({ qty: Number(l.qty || 0), unit_price: toCents(l.cost || '0'), tax_rate: Number(l.taxRate || 0) })));
 
   function openCreate() {
     setPoId(''); setLines([]); setWarehouseId(''); setDate(today()); setDueDate(''); setNotes(''); setShowForm(true);
@@ -90,6 +95,7 @@ export default function GrnPage() {
         product_id: l.product_id,
         qty_received: Number(l.qty),
         unit_cost: toCents(l.cost || '0'),
+        tax_rate: Number(l.taxRate || 0),
       })),
     }, {
       onSuccess: () => {
@@ -172,6 +178,7 @@ export default function GrnPage() {
                     <TableHead className="text-right">Ordered</TableHead>
                     <TableHead className="w-32">Received</TableHead>
                     <TableHead className="w-36">Unit cost</TableHead>
+                    <TableHead className="w-28">VAT %</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -185,10 +192,16 @@ export default function GrnPage() {
                       <TableCell>
                         <Input type="number" min="0" step="0.01" value={l.cost} onChange={(e) => updateLine(i, { cost: e.target.value })} />
                       </TableCell>
+                      <TableCell>
+                        <Input type="number" min="0" max="100" step="0.01" aria-label="VAT %" value={l.taxRate} onChange={(e) => updateLine(i, { taxRate: e.target.value })} />
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
+              <p className="text-sm px-3 pt-3 text-end">
+                VAT {formatCents(totals.tax)} · <span className="font-semibold">Bill total {formatCents(totals.total)}</span>
+              </p>
               <p className="text-xs text-muted-foreground p-3">
                 Set “Received” to what actually arrived. Use 0 for items that have not come yet — you can receive them later with another GRN.
               </p>

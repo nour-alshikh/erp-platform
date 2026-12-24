@@ -8,6 +8,8 @@ export interface ProductPayload {
   reorder_point?: number;
   cost_price: number;
   selling_price: number;
+  /** VAT %. null uses the company's rate. */
+  tax_rate?: number | null;
 }
 
 export interface WarehousePayload {

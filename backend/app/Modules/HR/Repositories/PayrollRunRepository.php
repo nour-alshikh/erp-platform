@@ -5,8 +5,10 @@ namespace App\Modules\HR\Repositories;
 
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
+use App\Modules\HR\Models\PayrollItem;
 use App\Modules\HR\Models\PayrollRun;
 use App\Modules\HR\Repositories\Interfaces\PayrollRunRepositoryInterface;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class PayrollRunRepository extends BaseRepository implements PayrollRunRepositoryInterface
@@ -35,6 +37,33 @@ class PayrollRunRepository extends BaseRepository implements PayrollRunRepositor
     {
         $run->update($data);
         return $run->fresh();
+    }
+
+    public function lock(int $id): PayrollRun
+    {
+        return $this->model->lockForUpdate()->findOrFail($id);
+    }
+
+    public function items(PayrollRun $run, ?int $employeeId = null): Collection
+    {
+        return $run->payrollItems()->with('employee')
+            ->when($employeeId, fn ($q) => $q->where('employee_id', $employeeId))->get();
+    }
+
+    public function addItem(PayrollRun $run, array $data): PayrollItem
+    {
+        return $run->payrollItems()->create($data + ['company_id' => $run->company_id]);
+    }
+
+    /** Only drafts are recalculated and nothing refers to their items, so they are really deleted. */
+    public function removeItems(PayrollRun $run, array $conditions): void
+    {
+        $run->payrollItems()->where($conditions)->forceDelete();
+    }
+
+    public function removeOtherEmployees(PayrollRun $run, array $employeeIds): void
+    {
+        $run->payrollItems()->whereNotIn('employee_id', $employeeIds)->forceDelete();
     }
 
     public function forMonthYear(int $month, int $year): ?PayrollRun

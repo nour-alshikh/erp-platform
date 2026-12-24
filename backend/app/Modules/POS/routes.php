@@ -11,6 +11,8 @@ Route::prefix('pos')->middleware('permission:use-pos')->group(function () {
     Route::post('sessions/{id}/close',  [PosSessionController::class, 'close']);
     Route::get('sessions/current',      [PosSessionController::class, 'current']);
 
+    Route::get('sessions/{id}/report',  [PosSessionController::class, 'report']);
+
     Route::get('transactions',          [PosTransactionController::class, 'index']);
     Route::post('transactions',         [PosTransactionController::class, 'store']);
     Route::get('transactions/{id}',     [PosTransactionController::class, 'show']);

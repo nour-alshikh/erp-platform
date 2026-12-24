@@ -9,16 +9,19 @@ export interface ReturnableLine {
   name: string;
   qty: number;
   returned: number;
-  /** Price of the whole line in cents. */
+  /** Price of the whole line in cents, before VAT. */
   total: number;
+  /** VAT of the whole line in cents. */
+  tax: number;
 }
 
 /** Quantities typed per line id. */
 export type QtyInputs = Record<number, string>;
 
 /** The value of the units returned now. The API rounds the same way, so parts always add up to the line. */
-const valueOf = (line: ReturnableLine, qty: number) =>
-  Math.floor((line.total * (line.returned + qty)) / line.qty) - Math.floor((line.total * line.returned) / line.qty);
+const share = (amount: number, line: ReturnableLine, qty: number) =>
+  Math.floor((amount * (line.returned + qty)) / line.qty) - Math.floor((amount * line.returned) / line.qty);
+const valueOf = (line: ReturnableLine, qty: number) => share(line.total, line, qty) + share(line.tax, line, qty);
 
 export const chosenLines = (inputs: QtyInputs) =>
   Object.entries(inputs).map(([id, qty]) => ({ id: Number(id), qty: Number(qty) })).filter((l) => l.qty > 0);
@@ -40,7 +43,7 @@ export function ReturnLines({ lines, value, onChange }: {
             <TableHead className="text-right">Quantity</TableHead>
             <TableHead className="text-right">Already returned</TableHead>
             <TableHead className="w-32">Return now</TableHead>
-            <TableHead className="text-right">Value</TableHead>
+            <TableHead className="text-right">Value incl. VAT</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>

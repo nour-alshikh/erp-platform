@@ -3,13 +3,14 @@
 namespace App\Modules\Sales\Services;
 
 use App\Base\BaseService;
-use App\Modules\Accounting\Models\Account;
-use App\Modules\Accounting\Models\JournalEntry;
+use App\Helpers\MoneyHelper;
 use App\Modules\Accounting\Models\Voucher;
+use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\Accounting\Services\StatementService;
 use App\Modules\Accounting\Services\VoucherService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
+use App\Modules\Inventory\Services\ProductTaxService;
 use App\Modules\Sales\Models\Customer;
 use App\Modules\Sales\Models\Invoice;
 use App\Modules\Sales\Models\InvoiceLine;
@@ -34,6 +35,8 @@ class SalesService extends BaseService
         private readonly InvoiceRepositoryInterface     $invoices,
         private readonly VoucherService                 $vouchers,
         private readonly StatementService               $statements,
+        private readonly ProductTaxService              $taxes,
+        private readonly AccountingService              $accounting,
     ) {}
 
     // ── Customers ─────────────────────────────────────────────────────────────
@@ -83,7 +86,8 @@ class SalesService extends BaseService
     public function createQuotation(array $data, int $companyId): Quotation
     {
         return DB::transaction(function () use ($data, $companyId) {
-            [$subtotal, $tax, $total] = $this->sumLines($data['lines']);
+            $lines = $this->priceLines($data['lines'], $companyId);
+            [$subtotal, $tax, $total] = $this->sumLines($lines);
 
             $quotation = $this->quotations->create([
                 'company_id'  => $companyId,
@@ -97,7 +101,7 @@ class SalesService extends BaseService
                 'notes'       => $data['notes'] ?? null,
             ]);
 
-            $this->createQuotationLines($quotation, $data['lines'], $companyId);
+            $this->createQuotationLines($quotation, $lines, $companyId);
 
             return $this->quotations->findOrFail($quotation->id);
         });
@@ -112,7 +116,8 @@ class SalesService extends BaseService
         }
 
         return DB::transaction(function () use ($quotation, $data, $companyId) {
-            [$subtotal, $tax, $total] = $this->sumLines($data['lines']);
+            $lines = $this->priceLines($data['lines'], $companyId);
+            [$subtotal, $tax, $total] = $this->sumLines($lines);
 
             $quotation->lines()->delete();
 
@@ -126,7 +131,7 @@ class SalesService extends BaseService
                 'notes'       => $data['notes'] ?? null,
             ]);
 
-            $this->createQuotationLines($quotation, $data['lines'], $companyId);
+            $this->createQuotationLines($quotation, $lines, $companyId);
 
             return $this->quotations->findOrFail($quotation->id);
         });
@@ -162,6 +167,8 @@ class SalesService extends BaseService
                     'qty'            => $line->qty,
                     'unit_price'     => $line->unit_price,
                     'total'          => $line->total,
+                    'tax_rate'       => $line->tax_rate,
+                    'tax'            => $line->tax,
                 ]);
             }
 
@@ -218,6 +225,8 @@ class SalesService extends BaseService
                     'qty'        => $line->qty,
                     'unit_price' => $line->unit_price,
                     'total'      => $line->total,
+                    'tax_rate'   => $line->tax_rate,
+                    'tax'        => $line->tax,
                 ]);
             }
 
@@ -239,19 +248,25 @@ class SalesService extends BaseService
         return $this->invoices->findOrFail($id);
     }
 
-    public function confirmInvoice(int $id, int $warehouseId, int $companyId, ?string $dueDate = null): Invoice
+    /** $overrideLimit: the user may go over the customer's credit limit and chose to. */
+    public function confirmInvoice(int $id, int $warehouseId, int $companyId, ?string $dueDate = null, bool $overrideLimit = false): Invoice
     {
-        $invoice = $this->invoices->findOrFail($id);
+        return DB::transaction(function () use ($id, $warehouseId, $companyId, $dueDate, $overrideLimit) {
+            $invoice = $this->invoices->lock($id);
 
-        if ($invoice->status !== 'draft') {
-            throw ValidationException::withMessages(['status' => 'Only draft invoices can be confirmed.']);
-        }
+            if ($invoice->status !== 'draft') {
+                throw ValidationException::withMessages(['status' => 'Only draft invoices can be confirmed.']);
+            }
+            if ($dueDate && $dueDate < $invoice->date->toDateString()) {
+                throw ValidationException::withMessages(['due_date' => 'The due date cannot be before the invoice date.']);
+            }
 
-        if ($dueDate && $dueDate < $invoice->date->toDateString()) {
-            throw ValidationException::withMessages(['due_date' => 'The due date cannot be before the invoice date.']);
-        }
+            // Locked, so two invoices confirmed together cannot both fit under the limit.
+            $customer = $this->customers->lock($invoice->customer_id);
+            if (! $overrideLimit) {
+                $this->assertWithinCreditLimit($customer, $invoice->total);
+            }
 
-        return DB::transaction(function () use ($invoice, $warehouseId, $companyId, $dueDate) {
             $totalCogs = 0;
 
             foreach ($invoice->lines as $line) {
@@ -268,7 +283,7 @@ class SalesService extends BaseService
 
             $this->journalForInvoice($invoice, $totalCogs, $companyId);
 
-            Customer::where('id', $invoice->customer_id)->increment('balance', $invoice->total);
+            $customer->increment('balance', $invoice->total);
 
             return $this->invoices->findOrFail($invoice->id);
         });
@@ -294,31 +309,55 @@ class SalesService extends BaseService
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
+    /** A limit of 0 means no limit. The balance already counts advances the customer paid. */
+    private function assertWithinCreditLimit(Customer $customer, int $total): void
+    {
+        $owed = $customer->balance + $total;
+
+        if ($customer->credit_limit > 0 && $owed > $customer->credit_limit) {
+            throw ValidationException::withMessages(['credit_limit' => sprintf(
+                '%s would owe %s, which is over the credit limit of %s.',
+                $customer->name, MoneyHelper::format($owed), MoneyHelper::format($customer->credit_limit),
+            )]);
+        }
+    }
+
+    /** Adds the total after discount, and the VAT, to each line. */
+    private function priceLines(array $lines, int $companyId): array
+    {
+        return $this->taxes->addTo(array_map(function (array $line) {
+            $line['discount'] ??= 0;
+            $line['total']      = $line['qty'] * $line['unit_price'] - $line['discount'];
+
+            if ($line['total'] < 0) {
+                throw ValidationException::withMessages(['lines' => 'A discount cannot be more than the price of its line.']);
+            }
+
+            return $line;
+        }, $lines), $companyId);
+    }
+
     private function sumLines(array $lines): array
     {
-        $subtotal = 0;
-        foreach ($lines as $line) {
-            $lineTotal  = $line['qty'] * $line['unit_price'];
-            $discount   = $line['discount'] ?? 0;
-            $subtotal  += $lineTotal - $discount;
-        }
-        $tax   = 0;
-        $total = $subtotal + $tax;
-        return [$subtotal, $tax, $total];
+        $subtotal = array_sum(array_column($lines, 'total'));
+        $tax      = array_sum(array_column($lines, 'tax'));
+
+        return [$subtotal, $tax, $subtotal + $tax];
     }
 
     private function createQuotationLines(Quotation $quotation, array $lines, int $companyId): void
     {
         foreach ($lines as $line) {
-            $lineTotal = ($line['qty'] * $line['unit_price']) - ($line['discount'] ?? 0);
             QuotationLine::create([
                 'company_id'   => $companyId,
                 'quotation_id' => $quotation->id,
                 'product_id'   => $line['product_id'],
                 'qty'          => $line['qty'],
                 'unit_price'   => $line['unit_price'],
-                'discount'     => $line['discount'] ?? 0,
-                'total'        => $lineTotal,
+                'discount'     => $line['discount'],
+                'total'        => $line['total'],
+                'tax_rate'     => $line['tax_rate'],
+                'tax'          => $line['tax'],
             ]);
         }
     }
@@ -368,46 +407,21 @@ class SalesService extends BaseService
 
     private function journalForInvoice(Invoice $invoice, int $cogs, int $companyId): void
     {
-        $ar      = Account::where('company_id', $companyId)->where('code', '1020')->first();
-        $revenue = Account::where('company_id', $companyId)->where('code', '4010')->first();
+        $entry = [
+            'date'        => now()->toDateString(),
+            'reference'   => $invoice->invoice_number,
+            'type'        => 'sale',
+            'source_type' => 'invoice',
+            'source_id'   => $invoice->id,
+        ];
 
-        if ($ar && $revenue) {
-            $entry = JournalEntry::create([
-                'company_id'  => $companyId,
-                'date'        => now()->toDateString(),
-                'reference'   => $invoice->invoice_number,
-                'description' => "Invoice {$invoice->invoice_number}",
-                'type'        => 'sale',
-                'source_type' => 'invoice',
-                'source_id'   => $invoice->id,
-                'status'      => 'posted',
-            ]);
-            $entry->lines()->createMany([
-                ['company_id' => $companyId, 'account_id' => $ar->id,      'debit' => $invoice->total, 'credit' => 0],
-                ['company_id' => $companyId, 'account_id' => $revenue->id, 'debit' => 0, 'credit' => $invoice->total],
-            ]);
-        }
-
-        if ($cogs > 0) {
-            $cogsAcct  = Account::where('company_id', $companyId)->where('code', '5010')->first();
-            $inventory = Account::where('company_id', $companyId)->where('code', '1030')->first();
-
-            if ($cogsAcct && $inventory) {
-                $entry = JournalEntry::create([
-                    'company_id'  => $companyId,
-                    'date'        => now()->toDateString(),
-                    'reference'   => $invoice->invoice_number,
-                    'description' => "COGS — {$invoice->invoice_number}",
-                    'type'        => 'sale',
-                    'source_type' => 'invoice',
-                    'source_id'   => $invoice->id,
-                    'status'      => 'posted',
-                ]);
-                $entry->lines()->createMany([
-                    ['company_id' => $companyId, 'account_id' => $cogsAcct->id,  'debit' => $cogs, 'credit' => 0],
-                    ['company_id' => $companyId, 'account_id' => $inventory->id, 'debit' => 0, 'credit' => $cogs],
-                ]);
-            }
-        }
+        $this->accounting->postAmounts(
+            ['1020' => $invoice->total, '4010' => $invoice->tax - $invoice->total, '2050' => -$invoice->tax],
+            $entry + ['description' => "Invoice {$invoice->invoice_number}"], $companyId,
+        );
+        $this->accounting->postAmounts(
+            ['5010' => $cogs, '1030' => -$cogs],
+            $entry + ['description' => "COGS — {$invoice->invoice_number}"], $companyId,
+        );
     }
 }

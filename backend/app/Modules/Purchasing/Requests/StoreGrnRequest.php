@@ -18,6 +18,8 @@ class StoreGrnRequest extends FormRequest
             'lines.*.product_id'     => ['required', 'integer', 'exists:products,id'],
             'lines.*.qty_received'   => ['required', 'integer', 'min:1'],
             'lines.*.unit_cost'      => ['required', 'integer', 'min:0'],
+            // Left out: the rate of the order.
+            'lines.*.tax_rate'   => ['nullable', 'numeric', 'decimal:0,2', 'between:0,100'],
         ];
     }
 }

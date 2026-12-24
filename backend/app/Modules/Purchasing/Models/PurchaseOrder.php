@@ -9,12 +9,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class PurchaseOrder extends BaseModel
 {
-    protected $fillable = ['company_id', 'vendor_id', 'date', 'status', 'total', 'notes'];
+    protected $fillable = ['company_id', 'vendor_id', 'date', 'status', 'tax', 'total', 'notes'];
 
     protected function casts(): array
     {
         return [
             'date'  => 'date',
+            'tax'   => 'integer',
             'total' => 'integer',
         ];
     }

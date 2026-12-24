@@ -16,12 +16,12 @@ class ReturnNote extends BaseModel
 {
     protected $fillable = [
         'company_id', 'type', 'number', 'date', 'party_type', 'party_id', 'invoice_id', 'vendor_bill_id',
-        'warehouse_id', 'total', 'applied_amount', 'notes', 'journal_entry_id',
+        'warehouse_id', 'tax', 'total', 'applied_amount', 'notes', 'journal_entry_id',
     ];
 
     protected function casts(): array
     {
-        return ['date' => 'date', 'total' => 'integer', 'applied_amount' => 'integer'];
+        return ['date' => 'date', 'tax' => 'integer', 'total' => 'integer', 'applied_amount' => 'integer'];
     }
 
     public function party(): MorphTo

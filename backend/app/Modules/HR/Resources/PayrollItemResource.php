@@ -17,6 +17,8 @@ class PayrollItemResource extends JsonResource
                 'name' => $this->employee->name,
             ]),
             'type'        => $this->type,
+            'category'    => $this->category,
+            'is_auto'     => $this->is_auto,
             'description' => $this->description,
             'amount'      => $this->amount,
         ];

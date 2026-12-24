@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCurrentSession, useCreateTransaction } from '@/lib/hooks/usePOS';
 import { useProducts } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
-import { Button } from '@/components/ui/button';
+import { percentOf, priceLines } from '@/lib/utils/pricing';
+import { NativeSelect } from '@/components/forms';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
@@ -15,7 +18,11 @@ interface CartLine {
   name: string;
   qty: number;
   unit_price: number;
+  tax_rate: number;
+  discount: string; // money as typed, on the whole line
 }
+
+const cents = (v: string) => (v ? toCents(v) : 0);
 
 export default function PosTerminalPage() {
   const router   = useRouter();
@@ -25,6 +32,9 @@ export default function PosTerminalPage() {
 
   const [search, setSearch]     = useState('');
   const [cart, setCart]         = useState<CartLine[]>([]);
+  const [saleDiscount, setSaleDiscount] = useState('');
+  const [discountType, setDiscountType] = useState<'amount' | 'percent'>('amount');
+  const [lastSale, setLastSale] = useState<{ id: number; transaction_number: string } | null>(null);
   const [cashInput, setCashInput] = useState('');
   const [cardInput, setCardInput] = useState('');
   const searchRef               = useRef<HTMLInputElement>(null);
@@ -41,12 +51,17 @@ export default function PosTerminalPage() {
       : products;
   }, [products, search]);
 
-  const cartTotal   = useMemo(() => cart.reduce((s, l) => s + l.qty * l.unit_price, 0), [cart]);
+  const lines       = cart.map((l) => ({ ...l, discount: cents(l.discount) }));
+  const cartValue   = priceLines(lines).value;
+  const discount    = discountType === 'percent' ? percentOf(cartValue, Number(saleDiscount || 0)) : cents(saleDiscount);
+  const totals      = priceLines(lines, discount);
+  const cartTotal   = totals.total;
+  const badDiscount = discount > cartValue || lines.some((l) => l.discount > l.qty * l.unit_price);
   const cashPaid    = cashInput ? toCents(cashInput) : 0;
   const cardPaid    = cardInput ? toCents(cardInput) : 0;
   const totalPaid   = cashPaid + cardPaid;
   const changeDue   = totalPaid - cartTotal;
-  const canComplete = cart.length > 0 && totalPaid >= cartTotal;
+  const canComplete = cart.length > 0 && !badDiscount && totalPaid >= cartTotal;
 
   function addToCart(product: any) {
     setCart((prev) => {
@@ -63,6 +78,8 @@ export default function PosTerminalPage() {
           name:       product.name,
           qty:        1,
           unit_price: product.selling_price,
+          tax_rate:   product.effective_tax_rate,
+          discount:   '',
         },
       ];
     });
@@ -76,12 +93,17 @@ export default function PosTerminalPage() {
     );
   }
 
+  function setLineDiscount(productId: number, value: string) {
+    setCart((prev) => prev.map((l) => (l.product_id === productId ? { ...l, discount: value } : l)));
+  }
+
   function removeFromCart(productId: number) {
     setCart((prev) => prev.filter((l) => l.product_id !== productId));
   }
 
   function clearCart() {
     setCart([]);
+    setSaleDiscount('');
     setCashInput('');
     setCardInput('');
     searchRef.current?.focus();
@@ -97,16 +119,19 @@ export default function PosTerminalPage() {
     createMutation.mutate(
       {
         pos_session_id: session.id,
-        lines: cart.map((l) => ({
+        discount: discount || undefined,
+        lines: lines.map((l) => ({
           product_id: l.product_id,
           qty:        l.qty,
           unit_price: l.unit_price,
+          discount:   l.discount || undefined,
         })),
         payments,
       },
       {
         onSuccess: (tx: any) => {
           toast.success(`Sale ${tx.transaction_number} completed`);
+          setLastSale(tx);
           clearCart();
         },
         onError: (e: any) =>
@@ -116,18 +141,17 @@ export default function PosTerminalPage() {
   }
 
   // Keyboard shortcut: / to focus search
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === '/' && document.activeElement !== searchRef.current) {
-        e.preventDefault();
-        searchRef.current?.focus();
-      }
-      if (e.key === 'Enter' && canComplete && !createMutation.isPending) {
-        handleComplete();
-      }
-    },
-    [canComplete, createMutation.isPending],
-  );
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === '/' && document.activeElement !== searchRef.current) {
+      e.preventDefault();
+      searchRef.current?.focus();
+    }
+    // On a button or a link, Enter already does what that button does.
+    const onControl = (e.target as HTMLElement).closest('button, a');
+    if (e.key === 'Enter' && !onControl && canComplete && !createMutation.isPending) {
+      handleComplete();
+    }
+  };
 
   if (sessionLoading) {
     return <p className="text-muted-foreground">Loading…</p>;
@@ -192,6 +216,13 @@ export default function PosTerminalPage() {
           <Badge variant="default" className="text-xs">Session #{session.id}</Badge>
         </div>
 
+        {lastSale && cart.length === 0 && (
+          <div className="px-4 py-3 border-b text-sm flex items-center justify-between gap-2">
+            <span className="font-mono text-xs">{lastSale.transaction_number}</span>
+            <Link href={`/pos/receipts/${lastSale.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>Print receipt</Link>
+          </div>
+        )}
+
         {/* Cart items */}
         <div className="flex-1 overflow-y-auto">
           {cart.length === 0 ? (
@@ -205,6 +236,12 @@ export default function PosTerminalPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{line.name}</p>
                     <p className="text-xs text-muted-foreground">{formatCents(line.unit_price)} each</p>
+                    <Input
+                      type="number" min="0" step="0.01" placeholder="Discount" aria-label={`Discount on ${line.name}`}
+                      value={line.discount}
+                      onChange={(e) => setLineDiscount(line.product_id, e.target.value)}
+                      className="h-7 w-24 mt-1 text-xs"
+                    />
                   </div>
                   <div className="flex items-center gap-1">
                     <button
@@ -222,7 +259,7 @@ export default function PosTerminalPage() {
                     </button>
                   </div>
                   <span className="w-20 text-right text-sm font-semibold">
-                    {formatCents(line.qty * line.unit_price)}
+                    {formatCents(line.qty * line.unit_price - cents(line.discount))}
                   </span>
                   <button
                     onClick={() => removeFromCart(line.product_id)}
@@ -238,6 +275,25 @@ export default function PosTerminalPage() {
 
         {/* Totals + payment */}
         <div className="border-t p-4 space-y-4">
+          <div className="flex items-center gap-2">
+            <label htmlFor="sale-discount" className="text-sm flex-1">Discount on the sale</label>
+            <Input id="sale-discount" type="number" min="0" step="0.01" placeholder="0" value={saleDiscount}
+              onChange={(e) => setSaleDiscount(e.target.value)} className="w-24 text-right" />
+            <NativeSelect value={discountType} aria-label="Discount type" className="w-24"
+              onChange={(e) => setDiscountType(e.target.value as 'amount' | 'percent')}>
+              <option value="amount">Amount</option>
+              <option value="percent">%</option>
+            </NativeSelect>
+          </div>
+          {badDiscount && <p className="text-sm text-destructive">A discount is more than the price.</p>}
+
+          {(discount > 0 || totals.tax > 0) && (
+            <div className="text-sm text-muted-foreground">
+              {discount > 0 && <p className="flex justify-between"><span>Discount</span><span>−{formatCents(discount)}</span></p>}
+              {totals.tax > 0 && <p className="flex justify-between"><span>VAT</span><span>{formatCents(totals.tax)}</span></p>}
+            </div>
+          )}
+
           {/* Total */}
           <div className="flex justify-between text-xl font-bold">
             <span>Total</span>

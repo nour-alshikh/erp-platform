@@ -6,6 +6,7 @@ import { useCreateQuotation } from '@/lib/hooks/useSales';
 import { useCustomers } from '@/lib/hooks/useSales';
 import { useProducts } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { priceLines } from '@/lib/utils/pricing';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -16,9 +17,11 @@ interface LineItem {
   qty: number;
   unit_price: string; // money as typed, e.g. "12.50"
   discount: string;
+  tax_rate: number;
 }
 
 const cents = (v: string) => (v ? toCents(v) : 0);
+const priced = (l: LineItem) => ({ qty: l.qty, unit_price: cents(l.unit_price), discount: cents(l.discount), tax_rate: l.tax_rate });
 const lineTotal = (l: LineItem) => l.qty * cents(l.unit_price) - cents(l.discount);
 
 export default function NewQuotationPage() {
@@ -34,10 +37,7 @@ export default function NewQuotationPage() {
   const [lines,       setLines]       = useState<LineItem[]>([]);
   const [productSel,  setProductSel]  = useState('');
 
-  const total = useMemo(
-    () => lines.reduce((s, l) => s + lineTotal(l), 0),
-    [lines],
-  );
+  const totals = useMemo(() => priceLines(lines.map(priced)), [lines]);
 
   function addLine() {
     if (!productSel) return;
@@ -51,7 +51,7 @@ export default function NewQuotationPage() {
     } else {
       setLines((prev) => [
         ...prev,
-        { product_id: product.id, name: product.name, qty: 1, unit_price: String(product.selling_price / 100), discount: '' },
+        { product_id: product.id, name: product.name, qty: 1, unit_price: String(product.selling_price / 100), discount: '', tax_rate: product.effective_tax_rate },
       ]);
     }
     setProductSel('');
@@ -156,6 +156,7 @@ export default function NewQuotationPage() {
                     <th className="text-right px-4 py-2 font-medium w-24">Qty</th>
                     <th className="text-right px-4 py-2 font-medium w-32">Unit Price</th>
                     <th className="text-right px-4 py-2 font-medium w-28">Discount (amount)</th>
+                    <th className="text-right px-4 py-2 font-medium w-20">VAT</th>
                     <th className="text-right px-4 py-2 font-medium w-28">Line Total</th>
                     <th className="w-10" />
                   </tr>
@@ -194,6 +195,7 @@ export default function NewQuotationPage() {
                           className="w-24 text-right h-8"
                         />
                       </td>
+                      <td className="px-4 py-2 text-right text-muted-foreground">{l.tax_rate}%</td>
                       <td className="px-4 py-2 text-right font-medium">
                         {formatCents(lineTotal(l))}
                       </td>
@@ -211,8 +213,18 @@ export default function NewQuotationPage() {
                 </tbody>
                 <tfoot className="bg-muted/20 border-t">
                   <tr>
-                    <td colSpan={4} className="px-4 py-2 text-right font-semibold">Total</td>
-                    <td className="px-4 py-2 text-right font-bold">{formatCents(total)}</td>
+                    <td colSpan={5} className="px-4 pt-2 text-right">Before VAT</td>
+                    <td className="px-4 pt-2 text-right">{formatCents(totals.net)}</td>
+                    <td />
+                  </tr>
+                  <tr>
+                    <td colSpan={5} className="px-4 py-1 text-right">VAT</td>
+                    <td className="px-4 py-1 text-right">{formatCents(totals.tax)}</td>
+                    <td />
+                  </tr>
+                  <tr>
+                    <td colSpan={5} className="px-4 py-2 text-right font-semibold">Total</td>
+                    <td className="px-4 py-2 text-right font-bold">{formatCents(totals.total)}</td>
                     <td />
                   </tr>
                 </tfoot>

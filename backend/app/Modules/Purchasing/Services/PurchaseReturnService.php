@@ -3,6 +3,7 @@
 namespace App\Modules\Purchasing\Services;
 
 use App\Base\BaseService;
+use App\Helpers\MoneyHelper;
 use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
 use App\Modules\Accounting\Services\ReturnNoteService;
@@ -60,7 +61,8 @@ class PurchaseReturnService extends BaseService
         $line = $grn->lines->find($input['grn_line_id'])
             ?? throw ValidationException::withMessages(['lines' => 'A selected line is not on this delivery.']);
 
-        $left = $line->qty_received - (int) $line->returnLines->sum('qty');
+        $returned = (int) $line->returnLines->sum('qty');
+        $left     = $line->qty_received - $returned;
 
         if ($input['qty'] > $left) {
             throw ValidationException::withMessages(['lines' => "Only {$left} of {$line->product?->name} can still be returned."]);
@@ -73,6 +75,7 @@ class PurchaseReturnService extends BaseService
             'product_id'  => $line->product_id,
             'qty'         => $input['qty'],
             'total'       => $value,
+            'tax'         => MoneyHelper::share($line->tax, $line->qty_received, $returned, $input['qty']),
             'cost_total'  => $value,
         ];
     }

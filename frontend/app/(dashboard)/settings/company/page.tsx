@@ -4,11 +4,11 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import type { Company, CompanyPayload } from '@/lib/api/settings';
 import { useCompany, useRemoveLogo, useUpdateCompany, useUploadLogo } from '@/lib/hooks/useSettings';
+import { MONTHS } from '@/lib/utils/dates';
 import { Field, NativeSelect, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const CURRENCIES = ['EGP', 'SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'JOD', 'USD', 'EUR', 'GBP'];
 const MAX_LOGO_KB = 512;
 
@@ -53,7 +53,7 @@ function LogoPanel({ company }: { company: Company }) {
         <h2 className="font-semibold">Logo</h2>
         <input type="file" accept="image/png,image/jpeg,image/webp" aria-label="Upload logo" className="block text-sm"
           onChange={handleFile} disabled={upload.isPending} />
-        <p className="text-xs text-muted-foreground">Printed on vouchers. PNG, JPG or WebP, up to {MAX_LOGO_KB} KB.</p>
+        <p className="text-xs text-muted-foreground">Printed on vouchers, receipts and payslips. PNG, JPG or WebP, up to {MAX_LOGO_KB} KB.</p>
         {company.logo && (
           <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending}
             onClick={() => remove.mutate(undefined, { onSuccess: () => toast.success('Logo removed'), onError: (err) => toast.error(apiError(err)) })}>
@@ -72,6 +72,7 @@ function DetailsForm({ company }: { company: Company }) {
     address: company.address ?? '',
     tax_number: company.tax_number ?? '',
     currency: company.currency,
+    tax_rate: company.tax_rate,
     fiscal_year_start_month: company.fiscal_year_start_month,
   });
 
@@ -99,6 +100,10 @@ function DetailsForm({ company }: { company: Company }) {
         <NativeSelect value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value })}>
           {Array.from(new Set([company.currency, ...CURRENCIES])).map((c) => <option key={c} value={c}>{c}</option>)}
         </NativeSelect>
+      </Field>
+      <Field label="VAT rate %" required hint="Added on top of prices. 0 means no VAT. A product can have its own rate.">
+        <Input type="number" min="0" max="100" step="0.01" value={Number.isNaN(form.tax_rate) ? '' : form.tax_rate}
+          onChange={(e) => setForm({ ...form, tax_rate: e.target.valueAsNumber })} required />
       </Field>
       <Field label="Financial year starts in" required hint="The ledger and statements start from this month">
         <NativeSelect value={form.fiscal_year_start_month} onChange={(e) => setForm({ ...form, fiscal_year_start_month: Number(e.target.value) })}>

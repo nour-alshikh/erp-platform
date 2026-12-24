@@ -42,6 +42,12 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         return $product->delete();
     }
 
+    /** @return array<int, ?float> product id => its own VAT rate */
+    public function taxRates(array $ids): array
+    {
+        return $this->model->withTrashed()->whereKey($ids)->get(['id', 'tax_rate'])->pluck('tax_rate', 'id')->all();
+    }
+
     public function findBySku(string $sku): ?Product
     {
         return $this->model->where('sku', $sku)->first();
