@@ -2,9 +2,12 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { usePosSessions, useCurrentSession, useOpenSession, useCloseSession } from '@/lib/hooks/usePOS';
+import {
+  usePosSessions, useCurrentSession, useOpenSession, useCloseSession,
+  usePosTransactions, useVoidTransaction,
+} from '@/lib/hooks/usePOS';
 import { useWarehouses } from '@/lib/hooks/useInventory';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, toCents } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -24,6 +27,18 @@ export default function PosSessionsPage() {
   const { data: warehouses }          = useWarehouses();
   const openMutation  = useOpenSession();
   const closeMutation = useCloseSession();
+  const voidMutation  = useVoidTransaction();
+  const { data: sales } = usePosTransactions(currentSession?.id ?? 0);
+
+  function handleVoid(tx: any) {
+    const msg = `Void sale ${tx.transaction_number} (${formatCents(tx.total)})?\n\n`
+      + 'The items go back to stock and the sale is removed from revenue.';
+    if (!confirm(msg)) return;
+    voidMutation.mutate(tx.id, {
+      onSuccess: () => toast.success('Sale voided'),
+      onError: (e: any) => toast.error(e?.response?.data?.message ?? 'Failed to void sale'),
+    });
+  }
 
   const [openFloat, setOpenFloat]       = useState('');
   const [warehouseId, setWarehouseId]   = useState('');
@@ -33,7 +48,7 @@ export default function PosSessionsPage() {
   function handleOpen(e: React.FormEvent) {
     e.preventDefault();
     openMutation.mutate(
-      { opening_float: parseInt(openFloat) || 0, warehouse_id: Number(warehouseId) },
+      { opening_float: toCents(openFloat || '0'), warehouse_id: Number(warehouseId) },
       {
         onSuccess: () => { toast.success('Session opened'); setOpenFloat(''); setWarehouseId(''); },
         onError:   (e: any) => toast.error(e?.response?.data?.message ?? 'Failed to open session'),
@@ -45,7 +60,7 @@ export default function PosSessionsPage() {
     e.preventDefault();
     if (!currentSession) return;
     closeMutation.mutate(
-      { id: currentSession.id, data: { actual_cash: parseInt(actualCash) || 0 } },
+      { id: currentSession.id, data: { actual_cash: toCents(actualCash || '0') } },
       {
         onSuccess: () => { toast.success('Session closed'); setActualCash(''); setShowCloseForm(false); },
         onError:   (e: any) => toast.error(e?.response?.data?.message ?? 'Failed to close session'),
@@ -94,13 +109,14 @@ export default function PosSessionsPage() {
           ) : (
             <form onSubmit={handleClose} className="flex items-end gap-3 mt-2">
               <div>
-                <label className="text-sm font-medium mb-1 block">Actual Cash Count (¢)</label>
+                <label className="text-sm font-medium mb-1 block">Actual Cash Count</label>
                 <Input
                   type="number"
                   min="0"
                   value={actualCash}
                   onChange={(e) => setActualCash(e.target.value)}
-                  placeholder="Enter counted cash…"
+                  placeholder="e.g. 1250.50"
+                  step="0.01"
                   className="w-52"
                   required
                 />
@@ -133,13 +149,14 @@ export default function PosSessionsPage() {
               </select>
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Opening Float (¢)</label>
+              <label className="text-sm font-medium mb-1 block">Opening Float (cash in drawer)</label>
               <Input
                 type="number"
                 min="0"
                 value={openFloat}
                 onChange={(e) => setOpenFloat(e.target.value)}
-                placeholder="e.g. 20000"
+                placeholder="e.g. 200.00"
+                step="0.01"
                 className="w-40"
                 required
               />
@@ -148,6 +165,63 @@ export default function PosSessionsPage() {
               {openMutation.isPending ? 'Opening…' : 'Open Session'}
             </Button>
           </form>
+        </div>
+      )}
+
+      {/* Sales in the open session */}
+      {currentSession && (
+        <div>
+          <h2 className="text-lg font-semibold mb-3">Sales in this session</h2>
+          <div className="border rounded-lg overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Receipt #</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Items</TableHead>
+                  <TableHead>Paid by</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead />
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sales?.length ? sales.map((tx: any) => (
+                  <TableRow key={tx.id} className={tx.status === 'voided' ? 'opacity-60' : ''}>
+                    <TableCell className="font-mono text-xs">{tx.transaction_number}</TableCell>
+                    <TableCell className="text-sm">{String(tx.date).slice(11, 16)}</TableCell>
+                    <TableCell className="text-sm">
+                      {tx.lines?.map((l: any) => `${l.qty}× ${l.product?.name}`).join(', ')}
+                    </TableCell>
+                    <TableCell className="text-sm">{tx.payments?.map((p: any) => p.method).join(' + ')}</TableCell>
+                    <TableCell className="text-right font-medium">{formatCents(tx.total)}</TableCell>
+                    <TableCell>
+                      <Badge variant={tx.status === 'voided' ? 'destructive' : 'default'}>{tx.status}</Badge>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {tx.status !== 'voided' && (
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() => handleVoid(tx)}
+                          disabled={voidMutation.isPending}
+                        >
+                          Void
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                )) : (
+                  <TableRow>
+                    <TableCell colSpan={7} className="text-center text-muted-foreground py-6">
+                      No sales yet in this session.
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </div>
       )}
 
@@ -190,7 +264,7 @@ export default function PosSessionsPage() {
                       </TableCell>
                       <TableCell className={`text-right font-medium ${s.variance < 0 ? 'text-destructive' : ''}`}>
                         {s.variance != null
-                          ? (s.variance >= 0 ? '+' : '') + formatCents(Math.abs(s.variance))
+                          ? (s.variance > 0 ? '+' : s.variance < 0 ? '-' : '') + formatCents(Math.abs(s.variance))
                           : '—'}
                       </TableCell>
                     </TableRow>

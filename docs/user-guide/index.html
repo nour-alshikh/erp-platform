@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دليل استخدام نظام ERP</title>
+<meta name="claude:search" content="دليل استخدام عربي خطوة بخطوة لنظام ERP يشمل المحاسبة والمخزون والمشتريات والمبيعات ونقطة البيع والموارد البشرية والتقارير. مكتوب لمن لا يعرف المحاسبة، مع صور لكل شاشة وشرح لما يسجله النظام في الحسابات تلقائيًا. يشبه كتيّب تدريب الموظفين الجدد أو دليل المستخدم.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --deep:#00463c;--lime:#e6f5c8;--coral:#ff6f59;
+  --bg:light-dark(#ffffff,#0b1a17);--ink:light-dark(#14211e,#e8efe9);--muted:light-dark(#55635f,#a4b3ae);
+  --line:light-dark(#dde5e2,#23342f);--soft:light-dark(#f3f8f1,#11241f);--card:light-dark(#ffffff,#10211d);
+  --hero:light-dark(#00463c,#062a24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic","Inter",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:inherit}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.narrow{max-width:820px}
+h1,h2,h3{line-height:1.25;margin:0 0 .5em;font-weight:700}
+h1{font-size:clamp(34px,5.2vw,52px);line-height:1.15}
+h2{font-size:clamp(26px,3.4vw,36px)}
+h3{font-size:21px;margin-top:1.6em}
+p{margin:0 0 1em}
+.ui{font-family:"Inter",sans-serif;font-weight:600;font-size:.92em;direction:ltr;unicode-bidi:isolate;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.en{font-family:"Inter",sans-serif;direction:ltr;unicode-bidi:isolate;font-size:.9em;color:var(--muted)}
+
+/* hero */
+.hero{background:var(--hero);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero p{font-size:19px;color:#d7ebe3;max-width:34em}
+.hero .lead{color:var(--lime);font-weight:500;margin-bottom:.6em;font-size:17px}
+.hero ul{margin:1.2em 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.hero li{display:flex;gap:10px;align-items:baseline;color:#fff}
+.hero li b{color:var(--lime);font-family:"Inter Tight",sans-serif;font-size:22px;min-width:1.4em}
+.shot{border-radius:12px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.15);background:#fff}
+.shot .bar{height:26px;background:#e9eeec;display:flex;gap:6px;align-items:center;padding-inline:10px;direction:ltr}
+.shot .bar i{width:10px;height:10px;border-radius:50%;background:#c5cfcb}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+
+/* section nav */
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .scroll{display:flex;gap:4px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px);overflow-x:auto;scrollbar-width:thin}
+nav.toc a{flex:none;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:15px;color:var(--muted);min-height:40px;display:flex;align-items:center}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--soft);color:var(--ink);outline:none}
+@media(max-width:900px){nav.toc{position:static}}
+
+/* flows */
+.flows{display:grid;gap:22px;margin-top:8px}
+.flow h3{margin:0 0 10px;font-size:18px}
+.steps{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;list-style:none;margin:0;padding:0}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;position:relative}
+.steps li small{color:var(--muted);font-size:13px;line-height:1.5}
+.steps li.money{border-color:var(--deep);box-shadow:inset 0 -3px 0 var(--deep)}
+:root[data-theme=dark] .steps li.money{border-color:var(--lime);box-shadow:inset 0 -3px 0 var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .steps li.money{border-color:var(--lime);box-shadow:inset 0 -3px 0 var(--lime)}}
+.steps .arrow{background:none;border:0;padding:0 2px;align-self:center;color:var(--muted);font-size:20px}
+.legend{font-size:14px;color:var(--muted);margin-top:10px}
+
+/* glossary */
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.term h3{margin:0 0 4px;font-size:19px}
+.term p{margin:0;font-size:15.5px;line-height:1.7}
+.term .ex{display:block;margin-top:8px;color:var(--muted);font-size:14.5px}
+
+/* modules */
+section.mod{border-top:1px solid var(--line)}
+.mod .intro{font-size:18px;color:var(--muted);max-width:44em}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:26px}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+ol.how{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.how>li{counter-increment:s;position:relative;padding-inline-start:44px;margin-bottom:14px}
+ol.how>li::before{content:counter(s);position:absolute;inset-inline-start:0;top:2px;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;font:600 15px/30px "Inter",sans-serif;text-align:center}
+figure{margin:0}
+figure img{border-radius:10px;border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,40,30,.08)}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+.figs{display:grid;gap:22px}
+
+/* boxes */
+.books{background:var(--soft);border-radius:12px;padding:16px 20px;margin-top:18px;border-inline-start:4px solid var(--deep)}
+:root[data-theme=dark] .books{border-inline-start-color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .books{border-inline-start-color:var(--lime)}}
+.books h4{margin:0 0 6px;font-size:16px}
+.books ul{margin:0;padding-inline-start:20px}
+.books li{margin-bottom:4px}
+.warn{background:light-dark(#fff1ee,#2a1512);border-radius:12px;padding:14px 18px;margin-top:16px;border-inline-start:4px solid var(--coral)}
+.warn b:first-child{color:light-dark(#c23b25,#ff9e8e)}
+.tip{font-size:15.5px;color:var(--muted)}
+
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15.5px;background:var(--card)}
+th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:start;vertical-align:top}
+th{font-weight:600;background:var(--soft)}
+td.d{color:var(--deep);font-weight:600}
+:root[data-theme=dark] td.d{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) td.d{color:var(--lime)}}
+td.c{color:light-dark(#b23a26,#ff9e8e);font-weight:600}
+
+/* checklist */
+.setup{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;list-style:none;margin:0;padding:0;counter-reset:k}
+.setup li{counter-increment:k;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.setup li::before{content:counter(k);grid-row:span 2;font:700 28px/1 "Inter Tight",sans-serif;color:var(--deep)}
+:root[data-theme=dark] .setup li::before{color:var(--lime)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .setup li::before{color:var(--lime)}}
+.setup b{font-size:16.5px}.setup span{font-size:14.5px;color:var(--muted);line-height:1.6}
+
+details{border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:10px;background:var(--card)}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:.7em 0 0}
+
+footer{background:var(--hero);color:#cfe3dc;font-size:15px}
+footer a{color:var(--lime)}
+@media(max-width:600px){body{font-size:16px}table{font-size:13.5px}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <p class="lead">دليل المستخدم · لا يحتاج أي خبرة محاسبية</p>
+      <h1>اشترِ، بِع، ادفع الرواتب — والنظام يمسك الدفاتر عنك</h1>
+      <p>يشرح هذا الدليل كل شاشة في نظام ERP خطوة بخطوة، وبعد كل عملية يوضح بكلام بسيط ما الذي سجّله النظام في الحسابات وحده. اقرأ قسم «المصطلحات» مرة واحدة، ثم اتبع «أول يوم تشغيل» بالترتيب.</p>
+      <ul>
+        <li><b>7</b><span>أقسام: المحاسبة، المخزون، المشتريات، المبيعات، نقطة البيع، الموارد البشرية، التقارير</span></li>
+        <li><b>3</b><span>دورات رئيسية: الشراء، البيع، والبيع السريع من الكاشير</span></li>
+        <li><b>0</b><span>قيود محاسبية تكتبها بيدك في الشغل اليومي — النظام يكتبها تلقائيًا</span></li>
+      </ul>
+    </div>
+    <figure class="shot">
+      <div class="bar"><i></i><i></i><i></i></div>
+      <img src="img/70-dashboard-after.jpg" alt="لوحة التحكم الرئيسية: مؤشرات الإيرادات والمصروفات، منحنى الإيراد، أكثر المنتجات مبيعًا، والمخزون المنخفض" width="1200" height="755">
+    </figure>
+  </div>
+</header>
+
+<nav class="toc" aria-label="أقسام الدليل">
+  <div class="scroll">
+    <a href="#start">ابدأ هنا</a>
+    <a href="#terms">المصطلحات</a>
+    <a href="#setup">أول يوم تشغيل</a>
+    <a href="#accounting">المحاسبة</a>
+    <a href="#inventory">المخزون</a>
+    <a href="#purchasing">المشتريات</a>
+    <a href="#sales">المبيعات</a>
+    <a href="#pos">نقطة البيع</a>
+    <a href="#hr">الموارد البشرية</a>
+    <a href="#reports">التقارير</a>
+    <a href="#faq">أسئلة شائعة</a>
+  </div>
+</nav>
+
+<!-- ───────────── START ───────────── -->
+<section class="band" id="start">
+  <div class="wrap">
+    <h2>كل شيء في النظام يمشي في ثلاث دورات</h2>
+    <p class="intro">إذا فهمت هذه الدورات الثلاث فهمت النظام كله. الخطوات ذات الخط السفلي الأخضر هي التي تحرّك الفلوس أو البضاعة فعلًا؛ الباقي أوراق وتحضير.</p>
+    <div class="flows">
+      <div class="flow">
+        <h3>دورة الشراء — بضاعة تدخل المخزن</h3>
+        <ol class="steps">
+          <li>أمر شراء<small>تكتب ماذا تريد من المورد</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li>إرسال<small>Send</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li class="money">استلام البضاعة<small>تزيد الكمية في المخزن وتُنشأ فاتورة المورد</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li class="money">دفع فاتورة المورد<small>تخرج فلوس من الخزنة</small></li>
+        </ol>
+      </div>
+      <div class="flow">
+        <h3>دورة البيع — بيع لعميل بالآجل أو بفاتورة</h3>
+        <ol class="steps">
+          <li>عرض سعر<small>Quotation</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li>أمر بيع<small>العميل وافق</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li>فاتورة<small>مسودة</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li class="money">تأكيد الفاتورة<small>تخرج البضاعة ويصبح العميل مدينًا لك</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li class="money">تحصيل الدفعة<small>تدخل فلوس الخزنة</small></li>
+        </ol>
+      </div>
+      <div class="flow">
+        <h3>دورة الكاشير — بيع سريع في المحل</h3>
+        <ol class="steps">
+          <li>فتح وردية<small>بمبلغ الفكة في الدرج</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li class="money">بيع<small>البضاعة تخرج والفلوس تدخل فورًا</small></li><li class="arrow" aria-hidden="true">←</li>
+          <li>إغلاق الوردية<small>تعدّ الدرج ويظهر العجز أو الزيادة</small></li>
+        </ol>
+      </div>
+    </div>
+    <p class="legend">وبجانب هذه الدورات: شؤون الموظفين والرواتب، والتقارير التي تقرأ كل ما سبق.</p>
+
+    <h3>الدخول للنظام والتنقّل فيه</h3>
+    <div class="grid2">
+      <div>
+        <ol class="how">
+          <li>افتح النظام واكتب البريد الإلكتروني وكلمة السر، ثم اضغط <span class="ui">Sign in</span>.</li>
+          <li>القائمة الجانبية مقسّمة حسب الأقسام. <b>ستظهر لك فقط الأقسام التي تسمح بها صلاحياتك</b>؛ موظف الموارد البشرية مثلًا لا يرى المحاسبة.</li>
+          <li>أسفل القائمة: <span class="ui">Dark</span> للوضع الليلي، و<span class="ui">AR</span> لقلب اتجاه الشاشة من اليمين لليسار (النصوص تبقى بالإنجليزية)، و<span class="ui">Sign Out</span> للخروج.</li>
+        </ol>
+        <div class="books">
+          <h4>حسابات التجربة الجاهزة</h4>
+          <ul>
+            <li><span class="ui">admin@erp.test</span> — مدير النظام، يرى كل شيء</li>
+            <li><span class="ui">accountant@erp.test</span> — المحاسب</li>
+            <li><span class="ui">hr@erp.test</span> — مسؤول الموارد البشرية</li>
+          </ul>
+          <p class="tip" style="margin:.6em 0 0">كلمة السر لها كلها: <span class="ui">password</span>. هذه حسابات تجريبية؛ قبل التشغيل الحقيقي اطلب من المسؤول التقني تغييرها.</p>
+        </div>
+        <p class="tip" style="margin-top:14px">كل المبالغ تُكتب بالشكل العادي، مثل <span class="ui">1250.50</span>، والنظام يحفظها بدقة بدون أخطاء تقريب.</p>
+      </div>
+      <figure>
+        <img src="img/01-login.jpg" alt="شاشة تسجيل الدخول" loading="lazy" width="1200" height="755">
+        <figcaption>شاشة الدخول.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── TERMS ───────────── -->
+<section class="band" id="terms" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>12 كلمة محاسبية هي كل ما تحتاجه</h2>
+    <p class="intro">لن تحتاج أن تحسب شيئًا بنفسك، لكن هذه الكلمات تظهر على الشاشات والتقارير. بين القوسين الكلمة كما تراها في النظام.</p>
+    <div class="terms">
+      <div class="term"><h3>الأصول <span class="en">Assets</span></h3><p>كل ما تملكه الشركة وله قيمة: الفلوس في الخزنة، البضاعة في المخزن، والفلوس التي لك عند العملاء.</p></div>
+      <div class="term"><h3>الالتزامات <span class="en">Liabilities</span></h3><p>كل ما على الشركة للآخرين، وأشهرها فلوس الموردين التي لم تُدفع بعد.</p></div>
+      <div class="term"><h3>حقوق الملكية <span class="en">Equity</span></h3><p>نصيب صاحب الشركة: رأس المال الذي وضعه + الأرباح التي تراكمت.<span class="ex">القاعدة الذهبية: الأصول = الالتزامات + حقوق الملكية. دائمًا.</span></p></div>
+      <div class="term"><h3>الإيرادات <span class="en">Income / Revenue</span></h3><p>الفلوس التي كسبتها من البيع، سواء قبضتها أو لم تقبضها بعد.</p></div>
+      <div class="term"><h3>المصروفات <span class="en">Expenses</span></h3><p>ما تصرفه لتشغيل الشركة: رواتب، إيجار، كهرباء، وتكلفة البضاعة المباعة.</p></div>
+      <div class="term"><h3>القيد <span class="en">Journal Entry</span></h3><p>سطر في دفتر الشركة يقول: «فلوس أو قيمة انتقلت من هنا إلى هنا». كل عملية لها قيد، والنظام يكتب أغلبها وحده.</p></div>
+      <div class="term"><h3>مدين ودائن <span class="en">Debit / Credit</span></h3><p>كل قيد له طرفان متساويان. <b>المدين</b> هو المكان الذي ذهبت إليه القيمة، و<b>الدائن</b> هو المكان الذي جاءت منه.<span class="ex">مثال: دفعت 500 إيجار ← المدين «مصروف الإيجار» والدائن «النقدية».</span></p></div>
+      <div class="term"><h3>العملاء المدينون <span class="en">Accounts Receivable · AR</span></h3><p>فلوس لك عند العملاء: بعت ولم تقبض بعد.</p></div>
+      <div class="term"><h3>الموردون الدائنون <span class="en">Accounts Payable · AP</span></h3><p>فلوس عليك للموردين: استلمت بضاعة ولم تدفع ثمنها بعد.</p></div>
+      <div class="term"><h3>تكلفة البضاعة المباعة <span class="en">Cost of Goods Sold · COGS</span></h3><p>ما دفعته أنت في البضاعة التي بعتها. الربح = سعر البيع − هذه التكلفة.<span class="ex">اشتريت الكرسي بـ 750 وبعته بـ 1200 ← ربحك منه 450.</span></p></div>
+      <div class="term"><h3>الوارد أولًا يصرف أولًا <span class="en">FIFO</span></h3><p>عندما تبيع، يحسب النظام التكلفة من أقدم دفعة اشتريتها أولًا. فلو اشتريت 10 بـ 10 ثم 10 بـ 12 وبعت 12 قطعة، تكون التكلفة 10×10 + 2×12.</p></div>
+      <div class="term"><h3>مسودة ومُرحّل <span class="en">Draft / Posted</span></h3><p>المسودة ورقة تحت التحضير لا تؤثر على الحسابات. «الترحيل» أو «التأكيد» يجعلها رسمية وتظهر في التقارير.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── SETUP ───────────── -->
+<section class="band" id="setup">
+  <div class="wrap">
+    <h2>أول يوم تشغيل: 9 خطوات بهذا الترتيب</h2>
+    <p class="intro">الترتيب مهم: لا يمكن شراء منتج غير معرّف، ولا بيع من مخزن غير موجود. نفّذها مرة واحدة عند بداية استخدام النظام.</p>
+    <ol class="setup">
+      <li><b>سجّل رأس المال</b><span>قيد يقول إن صاحب الشركة وضع فلوسًا في الخزنة. <a href="#je">الطريقة</a></span></li>
+      <li><b>أضف المخازن</b><span>كل مكان تُخزَّن فيه بضاعة: مخزن رئيسي، فرع… <a href="#warehouses">الطريقة</a></span></li>
+      <li><b>عرّف المنتجات</b><span>الاسم، سعر الشراء، سعر البيع، والباركود. <a href="#products">الطريقة</a></span></li>
+      <li><b>أدخل البضاعة الموجودة عندك</b><span>المخزون الافتتاحي قبل بداية النظام. <a href="#stock">الطريقة</a></span></li>
+      <li><b>أضف الموردين</b><span>من تشتري منهم. <a href="#vendors">الطريقة</a></span></li>
+      <li><b>أضف العملاء</b><span>من يشترون منك بالفاتورة. <a href="#customers">الطريقة</a></span></li>
+      <li><b>أنشئ الأقسام والوظائف</b><span>مثل: مبيعات ← مندوب مبيعات. <a href="#departments">الطريقة</a></span></li>
+      <li><b>أضف الموظفين</b><span>بالراتب الأساسي الشهري. <a href="#employees">الطريقة</a></span></li>
+      <li><b>أضف أنواع الإجازات</b><span>سنوية، مرضية… وعدد أيامها. <a href="#leaves">الطريقة</a></span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ───────────── ACCOUNTING ───────────── -->
+<section class="band mod" id="accounting">
+  <div class="wrap">
+    <h2>المحاسبة: دليل الحسابات، والقيود التي تكتبها بيدك</h2>
+    <p class="intro">أغلب القيود يكتبها النظام وحده عند الشراء والبيع والرواتب. هذا القسم للحالات القليلة التي لا يعرفها النظام: رأس المال، الإيجار، الكهرباء، القروض.</p>
+
+    <h3>دليل الحسابات <span class="en">Accounting → Chart of Accounts</span></h3>
+    <div class="grid2">
+      <div>
+        <p>هو قائمة «الأدراج» التي تُصنَّف فيها كل الفلوس، مقسّمة إلى الأنواع الخمسة: أصول، التزامات، حقوق ملكية، إيرادات، مصروفات. النظام يأتي بقائمة جاهزة تكفي للبداية.</p>
+        <ol class="how">
+          <li>لإضافة حساب جديد، مثل «مصروف الكهرباء»، اضغط <span class="ui">+ New Account</span>.</li>
+          <li>اختر <span class="ui">Type</span> (النوع). تحت الاختيار جملة تشرح كل نوع؛ الكهرباء مثلًا <span class="ui">Expenses</span>.</li>
+          <li><span class="ui">Parent account</span> اختياري، يضع الحساب تحت حساب أكبر لتنظيم القائمة.</li>
+          <li><span class="ui">Code</span> رقم فريد. ابدأه بـ 1 للأصول، 2 للالتزامات، 3 لحقوق الملكية، 4 للإيرادات، 5 أو 6 للمصروفات.</li>
+          <li>اكتب <span class="ui">Name</span> ثم <span class="ui">Create</span>. للتعديل لاحقًا اضغط <span class="ui">Edit</span> بجانب الحساب.</li>
+        </ol>
+        <div class="warn"><b>انتبه:</b> حسابات النقدية (1010) والعملاء (1020) والمخزون (1030) والموردين (2010) ورأس المال (3010) والمبيعات (4010، 4020) وتكلفة البضاعة (5010) والرواتب (5020) يستخدمها النظام تلقائيًا، لذلك رقمها مقفول ولا يمكن تغييره. يمكنك تعديل اسمها فقط.</div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/20-account-form.jpg" alt="نموذج إضافة حساب جديد" loading="lazy" width="1200" height="755"><figcaption>إضافة حساب «Electricity Expense» من نوع المصروفات.</figcaption></figure>
+      </div>
+    </div>
+
+    <h3 id="je">القيود اليدوية <span class="en">Accounting → Journal Entries</span></h3>
+    <div class="grid2">
+      <div>
+        <ol class="how">
+          <li>اضغط <span class="ui">New Entry</span>.</li>
+          <li>اكتب التاريخ، ومرجعًا يساعدك تتذكره (<span class="ui">Reference</span>)، ووصفًا.</li>
+          <li>في كل سطر اختر الحساب واكتب المبلغ في خانة <span class="ui">Debit</span> (مدين) <b>أو</b> <span class="ui">Credit</span> (دائن)، وليس الاثنين.</li>
+          <li>أسفل الجدول يظهر المجموعان. <b>لن يُحفظ القيد إلا إذا تساويا</b>؛ هذا يحميك من الأخطاء. تحتاج أسطرًا أكثر؟ <span class="ui">+ Add Line</span>.</li>
+          <li>احفظ. القيد يُحفظ «مسودة» ولا يظهر في التقارير بعد.</li>
+          <li>من قائمة القيود اضغط <span class="ui">Post</span> لترحيله. بعد الترحيل لا يمكن حذفه أو تعديله، والمسودة فقط يمكن حذفها بـ <span class="ui">Delete</span>.</li>
+        </ol>
+        <p><b>مثال أول يوم — رأس المال:</b> صاحب الشركة وضع 100,000 في الخزنة. السطر الأول: <span class="ui">1010 — Cash</span> في المدين 100000. السطر الثاني: <span class="ui">3010 — Owner Equity</span> في الدائن 100000.</p>
+      </div>
+      <div class="figs">
+        <figure><img src="img/21-journal-form.jpg" alt="نموذج قيد رأس المال: مدين النقدية ودائن حقوق الملكية" loading="lazy" width="1200" height="755"><figcaption>قيد رأس المال: الفلوس دخلت الخزنة (مدين) وجاءت من صاحب الشركة (دائن).</figcaption></figure>
+      </div>
+    </div>
+
+    <h3>جدول جاهز: ماذا أضع في المدين وماذا في الدائن؟</h3>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>العملية</th><th>المدين (Debit)</th><th>الدائن (Credit)</th></tr></thead>
+        <tbody>
+          <tr><td>صاحب الشركة وضع رأس مال نقدًا</td><td class="d">1010 Cash</td><td class="c">3010 Owner Equity</td></tr>
+          <tr><td>دفعت إيجار المحل نقدًا</td><td class="d">5030 Rent Expense</td><td class="c">1010 Cash</td></tr>
+          <tr><td>دفعت فاتورة الكهرباء</td><td class="d">حساب مصروف الكهرباء الذي أضفته</td><td class="c">1010 Cash</td></tr>
+          <tr><td>أخذت قرضًا من البنك</td><td class="d">1010 Cash</td><td class="c">حساب التزام جديد «قرض بنكي»</td></tr>
+          <tr><td>سحب صاحب الشركة فلوسًا لنفسه</td><td class="d">3010 Owner Equity</td><td class="c">1010 Cash</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="tip" style="margin-top:10px">لا تكتب قيودًا يدوية للمشتريات أو المبيعات أو الرواتب: النظام يسجلها وحده، وكتابتها مرة أخرى تكررها.</p>
+  </div>
+</section>
+
+<!-- ───────────── INVENTORY ───────────── -->
+<section class="band mod" id="inventory" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>المخزون: المخازن، المنتجات، وحركة البضاعة</h2>
+    <p class="intro">النظام يعرف في كل لحظة كم قطعة من كل منتج في كل مخزن، وكم تساوي. لا تعدّل الكميات بيدك إلا في الحالات الثلاث الموضحة تحت «حركة المخزون».</p>
+
+    <div class="grid2">
+      <div>
+        <h3 id="warehouses" style="margin-top:0">المخازن <span class="en">Inventory → Warehouses</span></h3>
+        <ol class="how">
+          <li>اضغط <span class="ui">+ New Warehouse</span>.</li>
+          <li>اكتب الاسم (مثل «فرع وسط البلد») والعنوان، ثم <span class="ui">Add Warehouse</span>.</li>
+          <li>عمود <span class="ui">Total Units</span> يوضح إجمالي القطع الموجودة في كل مخزن.</li>
+        </ol>
+
+        <h3 id="products">المنتجات <span class="en">Inventory → Products</span></h3>
+        <ol class="how">
+          <li>اضغط <span class="ui">+ New Product</span>.</li>
+          <li><span class="ui">Cost price</span>: ما تدفعه للمورد عادةً في القطعة. يُستخدم كقيمة مقترحة عند الشراء.</li>
+          <li><span class="ui">Selling price</span>: سعر البيع للعميل، ويظهر تلقائيًا في عروض الأسعار وعلى الكاشير.</li>
+          <li><span class="ui">Barcode</span>: لو كتبته، يمكن إيجاد المنتج على الكاشير بالمسح أو بالبحث.</li>
+          <li><span class="ui">Reorder point</span>: عندما تصل الكمية لهذا الرقم أو أقل، يظهر المنتج في «المخزون المنخفض» على لوحة التحكم.</li>
+          <li>اضغط <span class="ui">Add Product</span>. للتعديل <span class="ui">Edit</span>، ولرؤية الكمية في كل مخزن <span class="ui">View</span>.</li>
+        </ol>
+      </div>
+      <div class="figs">
+        <figure><img src="img/31-product-form.jpg" alt="نموذج إضافة منتج جديد" loading="lazy" width="1200" height="755"><figcaption>إضافة منتج: كل حقل تحته شرح صغير.</figcaption></figure>
+      </div>
+    </div>
+
+    <h3 id="stock">حركة المخزون <span class="en">Inventory → Stock Movements</span></h3>
+    <div class="grid2">
+      <div>
+        <p>ثلاثة أزرار، ولكل منها استخدام محدد:</p>
+        <div class="scroll">
+          <table class="stack">
+            <thead><tr><th>الزر</th><th>متى تستخدمه</th><th>لا تستخدمه في</th></tr></thead>
+            <tbody>
+              <tr><td><span class="ui">+ Stock In</span></td><td>بضاعة كانت عندك قبل بداية النظام، أو زيادة اكتشفتها في الجرد</td><td>البضاعة المشتراة من مورد ← استخدم «استلام البضاعة»</td></tr>
+              <tr><td><span class="ui">− Stock Out</span></td><td>بضاعة تالفة أو منتهية أو مفقودة أو استُخدمت داخليًا</td><td>البيع ← البيع يخصم وحده</td></tr>
+              <tr><td><span class="ui">⇄ Transfer</span></td><td>نقل بضاعة من مخزن لآخر</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ol class="how" style="margin-top:16px">
+          <li>اضغط الزر المناسب، واختر المنتج والمخزن. عند الخصم أو النقل يظهر لك المتاح في المخزن تحت الاختيار.</li>
+          <li>اكتب الكمية. في <span class="ui">Stock In</span> اكتب أيضًا تكلفة القطعة، لأنها تحدد قيمة البضاعة.</li>
+          <li>اضغط زر التنفيذ. أسفل الصفحة جدول «الرصيد الحالي» وسجل كل الحركات.</li>
+        </ol>
+        <div class="books">
+          <h4>ماذا يُسجَّل في الحسابات؟</h4>
+          <ul>
+            <li><b>Stock In:</b> قيمة المخزون تزيد، ويُعتبر ذلك مساهمة من صاحب الشركة (مدين المخزون / دائن حقوق الملكية).</li>
+            <li><b>Stock Out:</b> قيمة المخزون تقل، والتكلفة تُسجَّل مصروفًا (مدين تكلفة البضاعة / دائن المخزون).</li>
+            <li><b>Transfer:</b> لا شيء؛ القيمة نفسها انتقلت من مكان لمكان.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/33-stock-in.jpg" alt="نموذج إدخال مخزون افتتاحي" loading="lazy" width="1200" height="755"><figcaption>إدخال 5 كراسي كانت موجودة قبل بداية النظام.</figcaption></figure>
+        <figure><img src="img/34-stock.jpg" alt="جدول الرصيد الحالي وسجل الحركات" loading="lazy" width="1200" height="755"><figcaption>الرصيد الحالي لكل منتج في كل مخزن، وتحته سجل الحركات.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── PURCHASING ───────────── -->
+<section class="band mod" id="purchasing">
+  <div class="wrap">
+    <h2>المشتريات: من طلب البضاعة إلى دفع ثمنها</h2>
+    <p class="intro">أربع شاشات بالترتيب: الموردون ← أوامر الشراء ← استلام البضاعة ← فواتير الموردين. البضاعة لا تدخل المخزن إلا عند «تأكيد الاستلام».</p>
+
+    <div class="grid2">
+      <div>
+        <h3 id="vendors" style="margin-top:0">1. الموردون <span class="en">Purchasing → Vendors</span></h3>
+        <p><span class="ui">+ New Vendor</span> ثم الاسم والبريد والهاتف ← <span class="ui">Add Vendor</span>. عمود <span class="ui">AP Balance</span> يوضح كم عليك لكل مورد الآن.</p>
+
+        <h3>2. أمر الشراء <span class="en">Purchasing → Purchase Orders</span></h3>
+        <ol class="how">
+          <li>اضغط <span class="ui">New PO</span> واختر المورد والتاريخ.</li>
+          <li>في كل سطر اختر المنتج والكمية. <span class="ui">Unit Cost</span> يُملأ تلقائيًا من سعر الشراء في كارت المنتج، ويمكنك تعديله للسعر المتفق عليه.</li>
+          <li>احفظ. الأمر يُحفظ مسودة <span class="ui">draft</span> ويمكن حذفه.</li>
+          <li>بعد إرساله للمورد اضغط <span class="ui">Send</span>. الحالة تصبح <span class="ui">sent</span>، ولا يمكن استلام بضاعة على أمر لم يُرسل.</li>
+        </ol>
+        <p class="tip">أمر الشراء لا يغيّر المخزون ولا الحسابات؛ هو طلب فقط.</p>
+      </div>
+      <div class="figs">
+        <figure><img src="img/40-po-form.jpg" alt="نموذج أمر شراء جديد" loading="lazy" width="1200" height="755"><figcaption>أمر شراء 10 كراسي؛ السعر جاء من كارت المنتج.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">3. استلام البضاعة <span class="en">Purchasing → Goods Received</span></h3>
+        <ol class="how">
+          <li>عندما تصل البضاعة اضغط <span class="ui">+ Receive Goods</span>.</li>
+          <li>اختر أمر الشراء (تظهر فقط الأوامر المرسلة) والمخزن الذي ستدخله البضاعة.</li>
+          <li>تظهر أسطر الأمر تلقائيًا. عدّل <span class="ui">Received</span> للكمية التي وصلت فعلًا، واكتب 0 لما لم يصل.</li>
+          <li><span class="ui">Save GRN</span> يحفظ الاستلام مسودة. راجع البضاعة ثم اضغط <span class="ui">Confirm</span>.</li>
+        </ol>
+        <div class="books">
+          <h4>عند الضغط على Confirm يحدث تلقائيًا:</h4>
+          <ul>
+            <li>الكمية تزيد في المخزن المختار، بتكلفة الشراء الفعلية.</li>
+            <li>تُنشأ <b>فاتورة مورد</b> بقيمة البضاعة المستلمة، ويزيد ما عليك للمورد.</li>
+            <li>قيد: مدين المخزون / دائن الموردين.</li>
+            <li>أمر الشراء يصبح <span class="ui">received</span>، أو <span class="ui">partially received</span> إذا وصل جزء فقط؛ ويمكنك استلام الباقي لاحقًا بنفس الطريقة.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/42-grn-form.jpg" alt="نموذج استلام البضاعة مع أسطر أمر الشراء" loading="lazy" width="1200" height="755"><figcaption>الأسطر جاءت من أمر الشراء؛ عدّل الكمية لو وصل أقل.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">4. دفع فاتورة المورد <span class="en">Purchasing → Vendor Bills</span></h3>
+        <ol class="how">
+          <li>الفواتير هنا أُنشئت من الاستلام؛ لا تحتاج أن تكتبها.</li>
+          <li>اضغط <span class="ui">Pay</span> بجانب الفاتورة. المبلغ يُملأ بالباقي المستحق، وغيّره لو ستدفع جزءًا.</li>
+          <li>اختر التاريخ والطريقة (نقدًا، بنك، كارت) واحفظ.</li>
+          <li>الحالة تصبح <span class="ui">partial</span> إذا بقي جزء، أو <span class="ui">paid</span> عند السداد الكامل.</li>
+        </ol>
+        <div class="books"><h4>في الحسابات:</h4><ul><li>ما عليك للمورد يقل، والنقدية تقل (مدين الموردين / دائن النقدية).</li></ul></div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/45-bill-pay.jpg" alt="نافذة دفع فاتورة مورد" loading="lazy" width="1200" height="755"><figcaption>دفعة جزئية 3000 من فاتورة قيمتها 7500.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── SALES ───────────── -->
+<section class="band mod" id="sales" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>المبيعات: عرض سعر ← أمر بيع ← فاتورة ← تحصيل</h2>
+    <p class="intro">للبيع للشركات والعملاء الذين يشترون بفاتورة وقد يدفعون لاحقًا. للبيع السريع في المحل استخدم <a href="#pos">نقطة البيع</a>.</p>
+
+    <div class="grid2">
+      <div>
+        <h3 id="customers" style="margin-top:0">العملاء <span class="en">Sales → Customers</span></h3>
+        <p><span class="ui">+ New Customer</span> ثم الاسم والبريد والهاتف و<span class="ui">Credit Limit</span> (الحد الائتماني). عمود <span class="ui">Balance (AR)</span> يوضح كم لك عند كل عميل.</p>
+        <p class="tip">الحد الائتماني للعلم فقط حاليًا: النظام لا يمنع البيع إذا تجاوزه العميل، فراجعه بنفسك قبل البيع بالآجل.</p>
+
+        <h3>عرض السعر <span class="en">Sales → Quotations</span></h3>
+        <ol class="how">
+          <li><span class="ui">+ New Quotation</span>، ثم اختر العميل والتاريخ وتاريخ انتهاء العرض.</li>
+          <li>اختر منتجًا واضغط <span class="ui">Add</span>. السعر يأتي من سعر البيع ويمكن تعديله، و<span class="ui">Discount</span> خصم بالمبلغ على السطر كله.</li>
+          <li>الإجمالي يُحسب أمامك. احفظ.</li>
+          <li>عندما يوافق العميل اضغط <span class="ui">→ Order</span> لتحويله إلى أمر بيع.</li>
+        </ol>
+
+        <h3>أمر البيع ← الفاتورة <span class="en">Sales → Sales Orders</span></h3>
+        <p>اضغط <span class="ui">→ Invoice</span> بجانب الأمر لإنشاء فاتورة. الفاتورة تبدأ مسودة.</p>
+        <p class="tip">عرض السعر وأمر البيع والفاتورة المسودة لا تؤثر على المخزون ولا الحسابات.</p>
+      </div>
+      <div class="figs">
+        <figure><img src="img/51-quotation-form.jpg" alt="نموذج عرض سعر جديد" loading="lazy" width="1200" height="755"><figcaption>عرض سعر لـ 4 كراسي؛ الإجمالي 4800.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">تأكيد الفاتورة وتحصيلها <span class="en">Sales → Invoices</span></h3>
+        <ol class="how">
+          <li>اضغط <span class="ui">Confirm</span> واختر المخزن الذي ستخرج منه البضاعة. لا بد أن تكون الكمية متوفرة فيه.</li>
+          <li>عندما يدفع العميل اضغط <span class="ui">Pay</span>. المبلغ يُملأ بالمتبقي؛ غيّره للدفعة الجزئية، واختر الطريقة.</li>
+          <li>الحالة: <span class="ui">unpaid</span> ← <span class="ui">partial</span> ← <span class="ui">paid</span>. الفاتورة مستحقة بعد 30 يومًا من إنشائها.</li>
+        </ol>
+        <div class="books">
+          <h4>عند التأكيد:</h4>
+          <ul>
+            <li>البضاعة تُخصم من المخزن، وتكلفتها تُحسب بطريقة FIFO.</li>
+            <li>العميل يصبح مدينًا لك بقيمة الفاتورة، وتُسجَّل الإيرادات (مدين العملاء / دائن المبيعات).</li>
+            <li>تكلفة البضاعة تُسجَّل مصروفًا (مدين تكلفة البضاعة / دائن المخزون).</li>
+          </ul>
+          <h4 style="margin-top:10px">عند التحصيل:</h4>
+          <ul><li>النقدية تزيد وما لك عند العميل يقل (مدين النقدية / دائن العملاء).</li></ul>
+        </div>
+        <div class="warn"><b>راجع قبل التأكيد:</b> الفاتورة المؤكدة لا يمكن تعديلها أو إلغاؤها من الشاشات الحالية.</div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/54-invoice-confirm.jpg" alt="تأكيد الفاتورة واختيار المخزن" loading="lazy" width="1200" height="755"><figcaption>التأكيد يطلب المخزن الذي ستخرج منه البضاعة.</figcaption></figure>
+        <figure><img src="img/55-invoice-pay.jpg" alt="نافذة تحصيل دفعة من العميل" loading="lazy" width="1200" height="755"><figcaption>تحصيل المبلغ كاملًا.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── POS ───────────── -->
+<section class="band mod" id="pos">
+  <div class="wrap">
+    <h2>نقطة البيع: الكاشير في ثلاث خطوات</h2>
+    <p class="intro">افتح الوردية في بداية اليوم، بِع طوال اليوم، وأغلقها في آخره بعدّ الدرج. كل بيعة تُخصم من المخزون وتُسجَّل في الحسابات فورًا.</p>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">1. فتح الوردية <span class="en">POS → Sessions</span></h3>
+        <ol class="how">
+          <li>اختر المخزن الذي يبيع منه الكاشير.</li>
+          <li>اكتب <span class="ui">Opening Float</span>: الفكة الموجودة في الدرج قبل أول بيعة.</li>
+          <li>اضغط زر الفتح، ثم <span class="ui">Open Terminal</span>. يمكن فتح وردية واحدة فقط في نفس الوقت.</li>
+        </ol>
+
+        <h3>2. البيع <span class="en">POS → Terminal</span></h3>
+        <ol class="how">
+          <li>اضغط على المنتج ليُضاف للسلة، أو ابحث بالاسم أو الباركود (زر <span class="ui">/</span> يفتح البحث).</li>
+          <li>عدّل الكمية من السلة بأزرار + و −.</li>
+          <li>اكتب ما دفعه العميل في <span class="ui">Cash</span> أو <span class="ui">Card</span> أو الاثنين. لو دفع نقدًا أكثر من المطلوب، يظهر الباقي الذي تردّه له، والنظام يخصمه من الدرج تلقائيًا. مبلغ الكارت لا يمكن أن يزيد عن المطلوب.</li>
+          <li>اضغط <span class="ui">Complete Sale</span> أو Enter.</li>
+        </ol>
+      </div>
+      <div class="figs">
+        <figure><img src="img/61-pos-terminal.jpg" alt="شاشة الكاشير: المنتجات على اليسار والسلة والدفع على اليمين" loading="lazy" width="1200" height="755"><figcaption>شاشة الكاشير: اضغط المنتج، اكتب المدفوع، أكمل البيع.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">إلغاء بيعة <span class="en">Void</span></h3>
+        <p>في صفحة <span class="ui">Sessions</span> يظهر جدول «مبيعات هذه الوردية». اضغط <span class="ui">Void</span> بجانب البيعة: البضاعة ترجع للمخزن والبيعة تُلغى من الإيرادات. البيعة الملغاة تبقى ظاهرة بعلامة <span class="ui">voided</span> للمراجعة.</p>
+
+        <h3>3. إغلاق الوردية</h3>
+        <ol class="how">
+          <li>عُدّ الفلوس في الدرج فعليًا.</li>
+          <li>اضغط <span class="ui">Close Session</span> واكتب المبلغ في <span class="ui">Actual Cash Count</span>.</li>
+          <li>النظام يحسب المفروض أن يكون في الدرج (الفكة + المبيعات النقدية)، ويعرض الفرق: بالسالب عجز، وبالموجب زيادة.</li>
+        </ol>
+        <div class="books">
+          <h4>مع كل بيعة:</h4>
+          <ul>
+            <li>النقدية تزيد ويُسجَّل إيراد الكاشير (مدين النقدية / دائن POS Revenue).</li>
+            <li>البضاعة تُخصم وتكلفتها تُسجَّل (مدين تكلفة البضاعة / دائن المخزون).</li>
+            <li>الإلغاء يعكس القيدين.</li>
+          </ul>
+          <p class="tip" style="margin:.6em 0 0">مدفوعات الكارت تُسجَّل حاليًا في حساب النقدية نفسه، لكن الفرق في إغلاق الوردية يُحسب على النقدي فقط.</p>
+        </div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/62-pos-sessions.jpg" alt="صفحة الورديات ومبيعات الوردية الحالية مع زر الإلغاء" loading="lazy" width="1200" height="755"><figcaption>مبيعات الوردية؛ الثانية أُلغيت.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── HR ───────────── -->
+<section class="band mod" id="hr" style="background:var(--soft)">
+  <div class="wrap">
+    <h2>الموارد البشرية: من تعيين الموظف إلى صرف راتبه</h2>
+    <p class="intro">خمس شاشات: الأقسام، الموظفون، الحضور، الإجازات، الرواتب. الرواتب هي الوحيدة التي تؤثر على الحسابات.</p>
+
+    <div class="grid2">
+      <div>
+        <h3 id="departments" style="margin-top:0">الأقسام والوظائف <span class="en">HR → Departments</span></h3>
+        <p>على اليمين أضف القسم (مثل «خدمة العملاء») واضغط <span class="ui">Add</span>. على اليسار اختر القسم واكتب الوظيفة (مثل «موظف دعم») ← <span class="ui">Add</span>. العمود <span class="ui">Employees</span> يوضح عدد موظفي كل قسم.</p>
+
+        <h3 id="employees">الموظفون <span class="en">HR → Employees</span></h3>
+        <ol class="how">
+          <li>اضغط <span class="ui">+ New Employee</span>.</li>
+          <li>اكتب الاسم والرقم القومي، واختر القسم أولًا ثم الوظيفة (تظهر وظائف القسم المختار فقط).</li>
+          <li><span class="ui">Monthly base salary</span>: الراتب الأساسي الشهري، وهو ما ستحسبه الرواتب.</li>
+          <li><span class="ui">Status</span>: الموظف <span class="ui">Active</span> فقط يدخل في الرواتب. عند ترك العمل اختر <span class="ui">Terminated</span> بدل الحذف للاحتفاظ بتاريخه.</li>
+          <li>اضغط <span class="ui">Add Employee</span>. للتعديل <span class="ui">Edit</span>، وللتفاصيل <span class="ui">View</span>.</li>
+        </ol>
+      </div>
+      <div class="figs">
+        <figure><img src="img/11-employee-form.jpg" alt="نموذج إضافة موظف" loading="lazy" width="1200" height="755"><figcaption>إضافة موظفة براتب 6500 شهريًا.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">الحضور والانصراف <span class="en">HR → Attendance</span></h3>
+        <ol class="how">
+          <li>اختر الموظف والشهر لرؤية سجله.</li>
+          <li><span class="ui">Clock In</span> عند الحضور و<span class="ui">Clock Out</span> عند الانصراف؛ يسجلان الوقت الحالي. لا يمكن تسجيل الحضور مرتين في نفس اليوم.</li>
+          <li>نسي الموظف التسجيل أو كان غائبًا؟ <span class="ui">+ Manual Entry</span>: اختر اليوم والنوع (حاضر، غائب، إجازة) والوقت.</li>
+        </ol>
+
+        <h3 id="leaves">الإجازات <span class="en">HR → Leaves</span></h3>
+        <ol class="how">
+          <li>مرة واحدة: <span class="ui">Leave Types</span> ← اكتب نوع الإجازة وعدد أيامها في السنة ← <span class="ui">Add Type</span>.</li>
+          <li>لطلب إجازة: <span class="ui">+ Request Leave</span> ← الموظف، النوع، من وإلى، وسبب اختياري ← <span class="ui">Submit Request</span>.</li>
+          <li>الطلب يظهر <span class="ui">pending</span>. المدير يضغط <span class="ui">Approve</span> للموافقة أو <span class="ui">Reject</span> للرفض.</li>
+        </ol>
+      </div>
+      <div class="figs">
+        <figure><img src="img/15-leaves.jpg" alt="قائمة طلبات الإجازة" loading="lazy" width="1200" height="755"><figcaption>طلب إجازة بعد الموافقة عليه.</figcaption></figure>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div>
+        <h3 style="margin-top:0">الرواتب <span class="en">HR → Payroll</span></h3>
+        <ol class="how">
+          <li>اختر الشهر والسنة واضغط <span class="ui">Run Payroll</span>. النظام يجمع الراتب الأساسي لكل موظف <span class="ui">Active</span>.</li>
+          <li>راجع الجدول: اسم كل موظف ومبلغه، وفي الأسفل الإجمالي المطلوب دفعه.</li>
+          <li>اضغط <span class="ui">Approve &amp; Pay</span> بعد صرف الرواتب. الحالة تصبح <span class="ui">approved</span>.</li>
+          <li>كل شهر يُشغَّل مرة واحدة فقط، والرواتب القديمة تبقى في القائمة على اليمين.</li>
+        </ol>
+        <div class="books"><h4>عند الاعتماد:</h4><ul><li>إجمالي الرواتب يُسجَّل مصروفًا، والنقدية تقل بنفس المبلغ (مدين مصروف الرواتب / دائن النقدية)، بتاريخ آخر يوم في الشهر.</li></ul></div>
+        <div class="warn"><b>حدود حالية:</b> الرواتب تحسب الراتب الأساسي فقط؛ الغياب والإجازات والحوافز والخصومات لا تُحسب تلقائيًا. الاعتماد نهائي، فراجع الجدول أولًا.</div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/16-payroll-draft.jpg" alt="شاشة الرواتب: مسودة شهر للمراجعة قبل الاعتماد" loading="lazy" width="1200" height="755"><figcaption>رواتب الشهر قبل الاعتماد، والإجمالي في الأسفل.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── REPORTS ───────────── -->
+<section class="band mod" id="reports">
+  <div class="wrap">
+    <h2>التقارير: أين تقف الشركة الآن؟</h2>
+    <p class="intro">كل التقارير تُبنى من القيود المُرحّلة، أي من كل ما فعلته في الأقسام السابقة. لا يوجد شيء تدخله هنا؛ فقط اختر الفترة واقرأ.</p>
+
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>التقرير</th><th>يجيب عن سؤال</th><th>كيف تقرأه</th></tr></thead>
+        <tbody>
+          <tr><td><span class="ui">Dashboard</span></td><td>كيف يمشي الشغل اليوم؟</td><td>أرقام الإيرادات والمصروفات، منحنى الإيراد الشهري، أكثر المنتجات والعملاء، المنتجات التي قاربت على النفاد، وآخر العمليات.</td></tr>
+          <tr><td><span class="ui">Income Statement</span><br>قائمة الدخل</td><td>هل كسبنا أم خسرنا في هذه الفترة؟</td><td>الإيرادات − المصروفات = صافي الربح. اختر من تاريخ إلى تاريخ.</td></tr>
+          <tr><td><span class="ui">Balance Sheet</span><br>الميزانية</td><td>ماذا نملك وماذا علينا في يوم معيّن؟</td><td>الأصول في جهة، والالتزامات وحقوق الملكية في الأخرى، ويجب أن يتساويا. سطر <span class="ui">Current Year Earnings</span> هو الأرباح المتراكمة.</td></tr>
+          <tr><td><span class="ui">Trial Balance</span><br>ميزان المراجعة</td><td>هل الدفاتر سليمة؟</td><td>كل حساب ومجموع مدينه ودائنه. مجموع العمود المدين = مجموع العمود الدائن دائمًا.</td></tr>
+          <tr><td><span class="ui">AR Aging</span></td><td>مَن يدين لنا ومنذ متى؟</td><td>ديون العملاء مقسّمة: لم تستحق بعد، متأخرة 1–30 يومًا، 31–60، 61–90، وأكثر من 90. ابدأ التحصيل بالأقدم.</td></tr>
+          <tr><td><span class="ui">AP Aging</span></td><td>لِمَن ندين ومنذ متى؟</td><td>نفس الفكرة لفواتير الموردين غير المدفوعة.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid2">
+      <figure><img src="img/72-income-statement.jpg" alt="قائمة الدخل" loading="lazy" width="1200" height="755"><figcaption>قائمة الدخل: الإيرادات والمصروفات وصافي الربح.</figcaption></figure>
+      <figure><img src="img/73-balance-sheet.jpg" alt="الميزانية العمومية متوازنة" loading="lazy" width="1200" height="755"><figcaption>الميزانية: الأصول = الالتزامات + حقوق الملكية.</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────── FAQ ───────────── -->
+<section class="band mod" id="faq" style="background:var(--soft)">
+  <div class="wrap narrow">
+    <h2>أسئلة وأخطاء شائعة</h2>
+    <details><summary>كتبت قيدًا يدويًا ولا يظهر في التقارير.</summary><p>القيد ما زال مسودة. افتح <span class="ui">Journal Entries</span> واضغط <span class="ui">Post</span> بجانبه.</p></details>
+    <details><summary>النقدية في الميزانية بالسالب.</summary><p>غالبًا لم تسجّل رأس المال في أول يوم، فيبدو كأنك دفعت فلوسًا لم تكن موجودة. سجّل قيد رأس المال كما في <a href="#je">القيود اليدوية</a>.</p></details>
+    <details><summary>لا أجد أمر الشراء عند استلام البضاعة.</summary><p>تظهر فقط الأوامر التي ضغطت عليها <span class="ui">Send</span> ولم تُستلم بالكامل. ارجع لأوامر الشراء وأرسل الأمر أولًا.</p></details>
+    <details><summary>اشتريت بضاعة: أستخدم Stock In أم استلام البضاعة؟</summary><p>استلام البضاعة دائمًا، لأنه ينشئ فاتورة المورد ويسجّل ما عليك له. <span class="ui">Stock In</span> للمخزون الافتتاحي وزيادة الجرد فقط.</p></details>
+    <details><summary>تأكيد الفاتورة يرفض ويقول إن الكمية غير كافية.</summary><p>المخزن الذي اخترته لا يكفي. اختر مخزنًا آخر، أو انقل البضاعة إليه من <span class="ui">Stock Movements</span> ← <span class="ui">Transfer</span>.</p></details>
+    <details><summary>عميل أرجع بضاعة اشتراها من الكاشير.</summary><p>إذا كانت الوردية ما زالت مفتوحة، ألغِ البيعة بـ <span class="ui">Void</span>. المرتجعات بعد إغلاق الوردية أو على فواتير مؤكدة غير متاحة حاليًا في الشاشات.</p></details>
+    <details><summary>هل يخصم النظام أيام الغياب من الراتب؟</summary><p>لا، حاليًا الرواتب تحسب الراتب الأساسي فقط. الحضور والإجازات للتسجيل والمتابعة.</p></details>
+    <details><summary>ما الفرق بين المبيعات (4010) وإيراد الكاشير (4020)؟</summary><p>الأول من الفواتير، والثاني من نقطة البيع. الاثنان إيرادات ويُجمعان في قائمة الدخل؛ الفصل فقط ليعرف المدير مصدر كل جزء.</p></details>
+    <details><summary>لماذا لا أرى بعض الأقسام في القائمة؟</summary><p>القائمة تعرض ما تسمح به صلاحياتك فقط. اطلب من مدير النظام إضافة الصلاحية.</p></details>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <p style="margin:0">الصور في هذا الدليل مأخوذة من النظام نفسه ببيانات تجريبية (أسماء الموظفين والعملاء والمنتجات أمثلة).</p>
+  </div>
+</footer>
+
+</body>
+</html>

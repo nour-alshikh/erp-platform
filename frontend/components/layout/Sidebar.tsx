@@ -10,15 +10,50 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Moon, Sun, X, Languages } from 'lucide-react';
 
-const navItems = [
-  { label: 'Dashboard',  href: '/dashboard',                    permission: null },
-  { label: 'HR',         href: '/hr/employees',                 permission: 'view-hr' },
-  { label: 'Accounting', href: '/accounting/chart-of-accounts', permission: 'view-accounting' },
-  { label: 'Inventory',  href: '/inventory/products',           permission: 'view-inventory' },
-  { label: 'Sales',      href: '/sales/customers',              permission: 'view-sales' },
-  { label: 'Purchasing', href: '/purchasing/vendors',           permission: 'view-purchasing' },
-  { label: 'POS',        href: '/pos',                          permission: 'use-pos' },
-  { label: 'Reports',    href: '/reports',                      permission: 'view-reports' },
+type NavLink = { label: string; href: string };
+type NavGroup = { label: string; permission: string | null; links: NavLink[] };
+
+const navGroups: NavGroup[] = [
+  { label: '', permission: null, links: [{ label: 'Dashboard', href: '/dashboard' }] },
+  { label: 'HR', permission: 'view-hr', links: [
+    { label: 'Employees',  href: '/hr/employees' },
+    { label: 'Departments', href: '/hr/departments' },
+    { label: 'Attendance', href: '/hr/attendance' },
+    { label: 'Leaves',     href: '/hr/leaves' },
+    { label: 'Payroll',    href: '/hr/payroll' },
+  ] },
+  { label: 'Accounting', permission: 'view-accounting', links: [
+    { label: 'Chart of Accounts', href: '/accounting/chart-of-accounts' },
+    { label: 'Journal Entries',   href: '/accounting/journal-entries' },
+  ] },
+  { label: 'Inventory', permission: 'view-inventory', links: [
+    { label: 'Products',   href: '/inventory/products' },
+    { label: 'Warehouses', href: '/inventory/warehouses' },
+    { label: 'Stock Movements', href: '/inventory/stock' },
+  ] },
+  { label: 'Sales', permission: 'view-sales', links: [
+    { label: 'Customers',    href: '/sales/customers' },
+    { label: 'Quotations',   href: '/sales/quotations' },
+    { label: 'Sales Orders', href: '/sales/orders' },
+    { label: 'Invoices',     href: '/sales/invoices' },
+  ] },
+  { label: 'Purchasing', permission: 'view-purchasing', links: [
+    { label: 'Vendors',         href: '/purchasing/vendors' },
+    { label: 'Purchase Orders', href: '/purchasing/purchase-orders' },
+    { label: 'Goods Received',  href: '/purchasing/grn' },
+    { label: 'Vendor Bills',    href: '/purchasing/bills' },
+  ] },
+  { label: 'POS', permission: 'use-pos', links: [
+    { label: 'Sessions', href: '/pos/sessions' },
+    { label: 'Terminal', href: '/pos/terminal' },
+  ] },
+  { label: 'Reports', permission: 'view-reports', links: [
+    { label: 'Trial Balance',    href: '/reports/trial-balance' },
+    { label: 'Income Statement', href: '/reports/income-statement' },
+    { label: 'Balance Sheet',    href: '/reports/balance-sheet' },
+    { label: 'AR Aging',         href: '/reports/ar-aging' },
+    { label: 'AP Aging',         href: '/reports/ap-aging' },
+  ] },
 ];
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
@@ -28,8 +63,8 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
   const { theme, toggle: toggleTheme } = useTheme();
   const { dir, toggle: toggleDir } = useDirection();
 
-  const visible = navItems.filter(
-    (item) => item.permission === null || hasPermission(item.permission)
+  const visible = navGroups.filter(
+    (group) => group.permission === null || hasPermission(group.permission)
   );
 
   return (
@@ -51,19 +86,28 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
       </div>
 
       <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
-        {visible.map((item) => (
-          <Link key={item.href} href={item.href} onClick={onClose}>
-            <span
-              className={cn(
-                'block px-3 py-2 rounded-md text-sm font-medium transition-colors',
-                pathname === item.href || pathname.startsWith(item.href + '/')
-                  ? 'bg-primary text-primary-foreground'
-                  : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-              )}
-            >
-              {item.label}
-            </span>
-          </Link>
+        {visible.map((group) => (
+          <div key={group.label || 'main'} className="pb-2">
+            {group.label && (
+              <p className="px-3 pt-2 pb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
+                {group.label}
+              </p>
+            )}
+            {group.links.map((item) => (
+              <Link key={item.href} href={item.href} onClick={onClose}>
+                <span
+                  className={cn(
+                    'block px-3 py-1.5 rounded-md text-sm font-medium transition-colors',
+                    pathname === item.href || pathname.startsWith(item.href + '/')
+                      ? 'bg-primary text-primary-foreground'
+                      : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                  )}
+                >
+                  {item.label}
+                </span>
+              </Link>
+            ))}
+          </div>
         ))}
       </nav>
 

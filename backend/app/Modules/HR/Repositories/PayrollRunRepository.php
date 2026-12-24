@@ -2,6 +2,8 @@
 
 namespace App\Modules\HR\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\PayrollRun;
 use App\Modules\HR\Repositories\Interfaces\PayrollRunRepositoryInterface;
@@ -29,7 +31,7 @@ class PayrollRunRepository extends BaseRepository implements PayrollRunRepositor
         return $this->model->create($data);
     }
 
-    public function update(PayrollRun $run, array $data): PayrollRun
+    public function update(Model $run, array $data): PayrollRun
     {
         $run->update($data);
         return $run->fresh();

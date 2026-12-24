@@ -2,6 +2,8 @@
 
 namespace App\Modules\HR\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\LeaveRequest;
 use App\Modules\HR\Repositories\Interfaces\LeaveRequestRepositoryInterface;
@@ -29,7 +31,7 @@ class LeaveRequestRepository extends BaseRepository implements LeaveRequestRepos
         return $this->model->create($data);
     }
 
-    public function update(LeaveRequest $leaveRequest, array $data): LeaveRequest
+    public function update(Model $leaveRequest, array $data): LeaveRequest
     {
         $leaveRequest->update($data);
         return $leaveRequest->fresh(['employee', 'leaveType']);

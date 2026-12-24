@@ -124,6 +124,29 @@ class ReportService extends BaseService
                     : (int) $r->total_credit - (int) $r->total_debit,
             ]);
 
+        // Income and expense accounts are not closed to Retained Earnings, so the
+        // cumulative profit (or loss) must appear under equity for A = L + E to hold.
+        $pl = DB::table('journal_lines')
+            ->join('accounts', 'journal_lines.account_id', '=', 'accounts.id')
+            ->join('journal_entries', 'journal_lines.journal_entry_id', '=', 'journal_entries.id')
+            ->where('journal_entries.status', 'posted')
+            ->where('journal_entries.company_id', $companyId)
+            ->where('journal_entries.date', '<=', $asOfDate)
+            ->whereIn('accounts.type', ['income', 'expense'])
+            ->selectRaw('COALESCE(SUM(journal_lines.credit), 0) - COALESCE(SUM(journal_lines.debit), 0) as net')
+            ->value('net');
+
+        if ((int) $pl !== 0) {
+            $rows->push([
+                'code'         => '',
+                'name'         => 'Current Year Earnings',
+                'type'         => 'equity',
+                'total_debit'  => 0,
+                'total_credit' => 0,
+                'balance'      => (int) $pl,
+            ]);
+        }
+
         $assets      = $rows->where('type', 'asset')->sum('balance');
         $liabilities = $rows->where('type', 'liability')->sum('balance');
         $equity      = $rows->where('type', 'equity')->sum('balance');

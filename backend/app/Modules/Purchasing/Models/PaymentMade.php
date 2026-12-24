@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PaymentMade extends BaseModel
 {
+    protected $table = 'payments_made';
+
     protected $fillable = [
         'company_id', 'vendor_bill_id', 'amount', 'date', 'method', 'journal_entry_id', 'notes',
     ];

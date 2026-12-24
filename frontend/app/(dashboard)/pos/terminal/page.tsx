@@ -4,7 +4,7 @@ import { useState, useMemo, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCurrentSession, useCreateTransaction } from '@/lib/hooks/usePOS';
 import { useProducts } from '@/lib/hooks/useInventory';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -42,8 +42,8 @@ export default function PosTerminalPage() {
   }, [products, search]);
 
   const cartTotal   = useMemo(() => cart.reduce((s, l) => s + l.qty * l.unit_price, 0), [cart]);
-  const cashPaid    = parseInt(cashInput) || 0;
-  const cardPaid    = parseInt(cardInput) || 0;
+  const cashPaid    = cashInput ? toCents(cashInput) : 0;
+  const cardPaid    = cardInput ? toCents(cardInput) : 0;
   const totalPaid   = cashPaid + cardPaid;
   const changeDue   = totalPaid - cartTotal;
   const canComplete = cart.length > 0 && totalPaid >= cartTotal;
@@ -251,6 +251,7 @@ export default function PosTerminalPage() {
               <Input
                 type="number"
                 min="0"
+                step="0.01"
                 value={cashInput}
                 onChange={(e) => setCashInput(e.target.value)}
                 placeholder="0"
@@ -262,6 +263,7 @@ export default function PosTerminalPage() {
               <Input
                 type="number"
                 min="0"
+                step="0.01"
                 value={cardInput}
                 onChange={(e) => setCardInput(e.target.value)}
                 placeholder="0"

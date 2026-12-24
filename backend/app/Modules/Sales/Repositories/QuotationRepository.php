@@ -2,6 +2,8 @@
 
 namespace App\Modules\Sales\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\Quotation;
 use App\Modules\Sales\Repositories\Interfaces\QuotationRepositoryInterface;
@@ -29,7 +31,7 @@ class QuotationRepository extends BaseRepository implements QuotationRepositoryI
         return $this->model->create($data);
     }
 
-    public function update(Quotation $quotation, array $data): Quotation
+    public function update(Model $quotation, array $data): Quotation
     {
         $quotation->update($data);
         return $quotation->fresh(['customer', 'lines.product']);

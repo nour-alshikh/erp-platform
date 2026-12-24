@@ -2,6 +2,8 @@
 
 namespace App\Modules\Sales\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\Customer;
 use App\Modules\Sales\Repositories\Interfaces\CustomerRepositoryInterface;
@@ -29,14 +31,14 @@ class CustomerRepository extends BaseRepository implements CustomerRepositoryInt
         return $this->model->create($data);
     }
 
-    public function update(Customer $customer, array $data): Customer
+    public function update(Model $customer, array $data): Customer
     {
         $customer->update($data);
         return $customer->fresh();
     }
 
-    public function delete(Customer $customer): void
+    public function delete(Model $customer): bool
     {
-        $customer->delete();
+        return (bool) $customer->delete();
     }
 }

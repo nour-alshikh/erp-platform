@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useVendorBills, usePayBill } from '@/lib/hooks/usePurchasing';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -37,7 +37,7 @@ export default function BillsPage() {
   function openPayForm(bill: any) {
     setPayForm({
       billId: bill.id,
-      amount: String(bill.balance_due),
+      amount: String(bill.balance_due / 100),
       date:   new Date().toISOString().slice(0, 10),
       method: 'bank',
     });
@@ -50,7 +50,7 @@ export default function BillsPage() {
     payMutation.mutate(
       {
         vendor_bill_id: payForm.billId,
-        amount:         parseInt(payForm.amount),
+        amount:         toCents(payForm.amount),
         date:           payForm.date,
         method:         payForm.method,
       },
@@ -79,10 +79,11 @@ export default function BillsPage() {
           >
             <h2 className="text-lg font-semibold">Record Payment</h2>
             <div>
-              <label className="text-sm font-medium mb-1 block">Amount (¢)</label>
+              <label className="text-sm font-medium mb-1 block">Amount</label>
               <Input
                 type="number"
-                min="1"
+                min="0.01"
+                step="0.01"
                 value={payForm.amount}
                 onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}
                 required

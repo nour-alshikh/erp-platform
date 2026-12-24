@@ -2,6 +2,8 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\GoodsReceivedNote;
 use App\Modules\Purchasing\Repositories\Interfaces\GrnRepositoryInterface;
@@ -34,13 +36,13 @@ class GrnRepository extends BaseRepository implements GrnRepositoryInterface
         return $this->model->create($data);
     }
 
-    public function update(GoodsReceivedNote $grn, array $data): GoodsReceivedNote
+    public function update(Model $grn, array $data): GoodsReceivedNote
     {
         $grn->update($data);
         return $grn->fresh(['purchaseOrder.vendor', 'warehouse', 'lines.product', 'vendorBill']);
     }
 
-    public function delete(GoodsReceivedNote $grn): bool
+    public function delete(Model $grn): bool
     {
         return $grn->delete();
     }

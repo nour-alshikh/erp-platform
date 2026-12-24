@@ -9,13 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import {
   Table,
   TableBody,
   TableCell,
@@ -24,6 +17,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { NativeSelect } from '@/components/forms';
 
 const statusVariant: Record<string, 'default' | 'secondary'> = {
   draft:  'secondary',
@@ -78,29 +72,19 @@ export default function JournalEntriesPage() {
           className="w-40"
           onChange={(e) => setFilter('date_to', e.target.value)}
         />
-        <Select onValueChange={(v) => setFilter('status', String(v) === 'all' ? '' : String(v))}>
-          <SelectTrigger className="w-36">
-            <SelectValue placeholder="Status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All statuses</SelectItem>
-            <SelectItem value="draft">Draft</SelectItem>
-            <SelectItem value="posted">Posted</SelectItem>
-          </SelectContent>
-        </Select>
-        <Select onValueChange={(v) => setFilter('type', String(v) === 'all' ? '' : String(v))}>
-          <SelectTrigger className="w-36">
-            <SelectValue placeholder="Type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All types</SelectItem>
-            <SelectItem value="manual">Manual</SelectItem>
-            <SelectItem value="sale">Sale</SelectItem>
-            <SelectItem value="purchase">Purchase</SelectItem>
-            <SelectItem value="payment">Payment</SelectItem>
-            <SelectItem value="pos">POS</SelectItem>
-          </SelectContent>
-        </Select>
+        <NativeSelect className="w-36" defaultValue="" onChange={(e) => setFilter('status', e.target.value)}>
+          <option value="">All statuses</option>
+          <option value="draft">Draft</option>
+          <option value="posted">Posted</option>
+        </NativeSelect>
+        <NativeSelect className="w-36" defaultValue="" onChange={(e) => setFilter('type', e.target.value)}>
+          <option value="">All types</option>
+          <option value="manual">Manual</option>
+          <option value="sale">Sale</option>
+          <option value="purchase">Purchase</option>
+          <option value="payment">Payment</option>
+          <option value="pos">POS</option>
+        </NativeSelect>
       </div>
 
       {isLoading ? (

@@ -1,6 +1,13 @@
 'use client';
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
-import { useAccounts } from '@/lib/hooks/useAccounting';
+import { useState } from 'react';
+import { useAccounts, useSaveAccount } from '@/lib/hooks/useAccounting';
+import type { AccountPayload } from '@/lib/api/accounting';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import {
   Table,
@@ -13,6 +20,19 @@ import {
 
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
+/** Accounts the system posts to automatically, looked up by code. */
+const SYSTEM_CODES = ['1010', '1020', '1030', '2010', '3010', '4010', '4020', '5010', '5020'];
+
+const typeHelp: Record<string, string> = {
+  asset:     'What the business owns (cash, stock, money customers owe you)',
+  liability: 'What the business owes (money owed to vendors, loans)',
+  equity:    'The owner’s investment and accumulated profit',
+  income:    'Money earned (sales, services)',
+  expense:   'Money spent to run the business (rent, salaries, utilities)',
+};
+
+const emptyForm: AccountPayload = { code: '', name: '', type: 'expense', parent_id: null, is_active: true };
+
 const typeLabel: Record<string, string> = {
   asset:     'Assets',
   liability: 'Liabilities',
@@ -23,6 +43,26 @@ const typeLabel: Record<string, string> = {
 
 export default function ChartOfAccountsPage() {
   const { data: accounts, isLoading } = useAccounts();
+  const save = useSaveAccount();
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing]   = useState<any>(null);
+  const [form, setForm]         = useState<AccountPayload>(emptyForm);
+
+  function openCreate() { setEditing(null); setForm(emptyForm); setShowForm(true); }
+  function openEdit(a: any) {
+    setEditing(a);
+    setForm({ code: a.code, name: a.name, type: a.type, parent_id: a.parent_id, is_active: a.is_active });
+    setShowForm(true);
+  }
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    save.mutate({ id: editing?.id, data: { ...form, parent_id: form.parent_id || null } }, {
+      onSuccess: () => { toast.success(editing ? 'Account updated' : 'Account created'); setShowForm(false); },
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
+  const lockedCode = editing && SYSTEM_CODES.includes(editing.code);
+  const parentOptions = (accounts ?? []).filter((a: any) => a.type === form.type && a.id !== editing?.id);
 
   const grouped = TYPE_ORDER.reduce<Record<string, any[]>>((acc, type) => {
     acc[type] = (accounts ?? []).filter((a: any) => a.type === type);
@@ -46,7 +86,38 @@ export default function ChartOfAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Chart of Accounts</h1>
+      <div className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">Chart of Accounts</h1>
+        <Button onClick={openCreate}>+ New Account</Button>
+      </div>
+
+      {showForm && (
+        <FormPanel title={editing ? 'Edit Account' : 'New Account'} onSubmit={handleSubmit}
+          onCancel={() => setShowForm(false)} submitLabel={editing ? 'Update' : 'Create'} pending={save.isPending}>
+          <Field label="Type" required hint={typeHelp[form.type]}>
+            <NativeSelect value={form.type} disabled={!!lockedCode}
+              onChange={(e) => setForm({ ...form, type: e.target.value as AccountPayload['type'], parent_id: null })}>
+              {TYPE_ORDER.map((t) => <option key={t} value={t}>{typeLabel[t]}</option>)}
+            </NativeSelect>
+          </Field>
+          <Field label="Parent account" hint="Optional — groups this account under another one">
+            <NativeSelect value={form.parent_id ?? ''} onChange={(e) => setForm({ ...form, parent_id: e.target.value ? Number(e.target.value) : null })}>
+              <option value="">— None (top level) —</option>
+              {parentOptions.map((a: any) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
+            </NativeSelect>
+          </Field>
+          <Field label="Code" required hint={lockedCode ? 'System account — the code cannot change because automatic entries use it' : 'A unique number, e.g. 5040. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses'}>
+            <Input value={form.code} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
+          </Field>
+          <Field label="Name" required>
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Electricity Expense" required />
+          </Field>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2">
+            <input type="checkbox" checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+            Active
+          </label>
+        </FormPanel>
+      )}
 
       {TYPE_ORDER.map((type) => {
         const items = rows(type);
@@ -64,6 +135,7 @@ export default function ChartOfAccountsPage() {
                     <TableHead className="w-28">Code</TableHead>
                     <TableHead>Name</TableHead>
                     <TableHead className="w-24">Status</TableHead>
+                    <TableHead className="w-20" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -82,6 +154,9 @@ export default function ChartOfAccountsPage() {
                         <Badge variant={account.is_active ? 'default' : 'secondary'}>
                           {account.is_active ? 'Active' : 'Inactive'}
                         </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button size="sm" variant="ghost" onClick={() => openEdit(account)}>Edit</Button>
                       </TableCell>
                     </TableRow>
                   ))}

@@ -2,6 +2,8 @@
 
 namespace App\Modules\HR\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\Attendance;
 use App\Modules\HR\Repositories\Interfaces\AttendanceRepositoryInterface;
@@ -24,7 +26,7 @@ class AttendanceRepository extends BaseRepository implements AttendanceRepositor
         return $this->model->create($data);
     }
 
-    public function update(Attendance $attendance, array $data): Attendance
+    public function update(Model $attendance, array $data): Attendance
     {
         $attendance->update($data);
         return $attendance->fresh();

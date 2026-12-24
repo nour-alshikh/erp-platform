@@ -167,16 +167,35 @@ class PosService extends BaseService
                 $totalCogs += $cogs;
             }
 
+            // Change is handed back from the cash drawer, so cash payments are
+            // stored net of change: the session only expects the cash it keeps.
+            $change = $totalPaid - $total;
+            $cashTendered = (int) collect($data['payments'])->where('method', 'cash')->sum('amount');
+            if ($change > $cashTendered) {
+                throw ValidationException::withMessages([
+                    'payments' => 'Card payment cannot be more than the amount due.',
+                ]);
+            }
+
             $cashReceived = 0;
             foreach ($data['payments'] as $payment) {
+                $amount = (int) $payment['amount'];
+                if ($payment['method'] === 'cash' && $change > 0) {
+                    $applied = min($change, $amount);
+                    $amount -= $applied;
+                    $change -= $applied;
+                }
+                if ($amount <= 0) {
+                    continue;
+                }
                 PosPayment::create([
                     'company_id'         => $companyId,
                     'pos_transaction_id' => $transaction->id,
                     'method'             => $payment['method'],
-                    'amount'             => $payment['amount'],
+                    'amount'             => $amount,
                 ]);
                 if ($payment['method'] === 'cash') {
-                    $cashReceived += $payment['amount'];
+                    $cashReceived += $amount;
                 }
             }
 

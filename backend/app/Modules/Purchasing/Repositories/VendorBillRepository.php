@@ -2,6 +2,8 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\VendorBill;
 use App\Modules\Purchasing\Repositories\Interfaces\VendorBillRepositoryInterface;
@@ -29,7 +31,7 @@ class VendorBillRepository extends BaseRepository implements VendorBillRepositor
         return $this->model->create($data);
     }
 
-    public function update(VendorBill $bill, array $data): VendorBill
+    public function update(Model $bill, array $data): VendorBill
     {
         $bill->update($data);
         return $bill->fresh('vendor');

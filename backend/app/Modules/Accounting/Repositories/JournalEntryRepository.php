@@ -2,6 +2,8 @@
 
 namespace App\Modules\Accounting\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface;
@@ -49,13 +51,13 @@ class JournalEntryRepository extends BaseRepository implements JournalEntryRepos
         return $this->model->create($data);
     }
 
-    public function update(JournalEntry $entry, array $data): JournalEntry
+    public function update(Model $entry, array $data): JournalEntry
     {
         $entry->update($data);
         return $entry->fresh('lines.account');
     }
 
-    public function delete(JournalEntry $entry): bool
+    public function delete(Model $entry): bool
     {
         return $entry->delete();
     }

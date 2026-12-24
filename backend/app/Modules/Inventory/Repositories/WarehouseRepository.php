@@ -2,6 +2,8 @@
 
 namespace App\Modules\Inventory\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Inventory\Models\Warehouse;
 use App\Modules\Inventory\Repositories\Interfaces\WarehouseRepositoryInterface;
@@ -29,13 +31,13 @@ class WarehouseRepository extends BaseRepository implements WarehouseRepositoryI
         return $this->model->create($data);
     }
 
-    public function update(Warehouse $warehouse, array $data): Warehouse
+    public function update(Model $warehouse, array $data): Warehouse
     {
         $warehouse->update($data);
         return $warehouse->fresh();
     }
 
-    public function delete(Warehouse $warehouse): bool
+    public function delete(Model $warehouse): bool
     {
         return $warehouse->delete();
     }

@@ -1,6 +1,9 @@
 'use client';
 
-import { useVendors, useDeleteVendor } from '@/lib/hooks/usePurchasing';
+import { useVendors, useDeleteVendor, useCreateVendor, useUpdateVendor } from '@/lib/hooks/usePurchasing';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Field, FormPanel, apiError } from '@/components/forms';
 import { formatCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +19,26 @@ import { toast } from 'sonner';
 export default function VendorsPage() {
   const { data: vendors, isLoading } = useVendors();
   const deleteMutation = useDeleteVendor();
+  const createMutation = useCreateVendor();
+  const updateMutation = useUpdateVendor();
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({ a: '', b: '', c: '' });
+
+  function openCreate() { setEditingId(null); setForm({ a: '', b: '', c: '' }); setShowForm(true); }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function openEdit(x: any) { setEditingId(x.id); setForm({ a: x.name ?? '', b: x.email ?? '', c: x.phone ?? '' }); setShowForm(true); }
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const data = { name: form.a, email: form.b || null, phone: form.c || null };
+    const opts = {
+      onSuccess: () => { toast.success(editingId ? 'Vendor updated' : 'Vendor added'); setShowForm(false); },
+      onError: (err: unknown) => toast.error(apiError(err)),
+    };
+    if (editingId) updateMutation.mutate({ id: editingId, data }, opts);
+    else createMutation.mutate(data, opts);
+  }
+
 
   function handleDelete(id: number, name: string) {
     if (!confirm(`Delete vendor "${name}"?`)) return;
@@ -26,10 +49,27 @@ export default function VendorsPage() {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Vendors</h1>
+        <Button onClick={openCreate}>+ New Vendor</Button>
       </div>
+
+      {showForm && (
+        <FormPanel title={editingId ? 'Edit Vendor' : 'New Vendor'} onSubmit={handleSubmit}
+          onCancel={() => setShowForm(false)} submitLabel={editingId ? 'Update' : 'Add Vendor'}
+          pending={createMutation.isPending || updateMutation.isPending}>
+          <Field label="Vendor name" required hint="The company or person you buy from">
+            <Input value={form.a} onChange={(e) => setForm({ ...form, a: e.target.value })} required />
+          </Field>
+          <Field label="Email">
+            <Input type="email" value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />
+          </Field>
+          <Field label="Phone">
+            <Input value={form.c} onChange={(e) => setForm({ ...form, c: e.target.value })} />
+          </Field>
+        </FormPanel>
+      )}
 
       {isLoading ? (
         <p className="text-muted-foreground">Loading…</p>
@@ -53,7 +93,8 @@ export default function VendorsPage() {
                     <TableCell>{v.email ?? '—'}</TableCell>
                     <TableCell>{v.phone ?? '—'}</TableCell>
                     <TableCell className="text-right">{formatCents(v.balance)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right space-x-2 whitespace-nowrap">
+                      <Button variant="outline" size="sm" onClick={() => openEdit(v)}>Edit</Button>
                       <Button
                         variant="ghost"
                         size="sm"

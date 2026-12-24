@@ -147,3 +147,12 @@ export function usePayBill() {
     },
   });
 }
+
+export function useUpdateVendor() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Partial<VendorPayload> }) =>
+      purchasingApi.updateVendor(id, data).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['vendors'] }),
+  });
+}

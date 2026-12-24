@@ -119,11 +119,11 @@ export default function DashboardPage() {
         ) : (
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={trend ?? []} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis dataKey="month" tick={{ fontSize: 11 }} />
               <YAxis tickFormatter={chartMoney} tick={{ fontSize: 11 }} width={64} />
               <Tooltip
-                formatter={(v: number) => [formatCents(v), 'Revenue']}
+                formatter={(v) => [formatCents(Number(v ?? 0)), 'Revenue']}
                 contentStyle={{ fontSize: 12 }}
               />
               <Line
@@ -153,7 +153,7 @@ export default function DashboardPage() {
                 layout="vertical"
                 margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                 <XAxis type="number" tickFormatter={chartMoney} tick={{ fontSize: 10 }} />
                 <YAxis
                   type="category"
@@ -162,7 +162,7 @@ export default function DashboardPage() {
                   tick={{ fontSize: 11 }}
                 />
                 <Tooltip
-                  formatter={(v: number) => [formatCents(v), 'Revenue']}
+                  formatter={(v) => [formatCents(Number(v ?? 0)), 'Revenue']}
                   contentStyle={{ fontSize: 12 }}
                 />
                 <Bar dataKey="revenue" fill="#2563eb" radius={[0, 4, 4, 0]} />

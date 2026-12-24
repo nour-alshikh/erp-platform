@@ -2,6 +2,8 @@
 
 namespace App\Modules\Sales\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\Invoice;
 use App\Modules\Sales\Repositories\Interfaces\InvoiceRepositoryInterface;
@@ -29,7 +31,7 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
         return $this->model->create($data);
     }
 
-    public function update(Invoice $invoice, array $data): Invoice
+    public function update(Model $invoice, array $data): Invoice
     {
         $invoice->update($data);
         return $invoice->fresh('customer');

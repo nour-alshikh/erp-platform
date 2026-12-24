@@ -2,6 +2,8 @@
 
 namespace App\Modules\POS\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\POS\Models\PosSession;
 use App\Modules\POS\Repositories\Interfaces\PosSessionRepositoryInterface;
@@ -16,12 +18,12 @@ class PosSessionRepository extends BaseRepository implements PosSessionRepositor
 
     public function paginate(int $perPage = 15): LengthAwarePaginator
     {
-        return $this->model->with('openedBy')->orderByDesc('opened_at')->paginate($perPage);
+        return $this->model->with(['openedBy', 'warehouse'])->orderByDesc('opened_at')->paginate($perPage);
     }
 
     public function findOrFail(int $id): PosSession
     {
-        return $this->model->with(['openedBy', 'transactions'])->findOrFail($id);
+        return $this->model->with(['openedBy', 'warehouse', 'transactions'])->findOrFail($id);
     }
 
     public function create(array $data): PosSession
@@ -29,7 +31,7 @@ class PosSessionRepository extends BaseRepository implements PosSessionRepositor
         return $this->model->create($data);
     }
 
-    public function update(PosSession $session, array $data): PosSession
+    public function update(Model $session, array $data): PosSession
     {
         $session->update($data);
         return $session->fresh();
@@ -38,6 +40,7 @@ class PosSessionRepository extends BaseRepository implements PosSessionRepositor
     public function activeForUser(int $userId): ?PosSession
     {
         return $this->model
+            ->with('warehouse')
             ->where('opened_by', $userId)
             ->where('status', 'open')
             ->first();

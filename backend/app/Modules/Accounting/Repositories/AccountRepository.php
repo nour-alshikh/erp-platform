@@ -2,6 +2,8 @@
 
 namespace App\Modules\Accounting\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
@@ -35,13 +37,13 @@ class AccountRepository extends BaseRepository implements AccountRepositoryInter
         return $this->model->create($data);
     }
 
-    public function update(Account $account, array $data): Account
+    public function update(Model $account, array $data): Account
     {
         $account->update($data);
         return $account->fresh('parent');
     }
 
-    public function delete(Account $account): bool
+    public function delete(Model $account): bool
     {
         return $account->delete();
     }

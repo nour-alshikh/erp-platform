@@ -11,11 +11,11 @@ Route::prefix('purchasing')->middleware('permission:view-purchasing')->group(fun
     Route::apiResource('purchase-orders', PurchaseOrderController::class);
     Route::post('purchase-orders/{id}/send', [PurchaseOrderController::class, 'send']);
 
-    Route::apiResource('grn', GrnController::class);
+    Route::apiResource('grn', GrnController::class)->except(['update']);
     Route::post('grn/{id}/confirm', [GrnController::class, 'confirm'])
         ->middleware('permission:manage-vendors');
 
-    Route::apiResource('bills',     VendorBillController::class);
+    Route::apiResource('bills',     VendorBillController::class)->only(['index', 'show']);
     Route::post('bill-payments',    [VendorBillController::class, 'pay'])
         ->middleware('permission:manage-vendors');
 });

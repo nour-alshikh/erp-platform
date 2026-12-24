@@ -9,15 +9,15 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('sales')->middleware('permission:view-sales')->group(function () {
     Route::apiResource('customers',  CustomerController::class);
-    Route::apiResource('quotations', QuotationController::class);
+    Route::apiResource('quotations', QuotationController::class)->except(['destroy']);
     Route::post('quotations/{id}/convert', [QuotationController::class, 'convertToOrder'])
         ->middleware('permission:manage-invoices');
 
-    Route::apiResource('orders', SalesOrderController::class);
+    Route::apiResource('orders', SalesOrderController::class)->only(['index', 'show']);
     Route::post('orders/{id}/invoice', [SalesOrderController::class, 'convertToInvoice'])
         ->middleware('permission:manage-invoices');
 
-    Route::apiResource('invoices', InvoiceController::class);
+    Route::apiResource('invoices', InvoiceController::class)->only(['index', 'show']);
     Route::post('invoices/{id}/confirm', [InvoiceController::class, 'confirm'])
         ->middleware('permission:manage-invoices');
     Route::get('invoices/{id}/pdf',      [InvoiceController::class, 'pdf']);

@@ -2,6 +2,8 @@
 
 namespace App\Modules\Sales\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Sales\Models\SalesOrder;
 use App\Modules\Sales\Repositories\Interfaces\SalesOrderRepositoryInterface;
@@ -29,7 +31,7 @@ class SalesOrderRepository extends BaseRepository implements SalesOrderRepositor
         return $this->model->create($data);
     }
 
-    public function update(SalesOrder $order, array $data): SalesOrder
+    public function update(Model $order, array $data): SalesOrder
     {
         $order->update($data);
         return $order->fresh(['customer', 'lines.product']);

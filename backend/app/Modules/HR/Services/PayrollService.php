@@ -4,10 +4,14 @@ namespace App\Modules\HR\Services;
 
 use App\Base\BaseService;
 use App\Jobs\HR\GeneratePayslipJob;
+use App\Modules\Accounting\Models\Account;
+use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\HR\Models\PayrollRun;
 use App\Modules\HR\Repositories\Interfaces\EmployeeRepositoryInterface;
 use App\Modules\HR\Repositories\Interfaces\PayrollRunRepositoryInterface;
+use Carbon\Carbon;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 class PayrollService extends BaseService
@@ -15,6 +19,7 @@ class PayrollService extends BaseService
     public function __construct(
         private readonly PayrollRunRepositoryInterface $runs,
         private readonly EmployeeRepositoryInterface $employees,
+        private readonly AccountingService $accounting,
     ) {}
 
     public function list(): LengthAwarePaginator
@@ -61,7 +66,40 @@ class PayrollService extends BaseService
             throw ValidationException::withMessages(['status' => 'Only draft payrolls can be approved.']);
         }
 
-        return $this->runs->update($run, ['status' => 'approved']);
+        return DB::transaction(function () use ($run) {
+            $this->postSalaryJournal($run);
+
+            return $this->runs->update($run, ['status' => 'approved']);
+        });
+    }
+
+    /**
+     * Approving payroll means salaries are paid: Dr Salaries Expense / Cr Cash for the net amount.
+     */
+    private function postSalaryJournal(PayrollRun $run): void
+    {
+        $items = $run->payrollItems()->get();
+        $net   = (int) $items->where('type', 'earning')->sum('amount')
+               - (int) $items->where('type', 'deduction')->sum('amount');
+
+        $salaries = Account::where('code', '5020')->first();
+        $cash     = Account::where('code', '1010')->first();
+
+        if ($net <= 0 || ! $salaries || ! $cash) {
+            return;
+        }
+
+        $entry = $this->accounting->createEntry([
+            'date'        => Carbon::create($run->year, $run->month, 1)->endOfMonth()->toDateString(),
+            'reference'   => sprintf('PAYROLL-%04d-%02d', $run->year, $run->month),
+            'description' => sprintf('Payroll %02d/%04d', $run->month, $run->year),
+            'lines'       => [
+                ['account_id' => $salaries->id, 'debit' => $net, 'credit' => 0],
+                ['account_id' => $cash->id,     'debit' => 0,    'credit' => $net],
+            ],
+        ], $run->company_id);
+
+        $this->accounting->postEntry($entry->id);
     }
 
     public function dispatchPayslip(int $runId, int $employeeId): void

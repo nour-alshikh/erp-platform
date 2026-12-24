@@ -149,6 +149,13 @@ class PurchasingService extends BaseService
 
     public function createGrn(array $data, int $companyId): GoodsReceivedNote
     {
+        $po = $this->pos->findOrFail($data['purchase_order_id']);
+        if (! in_array($po->status, ['sent', 'partially_received'], true)) {
+            throw ValidationException::withMessages([
+                'purchase_order_id' => 'Goods can only be received against a purchase order that has been sent and is not fully received.',
+            ]);
+        }
+
         return DB::transaction(function () use ($data, $companyId) {
             $grn = $this->grns->create([
                 'company_id'        => $companyId,
@@ -225,6 +232,8 @@ class PurchasingService extends BaseService
             }
 
             $this->grns->update($grn, ['status' => 'confirmed']);
+
+            $this->refreshPurchaseOrderStatus($grn->purchaseOrder);
 
             $vendorId = $grn->purchaseOrder->vendor_id;
 
@@ -355,5 +364,19 @@ class PurchasingService extends BaseService
         ]);
 
         return $entry;
+    }
+    /** Sets a PO to received / partially_received from the quantities on its confirmed GRNs. */
+    private function refreshPurchaseOrderStatus(PurchaseOrder $po): void
+    {
+        $received = GrnLine::whereHas('goodsReceivedNote', fn ($q) => $q
+                ->where('purchase_order_id', $po->id)
+                ->where('status', 'confirmed'))
+            ->selectRaw('product_id, SUM(qty_received) as qty')
+            ->groupBy('product_id')
+            ->pluck('qty', 'product_id');
+
+        $complete = $po->lines->every(fn ($line) => (int) ($received[$line->product_id] ?? 0) >= $line->qty);
+
+        $this->pos->update($po, ['status' => $complete ? 'received' : 'partially_received']);
     }
 }

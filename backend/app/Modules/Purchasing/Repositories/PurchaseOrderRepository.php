@@ -2,6 +2,8 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Repositories\Interfaces\PurchaseOrderRepositoryInterface;
@@ -29,13 +31,13 @@ class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderRep
         return $this->model->create($data);
     }
 
-    public function update(PurchaseOrder $po, array $data): PurchaseOrder
+    public function update(Model $po, array $data): PurchaseOrder
     {
         $po->update($data);
         return $po->fresh(['vendor', 'lines.product']);
     }
 
-    public function delete(PurchaseOrder $po): bool
+    public function delete(Model $po): bool
     {
         return $po->delete();
     }

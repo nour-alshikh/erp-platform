@@ -2,10 +2,9 @@
 
 import { useState } from 'react';
 import { useCustomers, useCreateCustomer, useUpdateCustomer, useDeleteCustomer } from '@/lib/hooks/useSales';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -42,7 +41,7 @@ export default function CustomersPage() {
       name:         c.name,
       email:        c.email ?? '',
       phone:        c.phone ?? '',
-      credit_limit: c.credit_limit ? String(c.credit_limit) : '',
+      credit_limit: c.credit_limit ? String(c.credit_limit / 100) : '',
     });
     setShowForm(true);
   }
@@ -53,7 +52,7 @@ export default function CustomersPage() {
       name:         form.name,
       email:        form.email || undefined,
       phone:        form.phone || undefined,
-      credit_limit: form.credit_limit ? parseInt(form.credit_limit) : undefined,
+      credit_limit: form.credit_limit ? toCents(form.credit_limit) : undefined,
     };
     if (editing) {
       updateMutation.mutate(
@@ -103,13 +102,14 @@ export default function CustomersPage() {
               <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             </div>
             <div>
-              <label className="text-sm font-medium mb-1 block">Credit Limit (¢)</label>
+              <label className="text-sm font-medium mb-1 block">Credit Limit</label>
               <Input
                 type="number"
                 min="0"
                 value={form.credit_limit}
                 onChange={(e) => setForm({ ...form, credit_limit: e.target.value })}
-                placeholder="e.g. 500000"
+                placeholder="e.g. 5000.00"
+                step="0.01"
               />
             </div>
             <div className="col-span-2 flex gap-2">

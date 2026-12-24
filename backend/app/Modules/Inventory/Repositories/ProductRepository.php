@@ -2,6 +2,8 @@
 
 namespace App\Modules\Inventory\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Inventory\Models\Product;
 use App\Modules\Inventory\Repositories\Interfaces\ProductRepositoryInterface;
@@ -29,13 +31,13 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         return $this->model->create($data);
     }
 
-    public function update(Product $product, array $data): Product
+    public function update(Model $product, array $data): Product
     {
         $product->update($data);
         return $product->fresh();
     }
 
-    public function delete(Product $product): bool
+    public function delete(Model $product): bool
     {
         return $product->delete();
     }

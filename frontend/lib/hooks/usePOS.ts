@@ -75,6 +75,8 @@ export function useVoidTransaction() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['posTransactions'] });
       qc.invalidateQueries({ queryKey: ['stockLevels'] });
+      qc.invalidateQueries({ queryKey: ['currentPosSession'] });
+      qc.invalidateQueries({ queryKey: ['posSessions'] });
     },
   });
 }

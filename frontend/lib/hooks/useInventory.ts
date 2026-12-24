@@ -143,3 +143,12 @@ export function useTransfer() {
     },
   });
 }
+
+export function useUpdateWarehouse() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: Partial<WarehousePayload> }) =>
+      inventoryApi.updateWarehouse(id, data).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['warehouses'] }),
+  });
+}

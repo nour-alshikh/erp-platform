@@ -2,6 +2,8 @@
 
 namespace App\Modules\HR\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\Department;
 use App\Modules\HR\Repositories\Interfaces\DepartmentRepositoryInterface;
@@ -29,13 +31,13 @@ class DepartmentRepository extends BaseRepository implements DepartmentRepositor
         return $this->model->create($data);
     }
 
-    public function update(Department $department, array $data): Department
+    public function update(Model $department, array $data): Department
     {
         $department->update($data);
         return $department->fresh();
     }
 
-    public function delete(Department $department): bool
+    public function delete(Model $department): bool
     {
         return $department->delete();
     }

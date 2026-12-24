@@ -1,8 +1,13 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useProducts, useDeleteProduct } from '@/lib/hooks/useInventory';
-import { formatCents } from '@/lib/utils/money';
+import { inventoryApi, type ProductPayload } from '@/lib/api/inventory';
+import { formatCents, toCents } from '@/lib/utils/money';
+import { Input } from '@/components/ui/input';
+import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Table,
@@ -17,6 +22,46 @@ import { toast } from 'sonner';
 export default function ProductsPage() {
   const { data: products, isLoading } = useProducts();
   const deleteMutation = useDeleteProduct();
+  const qc = useQueryClient();
+  const empty = { name: '', sku: '', barcode: '', unit_of_measure: 'pcs', reorder_point: '0', cost_price: '', selling_price: '' };
+  const [showForm, setShowForm]   = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm]           = useState(empty);
+
+  const save = useMutation({
+    mutationFn: (payload: ProductPayload) =>
+      editingId ? inventoryApi.updateProduct(editingId, payload) : inventoryApi.createProduct(payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['products'] });
+      toast.success(editingId ? 'Product updated' : 'Product added');
+      setShowForm(false);
+    },
+    onError: (e) => toast.error(apiError(e, 'Failed to save product')),
+  });
+
+  function openCreate() { setEditingId(null); setForm(empty); setShowForm(true); }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function openEdit(p: any) {
+    setEditingId(p.id);
+    setForm({
+      name: p.name, sku: p.sku ?? '', barcode: p.barcode ?? '', unit_of_measure: p.unit_of_measure ?? 'pcs',
+      reorder_point: String(p.reorder_point ?? 0),
+      cost_price: String(p.cost_price / 100), selling_price: String(p.selling_price / 100),
+    });
+    setShowForm(true);
+  }
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    save.mutate({
+      name: form.name,
+      sku: form.sku || null,
+      barcode: form.barcode || null,
+      unit_of_measure: form.unit_of_measure || 'pcs',
+      reorder_point: Number(form.reorder_point || 0),
+      cost_price: toCents(form.cost_price || '0'),
+      selling_price: toCents(form.selling_price || '0'),
+    });
+  }
 
   function handleDelete(id: number, name: string) {
     if (!confirm(`Delete ${name}?`)) return;
@@ -27,10 +72,41 @@ export default function ProductsPage() {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-2xl font-bold">Products</h1>
+        <div className="flex gap-2">
+          <Link href="/inventory/stock" className={buttonVariants({ variant: 'outline' })}>Stock Movements</Link>
+          <Button onClick={openCreate}>+ New Product</Button>
+        </div>
       </div>
+
+      {showForm && (
+        <FormPanel title={editingId ? 'Edit Product' : 'New Product'} onSubmit={handleSubmit}
+          onCancel={() => setShowForm(false)} submitLabel={editingId ? 'Update' : 'Add Product'} pending={save.isPending}>
+          <Field label="Product name" required className="sm:col-span-2">
+            <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
+          </Field>
+          <Field label="SKU" hint="Your internal product code (optional)">
+            <Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
+          </Field>
+          <Field label="Barcode" hint="Lets the POS find the product by scanning">
+            <Input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
+          </Field>
+          <Field label="Cost price" required hint="What you usually pay the vendor per unit">
+            <Input type="number" min="0" step="0.01" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} required />
+          </Field>
+          <Field label="Selling price" required hint="What the customer pays per unit">
+            <Input type="number" min="0" step="0.01" value={form.selling_price} onChange={(e) => setForm({ ...form, selling_price: e.target.value })} required />
+          </Field>
+          <Field label="Unit of measure" hint="e.g. pcs, kg, box">
+            <Input value={form.unit_of_measure} onChange={(e) => setForm({ ...form, unit_of_measure: e.target.value })} />
+          </Field>
+          <Field label="Reorder point" hint="Warn me when stock drops to this quantity">
+            <Input type="number" min="0" value={form.reorder_point} onChange={(e) => setForm({ ...form, reorder_point: e.target.value })} />
+          </Field>
+        </FormPanel>
+      )}
 
       {isLoading ? (
         <p className="text-muted-foreground">Loading…</p>
@@ -69,6 +145,9 @@ export default function ProductsPage() {
                       >
                         View
                       </Link>
+                      <Button variant="outline" size="sm" onClick={() => openEdit(p)}>
+                        Edit
+                      </Button>
                       <Button
                         variant="ghost"
                         size="sm"

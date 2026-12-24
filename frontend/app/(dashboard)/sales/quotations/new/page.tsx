@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useCreateQuotation } from '@/lib/hooks/useSales';
 import { useCustomers } from '@/lib/hooks/useSales';
 import { useProducts } from '@/lib/hooks/useInventory';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -14,9 +14,12 @@ interface LineItem {
   product_id: number;
   name: string;
   qty: number;
-  unit_price: number;
-  discount: number;
+  unit_price: string; // money as typed, e.g. "12.50"
+  discount: string;
 }
+
+const cents = (v: string) => (v ? toCents(v) : 0);
+const lineTotal = (l: LineItem) => l.qty * cents(l.unit_price) - cents(l.discount);
 
 export default function NewQuotationPage() {
   const router = useRouter();
@@ -32,7 +35,7 @@ export default function NewQuotationPage() {
   const [productSel,  setProductSel]  = useState('');
 
   const total = useMemo(
-    () => lines.reduce((s, l) => s + l.qty * l.unit_price - l.discount, 0),
+    () => lines.reduce((s, l) => s + lineTotal(l), 0),
     [lines],
   );
 
@@ -48,13 +51,13 @@ export default function NewQuotationPage() {
     } else {
       setLines((prev) => [
         ...prev,
-        { product_id: product.id, name: product.name, qty: 1, unit_price: product.selling_price, discount: 0 },
+        { product_id: product.id, name: product.name, qty: 1, unit_price: String(product.selling_price / 100), discount: '' },
       ]);
     }
     setProductSel('');
   }
 
-  function updateLine(idx: number, field: keyof LineItem, value: number) {
+  function updateLine(idx: number, field: keyof LineItem, value: number | string) {
     setLines((prev) => prev.map((l, i) => i === idx ? { ...l, [field]: value } : l));
   }
 
@@ -76,8 +79,8 @@ export default function NewQuotationPage() {
         lines: lines.map((l) => ({
           product_id: l.product_id,
           qty:        l.qty,
-          unit_price: l.unit_price,
-          discount:   l.discount || undefined,
+          unit_price: cents(l.unit_price),
+          discount:   cents(l.discount) || undefined,
         })),
       },
       {
@@ -151,8 +154,8 @@ export default function NewQuotationPage() {
                   <tr>
                     <th className="text-left px-4 py-2 font-medium">Product</th>
                     <th className="text-right px-4 py-2 font-medium w-24">Qty</th>
-                    <th className="text-right px-4 py-2 font-medium w-32">Unit Price (¢)</th>
-                    <th className="text-right px-4 py-2 font-medium w-28">Discount (¢)</th>
+                    <th className="text-right px-4 py-2 font-medium w-32">Unit Price</th>
+                    <th className="text-right px-4 py-2 font-medium w-28">Discount (amount)</th>
                     <th className="text-right px-4 py-2 font-medium w-28">Line Total</th>
                     <th className="w-10" />
                   </tr>
@@ -174,8 +177,9 @@ export default function NewQuotationPage() {
                         <Input
                           type="number"
                           min="0"
+                          step="0.01"
                           value={l.unit_price}
-                          onChange={(e) => updateLine(i, 'unit_price', parseInt(e.target.value) || 0)}
+                          onChange={(e) => updateLine(i, 'unit_price', e.target.value)}
                           className="w-28 text-right h-8"
                         />
                       </td>
@@ -183,13 +187,15 @@ export default function NewQuotationPage() {
                         <Input
                           type="number"
                           min="0"
+                          step="0.01"
                           value={l.discount}
-                          onChange={(e) => updateLine(i, 'discount', parseInt(e.target.value) || 0)}
+                          placeholder="0.00"
+                          onChange={(e) => updateLine(i, 'discount', e.target.value)}
                           className="w-24 text-right h-8"
                         />
                       </td>
                       <td className="px-4 py-2 text-right font-medium">
-                        {formatCents(l.qty * l.unit_price - l.discount)}
+                        {formatCents(lineTotal(l))}
                       </td>
                       <td className="px-2 py-2 text-center">
                         <button

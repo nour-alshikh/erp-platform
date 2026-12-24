@@ -2,6 +2,8 @@
 
 namespace App\Modules\HR\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\LeaveType;
 use App\Modules\HR\Repositories\Interfaces\LeaveTypeRepositoryInterface;
@@ -29,13 +31,13 @@ class LeaveTypeRepository extends BaseRepository implements LeaveTypeRepositoryI
         return $this->model->create($data);
     }
 
-    public function update(LeaveType $leaveType, array $data): LeaveType
+    public function update(Model $leaveType, array $data): LeaveType
     {
         $leaveType->update($data);
         return $leaveType->fresh();
     }
 
-    public function delete(LeaveType $leaveType): bool
+    public function delete(Model $leaveType): bool
     {
         return $leaveType->delete();
     }

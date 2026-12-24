@@ -11,5 +11,5 @@ interface CustomerRepositoryInterface
     public function findOrFail(int $id): Customer;
     public function create(array $data): Customer;
     public function update(Customer $customer, array $data): Customer;
-    public function delete(Customer $customer): void;
+    public function delete(Customer $customer): bool;
 }

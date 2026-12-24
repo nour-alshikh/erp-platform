@@ -5,6 +5,8 @@ import {
   hrApi,
   type DepartmentPayload,
   type EmployeePayload,
+  type LeaveTypePayload,
+  type PositionPayload,
   type LeaveRequestPayload,
   type RunPayrollPayload,
 } from '../api/hr';
@@ -143,5 +145,75 @@ export function useApprovePayroll() {
   return useMutation({
     mutationFn: (id: number) => hrApi.approvePayroll(id).then((r) => r.data.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['payrolls'] }),
+  });
+}
+
+// ── Departments & positions ─────────────────────────────────────────────────
+
+export function useCreateDepartment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: DepartmentPayload) => hrApi.createDepartment(data).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['departments'] }),
+  });
+}
+
+export function useDeleteDepartment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => hrApi.deleteDepartment(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['departments'] }),
+  });
+}
+
+export function useCreatePosition() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: PositionPayload) => hrApi.createPosition(data).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['positions'] }),
+  });
+}
+
+export function useDeletePosition() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => hrApi.deletePosition(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['positions'] }),
+  });
+}
+
+// ── Leave types ─────────────────────────────────────────────────────────────
+
+export function useCreateLeaveType() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: LeaveTypePayload) => hrApi.createLeaveType(data).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['leaveTypes'] }),
+  });
+}
+
+// ── Attendance ──────────────────────────────────────────────────────────────
+
+export function useClockIn() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (employeeId: number) => hrApi.clockIn(employeeId).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['attendance'] }),
+  });
+}
+
+export function useClockOut() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (employeeId: number) => hrApi.clockOut(employeeId).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['attendance'] }),
+  });
+}
+
+export function useManualAttendance() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: Record<string, unknown>) => hrApi.manualAttendance(data).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['attendance'] }),
   });
 }

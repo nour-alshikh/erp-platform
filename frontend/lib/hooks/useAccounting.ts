@@ -80,3 +80,13 @@ export function usePostJournalEntry() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['journal-entries'] }),
   });
 }
+
+/** Create when id is omitted, otherwise update. */
+export function useSaveAccount() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id?: number; data: AccountPayload }) =>
+      (id ? accountingApi.updateAccount(id, data) : accountingApi.createAccount(data)).then((r) => r.data.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['accounts'] }),
+  });
+}

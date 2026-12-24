@@ -2,6 +2,8 @@
 
 namespace App\Modules\HR\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\Employee;
 use App\Modules\HR\Repositories\Interfaces\EmployeeRepositoryInterface;
@@ -30,13 +32,13 @@ class EmployeeRepository extends BaseRepository implements EmployeeRepositoryInt
         return $this->model->create($data);
     }
 
-    public function update(Employee $employee, array $data): Employee
+    public function update(Model $employee, array $data): Employee
     {
         $employee->update($data);
         return $employee->fresh(['department', 'position']);
     }
 
-    public function delete(Employee $employee): bool
+    public function delete(Model $employee): bool
     {
         return $employee->delete();
     }

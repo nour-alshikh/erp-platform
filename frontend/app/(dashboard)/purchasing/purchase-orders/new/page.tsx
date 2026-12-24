@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useVendors } from '@/lib/hooks/usePurchasing';
 import { useProducts } from '@/lib/hooks/useInventory';
 import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
@@ -30,12 +30,21 @@ export default function NewPurchaseOrderPage() {
   const [lines, setLines]       = useState<LineItem[]>([emptyLine()]);
 
   const total = useMemo(
-    () => lines.reduce((sum, l) => sum + (parseInt(l.qty) || 0) * (parseInt(l.unit_cost) || 0), 0),
+    () => lines.reduce((sum, l) => sum + (parseInt(l.qty) || 0) * (l.unit_cost ? toCents(l.unit_cost) : 0), 0),
     [lines],
   );
 
   function updateLine(index: number, field: keyof LineItem, value: string) {
-    setLines((prev) => prev.map((l, i) => (i === index ? { ...l, [field]: value } : l)));
+    setLines((prev) => prev.map((l, i) => {
+      if (i !== index) return l;
+      const next = { ...l, [field]: value };
+      // Pre-fill the unit cost from the product card when a product is picked.
+      if (field === 'product_id' && !l.unit_cost) {
+        const p = products?.find((x: any) => String(x.id) === value);
+        if (p) next.unit_cost = String(p.cost_price / 100);
+      }
+      return next;
+    }));
   }
 
   function addLine() {
@@ -63,7 +72,7 @@ export default function NewPurchaseOrderPage() {
         lines: validLines.map((l) => ({
           product_id: Number(l.product_id),
           qty:        parseInt(l.qty),
-          unit_cost:  parseInt(l.unit_cost) || 0,
+          unit_cost:  l.unit_cost ? toCents(l.unit_cost) : 0,
         })),
       },
       {
@@ -71,7 +80,7 @@ export default function NewPurchaseOrderPage() {
           toast.success('Purchase order created');
           router.push('/purchasing/purchase-orders');
         },
-        onError: () => toast.error('Failed to create purchase order'),
+        onError: (err: any) => toast.error(err?.response?.data?.message ?? 'Failed to create purchase order'),
       },
     );
   }
@@ -130,7 +139,7 @@ export default function NewPurchaseOrderPage() {
                 <tr>
                   <th className="px-3 py-2 text-left font-medium">Product</th>
                   <th className="px-3 py-2 text-left font-medium w-24">Qty</th>
-                  <th className="px-3 py-2 text-left font-medium w-32">Unit Cost (¢)</th>
+                  <th className="px-3 py-2 text-left font-medium w-32">Unit Cost</th>
                   <th className="px-3 py-2 text-right font-medium w-28">Line Total</th>
                   <th className="w-10" />
                 </tr>
@@ -166,11 +175,12 @@ export default function NewPurchaseOrderPage() {
                         value={line.unit_cost}
                         onChange={(e) => updateLine(i, 'unit_cost', e.target.value)}
                         className="w-full"
-                        placeholder="cents"
+                        step="0.01"
+                        placeholder="0.00"
                       />
                     </td>
                     <td className="px-3 py-2 text-right">
-                      {formatCents((parseInt(line.qty) || 0) * (parseInt(line.unit_cost) || 0))}
+                      {formatCents((parseInt(line.qty) || 0) * (line.unit_cost ? toCents(line.unit_cost) : 0))}
                     </td>
                     <td className="px-3 py-2">
                       {lines.length > 1 && (

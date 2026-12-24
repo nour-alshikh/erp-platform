@@ -2,6 +2,8 @@
 
 namespace App\Modules\HR\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\HR\Models\Position;
 use App\Modules\HR\Repositories\Interfaces\PositionRepositoryInterface;
@@ -29,13 +31,13 @@ class PositionRepository extends BaseRepository implements PositionRepositoryInt
         return $this->model->create($data);
     }
 
-    public function update(Position $position, array $data): Position
+    public function update(Model $position, array $data): Position
     {
         $position->update($data);
         return $position->fresh(['department']);
     }
 
-    public function delete(Position $position): bool
+    public function delete(Model $position): bool
     {
         return $position->delete();
     }

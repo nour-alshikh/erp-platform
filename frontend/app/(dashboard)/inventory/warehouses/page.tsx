@@ -1,6 +1,9 @@
 'use client';
 
-import { useWarehouses, useDeleteWarehouse, useStockLevels } from '@/lib/hooks/useInventory';
+import { useWarehouses, useDeleteWarehouse, useStockLevels, useCreateWarehouse, useUpdateWarehouse } from '@/lib/hooks/useInventory';
+import { useState } from 'react';
+import { Input } from '@/components/ui/input';
+import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -16,6 +19,26 @@ export default function WarehousesPage() {
   const { data: warehouses, isLoading } = useWarehouses();
   const { data: levels } = useStockLevels();
   const deleteMutation = useDeleteWarehouse();
+  const createMutation = useCreateWarehouse();
+  const updateMutation = useUpdateWarehouse();
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState({ a: '', b: '', c: '' });
+
+  function openCreate() { setEditingId(null); setForm({ a: '', b: '', c: '' }); setShowForm(true); }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  function openEdit(x: any) { setEditingId(x.id); setForm({ a: x.name ?? '', b: x.location ?? '', c: '' }); setShowForm(true); }
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const data = { name: form.a, location: form.b || null };
+    const opts = {
+      onSuccess: () => { toast.success(editingId ? 'Warehouse updated' : 'Warehouse added'); setShowForm(false); },
+      onError: (err: unknown) => toast.error(apiError(err)),
+    };
+    if (editingId) updateMutation.mutate({ id: editingId, data }, opts);
+    else createMutation.mutate(data, opts);
+  }
+
 
   function totalQty(warehouseId: number): number {
     if (!levels) return 0;
@@ -33,10 +56,24 @@ export default function WarehousesPage() {
   }
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-6">
+    <div className="space-y-6">
+      <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">Warehouses</h1>
+        <Button onClick={openCreate}>+ New Warehouse</Button>
       </div>
+
+      {showForm && (
+        <FormPanel title={editingId ? 'Edit Warehouse' : 'New Warehouse'} onSubmit={handleSubmit}
+          onCancel={() => setShowForm(false)} submitLabel={editingId ? 'Update' : 'Add Warehouse'}
+          pending={createMutation.isPending || updateMutation.isPending}>
+          <Field label="Name" required hint="e.g. Main Store, Branch 2">
+            <Input value={form.a} onChange={(e) => setForm({ ...form, a: e.target.value })} required />
+          </Field>
+          <Field label="Location / address">
+            <Input value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />
+          </Field>
+        </FormPanel>
+      )}
 
       {isLoading ? (
         <p className="text-muted-foreground">Loading…</p>
@@ -58,7 +95,8 @@ export default function WarehousesPage() {
                     <TableCell className="font-medium">{w.name}</TableCell>
                     <TableCell>{w.location ?? '—'}</TableCell>
                     <TableCell className="text-right">{totalQty(w.id)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right space-x-2 whitespace-nowrap">
+                      <Button variant="outline" size="sm" onClick={() => openEdit(w)}>Edit</Button>
                       <Button
                         variant="ghost"
                         size="sm"

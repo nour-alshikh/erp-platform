@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useInvoices, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
 import { useWarehouses } from '@/lib/hooks/useInventory';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -51,7 +51,7 @@ export default function InvoicesPage() {
     e.preventDefault();
     if (!payingInvoice) return;
     paymentMutation.mutate(
-      { invoice_id: payingInvoice.id, amount: parseInt(payAmount), method: payMethod },
+      { invoice_id: payingInvoice.id, amount: toCents(payAmount), method: payMethod },
       {
         onSuccess: () => {
           toast.success('Payment recorded');
@@ -103,14 +103,15 @@ export default function InvoicesPage() {
           </p>
           <form onSubmit={handlePayment} className="flex items-end gap-3">
             <div>
-              <label className="text-sm font-medium mb-1 block">Amount (¢) *</label>
+              <label className="text-sm font-medium mb-1 block">Amount *</label>
               <Input
                 type="number"
-                min="1"
-                max={payingInvoice.balance_due}
+                min="0.01"
+                step="0.01"
+                max={payingInvoice.balance_due / 100}
                 value={payAmount}
                 onChange={(e) => setPayAmount(e.target.value)}
-                placeholder={String(payingInvoice.balance_due)}
+                placeholder={String(payingInvoice.balance_due / 100)}
                 className="w-40"
                 required
               />
@@ -179,7 +180,7 @@ export default function InvoicesPage() {
                         <Button
                           size="sm"
                           variant="default"
-                          onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due)); }}
+                          onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); }}
                         >
                           Pay
                         </Button>

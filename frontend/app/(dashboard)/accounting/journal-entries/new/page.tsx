@@ -8,15 +8,9 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { NativeSelect } from '@/components/forms';
 
 interface LineItem {
   account_id: number | null;
@@ -132,21 +126,16 @@ export default function NewJournalEntryPage() {
 
             {lines.map((line, idx) => (
               <div key={idx} className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 items-center">
-                <Select
+                <NativeSelect
+                  className="h-8"
                   value={line.account_id ? String(line.account_id) : ''}
-                  onValueChange={(v) => updateLine(idx, 'account_id', Number(v))}
+                  onChange={(e) => updateLine(idx, 'account_id', e.target.value ? Number(e.target.value) : null)}
                 >
-                  <SelectTrigger className="h-8 text-sm">
-                    <SelectValue placeholder="Select account" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {accounts?.map((a: any) => (
-                      <SelectItem key={a.id} value={String(a.id)}>
-                        {a.code} — {a.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                  <option value="">Select account</option>
+                  {accounts?.map((a: any) => (
+                    <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
+                  ))}
+                </NativeSelect>
 
                 <Input
                   className="h-8 text-sm"

@@ -4,6 +4,8 @@ namespace App\Modules\Inventory\Services;
 
 use App\Base\BaseService;
 use App\Jobs\Inventory\CheckLowStockJob;
+use App\Modules\Accounting\Models\Account;
+use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Repositories\Interfaces\ProductRepositoryInterface;
@@ -19,6 +21,7 @@ class InventoryService extends BaseService
         private readonly ProductRepositoryInterface      $products,
         private readonly WarehouseRepositoryInterface    $warehouses,
         private readonly StockMovementRepositoryInterface $movements,
+        private readonly AccountingService $accounting,
     ) {}
 
     // ── Products ──────────────────────────────────────────────────────────────
@@ -104,6 +107,10 @@ class InventoryService extends BaseService
                 'date'          => $data['date'] ?? now()->toDateString(),
             ]);
 
+            $this->postAdjustment($companyId, $movement->date, 'STOCK-IN-'.$movement->id,
+                'Manual stock in (opening stock / adjustment)', '1030', '3010',
+                (int) $data['qty'] * (int) $data['cost_per_unit']);
+
             return $movement->load(['product', 'warehouse']);
         });
     }
@@ -132,6 +139,9 @@ class InventoryService extends BaseService
                 'cost_per_unit' => $costPerUnit,
                 'date'          => $data['date'] ?? now()->toDateString(),
             ]);
+
+            $this->postAdjustment($companyId, $movement->date, 'STOCK-OUT-'.$movement->id,
+                'Manual stock out (damage / loss / internal use)', '5010', '1030', $cogsTotal);
 
             $newStock = $available - $data['qty'];
             if ($newStock <= $product->reorder_point) {
@@ -262,5 +272,27 @@ class InventoryService extends BaseService
         }
 
         return $totalCost;
+    }
+    /** Posts a balanced two-line journal for a manual stock adjustment. */
+    private function postAdjustment(int $companyId, $date, string $reference, string $description, string $debitCode, string $creditCode, int $amount): void
+    {
+        $debit  = Account::where('code', $debitCode)->first();
+        $credit = Account::where('code', $creditCode)->first();
+
+        if ($amount <= 0 || ! $debit || ! $credit) {
+            return;
+        }
+
+        $entry = $this->accounting->createEntry([
+            'date'        => $date instanceof \DateTimeInterface ? $date->format('Y-m-d') : (string) $date,
+            'reference'   => $reference,
+            'description' => $description,
+            'lines'       => [
+                ['account_id' => $debit->id,  'debit' => $amount, 'credit' => 0],
+                ['account_id' => $credit->id, 'debit' => 0,       'credit' => $amount],
+            ],
+        ], $companyId);
+
+        $this->accounting->postEntry($entry->id);
     }
 }

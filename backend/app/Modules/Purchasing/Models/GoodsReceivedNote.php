@@ -23,6 +23,11 @@ class GoodsReceivedNote extends BaseModel
         return $this->belongsTo(PurchaseOrder::class);
     }
 
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(\App\Modules\Inventory\Models\Warehouse::class);
+    }
+
     public function lines(): HasMany
     {
         return $this->hasMany(GrnLine::class, 'grn_id');

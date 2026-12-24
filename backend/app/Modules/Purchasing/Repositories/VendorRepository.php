@@ -2,6 +2,8 @@
 
 namespace App\Modules\Purchasing\Repositories;
 
+
+use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Purchasing\Models\Vendor;
 use App\Modules\Purchasing\Repositories\Interfaces\VendorRepositoryInterface;
@@ -29,13 +31,13 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
         return $this->model->create($data);
     }
 
-    public function update(Vendor $vendor, array $data): Vendor
+    public function update(Model $vendor, array $data): Vendor
     {
         $vendor->update($data);
         return $vendor->fresh();
     }
 
-    public function delete(Vendor $vendor): bool
+    public function delete(Model $vendor): bool
     {
         return $vendor->delete();
     }

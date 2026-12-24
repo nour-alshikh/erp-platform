@@ -23,7 +23,7 @@ class AttendanceService extends BaseService
     {
         $today    = now()->toDateString();
         $existing = $this->attendance->forEmployee($employeeId, now()->format('Y-m'))
-            ->firstWhere('date', $today);
+            ->first(fn ($a) => $a->date?->toDateString() === $today);
 
         if ($existing) {
             if ($existing->clock_in) {
@@ -44,7 +44,7 @@ class AttendanceService extends BaseService
     {
         $today    = now()->toDateString();
         $existing = $this->attendance->forEmployee($employeeId, now()->format('Y-m'))
-            ->firstWhere('date', $today);
+            ->first(fn ($a) => $a->date?->toDateString() === $today);
 
         if (! $existing || ! $existing->clock_in) {
             throw ValidationException::withMessages(['clock_out' => 'No clock-in found for today.']);
