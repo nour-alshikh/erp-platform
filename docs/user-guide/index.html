@@ -206,6 +206,7 @@ footer a{color:var(--lime)}
       <div>
         <ol class="how">
           <li>افتح النظام واكتب البريد الإلكتروني وكلمة السر، ثم اضغط <span class="ui" data-en="Sign in">تسجيل الدخول</span>.</li>
+          <li>لو حسابك في أكثر من شركة، يسألك النظام <span class="ui" data-en="Choose a company">اختر الشركة</span>. ويمكنك التغيير لاحقًا من اسم الشركة أعلى القائمة.</li>
           <li>القائمة الجانبية مقسّمة حسب الأقسام. <b>ستظهر لك فقط الأقسام التي تسمح بها صلاحياتك</b>؛ موظف الموارد البشرية مثلًا لا يرى المحاسبة.</li>
           <li>أسفل القائمة: <span class="ui" data-en="Dark">داكن</span> للوضع الليلي، وزر اللغة <span class="ui same">العربية / English</span> الذي يحوّل الشاشات والتواريخ والأرقام كلها ويتذكّر اختيارك، و<span class="ui" data-en="Sign Out">تسجيل الخروج</span> للخروج.</li>
           <li>أعلى القائمة تحت اسم الشركة: <span class="ui" data-en="My Account">حسابي</span> لتغيير كلمة السر الخاصة بك. وبجانبه الجرس، وفيه <a href="#alerts">التنبيهات</a>.</li>
@@ -451,7 +452,7 @@ footer a{color:var(--lime)}
         <h3 id="warehouses" style="margin-top:0">المخازن <span class="en" data-en="Inventory → Warehouses">المخزون ← المخازن</span></h3>
         <ol class="how">
           <li>اضغط <span class="ui" data-en="+ New Warehouse">+ مخزن جديد</span>.</li>
-          <li>اكتب الاسم (مثل «فرع وسط البلد») والعنوان، ثم <span class="ui" data-en="Add Warehouse">إضافة مخزن</span>.</li>
+          <li>اكتب الاسم (مثل «مخزن وسط البلد») والعنوان، و<a href="#branches">الفرع</a> لو عندك فروع، ثم <span class="ui" data-en="Add Warehouse">إضافة مخزن</span>.</li>
           <li>عمود <span class="ui" data-en="Total Units">إجمالي الوحدات</span> يوضح إجمالي القطع الموجودة في كل مخزن.</li>
         </ol>
 
@@ -849,6 +850,19 @@ footer a{color:var(--lime)}
       <figure><img src="img/73-balance-sheet.jpg" alt="الميزانية العمومية متوازنة" loading="lazy" width="1200" height="755"><figcaption>الميزانية: الأصول = الالتزامات + حقوق الملكية.</figcaption></figure>
     </div>
 
+    <h3 id="branch-profit">ربح كل فرع <span class="en" data-en="Reports → Income Statement">التقارير ← قائمة الدخل</span></h3>
+    <div class="grid2">
+      <div>
+        <p>عندما تضيف <a href="#branches">فروعًا</a> يظهر في قائمة الدخل جدول يقارن إيرادات كل فرع ومصروفاته وصافي ربحه.</p>
+        <ol class="how">
+          <li>اضغط اسم الفرع في الجدول، أو اختره من <span class="ui" data-en="Branch">الفرع</span> أعلى الصفحة، لترى قائمة الدخل الخاصة به وحده.</li>
+          <li>ما سُجّل بدون فرع، مثل مصروفات الإدارة، يظهر في سطر وحده. ومجموع السطور هو ربح الشركة كلها.</li>
+        </ol>
+        <p class="tip">الفرع في قائمة الدخل فقط. الميزانية وميزان المراجعة للشركة كلها.</p>
+      </div>
+      <div class="figs"><figure><img src="img/75-income-by-branch.jpg" alt="قائمة الدخل وفيها جدول يقارن الفروع" loading="lazy" width="1200" height="755"><figcaption>مصروفات كل فرع، ثم الشركة كلها.</figcaption></figure></div>
+    </div>
+
     <h3 id="vat">ضريبة القيمة المضافة <span class="en" data-en="Reports → VAT Return">التقارير ← الإقرار الضريبي</span></h3>
     <div class="grid2">
       <div>
@@ -888,6 +902,37 @@ footer a{color:var(--lime)}
         </ol>
       </div>
       <div class="figs"><figure><img src="img/92-company.jpg" alt="شاشة بيانات الشركة: الشعار والاسم والرقم الضريبي والعملة" loading="lazy" width="1200" height="755"><figcaption>بيانات الشركة التي تظهر في السندات.</figcaption></figure></div>
+    </div>
+
+    <h3 id="branches">الفروع <span class="en" data-en="Settings → Branches">الإعدادات ← الفروع</span></h3>
+    <div class="grid2">
+      <div>
+        <p>لو للشركة أكثر من محل أو مكان، الفروع تخبرك كم كسب كل واحد منها. الحسابات والمنتجات والعملاء تبقى مشتركة. شركة تعمل من مكان واحد لا تحتاج إليها.</p>
+        <ol class="how">
+          <li>اضغط <span class="ui" data-en="+ New Branch">+ فرع جديد</span> واكتب اسم الفرع.</li>
+          <li>من <a href="#warehouses">المخازن</a> اختر <span class="ui" data-en="Branch">الفرع</span> لكل مخزن. كل بيع أو شراء من المخزن يُسجَّل على فرعه.</li>
+          <li>من <a href="#employees">الموظفين</a> اختر فرع كل موظف، فيُحمَّل راتبه على فرعه.</li>
+          <li>في <a href="#vouchers">السندات</a> و<a href="#je">القيود اليدوية</a> اختر الفرع بنفسك، مثل إيجار فرع معيّن. اتركه <span class="ui" data-en="— Whole company —">— الشركة كلها —</span> لو المبلغ لا يخص فرعًا.</li>
+          <li>افتح <a href="#branch-profit">قائمة الدخل</a> لترى ربح كل فرع.</li>
+        </ol>
+        <div class="warn"><b>اختر الفروع قبل أن تبدأ التسجيل:</b> ما سُجّل قبل اختيار الفرع يبقى بدون فرع، وتغيير فرع مخزن أو موظف يسري على الجديد فقط.</div>
+      </div>
+      <div></div>
+    </div>
+
+    <h3 id="companies">أكثر من شركة <span class="en" data-en="Settings → Companies">الإعدادات ← الشركات</span></h3>
+    <div class="grid2">
+      <div>
+        <p>لكل شركة حساباتها ومنتجاتها وعملاؤها وموظفوها، ولا يظهر في شركة شيء من الأخرى. استخدمها لشركات منفصلة فعلًا، أما محلات الشركة الواحدة فلها <a href="#branches">الفروع</a>.</p>
+        <ol class="how">
+          <li>اضغط <span class="ui" data-en="+ New Company">+ شركة جديدة</span> واكتب بياناتها، ثم <span class="ui" data-en="Add Company">إضافة الشركة</span>. تبدأ بالحسابات الأساسية فقط، وتكون أنت مدير النظام فيها.</li>
+          <li>اضغط <span class="ui" data-en="Open company">فتح الشركة</span> لتعمل فيها. وللتنقّل بعد ذلك اختر الشركة من اسمها أعلى القائمة الجانبية.</li>
+          <li>لإضافة شخص يعمل في شركة أخرى: افتح الشركة الجديدة، ثم من <a href="#users">المستخدمين</a> اضغط <span class="ui" data-en="+ From another company">+ من شركة أخرى</span> واختر دوره فيها. يدخل بنفس البريد وكلمة السر.</li>
+          <li><span class="ui" data-en="Close company">إيقاف الشركة</span> يمنع الدخول إليها ويُبقي بياناتها. يمكنك إعادة فتحها في أي وقت.</li>
+        </ol>
+        <p class="tip">الدور يُعطى في كل شركة وحدها: قد يكون الشخص محاسبًا في شركة ومديرًا في أخرى. أما الاسم والبريد وكلمة السر فواحدة في كل الشركات.</p>
+      </div>
+      <div class="figs"><figure><img src="img/94-companies.jpg" alt="صفحة الشركات وفيها شركتان، والتنقّل بينهما من أعلى القائمة" loading="lazy" width="1200" height="755"><figcaption>شركتان، واسم الشركة الحالية أعلى القائمة.</figcaption></figure></div>
     </div>
 
     <h3 id="users">المستخدمون <span class="en" data-en="Settings → Users">الإعدادات ← المستخدمون</span></h3>
@@ -949,6 +994,7 @@ footer a{color:var(--lime)}
     <details><summary>أخطأت في الأرصدة الافتتاحية بعد حفظها.</summary><p>لا تُعدَّل بعد الحفظ. صحّح الفرق: للخزنة أو البنك بسند قبض أو صرف على حساب <span class="ui" data-en="3010 · Owner Equity">3010 · رأس المال</span>، وللبضاعة بـ <span class="ui" data-en="Stock In">إضافة مخزون</span> أو <span class="ui" data-en="Stock Out">صرف مخزون</span>. نقص البضاعة بـ <span class="ui" data-en="Stock Out">صرف مخزون</span> يُسجَّل مصروفًا.</p></details>
     <details><summary>زر PDF يقول إن الملف ما زال في الانتظار.</summary><p>البرنامج الذي يجهّز الملفات متوقف على السيرفر. اطلب من مسؤول النظام تشغيل <span class="ui same">php artisan queue:work</span>. وحتى ذلك الحين استخدم <span class="ui" data-en="Print">طباعة</span> في صفحة السند أو القسيمة.</p></details>
     <details><summary>أسماء العملاء والأصناف ما زالت بالإنجليزية في الواجهة العربية.</summary><p>النظام يترجم كلامه هو، أما ما كتبته أنت فيظهر كما كتبته. عدّل الاسم من شاشته إن أردته بالعربية.</p></details>
+    <details><summary>لا أجد مستندًا أو عميلًا أعرف أنه مسجَّل.</summary><p>لو تعمل في أكثر من شركة، انظر إلى اسم الشركة أعلى القائمة. كل شركة تعرض بياناتها فقط، فاختر الشركة الصحيحة من هناك.</p></details>
     <details><summary>نسيت كلمة السر.</summary><p>اطلب من مدير النظام أن يكتب لك كلمة سر جديدة من <a href="#users">صفحة المستخدمين</a>، ثم غيّرها من <span class="ui" data-en="My Account">حسابي</span>.</p></details>
   </div>
 </section>

@@ -9,6 +9,8 @@ import { formatDate } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { NativeSelect } from '@/components/forms';
+import { useBranches } from '@/lib/hooks/useBranches';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -20,13 +22,15 @@ export default function IncomeStatementPage() {
   const [from, setFrom] = useState(monthStart());
   const [to,   setTo]   = useState(today());
   const [query, setQuery] = useState({ from: monthStart(), to: today() });
+  const [branch, setBranch] = useState('');
+  const { data: branches } = useBranches();
   const { data: company } = useCompany();
 
   function showFinancialYear(start: string) {
     setFrom(start); setTo(today()); setQuery({ from: start, to: today() });
   }
 
-  const { data, isLoading, isFetching } = useIncomeStatement(query.from, query.to);
+  const { data, isLoading, isFetching } = useIncomeStatement(query.from, query.to, branch);
 
   const incomeRows  = data?.rows?.filter((r: any) => r.type === 'income')  ?? [];
   const expenseRows = data?.rows?.filter((r: any) => r.type === 'expense') ?? [];
@@ -36,14 +40,14 @@ export default function IncomeStatementPage() {
       <div className="flex items-center justify-between print:hidden">
         <h1 className="text-2xl font-bold">{t('Income Statement')}</h1>
         <div className="flex gap-1">
-          <ExportButtons name="income-statement" filters={query} />
+          <ExportButtons name="income-statement" filters={{ ...query, branch_id: branch }} />
           <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
         </div>
       </div>
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('Income Statement')}</h1>
 
       {/* Filters */}
-      <div className="flex items-end gap-3 print:hidden">
+      <div className="flex flex-wrap items-end gap-3 print:hidden">
         <div>
           <label className="text-sm font-medium mb-1 block">{t('From')}</label>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
@@ -52,6 +56,16 @@ export default function IncomeStatementPage() {
           <label className="text-sm font-medium mb-1 block">{t('To')}</label>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
         </div>
+        {!!branches?.length && (
+          <div>
+            <label className="text-sm font-medium mb-1 block">{t('Branch')}</label>
+            <NativeSelect className="w-44" value={branch} onChange={(e) => setBranch(e.target.value)}>
+              <option value="">{t('All branches')}</option>
+              {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              <option value="none">{t('No branch')}</option>
+            </NativeSelect>
+          </div>
+        )}
         <Button onClick={() => setQuery({ from, to })} disabled={isFetching}>
           {isFetching ? t('Loading…') : t('Run Report')}
         </Button>
@@ -66,6 +80,7 @@ export default function IncomeStatementPage() {
         <>
           <p className="text-sm text-muted-foreground print:text-center">
             {t('Period: {fromDate} to {toDate}', { fromDate: formatDate(data.from_date), toDate: formatDate(data.to_date) })}
+            {branch && ` · ${branch === 'none' ? t('No branch') : branches?.find((b) => String(b.id) === branch)?.name}`}
           </p>
 
           {/* Summary cards */}
@@ -85,6 +100,8 @@ export default function IncomeStatementPage() {
               </p>
             </div>
           </div>
+
+          {!!data.branches?.length && <BranchTable rows={data.branches} total={data} onOpen={setBranch} />}
 
           {/* Revenue section */}
           <section>
@@ -166,5 +183,43 @@ export default function IncomeStatementPage() {
         </>
       ) : null}
     </div>
+  );
+}
+
+interface Totals { revenue: number; expenses: number; net_profit: number }
+
+/** The branches side by side. The last row is the whole company. */
+function BranchTable({ rows, total, onOpen }: { rows: (Totals & { id: number | null; name: string })[]; total: Totals; onOpen: (branch: string) => void }) {
+  const amounts = (r: Totals) => [r.revenue, r.expenses, r.net_profit].map((amount, i) => (
+    <TableCell key={i} className={`text-end ${amount < 0 ? 'text-destructive' : ''}`}>{formatCents(amount)}</TableCell>
+  ));
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold mb-2">{t('Branches')}</h2>
+      <div className="border rounded-lg overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('Branch')}</TableHead>
+              <TableHead className="text-end">{t('Revenue')}</TableHead>
+              <TableHead className="text-end">{t('Expenses')}</TableHead>
+              <TableHead className="text-end">{t('Net Profit')}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {rows.map((row) => (
+              <TableRow key={row.id ?? 'none'}>
+                <TableCell>
+                  <button type="button" className="underline underline-offset-4" onClick={() => onOpen(String(row.id ?? 'none'))}>{row.name}</button>
+                </TableCell>
+                {amounts(row)}
+              </TableRow>
+            ))}
+            <TableRow className="bg-muted/30 font-bold"><TableCell>{t('Whole company')}</TableCell>{amounts(total)}</TableRow>
+          </TableBody>
+        </Table>
+      </div>
+    </section>
   );
 }

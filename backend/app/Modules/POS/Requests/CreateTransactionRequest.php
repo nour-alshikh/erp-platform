@@ -2,6 +2,7 @@
 
 namespace App\Modules\POS\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CreateTransactionRequest extends FormRequest
@@ -9,9 +10,9 @@ class CreateTransactionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'pos_session_id'       => ['required', 'integer', 'exists:pos_sessions,id'],
+            'pos_session_id'       => ['required', 'integer', InCompany::exists('pos_sessions')],
             'lines'                => ['required', 'array', 'min:1'],
-            'lines.*.product_id'   => ['required', 'integer', 'exists:products,id'],
+            'lines.*.product_id'   => ['required', 'integer', InCompany::exists('products')],
             'lines.*.qty'          => ['required', 'integer', 'min:1'],
             'lines.*.unit_price'   => ['required', 'integer', 'min:0'],
             'lines.*.discount'     => ['nullable', 'integer', 'min:0'], // on the whole line

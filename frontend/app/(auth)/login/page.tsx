@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
+import type { SessionUser } from '@/lib/types/auth';
 import { apiError } from '@/components/forms';
 import { t } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,20 +12,23 @@ import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, switchCompany } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  /** Set after signing in, when there is more than one company to choose from. */
+  const [choices, setChoices] = useState<SessionUser | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
     setLoading(true);
     try {
-      await login({ email, password });
-      router.push('/dashboard');
+      const user = await login({ email, password });
+      if (user.companies.length > 1) setChoices(user);
+      else router.push('/dashboard');
     } catch (err: any) {
       const message = apiError(err, t('Could not sign in. Try again.'));
       setError(message);
@@ -32,6 +36,34 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function openCompany(id: number) {
+    if (id === choices?.company_id) { router.push('/dashboard'); return; }
+    setLoading(true);
+    await switchCompany(id).catch((err) => { toast.error(apiError(err)); setLoading(false); });
+  }
+
+  if (choices) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <Card className="w-full max-w-sm">
+          <CardHeader>
+            <CardTitle className="text-2xl text-center">{t('Choose a company')}</CardTitle>
+            <p className="text-sm text-center text-muted-foreground">{t('You can change it later from the menu.')}</p>
+          </CardHeader>
+          <CardContent className="space-y-2 max-h-96 overflow-y-auto">
+            {choices.companies.map((company) => (
+              <Button key={company.id} variant="outline" className="w-full h-auto py-3 justify-between whitespace-normal text-start" disabled={loading}
+                autoFocus={company.id === choices.company_id} onClick={() => openCompany(company.id)}>
+                {company.name}
+                {company.id === choices.company_id && <span className="text-xs font-normal text-muted-foreground">{t('Last used')}</span>}
+              </Button>
+            ))}
+          </CardContent>
+        </Card>
+      </div>
+    );
   }
 
   return (

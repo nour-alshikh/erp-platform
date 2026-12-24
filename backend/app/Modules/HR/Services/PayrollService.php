@@ -246,13 +246,16 @@ class PayrollService extends BaseService
     private function post(PayrollRun $run, Collection $items, string $paidFrom): void
     {
         $sum       = fn (string ...$categories) => (int) $items->whereIn('category', $categories)->sum('amount');
-        $expense   = (int) $items->where('type', 'earning')->sum('amount') - $sum(...self::LOWER_EXPENSE);
+        // Each branch carries the salaries of its own employees.
+        $expenses  = $items->groupBy(fn (PayrollItem $item) => $item->employee?->branch_id ?? 0)->map(fn (Collection $own) => (int) $own->where('type', 'earning')->sum('amount')
+            - (int) $own->whereIn('category', self::LOWER_EXPENSE)->sum('amount'))->all();
+        $expense   = array_sum($expenses);
         $insurance = $sum('insurance');
         $tax       = $sum('tax');
         $advances  = $sum('advance');
 
         $this->accounting->postAmounts([
-            '5020' => $expense,
+            '5020' => $expenses,
             '2030' => -$insurance,
             '2040' => -$tax,
             '1050' => -$advances,

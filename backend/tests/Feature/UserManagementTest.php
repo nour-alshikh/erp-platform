@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Modules\Auth\Support\CompanyTeams;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -191,7 +192,7 @@ class UserManagementTest extends TestCase
         $user = User::where('email', 'hr@erp.test')->firstOrFail();
 
         foreach ($roles as $role => $allowed) {
-            $user->syncRoles([$role]);
+            CompanyTeams::within($user->company_id, fn () => $user->syncRoles([$role]));
             $this->actAs($user->email);
 
             foreach ($modules as $permission => $url) {

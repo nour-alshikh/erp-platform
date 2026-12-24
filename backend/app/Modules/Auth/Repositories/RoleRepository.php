@@ -45,16 +45,22 @@ class RoleRepository implements RoleRepositoryInterface
         $role->delete();
     }
 
-    public function userCounts(): Collection
+    public function userCounts(?int $companyId = null): Collection
     {
         return DB::table('model_has_roles as r')
             ->join('users as u', 'u.id', '=', 'r.model_id')
             ->where('r.model_type', (new User())->getMorphClass())
             ->whereNull('u.deleted_at')
+            ->when($companyId, fn ($q) => $q->where('r.company_id', $companyId))
             ->groupBy('r.role_id')
-            ->selectRaw('r.role_id, COUNT(*) as total')
+            ->selectRaw('r.role_id, COUNT(DISTINCT u.id) as total')
             ->pluck('total', 'role_id')
             ->map(fn ($total) => (int) $total);
+    }
+
+    public function companiesUsing(int $roleId): array
+    {
+        return DB::table('model_has_roles')->where('role_id', $roleId)->distinct()->pluck('company_id')->all();
     }
 
     private function query()

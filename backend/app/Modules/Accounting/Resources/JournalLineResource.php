@@ -19,6 +19,7 @@ class JournalLineResource extends JsonResource
                 'name' => BuiltinText::translate($this->account->name),
                 'type' => $this->account->type,
             ]),
+            'branch'      => $this->whenLoaded('branch', fn () => $this->branch?->only(['id', 'name'])),
             'debit'       => $this->debit,
             'credit'      => $this->credit,
             'description' => BuiltinText::translate($this->description),

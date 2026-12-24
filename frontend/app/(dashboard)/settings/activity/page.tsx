@@ -46,6 +46,7 @@ const PAGES: Record<string, (entry: ActivityEntry) => string> = {
   pos_transaction: (e) => `/pos/receipts/${e.subject_id}`,
   pos_return: () => '/pos/sessions',
   company: () => '/settings/company',
+  branch: () => '/settings/branches',
 };
 
 /** Fields whose values are API words, not something a person typed. */

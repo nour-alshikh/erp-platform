@@ -15,6 +15,7 @@ export interface ProductPayload {
 export interface WarehousePayload {
   name: string;
   location?: string | null;
+  branch_id?: number | null;
 }
 
 export interface StockInPayload {

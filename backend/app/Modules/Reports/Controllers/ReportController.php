@@ -27,7 +27,7 @@ class ReportController extends BaseController
         $to   = $request->query('to',   now()->toDateString());
 
         return $this->success(
-            $this->service->incomeStatement($request->user()->company_id, $from, $to)
+            $this->service->incomeStatement($request->user()->company_id, $from, $to, $request->query('branch_id'))
         );
     }
 

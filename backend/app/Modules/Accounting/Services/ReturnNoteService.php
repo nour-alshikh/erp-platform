@@ -152,6 +152,8 @@ class ReturnNoteService extends BaseService
             'type'        => $note->type === 'credit' ? 'sale' : 'purchase',
             'source_type' => "{$note->type}_note",
             'source_id'   => $note->id,
+            // The branch that made the sale, even when the goods came back to another one.
+            'warehouse_id' => $note->invoice?->warehouse_id ?? $note->warehouse_id,
         ], $note->company_id);
     }
 }

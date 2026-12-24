@@ -64,7 +64,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-semibold flex-1">{t('ERP System')}</span>
+          <span className="font-semibold flex-1 truncate">{user.companies.find((c) => c.id === user.company_id)?.name}</span>
           <NotificationBell align="end" />
         </header>
 

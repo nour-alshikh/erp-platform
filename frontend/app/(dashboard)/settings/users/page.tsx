@@ -7,8 +7,8 @@ import { SearchBox, matches } from '@/components/lists';
 import type { UserPayload } from '@/lib/api/settings';
 import type { AuthUser } from '@/lib/types/auth';
 import { useAuth } from '@/lib/hooks/useAuth';
-import { useDeleteUser, useRoles, useSaveUser, useUsers } from '@/lib/hooks/useSettings';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { useAvailableUsers, useDeleteUser, useJoinUser, useRoles, useSaveUser, useUsers } from '@/lib/hooks/useSettings';
+import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,17 +22,21 @@ export default function UsersPage() {
   const { data: roles } = useRoles();
   const save = useSaveUser();
   const remove = useDeleteUser();
-  /** null = closed, 'new' = creating, otherwise the user being edited */
-  const [editing, setEditing] = useState<AuthUser | 'new' | null>(null);
+  const { data: available } = useAvailableUsers();
+  const join = useJoinUser();
+  /** null = closed, 'new' = creating, 'join' = adding someone from another company, otherwise the user being edited */
+  const [editing, setEditing] = useState<AuthUser | 'new' | 'join' | null>(null);
+  const [joinId, setJoinId] = useState('');
   const [form, setForm] = useState<UserPayload>(emptyForm);
   const [search, setSearch] = useState('');
 
-  const current = editing === 'new' ? null : editing;
+  const current = editing === 'new' || editing === 'join' ? null : editing;
   const isMe = !!current && current.id === me?.id;
 
-  function open(user: AuthUser | 'new') {
+  function open(user: AuthUser | 'new' | 'join') {
     setEditing(user);
-    setForm(user === 'new' ? emptyForm : { name: user.name, email: user.email, password: '', is_active: user.is_active, roles: user.roles });
+    setJoinId('');
+    setForm(user === 'new' || user === 'join' ? emptyForm : { name: user.name, email: user.email, password: '', is_active: user.is_active, roles: user.roles });
   }
 
   function toggleRole(name: string) {
@@ -42,6 +46,13 @@ export default function UsersPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!form.roles.length) { toast.error(t('Choose at least one role')); return; }
+    if (editing === 'join') {
+      join.mutate({ id: Number(joinId), roles: form.roles }, {
+        onSuccess: () => { toast.success(t('User added to this company')); setEditing(null); },
+        onError: (err) => toast.error(apiError(err)),
+      });
+      return;
+    }
     save.mutate({ id: current?.id ?? null, data: { ...form, password: form.password || undefined } }, {
       onSuccess: () => { toast.success(current ? t('User updated') : t('User created')); setEditing(null); },
       onError: (err) => toast.error(apiError(err)),
@@ -49,9 +60,11 @@ export default function UsersPage() {
   }
 
   function handleDelete(user: AuthUser) {
-    if (!confirm(t('Delete {name}? They will be signed out and cannot sign in again. To stop access for a while, edit the user and untick Active.', { name: user.name }))) return;
+    const elsewhere = (user.companies_count ?? 1) > 1;
+    if (elsewhere ? !confirm(t('Remove {name} from this company? They keep their access to the others.', { name: user.name }))
+      : !confirm(t('Delete {name}? They will be signed out and cannot sign in again. To stop access for a while, edit the user and untick Active.', { name: user.name }))) return;
     remove.mutate(user.id, {
-      onSuccess: () => toast.success(t('User deleted')),
+      onSuccess: () => toast.success(elsewhere ? t('User removed from this company') : t('User deleted')),
       onError: (err) => toast.error(apiError(err)),
     });
   }
@@ -60,12 +73,23 @@ export default function UsersPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Users')}</h1>
-        <Button onClick={() => open('new')}>{t('+ New User')}</Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          {!!available?.length && <Button variant="outline" onClick={() => open('join')}>{t('+ From another company')}</Button>}
+          <Button onClick={() => open('new')}>{t('+ New User')}</Button>
+        </div>
       </div>
 
       {editing && (
-        <FormPanel title={current ? t('Edit {name}', { name: current.name }) : t('New User')} onSubmit={handleSubmit} onCancel={() => setEditing(null)}
-          submitLabel={current ? t('Update') : t('Create User')} pending={save.isPending}>
+        <FormPanel title={current ? t('Edit {name}', { name: current.name }) : editing === 'join' ? t('Add a user from another company') : t('New User')} onSubmit={handleSubmit} onCancel={() => setEditing(null)}
+          submitLabel={current ? t('Update') : editing === 'join' ? t('Add User') : t('Create User')} pending={save.isPending || join.isPending}>
+          {editing === 'join' ? (
+            <Field label={t('User')} required className="sm:col-span-2" hint={t('They sign in with the same email and password, and choose the company.')}>
+              <NativeSelect value={joinId} onChange={(e) => setJoinId(e.target.value)} required>
+                <option value="">{t('Select user…')}</option>
+                {available?.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.email}</option>)}
+              </NativeSelect>
+            </Field>
+          ) : (<>
           <Field label={t('Name')} required>
             <Input value={form.name} maxLength={255} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </Field>
@@ -79,6 +103,7 @@ export default function UsersPage() {
                 onChange={(e) => setForm({ ...form, password: e.target.value })} required={!current} />
             </Field>
           )}
+          </>)}
           <fieldset className="sm:col-span-2 space-y-2" disabled={isMe}>
             <legend className="text-sm font-medium mb-1">{t('Roles')} <span className="text-destructive">*</span></legend>
             <div className="flex flex-wrap gap-x-5 gap-y-2">
@@ -89,10 +114,15 @@ export default function UsersPage() {
                 </label>
               ))}
             </div>
-            <label className="flex items-center gap-2 text-sm pt-2">
-              <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
-              {t('Active (can sign in)')}
-            </label>
+            {editing !== 'join' && (
+              <label className="flex items-center gap-2 text-sm pt-2">
+                <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+                {t('Active (can sign in)')}
+              </label>
+            )}
+            {(current?.companies_count ?? 1) > 1 && (
+              <p className="text-xs text-muted-foreground">{t('This user also works in other companies. The roles are for this company only; the name, email, password and Active are the same in all of them.')}</p>
+            )}
             {isMe && <p className="text-xs text-muted-foreground">{t('You cannot change your own roles or deactivate yourself.')}</p>}
           </fieldset>
         </FormPanel>
@@ -129,7 +159,7 @@ export default function UsersPage() {
                     <Button variant="outline" size="sm" onClick={() => open(user)}>{t('Edit')}</Button>
                     {user.id !== me?.id && (
                       <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive"
-                        disabled={remove.isPending} onClick={() => handleDelete(user)}>{t('Delete')}</Button>
+                        disabled={remove.isPending} onClick={() => handleDelete(user)}>{(user.companies_count ?? 1) > 1 ? t('Remove') : t('Delete')}</Button>
                     )}
                   </TableCell>
                 </TableRow>

@@ -25,7 +25,7 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
 {
     private const PARTIES = ['customer' => Customer::class, 'vendor' => Vendor::class, 'employee' => Employee::class];
 
-    private const RELATIONS = ['party', 'cashAccount', 'counterAccount', 'allocations.invoice', 'allocations.vendorBill', 'returnNote'];
+    private const RELATIONS = ['party', 'cashAccount', 'counterAccount', 'allocations.invoice', 'allocations.vendorBill', 'returnNote', 'branch'];
 
     protected const WITH = self::RELATIONS;
 

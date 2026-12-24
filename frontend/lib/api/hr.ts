@@ -15,6 +15,7 @@ export interface EmployeePayload {
   national_id?: string | null;
   department_id?: number | null;
   position_id?: number | null;
+  branch_id?: number | null;
   hire_date?: string | null;
   base_salary: number;
   status?: 'active' | 'inactive' | 'terminated';

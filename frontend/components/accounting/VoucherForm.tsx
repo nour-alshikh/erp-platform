@@ -10,6 +10,7 @@ import { useCreateVoucher, useOpenDocuments, useParties } from '@/lib/hooks/useV
 import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t } from '@/lib/i18n';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { BranchField } from '@/components/BranchField';
 import { Input } from '@/components/ui/input';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from './AllocationTable';
 import { methodLabel, voucherLabel } from './labels';
@@ -53,6 +54,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
   const [chosenCashId, setChosenCashId] = useState('');
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
+  const [branchId, setBranchId] = useState('');
   const [amounts, setAmounts] = useState<AmountInputs>({});
 
   const partyType = kind === 'other' ? null : kind;
@@ -84,6 +86,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
       cash_account_id: Number(cashId),
       reference: reference || undefined,
       notes: notes || undefined,
+      branch_id: branchId ? Number(branchId) : undefined,
       ...(partyType
         ? { party_type: partyType, party_id: Number(partyId), allocations: settles ? toAllocations(amounts) : [] }
         : { counter_account_id: Number(counterId) }),
@@ -146,6 +149,8 @@ export function VoucherForm({ type }: { type: VoucherType }) {
         <Field label={t('Notes')}>
           <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={type === 'receipt' ? t('e.g. Down payment') : t('e.g. Shop rent for January')} />
         </Field>
+
+        <BranchField value={branchId} onChange={setBranchId} hint={t('For an expense or income of one branch')} />
 
         {settles && partyId && documents && (
           <div className="sm:col-span-2 space-y-2">

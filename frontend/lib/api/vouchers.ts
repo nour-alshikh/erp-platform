@@ -17,6 +17,7 @@ export interface VoucherPayload {
   cash_account_id: number;
   reference?: string;
   notes?: string;
+  branch_id?: number;
   party_type?: PartyType;
   party_id?: number;
   counter_account_id?: number;
@@ -40,6 +41,7 @@ export interface Voucher {
   method: VoucherMethod;
   reference: string | null;
   notes: string | null;
+  branch: { id: number; name: string } | null;
   party_type: PartyType | null;
   party: { id: number; name: string } | null;
   /** Set when the voucher pays back the credit left on a return. */

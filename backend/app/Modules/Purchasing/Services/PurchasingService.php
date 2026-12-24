@@ -281,12 +281,13 @@ class PurchasingService extends BaseService
             $vendor->increment('balance', $total);
 
             $this->accounting->postAmounts(['1030' => $net, '1060' => $tax, '2010' => -$total], [
-                'date'        => $date,
-                'reference'   => "GRN-{$grn->id}",
-                'description' => 'Goods received — inventory purchased on account',
-                'type'        => 'purchase',
-                'source_type' => 'grn',
-                'source_id'   => $grn->id,
+                'date'         => $date,
+                'reference'    => "GRN-{$grn->id}",
+                'description'  => 'Goods received — inventory purchased on account',
+                'type'         => 'purchase',
+                'source_type'  => 'grn',
+                'source_id'    => $grn->id,
+                'warehouse_id' => $grn->warehouse_id,
             ], $companyId);
 
             return $this->grns->findOrFail($grn->id);

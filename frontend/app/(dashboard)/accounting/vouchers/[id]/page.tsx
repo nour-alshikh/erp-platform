@@ -81,6 +81,7 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
     [t('Method'), t(methodLabel[voucher.method])],
     [t('Reference'), voucher.reference],
     [isReceipt ? t('Paid into') : t('Paid from'), voucher.cash_account?.name],
+    [t('Branch'), voucher.branch?.name],
     [t('Notes'), voucher.notes],
   ];
 

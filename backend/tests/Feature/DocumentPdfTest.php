@@ -6,6 +6,7 @@ use App\Helpers\AmountInWords;
 use App\Jobs\Documents\GenerateDocumentPdfJob;
 use App\Models\Company;
 use App\Models\User;
+use App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Documents\Models\DocumentFile;
 use App\Modules\HR\Models\Employee;
@@ -104,7 +105,9 @@ class DocumentPdfTest extends TestCase
         $this->getJson("/api/documents/$id/download")->assertNotFound();
 
         $other = Company::create(['name' => 'Other', 'currency' => 'USD']);
-        User::where('email', 'admin@erp.test')->update(['company_id' => $other->id]);
+        $admin = User::where('email', 'admin@erp.test')->firstOrFail();
+        app(UserRepositoryInterface::class)->joinCompany($admin, $other->id, ['Super Admin']);
+        $admin->update(['company_id' => $other->id]);
         $this->actAs('admin@erp.test');
         $this->postJson('/api/documents', ['type' => 'invoice', 'source_id' => $invoice->id])->assertNotFound();
     }

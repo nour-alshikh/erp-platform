@@ -5,6 +5,7 @@ namespace App\Modules\Accounting\Models;
 use App\Models\BaseModel;
 use App\Models\Concerns\LogsActivity;
 use App\Models\Company;
+use App\Modules\Settings\Models\Branch;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
@@ -14,7 +15,7 @@ class Voucher extends BaseModel
     use LogsActivity;
 
     protected $fillable = [
-        'company_id', 'type', 'number', 'date', 'amount', 'method', 'reference', 'notes',
+        'company_id', 'type', 'number', 'date', 'amount', 'method', 'reference', 'notes', 'branch_id',
         'party_type', 'party_id', 'return_note_id', 'cash_account_id', 'counter_account_id',
         'status', 'cancelled_on', 'journal_entry_id', 'cancel_journal_entry_id',
     ];
@@ -43,6 +44,12 @@ class Voucher extends BaseModel
     public function returnNote(): BelongsTo
     {
         return $this->belongsTo(ReturnNote::class);
+    }
+
+    /** Empty when the money belongs to the whole company. */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class)->withTrashed();
     }
 
     public function cashAccount(): BelongsTo

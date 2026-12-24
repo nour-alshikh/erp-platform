@@ -57,7 +57,7 @@ return [
         'date_to' => 'تاريخ النهاية', 'days_allowed_per_year' => 'عدد الأيام في السنة', 'department_id' => 'القسم', 'description' => 'البيان',
         'discount' => 'الخصم', 'due_date' => 'تاريخ الاستحقاق', 'email' => 'البريد الإلكتروني', 'employee_id' => 'الموظف',
         'fiscal_year_start_month' => 'بداية السنة المالية', 'format' => 'نوع الملف', 'from' => 'تاريخ البداية', 'from_date' => 'تاريخ البداية',
-        'from_warehouse_id' => 'المخزن المحوَّل منه', 'grn_id' => 'إذن الاستلام', 'hire_date' => 'تاريخ التعيين', 'invoice_id' => 'الفاتورة',
+        'from_warehouse_id' => 'المخزن المحوَّل منه', 'grn_id' => 'إذن الاستلام', 'branch_id' => 'الفرع', 'company_id' => 'الشركة', 'hire_date' => 'تاريخ التعيين', 'invoice_id' => 'الفاتورة',
         'leave_type_id' => 'نوع الإجازة', 'lines' => 'الأصناف', 'lines.*.account_id' => 'الحساب', 'lines.*.credit' => 'الدائن',
         'lines.*.debit' => 'المدين', 'lines.*.discount' => 'الخصم', 'lines.*.product_id' => 'الصنف', 'lines.*.qty' => 'الكمية',
         'lines.*.qty_received' => 'الكمية المستلمة', 'lines.*.tax_rate' => 'نسبة الضريبة', 'lines.*.unit_cost' => 'تكلفة الوحدة',

@@ -13,6 +13,7 @@ class WarehouseResource extends JsonResource
             'id'       => $this->id,
             'name'     => $this->name,
             'location' => $this->location,
+            'branch'   => $this->whenLoaded('branch', fn () => $this->branch?->only(['id', 'name'])),
         ];
     }
 }

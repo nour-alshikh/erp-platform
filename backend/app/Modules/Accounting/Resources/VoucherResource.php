@@ -23,6 +23,7 @@ class VoucherResource extends JsonResource
             'method'                  => $this->method,
             'reference'               => $this->reference,
             'notes'                   => $this->notes,
+            'branch'                  => $this->branch?->only(['id', 'name']),
             'party_type'              => $this->party_type,
             'party'                   => $this->party ? ['id' => $this->party->id, 'name' => $this->party->name] : null,
             'return_note'             => $this->returnNote

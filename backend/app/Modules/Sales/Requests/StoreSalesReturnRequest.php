@@ -2,8 +2,8 @@
 
 namespace App\Modules\Sales\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class StoreSalesReturnRequest extends FormRequest
 {
@@ -11,8 +11,7 @@ class StoreSalesReturnRequest extends FormRequest
     {
         return [
             'invoice_id'              => ['required', 'integer'],
-            'warehouse_id'            => ['required', 'integer', Rule::exists('warehouses', 'id')
-                ->where('company_id', $this->user()->company_id)->whereNull('deleted_at')],
+            'warehouse_id'            => ['required', 'integer', InCompany::exists('warehouses')],
             'date'                    => ['required', 'date_format:Y-m-d'],
             'notes'                   => ['nullable', 'string', 'max:1000'],
             'lines'                   => ['required', 'array', 'min:1'],

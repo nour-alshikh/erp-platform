@@ -2,8 +2,8 @@
 
 namespace App\Modules\Sales\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
 class CancelInvoiceRequest extends FormRequest
 {
@@ -11,8 +11,7 @@ class CancelInvoiceRequest extends FormRequest
     {
         return [
             // Left out: the goods go back to the warehouse they left from.
-            'warehouse_id' => ['nullable', 'integer', Rule::exists('warehouses', 'id')
-                ->where('company_id', $this->user()->company_id)->whereNull('deleted_at')],
+            'warehouse_id' => ['nullable', 'integer', InCompany::exists('warehouses')],
         ];
     }
 }

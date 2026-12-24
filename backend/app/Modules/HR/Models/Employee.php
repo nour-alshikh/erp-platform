@@ -5,6 +5,7 @@ namespace App\Modules\HR\Models;
 use App\Models\BaseModel;
 use App\Models\Concerns\LogsActivity;
 use App\Models\User;
+use App\Modules\Settings\Models\Branch;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -14,7 +15,7 @@ class Employee extends BaseModel
 
     protected $fillable = [
         'company_id', 'user_id', 'name', 'national_id',
-        'department_id', 'position_id', 'hire_date', 'base_salary', 'status',
+        'department_id', 'position_id', 'branch_id', 'hire_date', 'base_salary', 'status',
     ];
 
     protected function casts(): array
@@ -38,6 +39,11 @@ class Employee extends BaseModel
     public function position(): BelongsTo
     {
         return $this->belongsTo(Position::class);
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class);
     }
 
     public function attendance(): HasMany

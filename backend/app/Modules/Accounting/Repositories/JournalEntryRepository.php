@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 
 class JournalEntryRepository extends BaseRepository implements JournalEntryRepositoryInterface
 {
-    protected const WITH = ['lines.account'];
+    protected const WITH = ['lines.account', 'lines.branch'];
 
     protected const SEARCH = ['reference', 'description'];
 
@@ -31,7 +31,7 @@ class JournalEntryRepository extends BaseRepository implements JournalEntryRepos
 
     public function findOrFail(int $id): JournalEntry
     {
-        return $this->model->with('lines.account')->findOrFail($id);
+        return $this->model->with(self::WITH)->findOrFail($id);
     }
 
     public function create(array $data): JournalEntry
@@ -42,7 +42,7 @@ class JournalEntryRepository extends BaseRepository implements JournalEntryRepos
     public function update(Model $entry, array $data): JournalEntry
     {
         $entry->update($data);
-        return $entry->fresh('lines.account');
+        return $entry->fresh(self::WITH);
     }
 
     public function delete(Model $entry): bool

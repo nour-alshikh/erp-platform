@@ -21,6 +21,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { BranchField } from '@/components/BranchField';
+import { useBranches } from '@/lib/hooks/useBranches';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 
@@ -35,21 +37,23 @@ interface EmployeeForm {
   national_id: string;
   department_id: string;
   position_id: string;
+  branch_id: string;
   hire_date: string;
   base_salary: string;
   status: 'active' | 'inactive' | 'terminated';
 }
 
 const emptyForm: EmployeeForm = {
-  name: '', national_id: '', department_id: '', position_id: '', hire_date: '', base_salary: '', status: 'active',
+  name: '', national_id: '', department_id: '', position_id: '', branch_id: '', hire_date: '', base_salary: '', status: 'active',
 };
 
 export default function EmployeesPage() {
   const qc = useQueryClient();
-  const list = useListState('status', 'department_id');
+  const list = useListState('status', 'department_id', 'branch_id');
   const employees = useEmployees(list.filters);
   const { data: departments } = useDepartments();
   const { data: positions } = usePositions();
+  const { data: branches } = useBranches();
   const deleteMutation = useDeleteEmployee();
 
   const [showForm, setShowForm] = useState(false);
@@ -84,6 +88,7 @@ export default function EmployeesPage() {
       national_id:   emp.national_id ?? '',
       department_id: emp.department?.id ? String(emp.department.id) : '',
       position_id:   emp.position?.id ? String(emp.position.id) : '',
+      branch_id:     emp.branch?.id ? String(emp.branch.id) : '',
       hire_date:     emp.hire_date ?? '',
       base_salary:   String((emp.base_salary ?? 0) / 100),
       status:        emp.status ?? 'active',
@@ -98,6 +103,7 @@ export default function EmployeesPage() {
       national_id:   form.national_id || null,
       department_id: form.department_id ? Number(form.department_id) : null,
       position_id:   form.position_id ? Number(form.position_id) : null,
+      branch_id:     form.branch_id ? Number(form.branch_id) : null,
       hire_date:     form.hire_date || null,
       base_salary:   toCents(form.base_salary || '0'),
       status:        form.status,
@@ -161,6 +167,7 @@ export default function EmployeesPage() {
               {deptPositions.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </NativeSelect>
           </Field>
+          <BranchField value={form.branch_id} onChange={(branch_id) => setForm({ ...form, branch_id })} hint={t('The salary is recorded for this branch')} />
           <Field label={t('Hire date')}>
             <Input type="date" value={form.hire_date} onChange={(e) => setForm({ ...form, hire_date: e.target.value })} />
           </Field>
@@ -189,6 +196,9 @@ export default function EmployeesPage() {
         <FilterSelect list={list} name="status" all={t('All statuses')} values={['active', 'inactive', 'terminated']} />
         <FilterSelect list={list} name="department_id" all={t('All departments')}
           options={(departments ?? []).map((d: { id: number; name: string }) => ({ value: d.id, label: d.name }))} />
+        {!!branches?.length && (
+          <FilterSelect list={list} name="branch_id" all={t('All branches')} options={branches.map((b) => ({ value: b.id, label: b.name }))} />
+        )}
       </ListFilters>
 
       {employees.isLoading ? (

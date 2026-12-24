@@ -52,7 +52,8 @@ final class Permissions
             'actions' => [],
             'extra'   => [
                 'manage-users'   => 'Manage users and roles',
-                'manage-company' => 'Edit company settings',
+                'manage-company' => 'Edit company settings and branches',
+                'manage-companies' => 'Add and close companies',
                 'view-activity'  => 'See who changed what and when',
             ],
         ],

@@ -16,6 +16,7 @@ class EmployeeResource extends JsonResource
             'hire_date'     => $this->hire_date?->toDateString(),
             'base_salary'   => $this->base_salary,
             'status'        => $this->status,
+            'branch'        => $this->whenLoaded('branch', fn () => $this->branch?->only(['id', 'name'])),
             'department_id' => $this->department_id,
             'department'    => $this->whenLoaded('department', fn () => [
                 'id'   => $this->department->id,

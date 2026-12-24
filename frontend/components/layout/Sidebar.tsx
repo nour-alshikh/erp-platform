@@ -9,7 +9,9 @@ import { useCompany } from '@/lib/hooks/useSettings';
 import { useLocale } from '@/providers/LocaleProvider';
 import { msg, t } from '@/lib/i18n';
 import { NotificationBell } from './NotificationBell';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { NativeSelect, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Moon, Sun, X, Languages } from 'lucide-react';
 
@@ -70,13 +72,15 @@ const navGroups: NavGroup[] = [
     { label: msg('Users'),   href: '/settings/users',   permission: 'manage-users' },
     { label: msg('Roles'),   href: '/settings/roles',   permission: 'manage-users' },
     { label: msg('Company'), href: '/settings/company', permission: 'manage-company' },
+    { label: msg('Branches'), href: '/settings/branches', permission: 'manage-company' },
+    { label: msg('Companies'), href: '/settings/companies', permission: 'manage-companies' },
     { label: msg('Activity Log'), href: '/settings/activity', permission: 'view-activity' },
   ] },
 ];
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
-  const { user, logout } = useAuth();
+  const { user, logout, switchCompany } = useAuth();
   const { hasPermission } = usePermissions();
   const { theme, toggle: toggleTheme } = useTheme();
   const { locale, toggle: toggleLocale } = useLocale();
@@ -92,7 +96,14 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     <aside className="w-60 h-full bg-background border-e flex flex-col">
       <div className="p-4 border-b flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-bold text-lg truncate">{company?.name ?? t('ERP System')}</h2>
+          {user && user.companies.length > 1 ? (
+            <NativeSelect className="font-bold px-2 truncate" aria-label={t('Company')} value={user.company_id}
+              onChange={(e) => switchCompany(Number(e.target.value)).catch((err) => toast.error(apiError(err)))}>
+              {user.companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </NativeSelect>
+          ) : (
+            <h2 className="font-bold text-lg truncate">{company?.name ?? user?.companies[0]?.name ?? t('ERP System')}</h2>
+          )}
           <Link href="/account" onClick={onClose} title={t('My Account')} className="block text-xs text-muted-foreground truncate hover:underline">
             {t('{name} · My Account', { name: user?.name })}
           </Link>

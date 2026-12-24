@@ -3,9 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Company;
-use App\Modules\Accounting\Models\Account;
-use App\Modules\Accounting\Models\BankAccount;
-use App\Modules\Accounting\Models\Currency;
+use App\Modules\Accounting\Repositories\StarterBooksRepository;
 use App\Modules\HR\Models\Department;
 use App\Modules\HR\Models\Employee;
 use App\Modules\HR\Models\LeaveType;
@@ -23,61 +21,7 @@ class SampleDataSeeder extends Seeder
         $company = Company::first();
         $cid     = $company->id;
 
-        // ── Currencies ───────────────────────────────────────────────────────
-        Currency::firstOrCreate(['company_id' => $cid, 'code' => 'USD'], [
-            'name' => 'US Dollar', 'exchange_rate' => 1.000000, 'is_base' => true,
-        ]);
-
-        // ── Chart of Accounts (minimal starter CoA) ──────────────────────────
-        $accounts = [
-            // Assets
-            ['code' => '1000', 'name' => 'Assets',                 'type' => 'asset',     'parent_id' => null],
-            ['code' => '1010', 'name' => 'Cash',                   'type' => 'asset',     'parent_code' => '1000'],
-            ['code' => '1015', 'name' => 'Bank',                   'type' => 'asset',     'parent_code' => '1000'],
-            ['code' => '1020', 'name' => 'Accounts Receivable',    'type' => 'asset',     'parent_code' => '1000'],
-            ['code' => '1030', 'name' => 'Inventory',              'type' => 'asset',     'parent_code' => '1000'],
-            ['code' => '1040', 'name' => 'Vendor Advances',        'type' => 'asset',     'parent_code' => '1000'],
-            ['code' => '1050', 'name' => 'Employee Advances',      'type' => 'asset',     'parent_code' => '1000'],
-            ['code' => '1060', 'name' => 'VAT Receivable',         'type' => 'asset',     'parent_code' => '1000'],
-            // Liabilities
-            ['code' => '2000', 'name' => 'Liabilities',            'type' => 'liability', 'parent_id' => null],
-            ['code' => '2010', 'name' => 'Accounts Payable',       'type' => 'liability', 'parent_code' => '2000'],
-            ['code' => '2020', 'name' => 'Customer Advances',      'type' => 'liability', 'parent_code' => '2000'],
-            ['code' => '2030', 'name' => 'Social Insurance Payable', 'type' => 'liability', 'parent_code' => '2000'],
-            ['code' => '2040', 'name' => 'Payroll Tax Payable',    'type' => 'liability', 'parent_code' => '2000'],
-            ['code' => '2050', 'name' => 'VAT Payable',            'type' => 'liability', 'parent_code' => '2000'],
-            // Equity
-            ['code' => '3000', 'name' => 'Equity',                 'type' => 'equity',    'parent_id' => null],
-            ['code' => '3010', 'name' => 'Owner Equity',           'type' => 'equity',    'parent_code' => '3000'],
-            ['code' => '3020', 'name' => 'Retained Earnings',      'type' => 'equity',    'parent_code' => '3000'],
-            // Income
-            ['code' => '4000', 'name' => 'Revenue',                'type' => 'income',    'parent_id' => null],
-            ['code' => '4010', 'name' => 'Sales Revenue',          'type' => 'income',    'parent_code' => '4000'],
-            ['code' => '4020', 'name' => 'POS Revenue',            'type' => 'income',    'parent_code' => '4000'],
-            ['code' => '4030', 'name' => 'Sales Returns',          'type' => 'income',    'parent_code' => '4000'],
-            // Expenses
-            ['code' => '5000', 'name' => 'Expenses',               'type' => 'expense',   'parent_id' => null],
-            ['code' => '5010', 'name' => 'Cost of Goods Sold',     'type' => 'expense',   'parent_code' => '5000'],
-            ['code' => '5020', 'name' => 'Salaries Expense',       'type' => 'expense',   'parent_code' => '5000'],
-            ['code' => '5030', 'name' => 'Rent Expense',           'type' => 'expense',   'parent_code' => '5000'],
-        ];
-
-        $created = [];
-        foreach ($accounts as $a) {
-            $parentId = null;
-            if (isset($a['parent_code'])) {
-                $parentId = $created[$a['parent_code']]->id ?? null;
-            } elseif (isset($a['parent_id'])) {
-                $parentId = $a['parent_id'];
-            }
-
-            $acc = Account::firstOrCreate(
-                ['company_id' => $cid, 'code' => $a['code']],
-                ['name' => $a['name'], 'type' => $a['type'], 'parent_id' => $parentId, 'is_cash' => in_array($a['code'], ['1010', '1015'], true), 'is_active' => true],
-            );
-            $created[$a['code']] = $acc;
-        }
-        BankAccount::firstOrCreate(['company_id' => $cid, 'account_id' => $created['1015']->id]);
+        app(StarterBooksRepository::class)->createFor($company);
 
         // ── HR: Departments & Positions ──────────────────────────────────────
         $dept1 = Department::firstOrCreate(['company_id' => $cid, 'name' => 'Engineering']);

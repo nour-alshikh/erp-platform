@@ -352,10 +352,11 @@ class PosService extends BaseService
     private function journalForSale(PosTransaction $sale, int $cash, int $cogs): void
     {
         $entry = [
-            'date'        => now()->toDateString(),
-            'type'        => 'pos',
-            'source_type' => 'pos_transaction',
-            'source_id'   => $sale->id,
+            'date'         => now()->toDateString(),
+            'type'         => 'pos',
+            'source_type'  => 'pos_transaction',
+            'source_id'    => $sale->id,
+            'warehouse_id' => $sale->session->warehouse_id,
         ];
 
         $this->accounting->postAmounts([

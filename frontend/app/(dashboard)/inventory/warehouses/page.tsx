@@ -6,6 +6,8 @@ import { t } from '@/lib/i18n';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { BranchField } from '@/components/BranchField';
+import { useBranches } from '@/lib/hooks/useBranches';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import {
   Table,
@@ -27,15 +29,16 @@ export default function WarehousesPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [search, setSearch] = useState('');
-  const shown = warehouses?.filter((w: any) => matches(search, w.name, w.location));
+  const shown = warehouses?.filter((w: any) => matches(search, w.name, w.location, w.branch?.name));
+  const hasBranches = !!useBranches().data?.length;
   const [form, setForm] = useState({ a: '', b: '', c: '' });
 
   function openCreate() { setEditingId(null); setForm({ a: '', b: '', c: '' }); setShowForm(true); }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function openEdit(x: any) { setEditingId(x.id); setForm({ a: x.name ?? '', b: x.location ?? '', c: '' }); setShowForm(true); }
+  function openEdit(x: any) { setEditingId(x.id); setForm({ a: x.name ?? '', b: x.location ?? '', c: String(x.branch?.id ?? '') }); setShowForm(true); }
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const data = { name: form.a, location: form.b || null };
+    const data = { name: form.a, location: form.b || null, branch_id: form.c ? Number(form.c) : null };
     const opts = {
       onSuccess: () => { toast.success(editingId ? t('Warehouse updated') : t('Warehouse added')); setShowForm(false); },
       onError: (err: unknown) => toast.error(apiError(err)),
@@ -79,6 +82,7 @@ export default function WarehousesPage() {
           <Field label={t('Location / address')}>
             <Input value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />
           </Field>
+          <BranchField value={form.c} onChange={(c) => setForm({ ...form, c })} hint={t('What this warehouse sells and receives from now on is recorded for the branch')} />
         </FormPanel>
       )}
 
@@ -93,6 +97,7 @@ export default function WarehousesPage() {
               <TableRow>
                 <TableHead>{t('Name')}</TableHead>
                 <TableHead>{t('Location')}</TableHead>
+                {hasBranches && <TableHead>{t('Branch')}</TableHead>}
                 <TableHead className="text-end">{t('Total Units')}</TableHead>
                 <TableHead />
               </TableRow>
@@ -103,6 +108,7 @@ export default function WarehousesPage() {
                   <TableRow key={w.id}>
                     <TableCell className="font-medium">{w.name}</TableCell>
                     <TableCell><bdi>{w.location ?? '—'}</bdi></TableCell>
+                    {hasBranches && <TableCell>{w.branch?.name ?? '—'}</TableCell>}
                     <TableCell className="text-end">{totalQty(w.id)}</TableCell>
                     <TableCell className="text-end space-x-2 whitespace-nowrap">
                       <PermissionGate permission="edit-inventory">
@@ -124,7 +130,7 @@ export default function WarehousesPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={hasBranches ? 5 : 4} className="text-center text-muted-foreground py-8">
                     {search ? t('Nothing matches the search.') : t('No warehouses yet.')}
                   </TableCell>
                 </TableRow>

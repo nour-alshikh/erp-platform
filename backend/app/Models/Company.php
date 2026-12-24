@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\LogsActivity;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Company extends Model
@@ -25,7 +26,13 @@ class Company extends Model
             'working_days_per_month'  => 'integer',
             'fiscal_year_start_month' => 'integer',
             'opening_date'            => 'date',
+            'is_active'               => 'boolean',
         ];
+    }
+
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class);
     }
 
     /** First day of the financial year that contains the date (both Y-m-d). */

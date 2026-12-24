@@ -107,7 +107,7 @@ class InventoryService extends BaseService
                 'date'          => $data['date'] ?? now()->toDateString(),
             ]);
 
-            $this->postAdjustment($companyId, $movement->date, 'STOCK-IN-'.$movement->id,
+            $this->postAdjustment($movement, 'STOCK-IN-'.$movement->id,
                 'Manual stock in (opening stock / adjustment)', '1030', '3010',
                 (int) $data['qty'] * (int) $data['cost_per_unit']);
 
@@ -142,7 +142,7 @@ class InventoryService extends BaseService
                 'date'          => $data['date'] ?? now()->toDateString(),
             ]);
 
-            $this->postAdjustment($companyId, $movement->date, 'STOCK-OUT-'.$movement->id,
+            $this->postAdjustment($movement, 'STOCK-OUT-'.$movement->id,
                 'Manual stock out (damage / loss / internal use)', '5010', '1030', $cogsTotal);
 
             $newStock = $available - $data['qty'];
@@ -281,7 +281,7 @@ class InventoryService extends BaseService
         return $totalCost;
     }
     /** Posts a balanced two-line journal for a manual stock adjustment. */
-    private function postAdjustment(int $companyId, $date, string $reference, string $description, string $debitCode, string $creditCode, int $amount): void
+    private function postAdjustment(StockMovement $movement, string $reference, string $description, string $debitCode, string $creditCode, int $amount): void
     {
         $debit  = Account::where('code', $debitCode)->first();
         $credit = Account::where('code', $creditCode)->first();
@@ -291,14 +291,15 @@ class InventoryService extends BaseService
         }
 
         $entry = $this->accounting->createEntry([
-            'date'        => $date instanceof \DateTimeInterface ? $date->format('Y-m-d') : (string) $date,
-            'reference'   => $reference,
-            'description' => $description,
-            'lines'       => [
+            'date'         => $movement->date instanceof \DateTimeInterface ? $movement->date->format('Y-m-d') : (string) $movement->date,
+            'reference'    => $reference,
+            'description'  => $description,
+            'warehouse_id' => $movement->warehouse_id,
+            'lines'        => [
                 ['account_id' => $debit->id,  'debit' => $amount, 'credit' => 0],
                 ['account_id' => $credit->id, 'debit' => 0,       'credit' => $amount],
             ],
-        ], $companyId);
+        ], $movement->company_id);
 
         $this->accounting->postEntry($entry->id);
     }

@@ -75,12 +75,13 @@ class PosReturnService extends BaseService
                 '4030' => $net, '2050' => $tax, PosService::MONEY_ACCOUNTS[$data['method']] => -$total,
                 '1030' => $cost, '5010' => -$cost,
             ], [
-                'date'        => now()->toDateString(),
-                'reference'   => $number,
-                'description' => "POS return — {$receipt->transaction_number}",
-                'type'        => 'pos',
-                'source_type' => 'pos_return',
-                'source_id'   => $return->id,
+                'date'         => now()->toDateString(),
+                'reference'    => $number,
+                'description'  => "POS return — {$receipt->transaction_number}",
+                'type'         => 'pos',
+                'source_type'  => 'pos_return',
+                'source_id'    => $return->id,
+                'warehouse_id' => $receipt->session->warehouse_id, // the branch that made the sale
             ], $companyId);
 
             return $this->returns->update($return, ['journal_entry_id' => $entry?->id]);

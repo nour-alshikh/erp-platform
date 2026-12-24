@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Company;
 use App\Models\User;
+use App\Modules\Auth\Support\CompanyTeams;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -22,7 +23,7 @@ class AdminUserSeeder extends Seeder
                 'is_active'  => true,
             ]
         );
-        $admin->syncRoles(['Super Admin']);
+        CompanyTeams::within($company->id, fn () => $admin->syncRoles(['Super Admin']));
 
         $accountant = User::firstOrCreate(
             ['email' => 'accountant@erp.test'],
@@ -33,7 +34,7 @@ class AdminUserSeeder extends Seeder
                 'is_active'  => true,
             ]
         );
-        $accountant->syncRoles(['Accountant']);
+        CompanyTeams::within($company->id, fn () => $accountant->syncRoles(['Accountant']));
 
         $hrManager = User::firstOrCreate(
             ['email' => 'hr@erp.test'],
@@ -44,7 +45,7 @@ class AdminUserSeeder extends Seeder
                 'is_active'  => true,
             ]
         );
-        $hrManager->syncRoles(['HR Manager']);
+        CompanyTeams::within($company->id, fn () => $hrManager->syncRoles(['HR Manager']));
 
         $this->command->info('Demo users seeded:');
         $this->command->line('  admin@erp.test     / password  (Super Admin)');

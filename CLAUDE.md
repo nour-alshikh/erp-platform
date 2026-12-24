@@ -25,7 +25,10 @@ Covers: HR, Accounting, Inventory, Sales, Purchasing, POS.
 - Repository + Service pattern throughout
 - Spatie permission: one permission set per module per role
 - All financial amounts stored as integers (cents) to avoid float precision
-- `company_id` on every table (multi-company ready)
+- `company_id` on every table; the active company belongs to the access token, read it from `auth()->user()->company_id`
+- Validate ids with `InCompany::exists('table')`, never plain `exists:` (it accepts other companies' rows)
+- Roles are assigned per company (Spatie teams); use `CompanyTeams::within($companyId, fn)` to work on another company's roles
+- Branches are optional: pass `branch_id` or `warehouse_id` to `AccountingService::createEntry`
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)
 - Double-entry accounting: every transaction creates balanced journal entries

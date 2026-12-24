@@ -69,7 +69,6 @@
     "Draft": "مسودة",
     "Due date": "تاريخ الاستحقاق",
     "Earnings": "الاستحقاقات",
-    "Edit company settings": "تعديل بيانات الشركة",
     "Email": "البريد الإلكتروني",
     "Employee": "الموظف",
     "Employees": "الموظفين",
@@ -413,5 +412,15 @@
     "The file must be 2 MB or smaller.": "يجب ألا يزيد حجم الملف عن 2 ميجابايت.",
     "Choose the column of the date.": "اختر عمود التاريخ.",
     "Choose the column of the amount, or the columns of money in and money out.": "اختر عمود المبلغ، أو عمودي الوارد والمنصرف.",
-    "Balance before the first statement": "الرصيد قبل أول كشف"
+    "Balance before the first statement": "الرصيد قبل أول كشف",
+    "Edit company settings and branches": "تعديل بيانات الشركة والفروع",
+    "Add and close companies": "إضافة الشركات وإيقافها",
+    "You cannot open this company.": "لا يمكنك فتح هذه الشركة.",
+    "You do not have access to any company. Ask your administrator.": "ليس لديك صلاحية على أي شركة. تواصل مع مدير النظام.",
+    "This role is also used in another company where you do not have these permissions. Create a new role instead.": "هذا الدور مستخدم أيضًا في شركة أخرى لا تملك فيها هذه الصلاحيات. أنشئ دورًا جديدًا بدلًا منه.",
+    "This user also works in a company you do not manage. You can change their roles here, but not their account.": "هذا المستخدم يعمل أيضًا في شركة لا تديرها. يمكنك تغيير أدواره هنا، لكن لا يمكنك تغيير حسابه.",
+    "You are working in this company. Open another one first, then close it.": "أنت تعمل الآن في هذه الشركة. افتح شركة أخرى أولًا ثم أوقفها.",
+    "This branch has :warehouses warehouse(s) and :employees employee(s). Move them to another branch first.": "لهذا الفرع مخازن عددها :warehouses وموظفون عددهم :employees. انقلهم إلى فرع آخر أولًا.",
+    "No branch": "بدون فرع",
+    "Branch": "الفرع"
 }

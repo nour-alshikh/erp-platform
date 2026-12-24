@@ -14,9 +14,9 @@ class RoleController extends BaseController
 {
     public function __construct(private readonly RoleService $service) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        return $this->success(RoleResource::collection($this->service->list()));
+        return $this->success(RoleResource::collection($this->service->list($request->user()->company_id)));
     }
 
     /** The rows and columns of the permissions table. */

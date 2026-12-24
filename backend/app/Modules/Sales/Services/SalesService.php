@@ -410,11 +410,12 @@ class SalesService extends BaseService
     private function journalForInvoice(Invoice $invoice, int $cogs, int $companyId): void
     {
         $entry = [
-            'date'        => now()->toDateString(),
-            'reference'   => $invoice->invoice_number,
-            'type'        => 'sale',
-            'source_type' => 'invoice',
-            'source_id'   => $invoice->id,
+            'date'         => now()->toDateString(),
+            'reference'    => $invoice->invoice_number,
+            'type'         => 'sale',
+            'source_type'  => 'invoice',
+            'source_id'    => $invoice->id,
+            'warehouse_id' => $invoice->warehouse_id,
         ];
 
         $this->accounting->postAmounts(

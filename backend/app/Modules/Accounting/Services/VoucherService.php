@@ -82,6 +82,7 @@ class VoucherService extends BaseService
                 'method'             => $data['method'],
                 'reference'          => $data['reference'] ?? null,
                 'notes'              => $data['notes'] ?? null,
+                'branch_id'          => $data['branch_id'] ?? null,
                 'party_type'         => $partyType,
                 'party_id'           => $party?->id,
                 'cash_account_id'    => $cash->id,
@@ -353,6 +354,7 @@ class VoucherService extends BaseService
             'type'        => 'payment',
             'source_type' => 'voucher',
             'source_id'   => $voucher->id,
+            'branch_id'   => $voucher->branch_id,
             'lines'       => $lines,
         ], $voucher->company_id);
     }

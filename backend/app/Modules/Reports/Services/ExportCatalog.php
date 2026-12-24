@@ -275,6 +275,7 @@ class ExportCatalog
             Column::text('National ID', 'national_id'),
             Column::text('Department', 'department.name'),
             Column::text('Position', 'position.name'),
+            Column::text('Branch', 'branch.name'),
             Column::date('Hire date', 'hire_date'),
             Column::money('Base salary', 'base_salary'),
             Column::choice('Status', 'status'),
@@ -355,7 +356,7 @@ class ExportCatalog
             Column::choice('Type', 'type'),
             Column::money('Amount', 'net'),
         ], function (array $filters) {
-            $report = $this->reports->incomeStatement(...$this->period($filters));
+            $report = $this->reports->incomeStatement(...[...$this->period($filters), $filters['branch_id'] ?? null]);
 
             return [
                 ...$report['rows']->where('type', 'income'),

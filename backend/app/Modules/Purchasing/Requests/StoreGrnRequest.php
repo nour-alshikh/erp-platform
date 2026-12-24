@@ -2,6 +2,7 @@
 
 namespace App\Modules\Purchasing\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreGrnRequest extends FormRequest
@@ -9,13 +10,13 @@ class StoreGrnRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'purchase_order_id'      => ['required', 'integer', 'exists:purchase_orders,id'],
-            'warehouse_id'           => ['required', 'integer', 'exists:warehouses,id'],
+            'purchase_order_id'      => ['required', 'integer', InCompany::exists('purchase_orders')],
+            'warehouse_id'           => ['required', 'integer', InCompany::exists('warehouses')],
             'date'                   => ['required', 'date'],
             'due_date'               => ['nullable', 'date', 'after_or_equal:date'],
             'notes'                  => ['nullable', 'string'],
             'lines'                  => ['required', 'array', 'min:1'],
-            'lines.*.product_id'     => ['required', 'integer', 'exists:products,id'],
+            'lines.*.product_id'     => ['required', 'integer', InCompany::exists('products')],
             'lines.*.qty_received'   => ['required', 'integer', 'min:1'],
             'lines.*.unit_cost'      => ['required', 'integer', 'min:0'],
             // Left out: the rate of the order.

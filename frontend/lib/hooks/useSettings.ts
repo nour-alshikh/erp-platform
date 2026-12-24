@@ -26,17 +26,24 @@ function useSettingsMutation<T>(mutationFn: (data: T) => Promise<unknown>, keys:
 }
 
 // Users and roles show counts and names from each other.
-const ACCESS = ['users', 'roles'];
+const ACCESS = ['users', 'roles', 'available-users'];
 
 export const useSaveUser = () =>
   useSettingsMutation(({ id, data }: { id: number | null; data: UserPayload }) => settingsApi.saveUser(id, data), ACCESS);
 export const useDeleteUser = () => useSettingsMutation(settingsApi.deleteUser, ACCESS);
+
+export const useAvailableUsers = () => useQuery({ queryKey: ['available-users'], queryFn: settingsApi.availableUsers });
+export const useJoinUser = () => useSettingsMutation(settingsApi.joinUser, ACCESS);
 
 export const useSaveRole = () =>
   useSettingsMutation(({ id, data }: { id: number | null; data: RolePayload }) => settingsApi.saveRole(id, data), ACCESS);
 export const useDeleteRole = () => useSettingsMutation(settingsApi.deleteRole, ACCESS);
 
 export const useChangePassword = () => useSettingsMutation(settingsApi.changePassword, []);
+
+export const useCompanies = () => useQuery({ queryKey: ['companies'], queryFn: settingsApi.companies });
+export const useCreateCompany = () => useSettingsMutation(settingsApi.createCompany, ['companies']);
+export const useSetCompanyStatus = () => useSettingsMutation(settingsApi.setCompanyStatus, ['companies']);
 
 export const useUpdateCompany = () =>
   useSettingsMutation((data: CompanyPayload) => settingsApi.updateCompany(data), ['company', 'vouchers', 'products']);

@@ -20,6 +20,7 @@ export interface JournalEntryPayload {
   date: string;
   reference?: string;
   description?: string;
+  branch_id?: number;
   lines: JournalLinePayload[];
 }
 

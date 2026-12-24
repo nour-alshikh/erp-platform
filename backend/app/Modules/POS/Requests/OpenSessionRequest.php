@@ -2,6 +2,7 @@
 
 namespace App\Modules\POS\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class OpenSessionRequest extends FormRequest
@@ -10,7 +11,7 @@ class OpenSessionRequest extends FormRequest
     {
         return [
             'opening_float' => ['required', 'integer', 'min:0'],
-            'warehouse_id'  => ['required', 'integer', 'exists:warehouses,id'],
+            'warehouse_id'  => ['required', 'integer', InCompany::exists('warehouses')],
         ];
     }
 }

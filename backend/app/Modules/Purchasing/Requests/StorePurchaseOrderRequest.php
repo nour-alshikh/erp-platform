@@ -2,6 +2,7 @@
 
 namespace App\Modules\Purchasing\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StorePurchaseOrderRequest extends FormRequest
@@ -9,11 +10,11 @@ class StorePurchaseOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'vendor_id'          => ['required', 'integer', 'exists:vendors,id'],
+            'vendor_id'          => ['required', 'integer', InCompany::exists('vendors')],
             'date'               => ['required', 'date'],
             'notes'              => ['nullable', 'string'],
             'lines'              => ['required', 'array', 'min:1'],
-            'lines.*.product_id' => ['required', 'integer', 'exists:products,id'],
+            'lines.*.product_id' => ['required', 'integer', InCompany::exists('products')],
             'lines.*.qty'        => ['required', 'integer', 'min:1'],
             'lines.*.unit_cost'  => ['required', 'integer', 'min:0'],
             // Left out: the rate of the product.

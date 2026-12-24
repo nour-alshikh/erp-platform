@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreVoucherRequest extends FormRequest
@@ -15,6 +16,7 @@ class StoreVoucherRequest extends FormRequest
             'method'                    => ['required', 'in:cash,bank,cheque,card'],
             'reference'                 => ['nullable', 'string', 'max:100'],
             'notes'                     => ['nullable', 'string', 'max:1000'],
+            'branch_id'                 => ['nullable', 'integer', InCompany::exists('branches')],
             'cash_account_id'           => ['required', 'integer'],
             'party_type'                => ['nullable', 'in:customer,vendor,employee'],
             'party_id'                  => ['nullable', 'required_with:party_type', 'integer'],

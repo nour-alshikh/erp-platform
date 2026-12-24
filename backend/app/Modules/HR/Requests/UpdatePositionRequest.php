@@ -2,6 +2,7 @@
 
 namespace App\Modules\HR\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdatePositionRequest extends FormRequest
@@ -10,7 +11,7 @@ class UpdatePositionRequest extends FormRequest
     {
         return [
             'name'          => ['sometimes', 'string', 'max:255'],
-            'department_id' => ['sometimes', 'integer', 'exists:departments,id'],
+            'department_id' => ['sometimes', 'integer', InCompany::exists('departments')],
         ];
     }
 }

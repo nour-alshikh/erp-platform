@@ -3,6 +3,7 @@
 namespace App\Modules\Auth\Controllers;
 
 use App\Base\BaseController;
+use App\Modules\Auth\Requests\JoinCompanyRequest;
 use App\Modules\Auth\Requests\StoreUserRequest;
 use App\Modules\Auth\Requests\UpdateUserRequest;
 use App\Modules\Auth\Resources\UserResource;
@@ -32,6 +33,16 @@ class UserController extends BaseController
     public function update(UpdateUserRequest $request, int $id): JsonResponse
     {
         return $this->success(new UserResource($this->service->update($id, $request->validated(), $request->user())));
+    }
+
+    public function available(Request $request): JsonResponse
+    {
+        return $this->success($this->service->available($request->user())->map->only(['id', 'name', 'email']));
+    }
+
+    public function join(JoinCompanyRequest $request, int $id): JsonResponse
+    {
+        return $this->success(new UserResource($this->service->join($id, $request->validated('roles'), $request->user())));
     }
 
     public function destroy(Request $request, int $id): JsonResponse

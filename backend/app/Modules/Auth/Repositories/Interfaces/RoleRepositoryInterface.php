@@ -14,6 +14,9 @@ interface RoleRepositoryInterface
     public function save(Role $role, string $name, array $permissions): Role;
     public function delete(Role $role): void;
 
-    /** @return Collection<int, int> role id => number of users */
-    public function userCounts(): Collection;
+    /** @return Collection<int, int> role id => number of users, in one company or in all of them */
+    public function userCounts(?int $companyId = null): Collection;
+
+    /** @return int[] ids of the companies where someone has this role */
+    public function companiesUsing(int $roleId): array;
 }

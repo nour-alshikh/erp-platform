@@ -2,8 +2,11 @@
 
 namespace App\Providers;
 
+use App\Modules\Auth\Services\AccessService;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -87,6 +90,11 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Settings\Repositories\ActivityLogRepository::class,
         );
 
+        $this->app->bind(
+            \App\Modules\Settings\Repositories\Interfaces\BranchRepositoryInterface::class,
+            \App\Modules\Settings\Repositories\BranchRepository::class,
+        );
+
         // ── Notifications & Documents Modules ────────────────────────────────
         $this->app->bind(
             \App\Modules\Notifications\Repositories\Interfaces\NotificationRepositoryInterface::class,
@@ -164,6 +172,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Every request with a token works in the company of that token.
+        Sanctum::authenticateAccessTokensUsing(
+            fn (PersonalAccessToken $token, bool $isValid) => $isValid && $this->app->make(AccessService::class)->activate($token),
+        );
+
         // Values stored in vouchers.party_type
         Relation::morphMap([
             'customer' => \App\Modules\Sales\Models\Customer::class,

@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $teams = config('permission.teams');
+        $teams = false; // 2026_12_31_000001 adds the company, so new and existing databases take the same steps
         $tableNames = config('permission.table_names');
         $columnNames = config('permission.column_names');
         $pivotRole = $columnNames['role_pivot_key'] ?? 'role_id';

@@ -10,11 +10,11 @@ use Illuminate\Database\Eloquent\Collection;
 
 class EmployeeRepository extends BaseRepository implements EmployeeRepositoryInterface
 {
-    protected const WITH = ['department', 'position'];
+    protected const WITH = ['department', 'position', 'branch'];
 
     protected const SEARCH = ['name', 'national_id'];
 
-    protected const FILTERS = ['status', 'department_id'];
+    protected const FILTERS = ['status', 'department_id', 'branch_id'];
 
     protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
 
@@ -25,7 +25,7 @@ class EmployeeRepository extends BaseRepository implements EmployeeRepositoryInt
 
     public function findOrFail(int $id): Employee
     {
-        return $this->model->with(['department', 'position', 'user'])->findOrFail($id);
+        return $this->model->with([...self::WITH, 'user'])->findOrFail($id);
     }
 
     public function create(array $data): Employee
@@ -36,7 +36,7 @@ class EmployeeRepository extends BaseRepository implements EmployeeRepositoryInt
     public function update(Model $employee, array $data): Employee
     {
         $employee->update($data);
-        return $employee->fresh(['department', 'position']);
+        return $employee->fresh(self::WITH);
     }
 
     public function delete(Model $employee): bool

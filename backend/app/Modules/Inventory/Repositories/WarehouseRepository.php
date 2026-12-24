@@ -18,12 +18,12 @@ class WarehouseRepository extends BaseRepository implements WarehouseRepositoryI
 
     public function all(): Collection
     {
-        return $this->model->all();
+        return $this->model->with('branch')->get();
     }
 
     public function findOrFail(int $id): Warehouse
     {
-        return $this->model->findOrFail($id);
+        return $this->model->with('branch')->findOrFail($id);
     }
 
     public function create(array $data): Warehouse
@@ -34,7 +34,7 @@ class WarehouseRepository extends BaseRepository implements WarehouseRepositoryI
     public function update(Model $warehouse, array $data): Warehouse
     {
         $warehouse->update($data);
-        return $warehouse->fresh();
+        return $warehouse->fresh('branch');
     }
 
     public function delete(Model $warehouse): bool

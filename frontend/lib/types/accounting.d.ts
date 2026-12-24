@@ -17,6 +17,7 @@ export interface JournalLine {
   account?: Pick<Account, 'id' | 'code' | 'name' | 'type'>;
   debit: number;  // cents
   credit: number; // cents
+  branch?: { id: number; name: string } | null;
   description?: string | null;
 }
 

@@ -33,6 +33,7 @@ export default function EmployeeProfilePage() {
               [t('National ID'),  employee.national_id ?? '—'],
               [t('Department'),   employee.department?.name ?? '—'],
               [t('Position'),     employee.position?.name ?? '—'],
+              ...(employee.branch ? [[t('Branch'), employee.branch.name]] : []),
               [t('Hire Date'),    formatDate(employee.hire_date)],
               [t('Base Salary'),  formatCents(employee.base_salary)],
             ].map(([label, value]) => (

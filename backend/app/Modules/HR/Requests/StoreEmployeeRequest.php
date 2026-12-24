@@ -2,6 +2,7 @@
 
 namespace App\Modules\HR\Requests;
 
+use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreEmployeeRequest extends FormRequest
@@ -11,8 +12,9 @@ class StoreEmployeeRequest extends FormRequest
         return [
             'name'          => ['required', 'string', 'max:255'],
             'national_id'   => ['nullable', 'string', 'max:50'],
-            'department_id' => ['nullable', 'integer', 'exists:departments,id'],
-            'position_id'   => ['nullable', 'integer', 'exists:positions,id'],
+            'department_id' => ['nullable', 'integer', InCompany::exists('departments')],
+            'position_id'   => ['nullable', 'integer', InCompany::exists('positions')],
+            'branch_id'     => ['nullable', 'integer', InCompany::exists('branches')],
             'hire_date'     => ['nullable', 'date'],
             'base_salary'   => ['required', 'integer', 'min:0'],
             'status'        => ['sometimes', 'in:active,inactive,terminated'],

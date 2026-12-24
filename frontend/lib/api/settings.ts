@@ -47,6 +47,28 @@ export interface Company extends CompanyPayload {
   logo: string | null;
 }
 
+/** A row of the companies screen. */
+export interface CompanySummary {
+  id: number;
+  name: string;
+  currency: string;
+  is_active: boolean;
+  is_current: boolean;
+  users_count: number;
+}
+
+export interface BranchPayload {
+  name: string;
+  address: string | null;
+  phone: string | null;
+}
+
+export interface Branch extends BranchPayload {
+  id: number;
+  warehouses_count: number;
+  employees_count: number;
+}
+
 export interface PasswordPayload {
   current_password: string;
   password: string;
@@ -58,6 +80,9 @@ export const settingsApi = {
   saveUser: (id: number | null, data: UserPayload) =>
     (id ? client.put(`/auth/users/${id}`, data) : client.post('/auth/users', data)),
   deleteUser: (id: number) => client.delete(`/auth/users/${id}`),
+  /** Users of the other companies you manage, who are not in this one. */
+  availableUsers: () => client.get<{ data: Pick<AuthUser, 'id' | 'name' | 'email'>[] }>('/auth/users/available').then((r) => r.data.data),
+  joinUser: ({ id, roles }: { id: number; roles: string[] }) => client.post(`/auth/users/${id}/join`, { roles }),
 
   roles: () => client.get<{ data: Role[] }>('/auth/roles').then((r) => r.data.data),
   permissions: () => client.get<{ data: PermissionModule[] }>('/auth/permissions').then((r) => r.data.data),
@@ -76,6 +101,15 @@ export const settingsApi = {
     return client.post('/settings/company/logo', form, { headers: { 'Content-Type': 'multipart/form-data' } });
   },
   removeLogo: () => client.delete('/settings/company/logo'),
+
+  companies: () => client.get<{ data: CompanySummary[] }>('/settings/companies').then((r) => r.data.data),
+  createCompany: (data: CompanyPayload) => client.post('/settings/companies', data),
+  setCompanyStatus: ({ id, active }: { id: number; active: boolean }) => client.put(`/settings/companies/${id}/status`, { is_active: active }),
+
+  branches: () => client.get<{ data: Branch[] }>('/settings/branches').then((r) => r.data.data),
+  saveBranch: (id: number | null, data: BranchPayload) =>
+    (id ? client.put(`/settings/branches/${id}`, data) : client.post('/settings/branches', data)),
+  deleteBranch: (id: number) => client.delete(`/settings/branches/${id}`),
 };
 
 export interface ActivityChange {

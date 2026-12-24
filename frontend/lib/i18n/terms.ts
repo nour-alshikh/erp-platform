@@ -30,7 +30,7 @@ export const TERMS: Record<string, string> = {
   journal_entry: 'Journal entry', payroll_run: 'Payroll', payroll_item: 'Salary addition or deduction',
   bank_account: 'Bank account', bank_statement: 'Bank statement',
   pos_session: 'POS session', pos_transaction: 'POS sale', pos_return: 'POS return', product: 'Product',
-  account: 'Account', stock_movement: 'Stock movement', company: 'Company settings', leave_request: 'Leave request',
+  account: 'Account', stock_movement: 'Stock movement', company: 'Company settings', branch: 'Branch', leave_request: 'Leave request',
 
   // Fields in the activity log
   name: 'Name', email: 'Email', phone: 'Phone', code: 'Code', type: 'Type', status: 'Status', date: 'Date',

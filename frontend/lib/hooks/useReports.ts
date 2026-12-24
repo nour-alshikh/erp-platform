@@ -11,10 +11,11 @@ export function useTrialBalance(from: string, to: string) {
   });
 }
 
-export function useIncomeStatement(from: string, to: string) {
+/** `branch`: an id, 'none' for what has no branch, or '' for the whole company. */
+export function useIncomeStatement(from: string, to: string, branch = '') {
   return useQuery({
-    queryKey: ['incomeStatement', from, to],
-    queryFn:  () => reportsApi.incomeStatement({ from, to }).then((r) => r.data.data),
+    queryKey: ['incomeStatement', from, to, branch],
+    queryFn:  () => reportsApi.incomeStatement({ from, to, branch_id: branch || undefined }).then((r) => r.data.data),
     enabled:  !!from && !!to,
   });
 }

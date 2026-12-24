@@ -4,6 +4,7 @@ namespace App\Modules\Reports\Services;
 
 use App\Helpers\BuiltinText;
 use App\Base\BaseService;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 class ReportService extends BaseService
@@ -49,16 +50,13 @@ class ReportService extends BaseService
 
     // ── Income Statement (P&L) ────────────────────────────────────────────────
 
-    public function incomeStatement(int $companyId, string $fromDate, string $toDate): array
+    /** @param string|null $branch a branch id, 'none' for what has no branch, or null for the whole company */
+    public function incomeStatement(int $companyId, string $fromDate, string $toDate, ?string $branch = null): array
     {
-        $rows = DB::table('journal_lines')
-            ->join('accounts', 'journal_lines.account_id', '=', 'accounts.id')
-            ->join('journal_entries', 'journal_lines.journal_entry_id', '=', 'journal_entries.id')
-            ->where('journal_entries.status', 'posted')
-            ->whereNull('journal_lines.deleted_at')
-            ->where('journal_entries.company_id', $companyId)
-            ->whereIn('accounts.type', ['income', 'expense'])
-            ->whereBetween('journal_entries.date', [$fromDate, $toDate])
+        $rows = $this->incomeLines($companyId, $fromDate, $toDate)
+            ->when($branch, fn ($q) => $branch === 'none'
+                ? $q->whereNull('journal_lines.branch_id')
+                : $q->where('journal_lines.branch_id', (int) $branch))
             ->groupBy('accounts.id', 'accounts.code', 'accounts.name', 'accounts.type')
             ->orderBy('accounts.code')
             ->select([
@@ -91,7 +89,43 @@ class ReportService extends BaseService
             'expenses'   => $expenses,
             'net_profit' => $revenue - $expenses,
             'rows'       => $rows->values(),
+            'branches'   => $branch ? [] : $this->incomeByBranch($companyId, $fromDate, $toDate),
         ];
+    }
+
+    /** Revenue, expenses and profit of each branch. They add up to the statement of the company. */
+    private function incomeByBranch(int $companyId, string $fromDate, string $toDate): array
+    {
+        $rows = $this->incomeLines($companyId, $fromDate, $toDate)
+            ->leftJoin('branches', 'branches.id', '=', 'journal_lines.branch_id')
+            ->groupBy('branches.id', 'branches.name')
+            ->orderByRaw('branches.id IS NULL, branches.name')
+            // Two sums and then the difference: the columns are unsigned, so a line cannot be subtracted below zero.
+            ->selectRaw("branches.id, branches.name,
+                SUM(IF(accounts.type = 'income', credit, 0)) - SUM(IF(accounts.type = 'income', debit, 0)) as revenue,
+                SUM(IF(accounts.type = 'expense', debit, 0)) - SUM(IF(accounts.type = 'expense', credit, 0)) as expenses")
+            ->get();
+
+        // Nothing to compare in a company that does not use branches.
+        return $rows->whereNotNull('id')->isEmpty() ? [] : $rows->map(fn ($r) => [
+            'id'         => $r->id,
+            'name'       => $r->name ?? __('No branch'),
+            'revenue'    => (int) $r->revenue,
+            'expenses'   => (int) $r->expenses,
+            'net_profit' => (int) $r->revenue - (int) $r->expenses,
+        ])->all();
+    }
+
+    private function incomeLines(int $companyId, string $fromDate, string $toDate): Builder
+    {
+        return DB::table('journal_lines')
+            ->join('accounts', 'journal_lines.account_id', '=', 'accounts.id')
+            ->join('journal_entries', 'journal_lines.journal_entry_id', '=', 'journal_entries.id')
+            ->where('journal_entries.status', 'posted')
+            ->whereNull('journal_lines.deleted_at')
+            ->where('journal_entries.company_id', $companyId)
+            ->whereIn('accounts.type', ['income', 'expense'])
+            ->whereBetween('journal_entries.date', [$fromDate, $toDate]);
     }
 
     // ── Balance Sheet ─────────────────────────────────────────────────────────

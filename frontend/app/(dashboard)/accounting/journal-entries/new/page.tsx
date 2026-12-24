@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { NativeSelect, apiError } from '@/components/forms';
+import { BranchField } from '@/components/BranchField';
 
 interface LineItem {
   account_id: number | null;
@@ -30,6 +31,7 @@ export default function NewJournalEntryPage() {
   const [date, setDate]              = useState(new Date().toISOString().slice(0, 10));
   const [reference, setReference]    = useState('');
   const [description, setDescription] = useState('');
+  const [branchId, setBranchId]      = useState('');
   const [lines, setLines]            = useState<LineItem[]>([emptyLine(), emptyLine()]);
 
   const totalDebit  = useMemo(() => lines.reduce((s, l) => s + toCents(l.debit  || '0'), 0), [lines]);
@@ -62,6 +64,7 @@ export default function NewJournalEntryPage() {
       date,
       reference:   reference || undefined,
       description: description || undefined,
+      branch_id:   branchId ? Number(branchId) : undefined,
       lines: lines
         .filter((l) => l.account_id)
         .map((l) => ({
@@ -110,6 +113,7 @@ export default function NewJournalEntryPage() {
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
+            <BranchField value={branchId} onChange={setBranchId} />
           </CardContent>
         </Card>
 

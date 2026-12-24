@@ -32,6 +32,7 @@ export default function JournalEntryPage() {
   if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
   if (!entry) return <p className="text-destructive">{t('Journal entry not found.')}</p>;
 
+  const hasBranches = entry.lines.some((line) => line.branch);
   const source = entry.source && sources[entry.source.type];
 
   return (
@@ -66,6 +67,7 @@ export default function JournalEntryPage() {
             <TableRow>
               <TableHead>{t('Account')}</TableHead>
               <TableHead>{t('Description')}</TableHead>
+              {hasBranches && <TableHead>{t('Branch')}</TableHead>}
               <TableHead className="text-end">{t('Debit')}</TableHead>
               <TableHead className="text-end">{t('Credit')}</TableHead>
             </TableRow>
@@ -79,12 +81,13 @@ export default function JournalEntryPage() {
                   </Link>
                 </TableCell>
                 <TableCell className="text-muted-foreground">{line.description ?? '—'}</TableCell>
+                {hasBranches && <TableCell>{line.branch?.name ?? '—'}</TableCell>}
                 <TableCell className="text-end">{line.debit ? formatCents(line.debit) : '—'}</TableCell>
                 <TableCell className="text-end">{line.credit ? formatCents(line.credit) : '—'}</TableCell>
               </TableRow>
             ))}
             <TableRow className="bg-muted/30 font-bold">
-              <TableCell colSpan={2}>{t('Totals')}</TableCell>
+              <TableCell colSpan={hasBranches ? 3 : 2}>{t('Totals')}</TableCell>
               <TableCell className="text-end">{formatCents(entry.total_debit)}</TableCell>
               <TableCell className="text-end">{formatCents(entry.total_credit)}</TableCell>
             </TableRow>
