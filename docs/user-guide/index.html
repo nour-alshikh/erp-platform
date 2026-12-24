@@ -383,6 +383,26 @@ footer a{color:var(--lime)}
       </div>
     </div>
 
+    <h3 id="bank">الحسابات البنكية وتسوية البنك <span class="en" data-en="Accounting → Bank Accounts">الحسابات ← الحسابات البنكية</span></h3>
+    <div class="grid2">
+      <div>
+        <p>مرة كل شهر قارن كشف البنك بدفاترك، لتكتشف مصاريف لم تسجلها، أو شيكًا لم يُصرف، أو مبلغًا مكتوبًا خطأ. عندك أكثر من بنك؟ أضف كل واحد بـ <span class="ui" data-en="+ New Bank Account">+ حساب بنكي جديد</span>، وسيظهر للاختيار في السندات.</p>
+        <ol class="how">
+          <li>نزّل كشف الحساب من موقع البنك بصيغة Excel (.xlsx) أو CSV.</li>
+          <li>افتح الحساب البنكي واضغط <span class="ui" data-en="Import statement">استيراد كشف حساب</span> واختر الملف. راجع ما اختاره النظام فوق كل عمود: التاريخ، البيان، <span class="ui" data-en="Money in">وارد</span>، <span class="ui" data-en="Money out">منصرف</span>.</li>
+          <li>اكتب تاريخ نهاية الكشف والرصيد الختامي، وفي أول كشف فقط تاريخ البداية والرصيد الافتتاحي. لو الحركات لا تؤدي إلى الرصيد الختامي يتوقف الاستيراد ويخبرك بالرقم الذي وصل إليه.</li>
+          <li>النظام يطابق المؤكد وحده. للباقي: علّم على سطر البنك وما يقابله في دفاترك، ثم <span class="ui" data-en="Match">مطابقة</span>. يمكن أن يقابل السطر أكثر من سند بشرط أن يتساوى المجموع.</li>
+          <li>سطر في البنك ليس في دفاترك، مثل المصاريف البنكية؟ علّم عليه واضغط <span class="ui" data-en="Not in the books? Record it">غير مسجّل في الدفاتر؟ سجّله</span>، واختر الحساب. يُنشأ السند ويُطابَق في خطوة واحدة.</li>
+          <li>عندما تتم مطابقة كل سطور البنك اضغط <span class="ui" data-en="Close statement">إغلاق الكشف</span>.</li>
+        </ol>
+        <p class="tip">ما يبقى في <span class="ui" data-en="In your books only">في دفاترك فقط</span> ليس خطأ بالضرورة: قد يكون شيكًا لم يُصرف بعد، وسيظهر في كشف الشهر القادم.</p>
+        <div class="warn"><b>انتبه:</b> سند تمت مطابقته لا يُلغى قبل الضغط على <span class="ui" data-en="Undo">تراجع</span> في المطابقة. والكشف المغلق أعد فتحه أولًا بـ <span class="ui" data-en="Open again">إعادة فتح</span>.</div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/28-bank-reconciliation.jpg" alt="تسوية البنك: سطور البنك أمام سطور الدفاتر" loading="lazy" width="1200" height="755"><figcaption>إيداع واحد في البنك قيمته 10,000 يقابل سندين في الدفاتر: 6,000 و4,000.</figcaption></figure>
+      </div>
+    </div>
+
     <h3 id="je">القيود اليدوية <span class="en" data-en="Accounting → Journal Entries">الحسابات ← القيود اليومية</span></h3>
     <div class="grid2">
       <div>

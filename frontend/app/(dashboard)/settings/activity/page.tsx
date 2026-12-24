@@ -34,6 +34,8 @@ const PAGES: Record<string, (entry: ActivityEntry) => string> = {
   voucher: (e) => `/accounting/vouchers/${e.subject_id}`,
   journal_entry: (e) => `/accounting/journal-entries/${e.subject_id}`,
   account: () => '/accounting/chart-of-accounts',
+  bank_account: (e) => `/accounting/bank-accounts/${e.subject_id}`,
+  bank_statement: (e) => `/accounting/bank-statements/${e.subject_id}`,
   payroll_run: (e) => `/hr/payroll?run=${e.subject_id}`,
   payroll_item: () => '/hr/payroll',
   employee: (e) => `/hr/employees/${e.subject_id}`,

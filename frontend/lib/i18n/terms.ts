@@ -28,6 +28,7 @@ export const TERMS: Record<string, string> = {
   invoice: 'Invoice', quotation: 'Quotation', sales_order: 'Sales order', voucher: 'Voucher', return_note: 'Return',
   purchase_order: 'Purchase order', goods_received_note: 'Goods received', vendor_bill: 'Vendor bill',
   journal_entry: 'Journal entry', payroll_run: 'Payroll', payroll_item: 'Salary addition or deduction',
+  bank_account: 'Bank account', bank_statement: 'Bank statement',
   pos_session: 'POS session', pos_transaction: 'POS sale', pos_return: 'POS return', product: 'Product',
   account: 'Account', stock_movement: 'Stock movement', company: 'Company settings', leave_request: 'Leave request',
 
@@ -41,6 +42,8 @@ export const TERMS: Record<string, string> = {
   cash_account: 'Cash or bank account', counter_account: 'Account', parent: 'Parent account',
   is_cash: 'Cash or bank account', is_active: 'Active', is_opening: 'Opening',
   credit_limit: 'Credit limit', payment_terms_days: 'Payment terms (days)',
+  bank_name: 'Bank name', account_number: 'Account number', iban: 'IBAN', file_name: 'File',
+  opening_balance: 'Opening balance', closing_balance: 'Closing balance',
   sku: 'SKU', barcode: 'Barcode', unit_of_measure: 'Unit', reorder_point: 'Reorder point', cost_price: 'Cost price',
   selling_price: 'Selling price', tax_rate: 'VAT %', qty: 'Quantity', cost_per_unit: 'Unit cost',
   national_id: 'National ID', department: 'Department', position: 'Position', hire_date: 'Hire date', user: 'User',

@@ -64,6 +64,11 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Accounting\Repositories\ReturnNoteRepository::class,
         );
 
+        $this->app->bind(
+            \App\Modules\Accounting\Repositories\Interfaces\BankRepositoryInterface::class,
+            \App\Modules\Accounting\Repositories\BankRepository::class,
+        );
+
         // ── Auth & Settings Modules ──────────────────────────────────────────
         $this->app->bind(
             \App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface::class,

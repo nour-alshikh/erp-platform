@@ -14,9 +14,9 @@ import { Input } from '@/components/ui/input';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from './AllocationTable';
 import { methodLabel, voucherLabel } from './labels';
 
-type Kind = PartyType | 'other';
+export type Kind = PartyType | 'other';
 
-const kinds: Record<VoucherType, { value: Kind; label: string; hint: string }[]> = {
+export const kinds: Record<VoucherType, { value: Kind; label: string; hint: string }[]> = {
   receipt: [
     { value: 'customer', label: msg('Customer'), hint: msg('Payment for invoices, or money in advance') },
     { value: 'other', label: msg('Other (capital, loan, other income)'), hint: msg('Choose the account the money came from') },
@@ -30,6 +30,13 @@ const kinds: Record<VoucherType, { value: Kind; label: string; hint: string }[]>
 
 /** Updated by the system from other documents, so the API refuses them here. */
 const CONTROL_CODES = ['1020', '1030', '1040', '1050', '2010', '2020'];
+
+/** Accounts a voucher without a party can use. Those that group other accounts (Assets, Expenses...) are only headings. */
+export function counterAccountsOf(accounts: Account[]): Account[] {
+  const active = accounts.filter((a) => a.is_active);
+  const headings = new Set(active.map((a) => a.parent_id));
+  return active.filter((a) => !headings.has(a.id) && !CONTROL_CODES.includes(a.code));
+}
 
 export function VoucherForm({ type }: { type: VoucherType }) {
   const router = useRouter();
@@ -56,11 +63,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
   const cashAccounts = active.filter((a) => a.is_cash);
   const usualCash = cashAccounts.find((a) => a.code === (method === 'cash' ? '1010' : '1015'));
   const cashId = chosenCashId || String(usualCash?.id ?? '');
-  // Accounts that group other accounts (Assets, Expenses...) are headings, not places to post to.
-  const headings = new Set(active.map((a) => a.parent_id));
-  const counterAccounts = active.filter(
-    (a) => !headings.has(a.id) && !CONTROL_CODES.includes(a.code) && String(a.id) !== cashId,
-  );
+  const counterAccounts = counterAccountsOf(accounts ?? []).filter((a) => String(a.id) !== cashId);
 
   const total = toCents(amount || '0');
   const applied = allocatedTotal(amounts);

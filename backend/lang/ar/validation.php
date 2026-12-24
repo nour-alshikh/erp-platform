@@ -72,6 +72,9 @@ return [
         'stock.*.qty' => 'الكمية', 'stock.*.unit_cost' => 'تكلفة الوحدة', 'stock.*.warehouse_id' => 'المخزن', 'tax_number' => 'الرقم الضريبي',
         'tax_rate' => 'نسبة الضريبة', 'to' => 'تاريخ النهاية', 'to_date' => 'تاريخ النهاية', 'to_warehouse_id' => 'المخزن المحوَّل إليه',
         'type' => 'النوع', 'unit_of_measure' => 'الوحدة', 'valid_until' => 'تاريخ الصلاحية', 'vendor_bill_id' => 'الفاتورة', 'vendor_id' => 'المورد',
+        'account_number' => 'رقم الحساب', 'bank_account_id' => 'الحساب البنكي', 'bank_name' => 'اسم البنك', 'closing_balance' => 'الرصيد الختامي',
+        'columns' => 'الأعمدة', 'columns.*' => 'العمود', 'date_order' => 'صيغة التاريخ', 'file' => 'الملف', 'iban' => 'رقم الآيبان',
+        'opening_balance' => 'الرصيد الافتتاحي', 'bank_line_ids' => 'سطور البنك', 'book_line_ids' => 'سطور الدفاتر', 'line_id' => 'السطر',
         'warehouse_id' => 'المخزن', 'working_days_per_month' => 'أيام العمل في الشهر', 'year' => 'السنة',
     ],
 ];

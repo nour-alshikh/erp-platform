@@ -45,7 +45,7 @@ See `.env.example` — required: DB_*, REDIS_*, MAIL_*, FILESYSTEM_DISK, APP_KEY
 ## Module List
 - **Auth** — users, roles, permissions (Spatie)
 - **HR** — employees, departments, positions, attendance, leaves, payroll
-- **Accounting** — chart of accounts, journal entries, AP/AR, currencies, reports
+- **Accounting** — chart of accounts, journal entries, AP/AR, bank reconciliation, currencies, reports
 - **Inventory** — products, warehouses, stock movements, FIFO layers
 - **Sales** — customers, quotations, sales orders, invoices, payments received
 - **Purchasing** — vendors, purchase orders, GRN, vendor bills, payments made

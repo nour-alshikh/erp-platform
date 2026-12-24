@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Accounting\Controllers\AccountController;
+use App\Modules\Accounting\Controllers\BankAccountController;
+use App\Modules\Accounting\Controllers\BankStatementController;
 use App\Modules\Accounting\Controllers\JournalEntryController;
 use App\Modules\Accounting\Controllers\LedgerController;
 use App\Modules\Accounting\Controllers\OpeningBalanceController;
@@ -34,5 +36,21 @@ Route::prefix('accounting')->middleware('permission:view-accounting')->group(fun
         Route::post('vouchers',               [VoucherController::class, 'store']);
         Route::post('vouchers/{id}/allocate', [VoucherController::class, 'allocate']);
         Route::post('vouchers/{id}/cancel',   [VoucherController::class, 'cancel']);
+    });
+
+    Route::apiResource('bank-accounts', BankAccountController::class)->except(['destroy'])
+        ->middlewareFor('store', 'permission:create-accounting')
+        ->middlewareFor('update', 'permission:edit-accounting');
+    Route::get('bank-statements/{id}', [BankStatementController::class, 'show']);
+    Route::middleware('permission:manage-journals')->group(function () {
+        Route::post('bank-statements/preview',         [BankStatementController::class, 'preview']);
+        Route::post('bank-statements',                 [BankStatementController::class, 'store']);
+        Route::delete('bank-statements/{id}',          [BankStatementController::class, 'destroy']);
+        Route::post('bank-statements/{id}/auto-match', [BankStatementController::class, 'autoMatch']);
+        Route::post('bank-statements/{id}/matches',    [BankStatementController::class, 'match']);
+        Route::post('bank-statements/{id}/vouchers',   [BankStatementController::class, 'storeVoucher']);
+        Route::post('bank-statements/{id}/close',      [BankStatementController::class, 'close']);
+        Route::post('bank-statements/{id}/reopen',     [BankStatementController::class, 'reopen']);
+        Route::delete('bank-matches/{id}',             [BankStatementController::class, 'unmatch']);
     });
 });

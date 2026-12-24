@@ -11,6 +11,7 @@ class ActivityLogResource extends JsonResource
     private const MONEY = [
         'subtotal', 'discount', 'tax', 'total', 'amount', 'paid_amount', 'credited_amount', 'applied_amount',
         'credit_limit', 'cost_price', 'selling_price', 'cost_per_unit', 'base_salary', 'opening_float', 'actual_cash',
+        'opening_balance', 'closing_balance',
     ];
 
     public function toArray(Request $request): array

@@ -20,7 +20,7 @@ final class Permissions
         'accounting' => [
             'label'   => 'Accounting',
             'actions' => ['view' => 'view-accounting', 'create' => 'create-accounting', 'edit' => 'edit-accounting', 'delete' => 'delete-accounting'],
-            'extra'   => ['manage-journals' => 'Post entries, receipts, payments and opening balances'],
+            'extra'   => ['manage-journals' => 'Post entries, receipts, payments and opening balances, and reconcile the bank'],
         ],
         'inventory' => [
             'label'   => 'Inventory',

@@ -8,6 +8,7 @@ use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Repositories\Interfaces\AccountRepositoryInterface;
+use App\Modules\Accounting\Repositories\Interfaces\BankRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +39,7 @@ class VoucherService extends BaseService
         private readonly VoucherRepositoryInterface $vouchers,
         private readonly AccountRepositoryInterface $accounts,
         private readonly AccountingService $accounting,
+        private readonly BankRepositoryInterface $bank,
     ) {}
 
     public function list(array $filters): LengthAwarePaginator
@@ -177,6 +179,10 @@ class VoucherService extends BaseService
         return DB::transaction(function () use ($id) {
             $voucher = $this->lockPosted($id);
             $date    = max(now()->toDateString(), $voucher->date->toDateString());
+
+            if ($voucher->journal_entry_id && $this->bank->lockIsMatched($voucher)) {
+                throw ValidationException::withMessages(['status' => __('This voucher is matched with a bank statement. Undo the match first.')]);
+            }
 
             if ($voucher->party_type === 'employee' && $this->vouchers->lockEmployeeAdvance($voucher->party_id) < $voucher->amount) {
                 throw ValidationException::withMessages(['status' => __('This advance was already taken from a salary, so it cannot be cancelled.')]);

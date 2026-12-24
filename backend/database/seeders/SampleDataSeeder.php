@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Company;
 use App\Modules\Accounting\Models\Account;
+use App\Modules\Accounting\Models\BankAccount;
 use App\Modules\Accounting\Models\Currency;
 use App\Modules\HR\Models\Department;
 use App\Modules\HR\Models\Employee;
@@ -76,6 +77,7 @@ class SampleDataSeeder extends Seeder
             );
             $created[$a['code']] = $acc;
         }
+        BankAccount::firstOrCreate(['company_id' => $cid, 'account_id' => $created['1015']->id]);
 
         // ── HR: Departments & Positions ──────────────────────────────────────
         $dept1 = Department::firstOrCreate(['company_id' => $cid, 'name' => 'Engineering']);
