@@ -4,7 +4,7 @@ namespace App\Modules\Sales\Controllers;
 
 use App\Base\BaseController;
 use App\Modules\Sales\Requests\StorePaymentReceivedRequest;
-use App\Modules\Sales\Resources\PaymentReceivedResource;
+use App\Modules\Accounting\Resources\VoucherResource;
 use App\Modules\Sales\Services\SalesService;
 use Illuminate\Http\JsonResponse;
 
@@ -18,6 +18,6 @@ class PaymentController extends BaseController
             $request->validated(),
             $request->user()->company_id,
         );
-        return $this->created(new PaymentReceivedResource($payment));
+        return $this->created(new VoucherResource($payment));
     }
 }

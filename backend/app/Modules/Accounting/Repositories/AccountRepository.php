@@ -32,6 +32,11 @@ class AccountRepository extends BaseRepository implements AccountRepositoryInter
         return $this->model->with(['parent', 'children'])->findOrFail($id);
     }
 
+    public function findByCode(string $code, int $companyId): ?Account
+    {
+        return $this->model->where('company_id', $companyId)->where('code', $code)->first();
+    }
+
     public function create(array $data): Account
     {
         return $this->model->create($data);

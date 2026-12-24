@@ -1,0 +1,169 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
+import type { PartyType, VoucherMethod, VoucherType } from '@/lib/api/vouchers';
+import type { Account } from '@/lib/types/accounting';
+import { useAccounts } from '@/lib/hooks/useAccounting';
+import { useCreateVoucher, useOpenDocuments, useParties } from '@/lib/hooks/useVouchers';
+import { formatCents, toCents } from '@/lib/utils/money';
+import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Input } from '@/components/ui/input';
+import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from './AllocationTable';
+import { methodLabel, voucherLabel } from './labels';
+
+type Kind = PartyType | 'other';
+
+const kinds: Record<VoucherType, { value: Kind; label: string; hint: string }[]> = {
+  receipt: [
+    { value: 'customer', label: 'Customer', hint: 'Payment for invoices, or money in advance' },
+    { value: 'other', label: 'Other (capital, loan, other income)', hint: 'Choose the account the money came from' },
+  ],
+  payment: [
+    { value: 'vendor', label: 'Vendor', hint: 'Payment for bills, or money in advance' },
+    { value: 'other', label: 'Expense or other (rent, electricity, transport)', hint: 'Choose the expense account' },
+    { value: 'employee', label: 'Employee advance', hint: 'Recorded as money the employee owes the company' },
+  ],
+};
+
+/** Updated by the system from other documents, so the API refuses them here. */
+const CONTROL_CODES = ['1020', '1030', '1040', '1050', '2010', '2020'];
+
+export function VoucherForm({ type }: { type: VoucherType }) {
+  const router = useRouter();
+  const { one, path } = voucherLabel[type];
+  const create = useCreateVoucher();
+  const { data: accounts } = useAccounts() as { data?: Account[] };
+
+  const [kind, setKind] = useState<Kind>(kinds[type][0].value);
+  const [partyId, setPartyId] = useState('');
+  const [counterId, setCounterId] = useState('');
+  const [date, setDate] = useState(today());
+  const [amount, setAmount] = useState('');
+  const [method, setMethod] = useState<VoucherMethod>('cash');
+  const [chosenCashId, setChosenCashId] = useState('');
+  const [reference, setReference] = useState('');
+  const [notes, setNotes] = useState('');
+  const [amounts, setAmounts] = useState<AmountInputs>({});
+
+  const partyType = kind === 'other' ? null : kind;
+  const { data: parties } = useParties(partyType);
+  const { data: documents } = useOpenDocuments(partyType, Number(partyId));
+
+  const active = (accounts ?? []).filter((a) => a.is_active);
+  const cashAccounts = active.filter((a) => a.is_cash);
+  const usualCash = cashAccounts.find((a) => a.code === (method === 'cash' ? '1010' : '1015'));
+  const cashId = chosenCashId || String(usualCash?.id ?? '');
+  // Accounts that group other accounts (Assets, Expenses...) are headings, not places to post to.
+  const headings = new Set(active.map((a) => a.parent_id));
+  const counterAccounts = active.filter(
+    (a) => !headings.has(a.id) && !CONTROL_CODES.includes(a.code) && String(a.id) !== cashId,
+  );
+
+  const total = toCents(amount || '0');
+  const applied = allocatedTotal(amounts);
+  const settles = kind === 'customer' || kind === 'vendor';
+
+  function changeKind(value: Kind) {
+    setKind(value); setPartyId(''); setCounterId(''); setAmounts({});
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (applied > total) {
+      toast.error('The amounts applied are more than the voucher amount');
+      return;
+    }
+    create.mutate({
+      type, date, amount: total, method,
+      cash_account_id: Number(cashId),
+      reference: reference || undefined,
+      notes: notes || undefined,
+      ...(partyType
+        ? { party_type: partyType, party_id: Number(partyId), allocations: settles ? toAllocations(amounts) : [] }
+        : { counter_account_id: Number(counterId) }),
+    }, {
+      onSuccess: (voucher) => {
+        toast.success(`${voucher.number} saved`);
+        router.push(`/accounting/vouchers/${voucher.id}`);
+      },
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      <h1 className="text-2xl font-bold">New {one}</h1>
+      <FormPanel title="Voucher details" onSubmit={handleSubmit} onCancel={() => router.push(path)}
+        submitLabel="Save voucher" pending={create.isPending}>
+        <Field label={type === 'receipt' ? 'Received from' : 'Paid to'} required hint={kinds[type].find((k) => k.value === kind)?.hint}>
+          <NativeSelect value={kind} onChange={(e) => changeKind(e.target.value as Kind)}>
+            {kinds[type].map((k) => <option key={k.value} value={k.value}>{k.label}</option>)}
+          </NativeSelect>
+        </Field>
+
+        {partyType ? (
+          <Field label="Name" required>
+            <NativeSelect value={partyId} onChange={(e) => { setPartyId(e.target.value); setAmounts({}); }} required>
+              <option value="">Select {partyType}…</option>
+              {parties?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+            </NativeSelect>
+          </Field>
+        ) : (
+          <Field label="Account" required hint="Add missing accounts in Chart of Accounts">
+            <NativeSelect value={counterId} onChange={(e) => setCounterId(e.target.value)} required>
+              <option value="">Select account…</option>
+              {counterAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
+            </NativeSelect>
+          </Field>
+        )}
+
+        <Field label="Amount" required>
+          <Input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+        </Field>
+        <Field label="Date" required>
+          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+        </Field>
+        <Field label="Method" required>
+          <NativeSelect value={method} onChange={(e) => { setMethod(e.target.value as VoucherMethod); setChosenCashId(''); }}>
+            {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{methodLabel[m]}</option>)}
+          </NativeSelect>
+        </Field>
+        <Field label={type === 'receipt' ? 'Money goes into' : 'Money comes from'} required>
+          <NativeSelect value={cashId} onChange={(e) => setChosenCashId(e.target.value)} required>
+            <option value="">Select account…</option>
+            {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
+          </NativeSelect>
+        </Field>
+        <Field label="Reference" hint="Cheque or transfer number">
+          <Input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />
+        </Field>
+        <Field label="Notes">
+          <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={type === 'receipt' ? 'e.g. Down payment' : 'e.g. Shop rent for January'} />
+        </Field>
+
+        {settles && partyId && documents && (
+          <div className="sm:col-span-2 space-y-2">
+            <h3 className="text-sm font-medium">{kind === 'customer' ? 'Unpaid invoices' : 'Unpaid bills'}</h3>
+            {documents.length ? (
+              <AllocationTable documents={documents} available={total} value={amounts} onChange={setAmounts} />
+            ) : (
+              <p className="text-sm text-muted-foreground">Nothing is unpaid for this {kind}.</p>
+            )}
+            {total > applied && (
+              <p className="text-sm text-muted-foreground">
+                {formatCents(total - applied)} is not applied and will be kept as an advance. You can apply it later from the voucher.
+              </p>
+            )}
+            {applied > total && (
+              <p className="text-sm text-destructive">
+                The amounts applied are {formatCents(applied - total)} more than the voucher amount.
+              </p>
+            )}
+          </div>
+        )}
+      </FormPanel>
+    </div>
+  );
+}

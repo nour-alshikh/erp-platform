@@ -1,9 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useCustomers, useCreateCustomer, useUpdateCustomer, useDeleteCustomer } from '@/lib/hooks/useSales';
 import { formatCents, toCents } from '@/lib/utils/money';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -171,6 +172,7 @@ export default function CustomersPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
+                      <Link href={`/sales/customers/${c.id}/statement`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>Statement</Link>
                       <Button size="sm" variant="outline" onClick={() => openEdit(c)}>Edit</Button>
                       <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)}
                         className="text-destructive hover:text-destructive">

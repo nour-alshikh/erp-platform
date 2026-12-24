@@ -2,9 +2,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useAccounts, useSaveAccount } from '@/lib/hooks/useAccounting';
 import type { AccountPayload } from '@/lib/api/accounting';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -21,7 +22,7 @@ import {
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
 /** Accounts the system posts to automatically, looked up by code. */
-const SYSTEM_CODES = ['1010', '1020', '1030', '2010', '3010', '4010', '4020', '5010', '5020'];
+const SYSTEM_CODES = ['1010', '1015', '1020', '1030', '1040', '1050', '2010', '2020', '3010', '4010', '4020', '5010', '5020'];
 
 const typeHelp: Record<string, string> = {
   asset:     'What the business owns (cash, stock, money customers owe you)',
@@ -31,7 +32,7 @@ const typeHelp: Record<string, string> = {
   expense:   'Money spent to run the business (rent, salaries, utilities)',
 };
 
-const emptyForm: AccountPayload = { code: '', name: '', type: 'expense', parent_id: null, is_active: true };
+const emptyForm: AccountPayload = { code: '', name: '', type: 'expense', parent_id: null, is_cash: false, is_active: true };
 
 const typeLabel: Record<string, string> = {
   asset:     'Assets',
@@ -51,12 +52,12 @@ export default function ChartOfAccountsPage() {
   function openCreate() { setEditing(null); setForm(emptyForm); setShowForm(true); }
   function openEdit(a: any) {
     setEditing(a);
-    setForm({ code: a.code, name: a.name, type: a.type, parent_id: a.parent_id, is_active: a.is_active });
+    setForm({ code: a.code, name: a.name, type: a.type, parent_id: a.parent_id, is_cash: a.is_cash, is_active: a.is_active });
     setShowForm(true);
   }
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    save.mutate({ id: editing?.id, data: { ...form, parent_id: form.parent_id || null } }, {
+    save.mutate({ id: editing?.id, data: { ...form, parent_id: form.parent_id || null, is_cash: form.type === 'asset' && !!form.is_cash } }, {
       onSuccess: () => { toast.success(editing ? 'Account updated' : 'Account created'); setShowForm(false); },
       onError: (err) => toast.error(apiError(err)),
     });
@@ -116,6 +117,12 @@ export default function ChartOfAccountsPage() {
             <input type="checkbox" checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
             Active
           </label>
+          {form.type === 'asset' && (
+            <label className="flex items-center gap-2 text-sm sm:col-span-2">
+              <input type="checkbox" checked={!!form.is_cash} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, is_cash: e.target.checked })} />
+              Cash or bank account (can be chosen in receipts and payments)
+            </label>
+          )}
         </FormPanel>
       )}
 
@@ -135,7 +142,7 @@ export default function ChartOfAccountsPage() {
                     <TableHead className="w-28">Code</TableHead>
                     <TableHead>Name</TableHead>
                     <TableHead className="w-24">Status</TableHead>
-                    <TableHead className="w-20" />
+                    <TableHead className="w-36" />
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -155,7 +162,8 @@ export default function ChartOfAccountsPage() {
                           {account.is_active ? 'Active' : 'Inactive'}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
+                      <TableCell className="text-right whitespace-nowrap">
+                        <Link href={`/accounting/ledger?account_id=${account.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>Ledger</Link>
                         <Button size="sm" variant="ghost" onClick={() => openEdit(account)}>Edit</Button>
                       </TableCell>
                     </TableRow>

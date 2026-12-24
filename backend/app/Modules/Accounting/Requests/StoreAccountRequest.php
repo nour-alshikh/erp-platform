@@ -13,6 +13,7 @@ class StoreAccountRequest extends FormRequest
             'name'      => ['required', 'string', 'max:255'],
             'type'      => ['required', 'in:asset,liability,equity,income,expense'],
             'parent_id' => ['nullable', 'integer', 'exists:accounts,id'],
+            'is_cash'   => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

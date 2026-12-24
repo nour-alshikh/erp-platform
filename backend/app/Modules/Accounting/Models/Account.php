@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Account extends BaseModel
 {
-    protected $fillable = ['company_id', 'code', 'name', 'type', 'parent_id', 'is_active'];
+    protected $fillable = ['company_id', 'code', 'name', 'type', 'parent_id', 'is_cash', 'is_active'];
 
     protected function casts(): array
     {
-        return ['is_active' => 'boolean'];
+        return ['is_cash' => 'boolean', 'is_active' => 'boolean'];
     }
 
     public function parent(): BelongsTo

@@ -332,6 +332,8 @@ class PosService extends BaseService
                 'reference'   => "POS-TXN-{$txId}",
                 'description' => 'POS sale',
                 'type'        => 'pos',
+                'source_type' => 'pos_transaction',
+                'source_id'   => $txId,
                 'status'      => 'posted',
             ]);
             $entry->lines()->createMany([
@@ -347,6 +349,8 @@ class PosService extends BaseService
                 'reference'   => "POS-COGS-{$txId}",
                 'description' => 'POS cost of goods sold',
                 'type'        => 'pos',
+                'source_type' => 'pos_transaction',
+                'source_id'   => $txId,
                 'status'      => 'posted',
             ]);
             $entry->lines()->createMany([
@@ -373,6 +377,8 @@ class PosService extends BaseService
                 'reference'   => "VOID-TXN-{$transaction->id}",
                 'description' => "Void POS transaction {$transaction->transaction_number}",
                 'type'        => 'pos',
+                'source_type' => 'pos_transaction',
+                'source_id'   => $transaction->id,
                 'status'      => 'posted',
             ]);
             $entry->lines()->createMany([
@@ -388,6 +394,8 @@ class PosService extends BaseService
                 'reference'   => "VOID-COGS-{$transaction->id}",
                 'description' => "Void COGS for {$transaction->transaction_number}",
                 'type'        => 'pos',
+                'source_type' => 'pos_transaction',
+                'source_id'   => $transaction->id,
                 'status'      => 'posted',
             ]);
             $entry->lines()->createMany([

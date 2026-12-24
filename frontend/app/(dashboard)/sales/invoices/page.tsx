@@ -11,6 +11,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import type { VoucherMethod } from '@/lib/api/vouchers';
+import { methodLabel } from '@/components/accounting/labels';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   draft:   'outline',
@@ -30,7 +32,8 @@ export default function InvoicesPage() {
   const [warehouseId,   setWarehouseId]   = useState('');
   const [payingInvoice, setPayingInvoice] = useState<any>(null);
   const [payAmount,     setPayAmount]     = useState('');
-  const [payMethod,     setPayMethod]     = useState('cash');
+  const [payMethod,     setPayMethod]     = useState<VoucherMethod>('cash');
+  const [payReference,  setPayReference]  = useState('');
 
   function handleConfirm(e: React.FormEvent) {
     e.preventDefault();
@@ -52,10 +55,11 @@ export default function InvoicesPage() {
     e.preventDefault();
     if (!payingInvoice) return;
     paymentMutation.mutate(
-      { invoice_id: payingInvoice.id, amount: toCents(payAmount), method: payMethod },
+      { invoice_id: payingInvoice.id, amount: toCents(payAmount), method: payMethod, reference: payReference || undefined },
       {
-        onSuccess: () => {
-          toast.success('Payment recorded');
+        onSuccess: (voucher) => {
+          toast.success(`Payment recorded: ${voucher.number}`);
+          setPayReference('');
           setPayingInvoice(null);
           setPayAmount('');
         },
@@ -132,13 +136,17 @@ export default function InvoicesPage() {
               <select
                 className="border rounded-md px-3 py-2 text-sm bg-background"
                 value={payMethod}
-                onChange={(e) => setPayMethod(e.target.value)}
+                onChange={(e) => setPayMethod(e.target.value as VoucherMethod)}
               >
-                <option value="cash">Cash</option>
-                <option value="card">Card</option>
-                <option value="bank_transfer">Bank Transfer</option>
+                {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{methodLabel[m]}</option>)}
               </select>
             </div>
+            {payMethod !== 'cash' && (
+              <div>
+                <label className="text-sm font-medium mb-1 block">Reference</label>
+                <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder="Cheque or transfer no." className="w-48" />
+              </div>
+            )}
             <Button type="submit" disabled={paymentMutation.isPending}>
               {paymentMutation.isPending ? 'Saving…' : 'Record Payment'}
             </Button>

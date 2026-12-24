@@ -35,7 +35,9 @@ class AccountingService extends BaseService
                 'date'        => $data['date'],
                 'reference'   => $data['reference'] ?? null,
                 'description' => $data['description'] ?? null,
-                'type'        => 'manual',
+                'type'        => $data['type'] ?? 'manual',
+                'source_type' => $data['source_type'] ?? null,
+                'source_id'   => $data['source_id'] ?? null,
                 'status'      => 'draft',
             ]);
 
@@ -106,6 +108,32 @@ class AccountingService extends BaseService
         }
 
         return $this->entries->update($entry, ['status' => 'posted']);
+    }
+
+    public function createPostedEntry(array $data, int $companyId): JournalEntry
+    {
+        return DB::transaction(fn () => $this->postEntry($this->createEntry($data, $companyId)->id));
+    }
+
+    /** Posts the opposite of a posted entry. The original stays as it is. */
+    public function reverseEntry(int $id, string $date): JournalEntry
+    {
+        $entry = $this->entries->findOrFail($id);
+
+        return $this->createPostedEntry([
+            'date'        => $date,
+            'reference'   => $entry->reference,
+            'description' => "Reversal — {$entry->description}",
+            'type'        => $entry->type,
+            'source_type' => $entry->source_type,
+            'source_id'   => $entry->source_id,
+            'lines'       => $entry->lines->map(fn ($line) => [
+                'account_id'  => $line->account_id,
+                'debit'       => $line->credit,
+                'credit'      => $line->debit,
+                'description' => $line->description,
+            ])->all(),
+        ], $entry->company_id);
     }
 
     private function assertBalanced(array $lines): void

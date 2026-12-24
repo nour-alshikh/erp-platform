@@ -29,9 +29,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (!user) return null;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
+    <div className="flex h-screen overflow-hidden bg-background print:block print:h-auto print:overflow-visible">
       {/* Desktop sidebar */}
-      <div className="hidden md:block shrink-0">
+      <div className="hidden md:block shrink-0 print:hidden">
         <Sidebar />
       </div>
 
@@ -52,9 +52,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <Sidebar onClose={() => setSidebarOpen(false)} />
       </div>
 
-      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0 print:block print:overflow-visible">
         {/* Mobile header */}
-        <header className="md:hidden flex items-center gap-3 px-4 py-3 border-b bg-background shrink-0">
+        <header className="md:hidden flex items-center gap-3 px-4 py-3 border-b bg-background shrink-0 print:hidden">
           <button
             onClick={() => setSidebarOpen(true)}
             className="p-1 rounded-md hover:bg-muted"
@@ -65,7 +65,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <span className="font-semibold">ERP System</span>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 md:p-6">
+        <main className="flex-1 overflow-y-auto p-4 md:p-6 print:overflow-visible print:p-0">
           {children}
         </main>
       </div>

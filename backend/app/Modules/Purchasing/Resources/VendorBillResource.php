@@ -25,11 +25,13 @@ class VendorBillResource extends JsonResource
             ]),
             'payments' => $this->whenLoaded('payments', fn () =>
                 $this->payments->map(fn ($p) => [
-                    'id'     => $p->id,
-                    'amount' => $p->amount,
-                    'date'   => $p->date?->toDateString(),
-                    'method' => $p->method,
-                ])
+                'voucher_id' => $p->voucher_id,
+                'number'     => $p->voucher->number,
+                'amount'     => $p->amount,
+                'date'       => $p->voucher->date->toDateString(),
+                'method'     => $p->voucher->method,
+                'notes'      => $p->voucher->notes,
+            ])
             ),
         ];
     }

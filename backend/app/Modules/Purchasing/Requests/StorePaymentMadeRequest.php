@@ -11,8 +11,9 @@ class StorePaymentMadeRequest extends FormRequest
         return [
             'vendor_bill_id' => ['required', 'integer', 'exists:vendor_bills,id'],
             'amount'         => ['required', 'integer', 'min:1'],
-            'date'           => ['required', 'date'],
-            'method'         => ['sometimes', 'in:cash,bank,card'],
+            'date'           => ['required', 'date_format:Y-m-d'],
+            'method'         => ['sometimes', 'in:cash,bank,cheque,card'],
+            'reference'      => ['nullable', 'string', 'max:100'],
             'notes'          => ['nullable', 'string'],
         ];
     }

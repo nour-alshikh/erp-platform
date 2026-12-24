@@ -5,6 +5,7 @@ export interface AccountPayload {
   name: string;
   type: 'asset' | 'liability' | 'equity' | 'income' | 'expense';
   parent_id?: number | null;
+  is_cash?: boolean;
   is_active?: boolean;
 }
 

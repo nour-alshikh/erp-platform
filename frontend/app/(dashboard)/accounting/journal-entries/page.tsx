@@ -109,7 +109,11 @@ export default function JournalEntriesPage() {
                 entries.map((entry: any) => (
                   <TableRow key={entry.id}>
                     <TableCell>{entry.date}</TableCell>
-                    <TableCell className="font-mono text-sm">{entry.reference ?? '—'}</TableCell>
+                    <TableCell className="font-mono text-sm">
+                      <Link href={`/accounting/journal-entries/${entry.id}`} className="underline underline-offset-4">
+                        {entry.reference ?? `#${entry.id}`}
+                      </Link>
+                    </TableCell>
                     <TableCell className="max-w-[200px] truncate">{entry.description ?? '—'}</TableCell>
                     <TableCell className="capitalize">{entry.type}</TableCell>
                     <TableCell className="text-right font-mono">

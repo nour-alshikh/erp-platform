@@ -23,7 +23,7 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
 
     public function findOrFail(int $id): Invoice
     {
-        return $this->model->with(['customer', 'lines.product', 'payments'])->findOrFail($id);
+        return $this->model->with(['customer', 'lines.product', 'payments.voucher'])->findOrFail($id);
     }
 
     public function create(array $data): Invoice

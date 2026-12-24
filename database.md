@@ -108,6 +108,7 @@
 | name       | varchar |                                                        |
 | type       | enum    | asset / liability / equity / income / expense          |
 | parent_id  | FK      | → accounts (self-ref, nullable for root)               |
+| is_cash    | boolean | cash or bank account, selectable in vouchers           |
 | is_active  | boolean |                                                        |
 
 ### journal_entries
@@ -118,6 +119,8 @@
 | description | text    |                                                         |
 | type        | enum    | manual / sale / purchase / payment / pos                |
 | status      | enum    | draft / posted                                          |
+| source_type | varchar | nullable: invoice / grn / voucher / pos_transaction / payroll_run |
+| source_id   | bigint  | nullable, id of the source document                     |
 
 ### journal_lines
 | Column           | Type    | Notes                            |
@@ -129,6 +132,35 @@
 | description      | varchar | nullable line-level note         |
 
 > Constraint: for any journal_entry, SUM(debit) MUST equal SUM(credit) — enforced in Service layer
+
+### vouchers
+| Column                  | Type    | Notes                                                    |
+|-------------------------|---------|----------------------------------------------------------|
+| type                    | enum    | receipt / payment                                        |
+| number                  | varchar | RV-2026-0001 / PV-2026-0001, unique per company          |
+| date                    | date    |                                                          |
+| amount                  | integer | cents                                                    |
+| method                  | enum    | cash / bank / cheque / card                              |
+| reference               | varchar | nullable, cheque or transfer number                      |
+| notes                   | text    | nullable                                                 |
+| party_type, party_id    | morph   | nullable: customer / vendor / employee                   |
+| cash_account_id         | FK      | → accounts (is_cash); null only on old unposted payments |
+| counter_account_id      | FK      | → accounts, only when there is no party                  |
+| status                  | enum    | posted / cancelled                                       |
+| cancelled_on            | date    | nullable                                                 |
+| journal_entry_id        | FK      | → journal_entries                                        |
+| cancel_journal_entry_id | FK      | → journal_entries, the reversing entry                   |
+
+### voucher_allocations
+| Column           | Type    | Notes                                                    |
+|------------------|---------|----------------------------------------------------------|
+| voucher_id       | FK      | → vouchers                                               |
+| invoice_id       | FK      | → invoices (customer vouchers)                           |
+| vendor_bill_id   | FK      | → vendor_bills (vendor vouchers)                         |
+| amount           | integer | cents                                                    |
+| journal_entry_id | FK      | → journal_entries, only when an advance is applied later |
+
+> The part of a customer or vendor voucher that is not allocated is an advance (accounts 2020 / 1040).
 
 ### currencies
 | Column        | Type    | Notes                           |
@@ -259,16 +291,6 @@
 | unit_price | integer | cents         |
 | total      | integer | cents         |
 
-### payments_received
-| Column           | Type    | Notes                        |
-|------------------|---------|------------------------------|
-| invoice_id       | FK      | → invoices                   |
-| amount           | integer | cents                        |
-| date             | date    |                              |
-| method           | enum    | cash / bank / card           |
-| journal_entry_id | FK      | → journal_entries            |
-| notes            | text    | nullable                     |
-
 ---
 
 ## Purchasing Module
@@ -329,16 +351,6 @@
 | status       | enum    | unpaid / partial / paid       |
 | total        | integer | cents                         |
 | paid_amount  | integer | cents                         |
-
-### payments_made
-| Column           | Type    | Notes                       |
-|------------------|---------|-----------------------------|
-| vendor_bill_id   | FK      | → vendor_bills              |
-| amount           | integer | cents                       |
-| date             | date    |                             |
-| method           | enum    | cash / bank / card          |
-| journal_entry_id | FK      | → journal_entries           |
-| notes            | text    | nullable                    |
 
 ---
 
@@ -402,11 +414,11 @@ products ──< stock_layers >── warehouses
 customers ──< quotations ──< quotation_lines >── products
 quotations ──< sales_orders ──< sales_order_lines >── products
 sales_orders ──< invoices ──< invoice_lines >── products
-invoices ──< payments_received >── journal_entries
+invoices ──< voucher_allocations >── vouchers >── journal_entries
 
 vendors ──< purchase_orders ──< purchase_order_lines >── products
 purchase_orders ──< goods_received_notes ──< grn_lines >── products
-vendors ──< vendor_bills ──< payments_made >── journal_entries
+vendors ──< vendor_bills ──< voucher_allocations >── vouchers >── journal_entries
 
 pos_sessions ──< pos_transactions ──< pos_transaction_lines >── products
 pos_transactions ──< pos_payments

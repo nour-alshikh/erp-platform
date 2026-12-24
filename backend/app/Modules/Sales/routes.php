@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('sales')->middleware('permission:view-sales')->group(function () {
     Route::apiResource('customers',  CustomerController::class);
+    Route::get('customers/{id}/statement', [CustomerController::class, 'statement']);
     Route::apiResource('quotations', QuotationController::class)->except(['destroy']);
     Route::post('quotations/{id}/convert', [QuotationController::class, 'convertToOrder'])
         ->middleware('permission:manage-invoices');

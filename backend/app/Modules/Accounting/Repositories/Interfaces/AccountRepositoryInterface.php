@@ -15,4 +15,6 @@ interface AccountRepositoryInterface
     public function update(Account $account, array $data): Account;
     public function delete(Account $account): bool;
     public function roots(): Collection;
+    public function findByCode(string $code, int $companyId): ?Account;
+    public function find(int $id): ?\Illuminate\Database\Eloquent\Model;
 }

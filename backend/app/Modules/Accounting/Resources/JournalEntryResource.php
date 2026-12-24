@@ -15,6 +15,7 @@ class JournalEntryResource extends JsonResource
             'reference'    => $this->reference,
             'description'  => $this->description,
             'type'         => $this->type,
+            'source'       => $this->source_type ? ['type' => $this->source_type, 'id' => $this->source_id] : null,
             'status'       => $this->status,
             'total_debit'  => $this->totalDebit,
             'total_credit' => $this->totalCredit,

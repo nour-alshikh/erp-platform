@@ -15,6 +15,8 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import type { VoucherMethod } from '@/lib/api/vouchers';
+import { methodLabel } from '@/components/accounting/labels';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   unpaid:  'destructive',
@@ -26,7 +28,8 @@ interface PayForm {
   billId: number;
   amount: string;
   date: string;
-  method: 'cash' | 'bank' | 'card';
+  method: VoucherMethod;
+  reference: string;
 }
 
 export default function BillsPage() {
@@ -40,6 +43,7 @@ export default function BillsPage() {
       amount: String(bill.balance_due / 100),
       date:   new Date().toISOString().slice(0, 10),
       method: 'bank',
+      reference: '',
     });
   }
 
@@ -53,10 +57,11 @@ export default function BillsPage() {
         amount:         toCents(payForm.amount),
         date:           payForm.date,
         method:         payForm.method,
+        reference:      payForm.reference || undefined,
       },
       {
-        onSuccess: () => {
-          toast.success('Payment recorded');
+        onSuccess: (voucher) => {
+          toast.success(`Payment recorded: ${voucher.number}`);
           setPayForm(null);
         },
         onError: (e: any) =>
@@ -105,11 +110,15 @@ export default function BillsPage() {
                 value={payForm.method}
                 onChange={(e) => setPayForm({ ...payForm, method: e.target.value as PayForm['method'] })}
               >
-                <option value="bank">Bank Transfer</option>
-                <option value="cash">Cash</option>
-                <option value="card">Card</option>
+                {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{methodLabel[m]}</option>)}
               </select>
             </div>
+            {payForm.method !== 'cash' && (
+              <div>
+                <label className="text-sm font-medium mb-1 block">Reference</label>
+                <Input value={payForm.reference} maxLength={100} placeholder="Cheque or transfer number" onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} />
+              </div>
+            )}
             <div className="flex gap-3">
               <Button type="submit" disabled={payMutation.isPending}>
                 {payMutation.isPending ? 'Processing…' : 'Record Payment'}

@@ -13,6 +13,7 @@ class UpdateAccountRequest extends FormRequest
             'name'      => ['sometimes', 'string', 'max:255'],
             'type'      => ['sometimes', 'in:asset,liability,equity,income,expense'],
             'parent_id' => ['nullable', 'integer', 'exists:accounts,id'],
+            'is_cash'   => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
         ];
     }

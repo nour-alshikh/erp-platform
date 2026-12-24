@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -46,6 +47,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             \App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface::class,
             \App\Modules\Accounting\Repositories\JournalEntryRepository::class,
+        );
+
+        $this->app->bind(
+            \App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface::class,
+            \App\Modules\Accounting\Repositories\VoucherRepository::class,
         );
 
         // ── Inventory Module ─────────────────────────────────────────────────
@@ -107,6 +113,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        //
+        // Values stored in vouchers.party_type
+        Relation::morphMap([
+            'customer' => \App\Modules\Sales\Models\Customer::class,
+            'vendor'   => \App\Modules\Purchasing\Models\Vendor::class,
+            'employee' => \App\Modules\HR\Models\Employee::class,
+        ]);
     }
 }

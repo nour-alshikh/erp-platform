@@ -2,10 +2,11 @@
 
 import { useVendors, useDeleteVendor, useCreateVendor, useUpdateVendor } from '@/lib/hooks/usePurchasing';
 import { useState } from 'react';
+import Link from 'next/link';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { formatCents } from '@/lib/utils/money';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Table,
   TableBody,
@@ -101,6 +102,7 @@ export default function VendorsPage() {
                     <TableCell className="text-right">{v.payment_terms_days}</TableCell>
                     <TableCell className="text-right">{formatCents(v.balance)}</TableCell>
                     <TableCell className="text-right space-x-2 whitespace-nowrap">
+                      <Link href={`/purchasing/vendors/${v.id}/statement`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>Statement</Link>
                       <Button variant="outline" size="sm" onClick={() => openEdit(v)}>Edit</Button>
                       <Button
                         variant="ghost"

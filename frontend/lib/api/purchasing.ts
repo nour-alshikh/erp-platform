@@ -39,7 +39,8 @@ export interface PaymentPayload {
   vendor_bill_id: number;
   amount: number;
   date: string;
-  method?: 'cash' | 'bank' | 'card';
+  method?: 'cash' | 'bank' | 'cheque' | 'card';
+  reference?: string;
   notes?: string;
 }
 

@@ -5,11 +5,13 @@ namespace App\Modules\Purchasing\Services;
 use App\Base\BaseService;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\JournalEntry;
+use App\Modules\Accounting\Models\Voucher;
+use App\Modules\Accounting\Services\StatementService;
+use App\Modules\Accounting\Services\VoucherService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Purchasing\Models\GoodsReceivedNote;
 use App\Modules\Purchasing\Models\GrnLine;
-use App\Modules\Purchasing\Models\PaymentMade;
 use App\Modules\Purchasing\Models\PurchaseOrder;
 use App\Modules\Purchasing\Models\PurchaseOrderLine;
 use App\Modules\Purchasing\Models\VendorBill;
@@ -29,6 +31,8 @@ class PurchasingService extends BaseService
         private readonly PurchaseOrderRepositoryInterface $pos,
         private readonly GrnRepositoryInterface          $grns,
         private readonly VendorBillRepositoryInterface   $bills,
+        private readonly VoucherService                  $vouchers,
+        private readonly StatementService                $statements,
     ) {}
 
     // ── Vendors ───────────────────────────────────────────────────────────────
@@ -56,6 +60,11 @@ class PurchasingService extends BaseService
     public function deleteVendor(int $id): void
     {
         $this->vendors->delete($this->vendors->findOrFail($id));
+    }
+
+    public function vendorStatement(int $id, ?string $from, ?string $to): array
+    {
+        return $this->statements->party('vendor', $id, $from, $to);
     }
 
     // ── Purchase Orders ───────────────────────────────────────────────────────
@@ -274,45 +283,22 @@ class PurchasingService extends BaseService
         return $this->bills->findOrFail($id);
     }
 
-    public function payBill(array $data, int $companyId): PaymentMade
+    /** The Pay button on a bill: a payment voucher for that bill. */
+    public function payBill(array $data, int $companyId): Voucher
     {
-        return DB::transaction(function () use ($data, $companyId) {
-            $bill = $this->bills->findOrFail($data['vendor_bill_id']);
+        $bill = $this->bills->findOrFail($data['vendor_bill_id']);
 
-            if ($bill->status === 'paid') {
-                throw ValidationException::withMessages(['vendor_bill_id' => 'Bill is already fully paid.']);
-            }
-
-            $balanceDue = $bill->total - $bill->paid_amount;
-
-            if ($data['amount'] > $balanceDue) {
-                throw ValidationException::withMessages([
-                    'amount' => "Payment ({$data['amount']}) exceeds balance due ({$balanceDue}).",
-                ]);
-            }
-
-            // Journal entry: DR Accounts Payable / CR Cash
-            $entry = $this->journalForPayment($companyId, $data['amount'], $bill->id, $data['date']);
-
-            $payment = PaymentMade::create([
-                'company_id'       => $companyId,
-                'vendor_bill_id'   => $bill->id,
-                'amount'           => $data['amount'],
-                'date'             => $data['date'],
-                'method'           => $data['method'] ?? 'bank',
-                'journal_entry_id' => $entry?->id,
-                'notes'            => $data['notes'] ?? null,
-            ]);
-
-            $newPaid   = $bill->paid_amount + $data['amount'];
-            $newStatus = $newPaid >= $bill->total ? 'paid' : 'partial';
-            $bill->update(['paid_amount' => $newPaid, 'status' => $newStatus]);
-
-            // Decrease vendor AP balance
-            $bill->vendor->decrement('balance', $data['amount']);
-
-            return $payment->load(['vendorBill.vendor']);
-        });
+        return $this->vouchers->create([
+            'type'        => 'payment',
+            'date'        => $data['date'],
+            'amount'      => $data['amount'],
+            'method'      => $data['method'] ?? 'bank',
+            'reference'   => $data['reference'] ?? null,
+            'notes'       => $data['notes'] ?? null,
+            'party_type'  => 'vendor',
+            'party_id'    => $bill->vendor_id,
+            'allocations' => [['document_id' => $bill->id, 'amount' => $data['amount']]],
+        ], $companyId);
     }
 
     // ── Journal entry helpers ─────────────────────────────────────────────────
@@ -332,6 +318,8 @@ class PurchasingService extends BaseService
             'reference'   => "GRN-{$grnId}",
             'description' => 'Goods received — inventory purchased on account',
             'type'        => 'purchase',
+            'source_type' => 'grn',
+            'source_id'   => $grnId,
             'status'      => 'posted',
         ]);
 
@@ -343,31 +331,6 @@ class PurchasingService extends BaseService
         return $entry;
     }
 
-    private function journalForPayment(int $companyId, int $amount, int $billId, string $date): ?JournalEntry
-    {
-        $ap   = Account::where('code', '2010')->first();
-        $cash = Account::where('code', '1010')->first();
-
-        if (!$ap || !$cash) {
-            return null;
-        }
-
-        $entry = JournalEntry::create([
-            'company_id'  => $companyId,
-            'date'        => $date,
-            'reference'   => "BILL-PAY-{$billId}",
-            'description' => 'Vendor bill payment',
-            'type'        => 'payment',
-            'status'      => 'posted',
-        ]);
-
-        $entry->lines()->createMany([
-            ['company_id' => $companyId, 'account_id' => $ap->id,   'debit' => $amount, 'credit' => 0],
-            ['company_id' => $companyId, 'account_id' => $cash->id, 'debit' => 0,       'credit' => $amount],
-        ]);
-
-        return $entry;
-    }
     /** Sets a PO to received / partially_received from the quantities on its confirmed GRNs. */
     private function refreshPurchaseOrderStatus(PurchaseOrder $po): void
     {

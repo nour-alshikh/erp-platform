@@ -11,8 +11,9 @@ class StorePaymentReceivedRequest extends FormRequest
         return [
             'invoice_id' => ['required', 'integer', 'exists:invoices,id'],
             'amount'     => ['required', 'integer', 'min:1'],
-            'date'       => ['nullable', 'date'],
-            'method'     => ['nullable', 'string', 'in:cash,card,bank_transfer'],
+            'date'       => ['nullable', 'date_format:Y-m-d'],
+            'method'     => ['nullable', 'string', 'in:cash,bank,cheque,card'],
+            'reference'  => ['nullable', 'string', 'max:100'],
             'notes'      => ['nullable', 'string'],
         ];
     }

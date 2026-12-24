@@ -3,6 +3,7 @@
 namespace App\Modules\Purchasing\Models;
 
 use App\Models\BaseModel;
+use App\Modules\Accounting\Models\VoucherAllocation;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -35,7 +36,7 @@ class VendorBill extends BaseModel
 
     public function payments(): HasMany
     {
-        return $this->hasMany(PaymentMade::class);
+        return $this->hasMany(VoucherAllocation::class)->active();
     }
 
     public function getBalanceDueAttribute(): int

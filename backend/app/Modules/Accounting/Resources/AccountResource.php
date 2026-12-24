@@ -15,6 +15,7 @@ class AccountResource extends JsonResource
             'name'      => $this->name,
             'type'      => $this->type,
             'parent_id' => $this->parent_id,
+            'is_cash'   => (bool) $this->is_cash,
             'is_active' => $this->is_active,
             'parent'    => $this->whenLoaded('parent', fn () => [
                 'id'   => $this->parent->id,

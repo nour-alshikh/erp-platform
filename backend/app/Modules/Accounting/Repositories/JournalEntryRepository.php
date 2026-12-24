@@ -7,7 +7,10 @@ use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Accounting\Models\JournalEntry;
 use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterface;
+use App\Modules\Accounting\Models\JournalLine;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 class JournalEntryRepository extends BaseRepository implements JournalEntryRepositoryInterface
 {
@@ -60,5 +63,35 @@ class JournalEntryRepository extends BaseRepository implements JournalEntryRepos
     public function delete(Model $entry): bool
     {
         return $entry->delete();
+    }
+
+    // ── Ledger ────────────────────────────────────────────────────────────────
+
+    public function accountBalanceBefore(int $accountId, string $date): int
+    {
+        return (int) $this->postedLines($accountId)
+            ->where('journal_entries.date', '<', $date)
+            ->selectRaw('COALESCE(SUM(debit), 0) - COALESCE(SUM(credit), 0) as balance')
+            ->value('balance');
+    }
+
+    public function accountLines(int $accountId, string $from, string $to): Collection
+    {
+        return $this->postedLines($accountId)
+            ->whereBetween('journal_entries.date', [$from, $to])
+            ->orderBy('journal_entries.date')->orderBy('journal_entries.id')->orderBy('journal_lines.id')
+            ->selectRaw('journal_entries.id as entry_id, journal_entries.date, journal_entries.reference,
+                COALESCE(journal_lines.description, journal_entries.description) as description, debit, credit')
+            ->get();
+    }
+
+    private function postedLines(int $accountId): Builder
+    {
+        return JournalLine::query()
+            ->join('journal_entries', 'journal_entries.id', '=', 'journal_lines.journal_entry_id')
+            ->where('journal_lines.account_id', $accountId)
+            ->where('journal_entries.status', 'posted')
+            ->whereNull('journal_entries.deleted_at')
+            ->toBase();
     }
 }

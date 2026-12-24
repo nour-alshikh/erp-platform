@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Models;
 
 use App\Models\BaseModel;
+use App\Modules\Accounting\Models\VoucherAllocation;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
@@ -42,7 +43,7 @@ class Invoice extends BaseModel
 
     public function payments(): HasMany
     {
-        return $this->hasMany(PaymentReceived::class);
+        return $this->hasMany(VoucherAllocation::class)->active();
     }
 
     public function getBalanceDueAttribute(): int

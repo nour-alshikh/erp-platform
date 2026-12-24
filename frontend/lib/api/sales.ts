@@ -27,7 +27,8 @@ export interface StorePaymentPayload {
   invoice_id: number;
   amount: number;
   date?: string;
-  method?: string;
+  method?: 'cash' | 'bank' | 'cheque' | 'card';
+  reference?: string;
   notes?: string;
 }
 

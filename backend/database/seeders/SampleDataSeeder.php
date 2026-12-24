@@ -32,11 +32,15 @@ class SampleDataSeeder extends Seeder
             // Assets
             ['code' => '1000', 'name' => 'Assets',                 'type' => 'asset',     'parent_id' => null],
             ['code' => '1010', 'name' => 'Cash',                   'type' => 'asset',     'parent_code' => '1000'],
+            ['code' => '1015', 'name' => 'Bank',                   'type' => 'asset',     'parent_code' => '1000'],
             ['code' => '1020', 'name' => 'Accounts Receivable',    'type' => 'asset',     'parent_code' => '1000'],
             ['code' => '1030', 'name' => 'Inventory',              'type' => 'asset',     'parent_code' => '1000'],
+            ['code' => '1040', 'name' => 'Vendor Advances',        'type' => 'asset',     'parent_code' => '1000'],
+            ['code' => '1050', 'name' => 'Employee Advances',      'type' => 'asset',     'parent_code' => '1000'],
             // Liabilities
             ['code' => '2000', 'name' => 'Liabilities',            'type' => 'liability', 'parent_id' => null],
             ['code' => '2010', 'name' => 'Accounts Payable',       'type' => 'liability', 'parent_code' => '2000'],
+            ['code' => '2020', 'name' => 'Customer Advances',      'type' => 'liability', 'parent_code' => '2000'],
             // Equity
             ['code' => '3000', 'name' => 'Equity',                 'type' => 'equity',    'parent_id' => null],
             ['code' => '3010', 'name' => 'Owner Equity',           'type' => 'equity',    'parent_code' => '3000'],
@@ -63,7 +67,7 @@ class SampleDataSeeder extends Seeder
 
             $acc = Account::firstOrCreate(
                 ['company_id' => $cid, 'code' => $a['code']],
-                ['name' => $a['name'], 'type' => $a['type'], 'parent_id' => $parentId, 'is_active' => true],
+                ['name' => $a['name'], 'type' => $a['type'], 'parent_id' => $parentId, 'is_cash' => in_array($a['code'], ['1010', '1015'], true), 'is_active' => true],
             );
             $created[$a['code']] = $acc;
         }

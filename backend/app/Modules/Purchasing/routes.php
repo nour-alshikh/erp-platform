@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::prefix('purchasing')->middleware('permission:view-purchasing')->group(function () {
     Route::apiResource('vendors',         VendorController::class);
+    Route::get('vendors/{id}/statement', [VendorController::class, 'statement']);
     Route::apiResource('purchase-orders', PurchaseOrderController::class);
     Route::post('purchase-orders/{id}/send', [PurchaseOrderController::class, 'send']);
 

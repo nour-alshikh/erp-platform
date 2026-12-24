@@ -25,6 +25,9 @@ const navGroups: NavGroup[] = [
   { label: 'Accounting', permission: 'view-accounting', links: [
     { label: 'Chart of Accounts', href: '/accounting/chart-of-accounts' },
     { label: 'Journal Entries',   href: '/accounting/journal-entries' },
+    { label: 'Receipts',          href: '/accounting/receipts' },
+    { label: 'Payments',          href: '/accounting/payments' },
+    { label: 'Ledger',            href: '/accounting/ledger' },
   ] },
   { label: 'Inventory', permission: 'view-inventory', links: [
     { label: 'Products',   href: '/inventory/products' },

@@ -23,7 +23,7 @@ class VendorBillRepository extends BaseRepository implements VendorBillRepositor
 
     public function findOrFail(int $id): VendorBill
     {
-        return $this->model->with(['vendor', 'payments'])->findOrFail($id);
+        return $this->model->with(['vendor', 'payments.voucher'])->findOrFail($id);
     }
 
     public function create(array $data): VendorBill

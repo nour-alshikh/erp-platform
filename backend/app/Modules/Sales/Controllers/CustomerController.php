@@ -3,6 +3,7 @@
 namespace App\Modules\Sales\Controllers;
 
 use App\Base\BaseController;
+use App\Modules\Accounting\Requests\StatementRequest;
 use App\Modules\Sales\Requests\StoreCustomerRequest;
 use App\Modules\Sales\Requests\UpdateCustomerRequest;
 use App\Modules\Sales\Resources\CustomerResource;
@@ -37,6 +38,11 @@ class CustomerController extends BaseController
         return $this->success(new CustomerResource(
             $this->service->updateCustomer($id, $request->validated())
         ));
+    }
+
+    public function statement(StatementRequest $request, int $id): JsonResponse
+    {
+        return $this->success($this->service->customerStatement($id, $request->validated('from'), $request->validated('to')));
     }
 
     public function destroy(int $id): JsonResponse

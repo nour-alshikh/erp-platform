@@ -131,3 +131,10 @@
     font-family: var(--font-arabic), sans-serif;
   }
 }
+
+/* Toasts must not appear on printed vouchers and reports. */
+@media print {
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}

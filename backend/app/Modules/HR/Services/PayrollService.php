@@ -92,6 +92,8 @@ class PayrollService extends BaseService
         $entry = $this->accounting->createEntry([
             'date'        => Carbon::create($run->year, $run->month, 1)->endOfMonth()->toDateString(),
             'reference'   => sprintf('PAYROLL-%04d-%02d', $run->year, $run->month),
+            'source_type' => 'payroll_run',
+            'source_id'   => $run->id,
             'description' => sprintf('Payroll %02d/%04d', $run->month, $run->year),
             'lines'       => [
                 ['account_id' => $salaries->id, 'debit' => $net, 'credit' => 0],

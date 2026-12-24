@@ -5,12 +5,14 @@ namespace App\Modules\Sales\Services;
 use App\Base\BaseService;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\JournalEntry;
+use App\Modules\Accounting\Models\Voucher;
+use App\Modules\Accounting\Services\StatementService;
+use App\Modules\Accounting\Services\VoucherService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Sales\Models\Customer;
 use App\Modules\Sales\Models\Invoice;
 use App\Modules\Sales\Models\InvoiceLine;
-use App\Modules\Sales\Models\PaymentReceived;
 use App\Modules\Sales\Models\Quotation;
 use App\Modules\Sales\Models\QuotationLine;
 use App\Modules\Sales\Models\SalesOrder;
@@ -30,6 +32,8 @@ class SalesService extends BaseService
         private readonly QuotationRepositoryInterface   $quotations,
         private readonly SalesOrderRepositoryInterface  $orders,
         private readonly InvoiceRepositoryInterface     $invoices,
+        private readonly VoucherService                 $vouchers,
+        private readonly StatementService               $statements,
     ) {}
 
     // ── Customers ─────────────────────────────────────────────────────────────
@@ -57,6 +61,11 @@ class SalesService extends BaseService
     public function deleteCustomer(int $id): void
     {
         $this->customers->delete($this->customers->findOrFail($id));
+    }
+
+    public function customerStatement(int $id, ?string $from, ?string $to): array
+    {
+        return $this->statements->party('customer', $id, $from, $to);
     }
 
     // ── Quotations ────────────────────────────────────────────────────────────
@@ -262,41 +271,22 @@ class SalesService extends BaseService
         });
     }
 
-    public function recordPayment(array $data, int $companyId): PaymentReceived
+    /** The Pay button on an invoice: a receipt voucher for that invoice. */
+    public function recordPayment(array $data, int $companyId): Voucher
     {
         $invoice = $this->invoices->findOrFail($data['invoice_id']);
 
-        if (!in_array($invoice->status, ['unpaid', 'partial'])) {
-            throw ValidationException::withMessages(['status' => 'Invoice is not open for payment.']);
-        }
-
-        $amount = $data['amount'];
-
-        if ($amount > $invoice->balance_due) {
-            throw ValidationException::withMessages(['amount' => 'Payment exceeds balance due.']);
-        }
-
-        return DB::transaction(function () use ($invoice, $data, $amount, $companyId) {
-            $journal = $this->journalForPayment($invoice, $amount, $companyId);
-
-            $payment = PaymentReceived::create([
-                'company_id'       => $companyId,
-                'invoice_id'       => $invoice->id,
-                'amount'           => $amount,
-                'date'             => $data['date'] ?? now()->toDateString(),
-                'method'           => $data['method'] ?? 'cash',
-                'journal_entry_id' => $journal?->id,
-                'notes'            => $data['notes'] ?? null,
-            ]);
-
-            $newPaid = $invoice->paid_amount + $amount;
-            $status  = $newPaid >= $invoice->total ? 'paid' : 'partial';
-            $this->invoices->update($invoice, ['paid_amount' => $newPaid, 'status' => $status]);
-
-            Customer::where('id', $invoice->customer_id)->decrement('balance', $amount);
-
-            return $payment->load('invoice.customer');
-        });
+        return $this->vouchers->create([
+            'type'        => 'receipt',
+            'date'        => $data['date'] ?? now()->toDateString(),
+            'amount'      => $data['amount'],
+            'method'      => $data['method'] ?? 'cash',
+            'reference'   => $data['reference'] ?? null,
+            'notes'       => $data['notes'] ?? null,
+            'party_type'  => 'customer',
+            'party_id'    => $invoice->customer_id,
+            'allocations' => [['document_id' => $invoice->id, 'amount' => $data['amount']]],
+        ], $companyId);
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -379,6 +369,8 @@ class SalesService extends BaseService
                 'reference'   => $invoice->invoice_number,
                 'description' => "Invoice {$invoice->invoice_number}",
                 'type'        => 'sale',
+                'source_type' => 'invoice',
+                'source_id'   => $invoice->id,
                 'status'      => 'posted',
             ]);
             $entry->lines()->createMany([
@@ -398,6 +390,8 @@ class SalesService extends BaseService
                     'reference'   => $invoice->invoice_number,
                     'description' => "COGS — {$invoice->invoice_number}",
                     'type'        => 'sale',
+                    'source_type' => 'invoice',
+                    'source_id'   => $invoice->id,
                     'status'      => 'posted',
                 ]);
                 $entry->lines()->createMany([
@@ -406,31 +400,5 @@ class SalesService extends BaseService
                 ]);
             }
         }
-    }
-
-    private function journalForPayment(Invoice $invoice, int $amount, int $companyId): ?JournalEntry
-    {
-        $cash = Account::where('company_id', $companyId)->where('code', '1010')->first();
-        $ar   = Account::where('company_id', $companyId)->where('code', '1020')->first();
-
-        if (!$cash || !$ar) {
-            return null;
-        }
-
-        $entry = JournalEntry::create([
-            'company_id'  => $companyId,
-            'date'        => now()->toDateString(),
-            'reference'   => $invoice->invoice_number,
-            'description' => "Payment received — {$invoice->invoice_number}",
-            'type'        => 'payment',
-            'status'      => 'posted',
-        ]);
-
-        $entry->lines()->createMany([
-            ['company_id' => $companyId, 'account_id' => $cash->id, 'debit' => $amount, 'credit' => 0],
-            ['company_id' => $companyId, 'account_id' => $ar->id,   'debit' => 0, 'credit' => $amount],
-        ]);
-
-        return $entry;
     }
 }
