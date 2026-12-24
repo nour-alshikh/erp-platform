@@ -132,6 +132,7 @@ export default function BillsPage() {
                 <TableHead>Bill #</TableHead>
                 <TableHead>Vendor</TableHead>
                 <TableHead>Date</TableHead>
+                <TableHead>Due Date</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="text-right">Total</TableHead>
                 <TableHead className="text-right">Paid</TableHead>
@@ -146,6 +147,7 @@ export default function BillsPage() {
                     <TableCell className="font-medium">{b.bill_number ?? `BILL-${b.id}`}</TableCell>
                     <TableCell>{b.vendor?.name ?? '—'}</TableCell>
                     <TableCell>{b.date}</TableCell>
+                    <TableCell>{b.due_date ?? '—'}</TableCell>
                     <TableCell>
                       <Badge variant={statusVariant[b.status] ?? 'secondary'}>
                         {b.status}
@@ -169,7 +171,7 @@ export default function BillsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
                     No vendor bills found.
                   </TableCell>
                 </TableRow>

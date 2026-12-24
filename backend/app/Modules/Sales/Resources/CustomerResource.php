@@ -15,6 +15,7 @@ class CustomerResource extends JsonResource
             'email'        => $this->email,
             'phone'        => $this->phone,
             'credit_limit' => $this->credit_limit,
+            'payment_terms_days' => $this->payment_terms_days,
             'balance'      => $this->balance,
         ];
     }

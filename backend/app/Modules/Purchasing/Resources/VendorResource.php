@@ -14,6 +14,7 @@ class VendorResource extends JsonResource
             'name'    => $this->name,
             'email'   => $this->email,
             'phone'   => $this->phone,
+            'payment_terms_days' => $this->payment_terms_days,
             'balance' => $this->balance,
         ];
     }

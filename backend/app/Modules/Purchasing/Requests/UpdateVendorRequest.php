@@ -12,6 +12,7 @@ class UpdateVendorRequest extends FormRequest
             'name'  => ['sometimes', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'payment_terms_days' => ['sometimes', 'required', 'integer', 'min:0', 'max:365'],
         ];
     }
 }

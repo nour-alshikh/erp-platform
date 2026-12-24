@@ -12,6 +12,7 @@ class StoreGrnRequest extends FormRequest
             'purchase_order_id'      => ['required', 'integer', 'exists:purchase_orders,id'],
             'warehouse_id'           => ['required', 'integer', 'exists:warehouses,id'],
             'date'                   => ['required', 'date'],
+            'due_date'               => ['nullable', 'date', 'after_or_equal:date'],
             'notes'                  => ['nullable', 'string'],
             'lines'                  => ['required', 'array', 'min:1'],
             'lines.*.product_id'     => ['required', 'integer', 'exists:products,id'],

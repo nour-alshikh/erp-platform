@@ -4,6 +4,7 @@ export interface Customer {
   email: string | null;
   phone: string | null;
   credit_limit: number; // cents
+  payment_terms_days: number;
   balance: number;      // cents
 }
 

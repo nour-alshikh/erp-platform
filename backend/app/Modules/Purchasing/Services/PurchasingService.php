@@ -162,6 +162,7 @@ class PurchasingService extends BaseService
                 'purchase_order_id' => $data['purchase_order_id'],
                 'warehouse_id'      => $data['warehouse_id'],
                 'date'              => $data['date'],
+                'due_date'          => $data['due_date'] ?? null,
                 'status'            => 'draft',
                 'notes'             => $data['notes'] ?? null,
             ]);
@@ -235,22 +236,24 @@ class PurchasingService extends BaseService
 
             $this->refreshPurchaseOrderStatus($grn->purchaseOrder);
 
-            $vendorId = $grn->purchaseOrder->vendor_id;
+            $vendor  = $grn->purchaseOrder->vendor;
+            $dueDate = $grn->due_date ?? $grn->date->copy()->addDays($vendor->payment_terms_days);
 
             // Auto-create vendor bill
             $bill = VendorBill::create([
                 'company_id'  => $companyId,
-                'vendor_id'   => $vendorId,
+                'vendor_id'   => $vendor->id,
                 'grn_id'      => $grn->id,
                 'bill_number' => $this->bills->nextBillNumber(),
                 'date'        => $date,
+                'due_date'    => $dueDate->toDateString(),
                 'status'      => 'unpaid',
                 'total'       => $total,
                 'paid_amount' => 0,
             ]);
 
             // Increase vendor AP balance
-            $grn->purchaseOrder->vendor->increment('balance', $total);
+            $vendor->increment('balance', $total);
 
             // Journal entry: DR Inventory / CR Accounts Payable
             $this->journalForGrn($companyId, $total, $grn->id, $date);

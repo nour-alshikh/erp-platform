@@ -13,6 +13,7 @@ class StoreCustomerRequest extends FormRequest
             'email'        => ['nullable', 'email', 'max:255'],
             'phone'        => ['nullable', 'string', 'max:50'],
             'credit_limit' => ['nullable', 'integer', 'min:0'],
+            'payment_terms_days' => ['sometimes', 'required', 'integer', 'min:0', 'max:365'],
         ];
     }
 }

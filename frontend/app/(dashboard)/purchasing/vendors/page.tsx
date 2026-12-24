@@ -23,14 +23,14 @@ export default function VendorsPage() {
   const updateMutation = useUpdateVendor();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [form, setForm] = useState({ a: '', b: '', c: '' });
+  const [form, setForm] = useState({ a: '', b: '', c: '', terms: '30' });
 
-  function openCreate() { setEditingId(null); setForm({ a: '', b: '', c: '' }); setShowForm(true); }
+  function openCreate() { setEditingId(null); setForm({ a: '', b: '', c: '', terms: '30' }); setShowForm(true); }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  function openEdit(x: any) { setEditingId(x.id); setForm({ a: x.name ?? '', b: x.email ?? '', c: x.phone ?? '' }); setShowForm(true); }
+  function openEdit(x: any) { setEditingId(x.id); setForm({ a: x.name ?? '', b: x.email ?? '', c: x.phone ?? '', terms: String(x.payment_terms_days) }); setShowForm(true); }
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const data = { name: form.a, email: form.b || null, phone: form.c || null };
+    const data = { name: form.a, email: form.b || null, phone: form.c || null, payment_terms_days: Number(form.terms) };
     const opts = {
       onSuccess: () => { toast.success(editingId ? 'Vendor updated' : 'Vendor added'); setShowForm(false); },
       onError: (err: unknown) => toast.error(apiError(err)),
@@ -68,6 +68,11 @@ export default function VendorsPage() {
           <Field label="Phone">
             <Input value={form.c} onChange={(e) => setForm({ ...form, c: e.target.value })} />
           </Field>
+          <Field label="Payment terms (days)" required
+            hint="New bills are due this many days after the goods are received. Use 0 for due on the same day.">
+            <Input type="number" min="0" max="365" step="1" value={form.terms}
+              onChange={(e) => setForm({ ...form, terms: e.target.value })} required />
+          </Field>
         </FormPanel>
       )}
 
@@ -81,6 +86,7 @@ export default function VendorsPage() {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Phone</TableHead>
+                <TableHead className="text-right">Terms (days)</TableHead>
                 <TableHead className="text-right">AP Balance</TableHead>
                 <TableHead />
               </TableRow>
@@ -92,6 +98,7 @@ export default function VendorsPage() {
                     <TableCell className="font-medium">{v.name}</TableCell>
                     <TableCell>{v.email ?? '—'}</TableCell>
                     <TableCell>{v.phone ?? '—'}</TableCell>
+                    <TableCell className="text-right">{v.payment_terms_days}</TableCell>
                     <TableCell className="text-right">{formatCents(v.balance)}</TableCell>
                     <TableCell className="text-right space-x-2 whitespace-nowrap">
                       <Button variant="outline" size="sm" onClick={() => openEdit(v)}>Edit</Button>
@@ -109,7 +116,7 @@ export default function VendorsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
                     No vendors found.
                   </TableCell>
                 </TableRow>

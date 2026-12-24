@@ -7,11 +7,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Vendor extends BaseModel
 {
-    protected $fillable = ['company_id', 'name', 'email', 'phone', 'balance'];
+    public const DEFAULT_PAYMENT_TERMS_DAYS = 30;
+
+    protected $fillable = ['company_id', 'name', 'email', 'phone', 'payment_terms_days', 'balance'];
+
+    protected $attributes = ['payment_terms_days' => self::DEFAULT_PAYMENT_TERMS_DAYS];
 
     protected function casts(): array
     {
-        return ['balance' => 'integer'];
+        return ['payment_terms_days' => 'integer', 'balance' => 'integer'];
     }
 
     public function purchaseOrders(): HasMany

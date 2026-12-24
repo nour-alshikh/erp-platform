@@ -4,6 +4,7 @@ export interface VendorPayload {
   name: string;
   email?: string | null;
   phone?: string | null;
+  payment_terms_days?: number;
 }
 
 export interface PurchaseOrderLineInput {
@@ -29,6 +30,7 @@ export interface GrnPayload {
   purchase_order_id: number;
   warehouse_id: number;
   date: string;
+  due_date?: string;
   notes?: string;
   lines: GrnLineInput[];
 }

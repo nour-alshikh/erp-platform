@@ -25,7 +25,8 @@ export default function InvoicesPage() {
   const confirmMutation = useConfirmInvoice();
   const paymentMutation = useCreatePayment();
 
-  const [confirmingId,  setConfirmingId]  = useState<number | null>(null);
+  const [confirming,    setConfirming]    = useState<any>(null);
+  const [dueDate,       setDueDate]       = useState('');
   const [warehouseId,   setWarehouseId]   = useState('');
   const [payingInvoice, setPayingInvoice] = useState<any>(null);
   const [payAmount,     setPayAmount]     = useState('');
@@ -33,13 +34,13 @@ export default function InvoicesPage() {
 
   function handleConfirm(e: React.FormEvent) {
     e.preventDefault();
-    if (!confirmingId || !warehouseId) return;
+    if (!confirming || !warehouseId) return;
     confirmMutation.mutate(
-      { id: confirmingId, data: { warehouse_id: parseInt(warehouseId) } },
+      { id: confirming.id, data: { warehouse_id: parseInt(warehouseId), due_date: dueDate || undefined } },
       {
         onSuccess: () => {
           toast.success('Invoice confirmed — stock deducted');
-          setConfirmingId(null);
+          setConfirming(null);
           setWarehouseId('');
         },
         onError: (e: any) => toast.error(e?.response?.data?.message ?? 'Failed'),
@@ -68,9 +69,9 @@ export default function InvoicesPage() {
       <h1 className="text-2xl font-bold">Invoices</h1>
 
       {/* Confirm invoice modal */}
-      {confirmingId && (
+      {confirming && (
         <div className="border rounded-xl p-6 bg-muted/20 space-y-3">
-          <h2 className="font-semibold">Confirm Invoice — Select Warehouse for Stock Deduction</h2>
+          <h2 className="font-semibold">Confirm {confirming.invoice_number} — Select Warehouse for Stock Deduction</h2>
           <form onSubmit={handleConfirm} className="flex items-end gap-3">
             <div>
               <label className="text-sm font-medium mb-1 block">Warehouse *</label>
@@ -86,10 +87,20 @@ export default function InvoicesPage() {
                 ))}
               </select>
             </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Due date</label>
+              <Input
+                type="date"
+                min={confirming.date}
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+                className="w-40"
+              />
+            </div>
             <Button type="submit" disabled={!warehouseId || confirmMutation.isPending}>
               {confirmMutation.isPending ? 'Confirming…' : 'Confirm'}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setConfirmingId(null)}>Cancel</Button>
+            <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>Cancel</Button>
           </form>
         </div>
       )}
@@ -172,7 +183,7 @@ export default function InvoicesPage() {
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       {inv.status === 'draft' && (
-                        <Button size="sm" variant="outline" onClick={() => setConfirmingId(inv.id)}>
+                        <Button size="sm" variant="outline" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); }}>
                           Confirm
                         </Button>
                       )}

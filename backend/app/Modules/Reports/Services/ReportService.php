@@ -168,13 +168,13 @@ class ReportService extends BaseService
             ->join('customers', 'invoices.customer_id', '=', 'customers.id')
             ->where('invoices.company_id', $companyId)
             ->whereIn('invoices.status', ['unpaid', 'partial'])
-            ->orderBy('invoices.due_date')
+            ->orderByRaw('COALESCE(invoices.due_date, invoices.date)')
             ->select([
                 'customers.name as customer_name',
                 'invoices.invoice_number',
-                'invoices.due_date',
+                DB::raw('COALESCE(invoices.due_date, invoices.date) as due_date'),
                 DB::raw('(invoices.total - invoices.paid_amount) as balance_due'),
-                DB::raw('DATEDIFF(CURDATE(), invoices.due_date) as days_overdue'),
+                DB::raw('DATEDIFF(CURDATE(), COALESCE(invoices.due_date, invoices.date)) as days_overdue'),
             ])
             ->get()
             ->map(fn ($r) => [
@@ -202,13 +202,13 @@ class ReportService extends BaseService
             ->join('vendors', 'vendor_bills.vendor_id', '=', 'vendors.id')
             ->where('vendor_bills.company_id', $companyId)
             ->whereIn('vendor_bills.status', ['unpaid', 'partial'])
-            ->orderBy('vendor_bills.due_date')
+            ->orderByRaw('COALESCE(vendor_bills.due_date, vendor_bills.date)')
             ->select([
                 'vendors.name as vendor_name',
                 'vendor_bills.bill_number',
-                'vendor_bills.due_date',
+                DB::raw('COALESCE(vendor_bills.due_date, vendor_bills.date) as due_date'),
                 DB::raw('(vendor_bills.total - vendor_bills.paid_amount) as balance_due'),
-                DB::raw('DATEDIFF(CURDATE(), vendor_bills.due_date) as days_overdue'),
+                DB::raw('DATEDIFF(CURDATE(), COALESCE(vendor_bills.due_date, vendor_bills.date)) as days_overdue'),
             ])
             ->get()
             ->map(fn ($r) => [

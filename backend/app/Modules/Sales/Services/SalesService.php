@@ -184,14 +184,16 @@ class SalesService extends BaseService
             throw ValidationException::withMessages(['invoice' => 'This order already has an invoice.']);
         }
 
-        return DB::transaction(function () use ($order, $companyId) {
+        $termsDays = $order->customer?->payment_terms_days ?? Customer::DEFAULT_PAYMENT_TERMS_DAYS;
+
+        return DB::transaction(function () use ($order, $companyId, $termsDays) {
             $invoice = $this->invoices->create([
                 'company_id'     => $companyId,
                 'sales_order_id' => $order->id,
                 'customer_id'    => $order->customer_id,
                 'invoice_number' => $this->invoices->nextInvoiceNumber(),
                 'date'           => now()->toDateString(),
-                'due_date'       => now()->addDays(30)->toDateString(),
+                'due_date'       => now()->addDays($termsDays)->toDateString(),
                 'status'         => 'draft',
                 'subtotal'       => $order->subtotal,
                 'tax'            => $order->tax,
@@ -228,7 +230,7 @@ class SalesService extends BaseService
         return $this->invoices->findOrFail($id);
     }
 
-    public function confirmInvoice(int $id, int $warehouseId, int $companyId): Invoice
+    public function confirmInvoice(int $id, int $warehouseId, int $companyId, ?string $dueDate = null): Invoice
     {
         $invoice = $this->invoices->findOrFail($id);
 
@@ -236,14 +238,21 @@ class SalesService extends BaseService
             throw ValidationException::withMessages(['status' => 'Only draft invoices can be confirmed.']);
         }
 
-        return DB::transaction(function () use ($invoice, $warehouseId, $companyId) {
+        if ($dueDate && $dueDate < $invoice->date->toDateString()) {
+            throw ValidationException::withMessages(['due_date' => 'The due date cannot be before the invoice date.']);
+        }
+
+        return DB::transaction(function () use ($invoice, $warehouseId, $companyId, $dueDate) {
             $totalCogs = 0;
 
             foreach ($invoice->lines as $line) {
                 $totalCogs += $this->fifoDeduct($line->product_id, $warehouseId, $line->qty, $companyId);
             }
 
-            $this->invoices->update($invoice, ['status' => 'unpaid']);
+            $this->invoices->update($invoice, [
+                'status'   => 'unpaid',
+                'due_date' => $dueDate ?? $invoice->due_date,
+            ]);
 
             $this->journalForInvoice($invoice, $totalCogs, $companyId);
 

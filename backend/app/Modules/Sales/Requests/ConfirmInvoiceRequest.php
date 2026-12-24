@@ -10,6 +10,7 @@ class ConfirmInvoiceRequest extends FormRequest
     {
         return [
             'warehouse_id' => ['required', 'integer', 'exists:warehouses,id'],
+            'due_date'     => ['nullable', 'date_format:Y-m-d'],
         ];
     }
 }

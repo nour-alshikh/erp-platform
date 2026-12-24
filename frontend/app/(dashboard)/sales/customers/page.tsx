@@ -15,9 +15,10 @@ interface CustomerForm {
   email: string;
   phone: string;
   credit_limit: string;
+  payment_terms_days: string;
 }
 
-const emptyForm: CustomerForm = { name: '', email: '', phone: '', credit_limit: '' };
+const emptyForm: CustomerForm = { name: '', email: '', phone: '', credit_limit: '', payment_terms_days: '30' };
 
 export default function CustomersPage() {
   const { data: customers, isLoading } = useCustomers();
@@ -42,6 +43,7 @@ export default function CustomersPage() {
       email:        c.email ?? '',
       phone:        c.phone ?? '',
       credit_limit: c.credit_limit ? String(c.credit_limit / 100) : '',
+      payment_terms_days: String(c.payment_terms_days),
     });
     setShowForm(true);
   }
@@ -53,6 +55,7 @@ export default function CustomersPage() {
       email:        form.email || undefined,
       phone:        form.phone || undefined,
       credit_limit: form.credit_limit ? toCents(form.credit_limit) : undefined,
+      payment_terms_days: Number(form.payment_terms_days),
     };
     if (editing) {
       updateMutation.mutate(
@@ -112,6 +115,21 @@ export default function CustomersPage() {
                 step="0.01"
               />
             </div>
+            <div>
+              <label className="text-sm font-medium mb-1 block">Payment terms (days) *</label>
+              <Input
+                type="number"
+                min="0"
+                max="365"
+                step="1"
+                value={form.payment_terms_days}
+                onChange={(e) => setForm({ ...form, payment_terms_days: e.target.value })}
+                required
+              />
+              <p className="text-xs text-muted-foreground mt-1">
+                New invoices are due this many days after their date. Use 0 for due on the same day.
+              </p>
+            </div>
             <div className="col-span-2 flex gap-2">
               <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
                 {editing ? 'Update' : 'Create'}
@@ -133,6 +151,7 @@ export default function CustomersPage() {
                 <TableHead>Email</TableHead>
                 <TableHead>Phone</TableHead>
                 <TableHead className="text-right">Credit Limit</TableHead>
+                <TableHead className="text-right">Terms (days)</TableHead>
                 <TableHead className="text-right">Balance (AR)</TableHead>
                 <TableHead />
               </TableRow>
@@ -144,6 +163,7 @@ export default function CustomersPage() {
                   <TableCell className="text-sm text-muted-foreground">{c.email ?? '—'}</TableCell>
                   <TableCell className="text-sm">{c.phone ?? '—'}</TableCell>
                   <TableCell className="text-right">{c.credit_limit ? formatCents(c.credit_limit) : '—'}</TableCell>
+                  <TableCell className="text-right">{c.payment_terms_days}</TableCell>
                   <TableCell className="text-right">
                     <span className={c.balance > 0 ? 'text-amber-600 font-medium' : ''}>
                       {formatCents(c.balance)}
@@ -161,7 +181,7 @@ export default function CustomersPage() {
                 </TableRow>
               )) : (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                     No customers yet.
                   </TableCell>
                 </TableRow>

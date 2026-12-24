@@ -5,6 +5,7 @@ export interface StoreCustomerPayload {
   email?: string;
   phone?: string;
   credit_limit?: number;
+  payment_terms_days?: number;
 }
 
 export interface QuotationLineInput {
@@ -32,6 +33,7 @@ export interface StorePaymentPayload {
 
 export interface ConfirmInvoicePayload {
   warehouse_id: number;
+  due_date?: string;
 }
 
 export const salesApi = {

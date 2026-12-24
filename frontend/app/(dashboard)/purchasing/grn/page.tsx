@@ -42,6 +42,7 @@ export default function GrnPage() {
   const [poId, setPoId]               = useState('');
   const [warehouseId, setWarehouseId] = useState('');
   const [date, setDate]               = useState(today());
+  const [dueDate, setDueDate]         = useState('');
   const [notes, setNotes]             = useState('');
   const [lines, setLines]             = useState<LineInput[]>([]);
   const { data: po } = usePurchaseOrder(poId ? Number(poId) : 0);
@@ -63,7 +64,7 @@ export default function GrnPage() {
   }, [po, poId]);
 
   function openCreate() {
-    setPoId(''); setLines([]); setWarehouseId(''); setDate(today()); setNotes(''); setShowForm(true);
+    setPoId(''); setLines([]); setWarehouseId(''); setDate(today()); setDueDate(''); setNotes(''); setShowForm(true);
   }
 
   function updateLine(i: number, patch: Partial<LineInput>) {
@@ -81,6 +82,7 @@ export default function GrnPage() {
       purchase_order_id: Number(poId),
       warehouse_id: Number(warehouseId),
       date,
+      due_date: dueDate || undefined,
       notes: notes || undefined,
       lines: received.map((l) => ({
         product_id: l.product_id,
@@ -149,6 +151,9 @@ export default function GrnPage() {
           </Field>
           <Field label="Date received" required>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+          </Field>
+          <Field label="Bill due date" hint="Optional — leave empty to use the vendor's payment terms">
+            <Input type="date" min={date} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </Field>
           <Field label="Notes">
             <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. 2 boxes damaged" />

@@ -12,6 +12,7 @@ class GrnResource extends JsonResource
         return [
             'id'                => $this->id,
             'date'              => $this->date?->toDateString(),
+            'due_date'          => $this->due_date?->toDateString(),
             'status'            => $this->status,
             'notes'             => $this->notes,
             'purchase_order_id' => $this->purchase_order_id,

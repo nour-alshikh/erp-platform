@@ -28,6 +28,7 @@ class InvoiceController extends BaseController
             $id,
             $request->validated('warehouse_id'),
             $request->user()->company_id,
+            $request->validated('due_date'),
         );
         return $this->success(new InvoiceResource($invoice));
     }

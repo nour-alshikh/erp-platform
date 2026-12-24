@@ -397,7 +397,7 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 id="vendors" style="margin-top:0">1. الموردون <span class="en">Purchasing → Vendors</span></h3>
-        <p><span class="ui">+ New Vendor</span> ثم الاسم والبريد والهاتف ← <span class="ui">Add Vendor</span>. عمود <span class="ui">AP Balance</span> يوضح كم عليك لكل مورد الآن.</p>
+        <p><span class="ui">+ New Vendor</span> ثم الاسم والبريد والهاتف و<span class="ui">Payment terms (days)</span> (مدة السداد بالأيام) ← <span class="ui">Add Vendor</span>. فاتورة المورد تستحق بعد هذه المدة من تاريخ الاستلام؛ الافتراضي 30 يومًا، و0 يعني في نفس اليوم. عمود <span class="ui">AP Balance</span> يوضح كم عليك لكل مورد الآن.</p>
 
         <h3>2. أمر الشراء <span class="en">Purchasing → Purchase Orders</span></h3>
         <ol class="how">
@@ -420,6 +420,7 @@ footer a{color:var(--lime)}
           <li>عندما تصل البضاعة اضغط <span class="ui">+ Receive Goods</span>.</li>
           <li>اختر أمر الشراء (تظهر فقط الأوامر المرسلة) والمخزن الذي ستدخله البضاعة.</li>
           <li>تظهر أسطر الأمر تلقائيًا. عدّل <span class="ui">Received</span> للكمية التي وصلت فعلًا، واكتب 0 لما لم يصل.</li>
+          <li><span class="ui">Bill due date</span> اختياري: اتركه فارغًا ليُحسب من مدة سداد المورد، أو اكتب تاريخًا إذا اتفقت على موعد مختلف لهذه الفاتورة.</li>
           <li><span class="ui">Save GRN</span> يحفظ الاستلام مسودة. راجع البضاعة ثم اضغط <span class="ui">Confirm</span>.</li>
         </ol>
         <div class="books">
@@ -441,7 +442,7 @@ footer a{color:var(--lime)}
       <div>
         <h3 style="margin-top:0">4. دفع فاتورة المورد <span class="en">Purchasing → Vendor Bills</span></h3>
         <ol class="how">
-          <li>الفواتير هنا أُنشئت من الاستلام؛ لا تحتاج أن تكتبها.</li>
+          <li>الفواتير هنا أُنشئت من الاستلام؛ لا تحتاج أن تكتبها. عمود <span class="ui">Due Date</span> يوضح آخر موعد للسداد.</li>
           <li>اضغط <span class="ui">Pay</span> بجانب الفاتورة. المبلغ يُملأ بالباقي المستحق، وغيّره لو ستدفع جزءًا.</li>
           <li>اختر التاريخ والطريقة (نقدًا، بنك، كارت) واحفظ.</li>
           <li>الحالة تصبح <span class="ui">partial</span> إذا بقي جزء، أو <span class="ui">paid</span> عند السداد الكامل.</li>
@@ -464,8 +465,9 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 id="customers" style="margin-top:0">العملاء <span class="en">Sales → Customers</span></h3>
-        <p><span class="ui">+ New Customer</span> ثم الاسم والبريد والهاتف و<span class="ui">Credit Limit</span> (الحد الائتماني). عمود <span class="ui">Balance (AR)</span> يوضح كم لك عند كل عميل.</p>
+        <p><span class="ui">+ New Customer</span> ثم الاسم والبريد والهاتف و<span class="ui">Credit Limit</span> (الحد الائتماني) و<span class="ui">Payment terms (days)</span> (مدة السداد بالأيام، والافتراضي 30). عمود <span class="ui">Balance (AR)</span> يوضح كم لك عند كل عميل.</p>
         <p class="tip">الحد الائتماني للعلم فقط حاليًا: النظام لا يمنع البيع إذا تجاوزه العميل، فراجعه بنفسك قبل البيع بالآجل.</p>
+        <p class="tip">تغيير مدة السداد لعميل أو مورد يسري على الفواتير الجديدة فقط، ولا يغيّر الفواتير السابقة.</p>
 
         <h3>عرض السعر <span class="en">Sales → Quotations</span></h3>
         <ol class="how">
@@ -488,9 +490,9 @@ footer a{color:var(--lime)}
       <div>
         <h3 style="margin-top:0">تأكيد الفاتورة وتحصيلها <span class="en">Sales → Invoices</span></h3>
         <ol class="how">
-          <li>اضغط <span class="ui">Confirm</span> واختر المخزن الذي ستخرج منه البضاعة. لا بد أن تكون الكمية متوفرة فيه.</li>
+          <li>اضغط <span class="ui">Confirm</span> واختر المخزن الذي ستخرج منه البضاعة. لا بد أن تكون الكمية متوفرة فيه. <span class="ui">Due date</span> مملوء من مدة سداد العميل؛ غيّره إذا اتفقت على موعد آخر لهذه الفاتورة.</li>
           <li>عندما يدفع العميل اضغط <span class="ui">Pay</span>. المبلغ يُملأ بالمتبقي؛ غيّره للدفعة الجزئية، واختر الطريقة.</li>
-          <li>الحالة: <span class="ui">unpaid</span> ← <span class="ui">partial</span> ← <span class="ui">paid</span>. الفاتورة مستحقة بعد 30 يومًا من إنشائها.</li>
+          <li>الحالة: <span class="ui">unpaid</span> ← <span class="ui">partial</span> ← <span class="ui">paid</span>. الفاتورة تستحق بعد مدة سداد العميل من تاريخها، ما لم تغيّر التاريخ عند التأكيد.</li>
         </ol>
         <div class="books">
           <h4>عند التأكيد:</h4>

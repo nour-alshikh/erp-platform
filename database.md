@@ -191,6 +191,7 @@
 | email        | varchar | nullable                       |
 | phone        | varchar | nullable                       |
 | credit_limit | integer | cents                          |
+| payment_terms_days | smallint | default 30; sets the invoice due_date |
 | balance      | integer | cents (outstanding AR balance) |
 
 ### quotations
@@ -278,6 +279,7 @@
 | name    | varchar |                                   |
 | email   | varchar | nullable                          |
 | phone   | varchar | nullable                          |
+| payment_terms_days | smallint | default 30; sets the bill due_date |
 | balance | integer | cents (outstanding AP balance)    |
 
 ### purchase_orders
@@ -303,6 +305,7 @@
 |--------------------|---------|--------------------------|
 | purchase_order_id  | FK      | → purchase_orders        |
 | date               | date    |                          |
+| due_date           | date    | nullable; overrides the vendor terms on the bill |
 | status             | enum    | draft / confirmed        |
 | notes              | text    | nullable                 |
 
