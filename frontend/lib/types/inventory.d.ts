@@ -29,6 +29,9 @@ export interface StockLevel {
   product_id: number;
   warehouse_id: number;
   qty: number;
+  /** Part of qty, for planned manufacturing orders. */
+  reserved: number;
+  free: number;
   product: Product;
   warehouse: Warehouse;
 }

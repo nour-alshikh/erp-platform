@@ -80,9 +80,14 @@ export default function StockPage() {
     if (mode === 'transfer') transfer.mutate({ ...base, from_warehouse_id: Number(form.warehouse_id), to_warehouse_id: Number(form.to_warehouse_id) }, done);
   }
 
-  const available = levels?.find(
+  const level = levels?.find(
     (l: any) => String(l.product?.id) === form.product_id && String(l.warehouse?.id) === form.warehouse_id,
-  )?.qty;
+  );
+  // Broken or lost goods may be reserved ones, so only a transfer is limited to the free ones.
+  const available = (mode === 'transfer' ? level?.free : level?.qty) ?? 0;
+  const availableHint = level?.reserved
+    ? t('Available here: {available}. Reserved for manufacturing: {reserved}', { available: formatNumber(available), reserved: formatNumber(level.reserved) })
+    : t('Available here: {available}', { available: formatNumber(available) });
 
   return (
     <div className="space-y-6">
@@ -112,7 +117,7 @@ export default function StockPage() {
             </NativeSelect>
           </Field>
           <Field label={mode === 'transfer' ? t('From warehouse') : t('Warehouse')} required
-            hint={mode !== 'in' && form.product_id && form.warehouse_id ? t('Available here: {available}', { available: formatNumber(available ?? 0) }) : undefined}>
+            hint={mode !== 'in' && form.product_id && form.warehouse_id ? availableHint : undefined}>
             <NativeSelect value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouses?.map((w: any) => <option key={w.id} value={w.id}>{w.name}</option>)}
@@ -154,6 +159,8 @@ export default function StockPage() {
                 <TableHead>{t('Product')}</TableHead>
                 <TableHead>{t('Warehouse')}</TableHead>
                 <TableHead className="text-end">{t('Quantity')}</TableHead>
+                <TableHead className="text-end">{t('Reserved')}</TableHead>
+                <TableHead className="text-end">{t('Free')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -162,9 +169,11 @@ export default function StockPage() {
                   <TableCell className="font-medium"><bdi>{l.product?.name}</bdi></TableCell>
                   <TableCell>{l.warehouse?.name}</TableCell>
                   <TableCell className="text-end">{formatNumber(l.qty)}</TableCell>
+                  <TableCell className="text-end">{l.reserved ? formatNumber(l.reserved) : '—'}</TableCell>
+                  <TableCell className="text-end">{formatNumber(l.free)}</TableCell>
                 </TableRow>
               )) : (
-                <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">{levelSearch ? t('Nothing matches the search.') : t('No stock yet.')}</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-6">{levelSearch ? t('Nothing matches the search.') : t('No stock yet.')}</TableCell></TableRow>
               )}
             </TableBody>
           </Table>

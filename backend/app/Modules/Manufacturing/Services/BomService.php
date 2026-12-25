@@ -18,6 +18,7 @@ class BomService extends BaseService
         private readonly BomRepositoryInterface $boms,
         private readonly StockLayerRepositoryInterface $layers,
         private readonly CompanyRepositoryInterface $companies,
+        private readonly ReservationService $reservations,
     ) {}
 
     public function list(array $filters): LengthAwarePaginator
@@ -87,16 +88,19 @@ class BomService extends BaseService
 
     /**
      * What the materials would cost today: their average cost in stock, or the cost price of what is not there.
-     * And how many units the stock of all warehouses is enough for.
+     * And how many units the stock of all warehouses is enough for, without what planned orders reserved.
      */
     private function estimate(Collection $boms): void
     {
-        $stock = $this->layers->onHand($boms->flatMap(fn (Bom $bom) => $bom->lines->pluck('product_id'))->unique()->all());
+        $productIds = $boms->flatMap(fn (Bom $bom) => $bom->lines->pluck('product_id'))->unique()->all();
+        $stock      = $this->layers->onHand($productIds);
+        $free       = $this->reservations->levels($productIds)->groupBy('product_id')->map->sum('free');
 
         foreach ($boms as $bom) {
             foreach ($bom->lines as $line) {
-                $line->available = (int) ($stock[$line->product_id]->qty ?? 0);
-                $line->unit_cost = $line->available ? (int) round($stock[$line->product_id]->value / $line->available) : (int) $line->product?->cost_price;
+                $onHand          = $stock[$line->product_id] ?? null;
+                $line->available = (int) ($free[$line->product_id] ?? 0);
+                $line->unit_cost = $onHand?->qty > 0 ? (int) round($onHand->value / $onHand->qty) : (int) $line->product?->cost_price;
             }
             $bom->material_cost = $bom->lines->sum(fn ($line) => $line->unit_cost * $line->qty);
             $bom->can_make      = (int) $bom->lines->min(fn ($line) => intdiv($line->available * $bom->qty, $line->qty));

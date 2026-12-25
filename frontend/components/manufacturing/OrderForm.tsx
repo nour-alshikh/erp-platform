@@ -29,12 +29,13 @@ export function OrderForm({ order, productId, onClose, onSaved }: {
   const [qty, setQty] = useState(String(order?.qty ?? ''));
   const [date, setDate] = useState(order?.date ?? today());
   const [notes, setNotes] = useState(order?.notes ?? '');
+  const [reserve, setReserve] = useState(order?.reserve_materials ?? true);
   const warehouse = chosen || String(warehouses[0]?.id ?? '');
   const bom = boms.find((b) => String(b.product.id) === product);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    save.mutate({ id: order?.id, data: { product_id: Number(product), warehouse_id: Number(warehouse), qty: Number(qty), date, notes: notes || null } }, {
+    save.mutate({ id: order?.id, data: { product_id: Number(product), warehouse_id: Number(warehouse), qty: Number(qty), date, reserve_materials: reserve, notes: notes || null } }, {
       onSuccess: (saved) => { toast.success(t('{number} saved', { number: saved.number })); onSaved?.(saved); onClose(); },
       onError: (err) => toast.error(apiError(err)),
     });
@@ -50,7 +51,7 @@ export function OrderForm({ order, productId, onClose, onSaved }: {
           </NativeSelect>
         </Field>
       )}
-      <Field label={t('Quantity')} required hint={bom ? t('The materials in all warehouses are enough for {count}', { count: formatNumber(bom.can_make) }) : undefined}>
+      <Field label={t('Quantity')} required hint={bom ? t('The free materials in all warehouses are enough for {count}', { count: formatNumber(bom.can_make) }) : undefined}>
         <Input type="number" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} required />
       </Field>
       <Field label={t('Warehouse')} required hint={t('Materials leave it and the product enters it')}>
@@ -60,6 +61,10 @@ export function OrderForm({ order, productId, onClose, onSaved }: {
       </Field>
       <Field label={t('Planned for')} required><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
       <Field label={t('Notes')} className={order ? 'sm:col-span-2' : undefined}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
+      <label className="flex items-start gap-2 text-sm sm:col-span-2">
+        <input type="checkbox" className="mt-1" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />
+        <span>{t('Reserve the materials')}<span className="block text-muted-foreground">{t('Until the order is done or cancelled, they cannot be sold, transferred or used by a later order.')}</span></span>
+      </label>
     </FormPanel>
   );
 }

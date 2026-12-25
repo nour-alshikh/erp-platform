@@ -11,6 +11,7 @@ use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\ProductTaxService;
 use App\Modules\Inventory\Services\StockReturnService;
+use App\Modules\Manufacturing\Services\ReservationService;
 use App\Modules\POS\Models\PosPayment;
 use App\Modules\POS\Models\PosTransaction;
 use App\Modules\POS\Models\PosTransactionLine;
@@ -30,6 +31,7 @@ class PosService extends BaseService
         private readonly StockReturnService $stock,
         private readonly ProductTaxService $taxes,
         private readonly AccountingService $accounting,
+        private readonly ReservationService $reservations,
     ) {}
 
     // ── Sessions ──────────────────────────────────────────────────────────────
@@ -267,6 +269,8 @@ class PosService extends BaseService
                 'lines' => __('Not enough stock of :product. Available: :available.', ['product' => Product::find($productId)?->name ?? "#{$productId}", 'available' => $available]),
             ]);
         }
+
+        $this->reservations->assertFree($productId, $warehouseId, $qty, 'lines');
 
         $remaining = $qty;
         $totalCost = 0;

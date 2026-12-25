@@ -66,7 +66,7 @@ export const TERMS: Record<string, string> = {
   land: 'Land', building: 'Building', vehicle: 'Vehicle', machinery: 'Machinery', computer: 'Computers and devices', furniture: 'Furniture',
   other: 'Other', owned: 'Already owned',
   year_start: 'Financial year', revenue: 'Revenue', expenses: 'Expenses',
-  labour_cost: 'Work and running costs', material_cost: 'Materials', produced_qty: 'Quantity made', done_on: 'Done on',
+  labour_cost: 'Work and running costs', reserve_materials: 'Materials reserved', material_cost: 'Materials', produced_qty: 'Quantity made', done_on: 'Done on',
   company_name: 'Company', assigned_to: 'Responsible', title: 'What they want', stage: 'Stage', expected_on: 'Expected to close on',
   closed_on: 'Closed on', lost_reason: 'Why it was lost',
   opening_date: 'Opening date', opening_entry: 'Opening entry', reference_type: 'Source', party_type: 'Party type',

@@ -300,6 +300,8 @@ class ExportCatalog
             Column::text('SKU', 'product.sku'),
             Column::text('Warehouse', 'warehouse.name'),
             Column::number('Quantity', 'qty'),
+            Column::number('Reserved', 'reserved'),
+            Column::number('Free', 'free'),
             Column::number('Reorder point', 'product.reorder_point'),
         ], fn () => app(InventoryService::class)->levels());
     }

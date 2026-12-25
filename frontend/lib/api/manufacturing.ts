@@ -12,7 +12,7 @@ export interface Bom {
   notes: string | null;
   material_cost: number;
   unit_cost: number;
-  /** How many units the materials in all warehouses are enough for. */
+  /** How many units the free materials in all warehouses are enough for. */
   can_make: number;
   lines: { product: Item; qty: number; unit_cost: number; available: number }[];
 }
@@ -24,7 +24,8 @@ export interface ManufacturingOrderLine {
   /** These two are null until the order is done. */
   used_qty: number | null;
   cost: number | null;
-  /** In the warehouse of the order, only while it is planned. */
+  /** Only while it is planned: what its warehouse has, and how much of that this order may use. */
+  on_hand: number | null;
   available: number | null;
 }
 
@@ -36,6 +37,8 @@ export interface ManufacturingOrder {
   qty: number;
   date: string;
   status: 'planned' | 'done' | 'cancelled';
+  /** While it is planned, others cannot take its materials. */
+  reserve_materials: boolean;
   labour_cost: number;
   notes: string | null;
   /** The rest is null until the order is done. */
@@ -50,7 +53,7 @@ export interface ManufacturingOrder {
 }
 
 export interface BomPayload { product_id: number; qty: number; labour_cost: number; notes: string | null; lines: { product_id: number; qty: number }[] }
-export interface OrderPayload { product_id: number; warehouse_id: number; qty: number; date: string; notes: string | null }
+export interface OrderPayload { product_id: number; warehouse_id: number; qty: number; date: string; reserve_materials: boolean; notes: string | null }
 export interface FinishPayload { date: string; produced_qty: number; labour_cost: number; lines: { id: number; used_qty: number }[] }
 
 const act = (action: 'cancel' | 'undo') => (id: number) =>

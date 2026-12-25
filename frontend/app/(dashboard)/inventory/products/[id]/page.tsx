@@ -74,6 +74,8 @@ export default function ProductDetailPage() {
                   <TableHead>{t('Warehouse')}</TableHead>
                   <TableHead>{t('Location')}</TableHead>
                   <TableHead className="text-end">{t('Qty on Hand')}</TableHead>
+                  <TableHead className="text-end">{t('Reserved')}</TableHead>
+                  <TableHead className="text-end">{t('Free')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -83,11 +85,13 @@ export default function ProductDetailPage() {
                       <TableCell className="font-medium">{l.warehouse?.name}</TableCell>
                       <TableCell><bdi>{l.warehouse?.location ?? '—'}</bdi></TableCell>
                       <TableCell className="text-end">{formatNumber(l.qty)}</TableCell>
+                      <TableCell className="text-end">{l.reserved ? formatNumber(l.reserved) : '—'}</TableCell>
+                      <TableCell className="text-end">{formatNumber(l.free)}</TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={3} className="text-center text-muted-foreground py-6">
+                    <TableCell colSpan={5} className="text-center text-muted-foreground py-6">
                       {t('No stock recorded for this product.')}
                     </TableCell>
                   </TableRow>

@@ -4,7 +4,6 @@ namespace App\Modules\Manufacturing\Services;
 
 use App\Base\BaseService;
 use App\Modules\Accounting\Services\AccountingService;
-use App\Modules\Inventory\Repositories\Interfaces\StockLayerRepositoryInterface;
 use App\Modules\Inventory\Services\StockIssueService;
 use App\Modules\Inventory\Services\StockReturnService;
 use App\Modules\Manufacturing\Models\ManufacturingOrder;
@@ -23,7 +22,7 @@ class ManufacturingService extends BaseService
     public function __construct(
         private readonly ManufacturingOrderRepositoryInterface $orders,
         private readonly BomRepositoryInterface $boms,
-        private readonly StockLayerRepositoryInterface $layers,
+        private readonly ReservationService $reservations,
         private readonly StockIssueService $issues,
         private readonly StockReturnService $receipts,
         private readonly AccountingService $accounting,
@@ -35,16 +34,13 @@ class ManufacturingService extends BaseService
         return $this->orders->list($filters);
     }
 
-    /** A planned one also says what is in its warehouse. */
+    /** A planned one also says what it may use from its warehouse. */
     public function get(int $id): ManufacturingOrder
     {
         $order = $this->orders->findOrFail($id);
 
         if ($order->status === 'planned') {
-            $stock = $this->layers->onHand($order->lines->pluck('product_id')->all(), $order->warehouse_id);
-            foreach ($order->lines as $line) {
-                $line->available = (int) ($stock[$line->product_id]->qty ?? 0);
-            }
+            $this->reservations->fillLines($order);
         }
 
         return $order;
@@ -116,6 +112,7 @@ class ManufacturingService extends BaseService
 
             $materials = 0;
             foreach ($lines as [$line, $qty]) {
+                $this->reservations->assertFree($line->product_id, $order->warehouse_id, $qty, 'lines', $order);
                 $cost       = $qty ? $this->issues->issue($line->product, $order->warehouse_id, $qty, $data['date'], $order->company_id) : 0;
                 $materials += $cost;
                 $line->update(['used_qty' => $qty, 'cost' => $cost]);
@@ -171,7 +168,8 @@ class ManufacturingService extends BaseService
 
     private function details(array $data): array
     {
-        return ['warehouse_id' => $data['warehouse_id'], 'qty' => $data['qty'], 'date' => $data['date'], 'notes' => $data['notes'] ?? null];
+        return ['warehouse_id' => $data['warehouse_id'], 'qty' => $data['qty'], 'date' => $data['date'], 'notes' => $data['notes'] ?? null]
+            + array_intersect_key($data, ['reserve_materials' => true]);
     }
 
     private function lockPlanned(int $id): ManufacturingOrder

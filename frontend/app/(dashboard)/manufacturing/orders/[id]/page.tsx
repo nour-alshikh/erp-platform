@@ -30,6 +30,7 @@ export default function ManufacturingOrderPage() {
   const planned = order.status === 'planned';
   const lines = order.lines ?? [];
   const isMissing = (l: ManufacturingOrderLine) => planned && l.qty > (l.available ?? 0);
+  const isHeld = (l: ManufacturingOrderLine) => planned && (l.on_hand ?? 0) > (l.available ?? 0);
   const act = (mutation: typeof cancel, question: string) => {
     if (confirm(question)) mutation.mutate(id, { onError: (err) => toast.error(apiError(err)) });
   };
@@ -42,6 +43,7 @@ export default function ManufacturingOrderPage() {
     [t('Done on'), order.done_on && formatDate(order.done_on)],
     [t('Quantity made'), order.produced_qty && `${formatNumber(order.produced_qty)} ${order.product.unit_of_measure}`],
     [t('Planned work and running costs'), planned && order.labour_cost > 0 && formatCents(order.labour_cost)],
+    [t('Materials reserved'), planned && (order.reserve_materials ? t('Yes') : t('No'))],
     [t('Notes'), order.notes && <bdi key="notes">{order.notes}</bdi>],
   ];
 
@@ -102,7 +104,7 @@ export default function ManufacturingOrderPage() {
               <TableRow>
                 <TableHead>{t('Material')}</TableHead>
                 <TableHead className="text-end">{t('Needed')}</TableHead>
-                {planned && <TableHead className="text-end">{t('In the warehouse')}</TableHead>}
+                {planned && <TableHead className="text-end">{t('Free for this order')}</TableHead>}
                 {order.status === 'done' && <><TableHead className="text-end">{t('Used')}</TableHead><TableHead className="text-end">{t('Cost')}</TableHead></>}
               </TableRow>
             </TableHeader>
@@ -114,6 +116,7 @@ export default function ManufacturingOrderPage() {
                   {planned && (
                     <TableCell className={`text-end ${isMissing(l) ? 'font-medium text-destructive' : ''}`}>
                       {formatNumber(l.available ?? 0)}{isMissing(l) && <> · {t('Missing: {count}', { count: formatNumber(l.qty - (l.available ?? 0)) })}</>}
+                      {isHeld(l) && <span className="block text-xs font-normal text-muted-foreground">{t('In the warehouse: {count}. The rest is reserved for other orders.', { count: formatNumber(l.on_hand ?? 0) })}</span>}
                     </TableCell>
                   )}
                   {order.status === 'done' && <><TableCell className="text-end">{formatNumber(l.used_qty ?? 0)}</TableCell><TableCell className="text-end">{formatCents(l.cost ?? 0)}</TableCell></>}
@@ -163,7 +166,7 @@ function FinishForm({ order, onClose }: { order: ManufacturingOrder; onClose: ()
         <legend className="mb-1 text-sm font-medium">{t('Materials really used')}</legend>
         {order.lines?.map((l) => (
           <label key={l.id} className="flex items-center gap-3 text-sm">
-            <span className="min-w-0 flex-1"><bdi>{l.product.name}</bdi> <span className="text-muted-foreground">· {t('In the warehouse: {count}', { count: formatNumber(l.available ?? 0) })}</span></span>
+            <span className="min-w-0 flex-1"><bdi>{l.product.name}</bdi> <span className="text-muted-foreground">· {t('Free for this order: {count}', { count: formatNumber(l.available ?? 0) })}</span></span>
             <Input type="number" min="0" step="1" className="w-28" value={used[l.id]} onChange={(e) => setUsed({ ...used, [l.id]: e.target.value })} required />
           </label>
         ))}

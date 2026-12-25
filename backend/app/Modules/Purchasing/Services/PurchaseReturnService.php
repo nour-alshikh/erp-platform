@@ -8,6 +8,7 @@ use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
 use App\Modules\Accounting\Services\ReturnNoteService;
 use App\Modules\Inventory\Services\StockReturnService;
+use App\Modules\Manufacturing\Services\ReservationService;
 use App\Modules\Purchasing\Models\GoodsReceivedNote;
 use App\Modules\Purchasing\Repositories\Interfaces\GrnRepositoryInterface;
 use Illuminate\Support\Facades\DB;
@@ -21,6 +22,7 @@ class PurchaseReturnService extends BaseService
         private readonly VoucherRepositoryInterface $documents,
         private readonly ReturnNoteService $notes,
         private readonly StockReturnService $stock,
+        private readonly ReservationService $reservations,
     ) {}
 
     public function create(array $data, int $companyId): ReturnNote
@@ -42,6 +44,7 @@ class PurchaseReturnService extends BaseService
 
             foreach ($data['lines'] as $input) {
                 $lines[] = $line = $this->returnLine($grn, $input);
+                $this->reservations->assertFree($line['product_id'], $grn->warehouse_id, $line['qty'], 'lines');
                 $this->stock->sendBack($line['product_id'], $grn->warehouse_id, $line['qty'],
                     intdiv($line['cost_total'], $line['qty']), $data['date'], $companyId);
             }

@@ -17,6 +17,7 @@ class ManufacturingOrderResource extends JsonResource
             'qty'              => $this->qty,
             'date'             => $this->date->toDateString(),
             'status'           => $this->status,
+            'reserve_materials' => $this->reserve_materials,
             'labour_cost'      => $this->labour_cost,
             'notes'            => $this->notes,
             'done_on'          => $this->done_on?->toDateString(),
@@ -31,7 +32,8 @@ class ManufacturingOrderResource extends JsonResource
                 'qty'       => $line->qty,
                 'used_qty'  => $line->used_qty,
                 'cost'      => $line->cost,
-                // Only while it is planned.
+                // Only while it is planned: what the warehouse has, and how much of it this order may use.
+                'on_hand'   => $line->on_hand,
                 'available' => $line->available,
             ])),
         ];

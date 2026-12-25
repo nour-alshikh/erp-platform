@@ -11,6 +11,7 @@ use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Repositories\Interfaces\ProductRepositoryInterface;
 use App\Modules\Inventory\Repositories\Interfaces\StockMovementRepositoryInterface;
 use App\Modules\Inventory\Repositories\Interfaces\WarehouseRepositoryInterface;
+use App\Modules\Manufacturing\Services\ReservationService;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +23,7 @@ class InventoryService extends BaseService
         private readonly WarehouseRepositoryInterface    $warehouses,
         private readonly StockMovementRepositoryInterface $movements,
         private readonly AccountingService $accounting,
+        private readonly ReservationService $reservations,
     ) {}
 
     // ── Products ──────────────────────────────────────────────────────────────
@@ -117,6 +119,7 @@ class InventoryService extends BaseService
         });
     }
 
+    /** Also takes what is reserved for manufacturing: goods that broke or got lost are gone either way. */
     public function stockOut(array $data, int $companyId): StockMovement
     {
         return DB::transaction(function () use ($data, $companyId) {
@@ -179,6 +182,8 @@ class InventoryService extends BaseService
                 ]);
             }
 
+            $this->reservations->assertFree($productId, $fromId, $qty, 'qty');
+
             $cogsTotal   = $this->reduceLayers($productId, $fromId, $qty);
             $costPerUnit = $qty > 0 ? intdiv($cogsTotal, $qty) : 0;
             $date        = $data['date'] ?? now()->toDateString();
@@ -224,15 +229,13 @@ class InventoryService extends BaseService
 
     public function levels(): array
     {
-        return StockLayer::with(['product', 'warehouse'])
-            ->select('product_id', 'warehouse_id', DB::raw('SUM(qty_remaining) as qty'))
-            ->groupBy('product_id', 'warehouse_id')
-            ->having('qty', '>', 0)
-            ->get()
+        return $this->reservations->levels()
             ->map(fn ($row) => [
                 'product'   => $row->product,
                 'warehouse' => $row->warehouse,
-                'qty'       => (int) $row->qty,
+                'qty'       => $row->qty,
+                'reserved'  => $row->reserved,
+                'free'      => $row->free,
             ])
             ->all();
     }

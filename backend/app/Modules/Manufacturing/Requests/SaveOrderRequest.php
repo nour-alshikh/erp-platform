@@ -14,6 +14,7 @@ class SaveOrderRequest extends FormRequest
             'qty'          => ['required', 'integer', 'min:1', 'max:1000000'],
             'date'         => ['required', 'date_format:Y-m-d'],
             'notes'        => ['nullable', 'string', 'max:2000'],
+            'reserve_materials' => ['sometimes', 'boolean'],
         ];
     }
 }

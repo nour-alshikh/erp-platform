@@ -13,6 +13,7 @@ use App\Modules\CRM\Services\OpportunityService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\ProductTaxService;
+use App\Modules\Manufacturing\Services\ReservationService;
 use App\Modules\Sales\Models\Customer;
 use App\Modules\Sales\Models\Invoice;
 use App\Modules\Sales\Models\InvoiceLine;
@@ -41,6 +42,7 @@ class SalesService extends BaseService
         private readonly AccountingService              $accounting,
         private readonly CurrencyService                $currencies,
         private readonly OpportunityService             $opportunities,
+        private readonly ReservationService             $reservations,
     ) {}
 
     // ── Customers ─────────────────────────────────────────────────────────────
@@ -394,6 +396,8 @@ class SalesService extends BaseService
 
     private function fifoDeduct(int $productId, int $warehouseId, int $qty, int $companyId): int
     {
+        $this->reservations->assertFree($productId, $warehouseId, $qty, 'warehouse_id');
+
         $remaining = $qty;
         $totalCost = 0;
 

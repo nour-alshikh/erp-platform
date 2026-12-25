@@ -39,6 +39,16 @@ class StockLayerRepository extends BaseRepository implements StockLayerRepositor
             ->get()->keyBy('product_id');
     }
 
+    public function levels(?array $productIds = null): Collection
+    {
+        return $this->model->with(['product', 'warehouse'])
+            ->when($productIds !== null, fn ($q) => $q->whereIn('product_id', $productIds))
+            ->groupBy('product_id', 'warehouse_id')
+            ->having('qty', '>', 0)
+            ->selectRaw('product_id, warehouse_id, SUM(qty_remaining) as qty')
+            ->get();
+    }
+
     /** Layers with stock left that were bought at exactly this cost, oldest first. */
     public function lockAtCost(int $productId, int $warehouseId, int $unitCost): Collection
     {

@@ -31,6 +31,7 @@ Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, F
 - Branches are optional: pass `branch_id` or `warehouse_id` to `AccountingService::createEntry`
 - Documents can be in another currency: `currency` is null for the company's own, amounts are in the document's currency, `base_*` columns are in the company's. Journal entries, balances and reports use `base_*` only; convert with `MoneyHelper::convert`, settle with `MoneyHelper::release`
 - Take goods out of stock with `StockIssueService::issue` and put them in at a known total cost with `StockReturnService::receive`: the value of the FIFO layers must always equal account 1030
+- Planned manufacturing orders reserve their materials (computed from their lines, never stored): call `ReservationService::assertFree` before taking goods out for a sale, a transfer, a vendor return or an order; a manual stock out may take reserved goods
 - Fixed assets own accounts 1110 and 1120: only `Assets` services post to them. Depreciation is cumulative (`depreciationBy(month)`), never a sum of rounded months
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)
