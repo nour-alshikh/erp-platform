@@ -6,7 +6,7 @@ import { Bell } from 'lucide-react';
 import type { AppNotification } from '@/lib/api/notifications';
 import { useMarkRead, useNotifications } from '@/lib/hooks/useNotifications';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { t } from '@/lib/i18n';
+import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
@@ -37,6 +37,11 @@ function describe(n: AppNotification): { title: string; detail: string } {
         title: t('Leave request from {employee}', { employee: n.data.employee }),
         detail: t('{type}: {from} to {to}', { type: n.data.type, from: formatDate(n.data.from), to: formatDate(n.data.to) }),
       };
+    case 'follow_up_due':
+      return {
+        title: t('{type} with {party}', { type: term(n.data.type), party: n.data.party }),
+        detail: [formatDate(n.data.due_on), n.data.notes].filter(Boolean).join(' · '),
+      };
     case 'depreciation_due':
       return {
         title: t('Depreciation of {month} is not recorded', { month: monthOf(n.data.month) }),
@@ -50,7 +55,7 @@ function describe(n: AppNotification): { title: string; detail: string } {
   }
 }
 
-/** Alerts about stock, invoices, bills, leaves, depreciation and budgets. Each opens the record it is about. */
+/** Alerts about stock, invoices, bills, leaves, follow-ups, depreciation and budgets. Each opens the record it is about. */
 export function NotificationBell({ align }: { align: 'start' | 'end' }) {
   const { data: all = [] } = useNotifications();
   const { hasPermission } = usePermissions();
@@ -65,6 +70,7 @@ export function NotificationBell({ align }: { align: 'start' | 'end' }) {
       case 'invoice_overdue': return hasPermission('view-sales') ? `/sales/invoices?search=${encodeURIComponent(n.data.number)}` : '/reports/ar-aging';
       case 'bill_due': return `/purchasing/bills?search=${encodeURIComponent(n.data.number)}`;
       case 'leave_pending': return hasPermission('view-hr') ? '/hr/leaves?status=pending' : null;
+      case 'follow_up_due': return n.data.opportunity_id ? `/crm/opportunities/${n.data.opportunity_id}` : `/crm/leads/${n.data.lead_id}`;
       case 'depreciation_due': return hasPermission('view-accounting') ? '/assets/depreciation' : null;
       case 'over_budget': return `/reports/budget?budget_id=${n.data.budget_id}`;
     }

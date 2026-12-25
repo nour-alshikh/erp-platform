@@ -12,6 +12,7 @@ class QuotationResource extends JsonResource
         return [
             'id'          => $this->id,
             'customer'    => new CustomerResource($this->whenLoaded('customer')),
+            'opportunity_id' => $this->opportunity_id,
             'date'        => $this->date,
             'valid_until' => $this->valid_until,
             'status'      => $this->status,

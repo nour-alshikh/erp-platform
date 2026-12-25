@@ -92,6 +92,20 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Budgets\Repositories\BudgetRepository::class,
         );
 
+        // ── CRM Module ───────────────────────────────────────────────────────
+        $this->app->bind(
+            \App\Modules\CRM\Repositories\Interfaces\LeadRepositoryInterface::class,
+            \App\Modules\CRM\Repositories\LeadRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\CRM\Repositories\Interfaces\OpportunityRepositoryInterface::class,
+            \App\Modules\CRM\Repositories\OpportunityRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\CRM\Repositories\Interfaces\FollowUpRepositoryInterface::class,
+            \App\Modules\CRM\Repositories\FollowUpRepository::class,
+        );
+
         // ── Auth & Settings Modules ──────────────────────────────────────────
         $this->app->bind(
             \App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface::class,

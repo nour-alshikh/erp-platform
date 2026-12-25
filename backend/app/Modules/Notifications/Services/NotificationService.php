@@ -6,6 +6,7 @@ use App\Base\BaseService;
 use App\Models\User;
 use App\Modules\Assets\Services\DepreciationService;
 use App\Modules\Budgets\Services\BudgetReportService;
+use App\Modules\CRM\Repositories\Interfaces\FollowUpRepositoryInterface;
 use App\Modules\HR\Repositories\Interfaces\LeaveRequestRepositoryInterface;
 use App\Modules\Inventory\Repositories\Interfaces\StockLayerRepositoryInterface;
 use App\Modules\Notifications\Repositories\Interfaces\NotificationRepositoryInterface;
@@ -32,6 +33,7 @@ class NotificationService extends BaseService
         'leave_pending'   => ['manage-employees'],
         'depreciation_due' => ['manage-journals'],
         'over_budget'     => ['view-reports'],
+        'follow_up_due'   => ['view-sales'],
     ];
 
     public function __construct(
@@ -42,6 +44,7 @@ class NotificationService extends BaseService
         private readonly LeaveRequestRepositoryInterface $leaves,
         private readonly DepreciationService $depreciation,
         private readonly BudgetReportService $budgets,
+        private readonly FollowUpRepositoryInterface $followUps,
     ) {}
 
     /** Unread first. */
@@ -54,7 +57,7 @@ class NotificationService extends BaseService
             if (! $user->canAny($permissions)) {
                 continue;
             }
-            $found = $this->find($type, $user->company_id);
+            $found = $this->find($type, $user);
 
             // Alerts that are over are forgotten, so they are new if they come back.
             $over = array_diff(preg_grep("/^{$type}:/", $read), $found->pluck('key')->all());
@@ -72,7 +75,7 @@ class NotificationService extends BaseService
         $this->reads->markRead($user->id, $user->company_id, $keys);
     }
 
-    private function find(string $type, int $companyId): Collection
+    private function find(string $type, User $user): Collection
     {
         return match ($type) {
             'low_stock' => $this->stock->lowStock(self::LIMIT)->map(fn ($row) => [
@@ -101,10 +104,22 @@ class NotificationService extends BaseService
                 'data' => ['month' => $due['month']->toDateString(), 'amount' => array_sum($due['amounts'])],
             ])->take(self::LIMIT),
             // Told again in a new month, if it is still over.
-            'over_budget' => $this->budgets->overspent($companyId)->map(fn (array $over) => [
+            'over_budget' => $this->budgets->overspent($user->company_id)->map(fn (array $over) => [
                 'key'  => "over_budget:{$over['budget_id']}:{$over['account_id']}:{$over['month']}",
                 'data' => $over,
             ])->take(self::LIMIT),
+            // Only for the one who has to do it. The date is in the key, so one that was moved is told again.
+            'follow_up_due' => $this->followUps->matching(['when' => 'due', 'assigned_to' => $user->id], self::LIMIT)->map(fn ($followUp) => [
+                'key'  => "follow_up_due:{$followUp->id}:{$followUp->due_on->toDateString()}",
+                'data' => [
+                    'type'           => $followUp->type,
+                    'party'          => $followUp->opportunity ? $followUp->opportunity->partyName() : $followUp->lead?->customerName(),
+                    'due_on'         => $followUp->due_on->toDateString(),
+                    'notes'          => $followUp->notes,
+                    'lead_id'        => $followUp->lead_id,
+                    'opportunity_id' => $followUp->opportunity_id,
+                ],
+            ]),
         };
     }
 

@@ -9,6 +9,7 @@ use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\Accounting\Services\CurrencyService;
 use App\Modules\Accounting\Services\StatementService;
 use App\Modules\Accounting\Services\VoucherService;
+use App\Modules\CRM\Services\OpportunityService;
 use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Models\StockMovement;
 use App\Modules\Inventory\Services\ProductTaxService;
@@ -39,6 +40,7 @@ class SalesService extends BaseService
         private readonly ProductTaxService              $taxes,
         private readonly AccountingService              $accounting,
         private readonly CurrencyService                $currencies,
+        private readonly OpportunityService             $opportunities,
     ) {}
 
     // ── Customers ─────────────────────────────────────────────────────────────
@@ -88,12 +90,16 @@ class SalesService extends BaseService
     public function createQuotation(array $data, int $companyId): Quotation
     {
         return DB::transaction(function () use ($data, $companyId) {
+            if (! empty($data['opportunity_id'])) {
+                $this->opportunities->quoted($data['opportunity_id'], (int) $data['customer_id']);
+            }
             $lines = $this->priceLines($data['lines'], $companyId);
             [$subtotal, $tax, $total] = $this->sumLines($lines);
 
             $quotation = $this->quotations->create([
                 'company_id'  => $companyId,
                 'customer_id' => $data['customer_id'],
+                'opportunity_id' => $data['opportunity_id'] ?? null,
                 'date'        => $data['date'],
                 'valid_until' => $data['valid_until'] ?? null,
                 'status'      => 'draft',
@@ -116,6 +122,9 @@ class SalesService extends BaseService
 
         if ($quotation->status !== 'draft') {
             throw ValidationException::withMessages(['status' => __('Only draft quotations can be edited.')]);
+        }
+        if ($quotation->opportunity_id && $quotation->customer_id !== (int) $data['customer_id']) {
+            throw ValidationException::withMessages(['customer_id' => __('The quotation must be for the customer of the opportunity.')]);
         }
 
         return DB::transaction(function () use ($quotation, $data, $companyId) {
@@ -153,6 +162,9 @@ class SalesService extends BaseService
 
         return DB::transaction(function () use ($quotation, $companyId) {
             $this->quotations->update($quotation, ['status' => 'accepted']);
+            if ($quotation->opportunity_id) {
+                $this->opportunities->ordered($quotation->opportunity_id);
+            }
 
             $order = $this->orders->create([
                 'company_id'   => $companyId,

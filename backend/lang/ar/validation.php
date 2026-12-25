@@ -79,6 +79,6 @@ return [
         'opening_balance' => 'الرصيد الافتتاحي', 'bank_line_ids' => 'سطور البنك', 'book_line_ids' => 'سطور الدفاتر', 'line_id' => 'السطر',
         'cost' => 'التكلفة', 'depreciation_from' => 'بداية الإهلاك', 'life_months' => 'العمر الإنتاجي', 'opening_depreciation' => 'الإهلاك السابق', 'price' => 'السعر',
         'purchase_date' => 'تاريخ الشراء', 'recorded_on' => 'تاريخ التسجيل', 'salvage_value' => 'القيمة في النهاية', 'serial_number' => 'الرقم التسلسلي', 'source' => 'طريقة الشراء', 'through' => 'الشهر',
-        'warehouse_id' => 'المخزن', 'working_days_per_month' => 'أيام العمل في الشهر', 'year' => 'السنة', 'year_start' => 'السنة المالية', 'lines.*.amounts' => 'المبالغ', 'lines.*.amounts.*' => 'المبلغ', 'from_month' => 'من شهر', 'to_month' => 'إلى شهر',
+        'warehouse_id' => 'المخزن', 'working_days_per_month' => 'أيام العمل في الشهر', 'year' => 'السنة', 'lead_id' => 'العميل المحتمل', 'opportunity_id' => 'فرصة البيع', 'title' => 'العنوان', 'stage' => 'المرحلة', 'lost_reason' => 'السبب', 'assigned_to' => 'المسؤول', 'due_on' => 'موعد المتابعة', 'expected_on' => 'الموعد المتوقع', 'company_name' => 'اسم الشركة', 'result' => 'النتيجة', 'next.type' => 'نوع المتابعة', 'next.due_on' => 'موعد المتابعة القادمة', 'next.notes' => 'الملاحظات', 'year_start' => 'السنة المالية', 'lines.*.amounts' => 'المبالغ', 'lines.*.amounts.*' => 'المبلغ', 'from_month' => 'من شهر', 'to_month' => 'إلى شهر',
     ],
 ];

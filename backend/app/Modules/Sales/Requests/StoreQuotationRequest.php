@@ -12,6 +12,7 @@ class StoreQuotationRequest extends FormRequest
     {
         return [
             'customer_id'        => ['required', 'integer', InCompany::exists('customers')],
+            'opportunity_id'     => ['nullable', 'integer', InCompany::exists('opportunities')],
             'date'               => ['required', 'date'],
             'valid_until'        => ['nullable', 'date', 'after_or_equal:date'],
             'notes'              => ['nullable', 'string'],

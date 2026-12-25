@@ -60,7 +60,10 @@ export function useCreateQuotation() {
   return useMutation({
     mutationFn: (data: StoreQuotationPayload) =>
       salesApi.createQuotation(data).then((r) => r.data.data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['quotations'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['quotations'] });
+      qc.invalidateQueries({ queryKey: ['crm'] });
+    },
   });
 }
 
@@ -71,6 +74,8 @@ export function useConvertQuotation() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['quotations'] });
       qc.invalidateQueries({ queryKey: ['orders'] });
+      // The opportunity it was written for is won.
+      qc.invalidateQueries({ queryKey: ['crm'] });
     },
   });
 }

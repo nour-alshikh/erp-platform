@@ -81,14 +81,14 @@ class ExportTest extends TestCase
         $this->openSession(1000);
 
         foreach ([
-            'customers', 'quotations', 'sales-orders', 'invoices', 'sales-returns', 'vendors', 'purchase-orders', 'grn', 'bills', 'purchase-returns',
+            'customers', 'leads', 'opportunities', 'quotations', 'sales-orders', 'invoices', 'sales-returns', 'vendors', 'purchase-orders', 'grn', 'bills', 'purchase-returns',
             'products', 'stock-movements', 'stock-levels', 'accounts', 'journal-entries', 'receipts', 'payments', 'employees', 'leaves',
             'pos-sessions', 'activity', 'trial-balance', 'income-statement', 'balance-sheet', 'vat-return', 'ar-aging', 'ap-aging',
             "ledger?account_id={$this->account('1020')}", "customer-statement?party_id={$customer->id}", "vendor-statement?party_id={$vendor->id}",
         ] as $name) {
             $sheet = $this->sheet($name);
             $this->assertNotNull($sheet->getCell('A1')->getValue(), $name);
-            if (! in_array($name, ['sales-returns', 'purchase-returns', 'receipts', 'payments', 'leaves'], true)) {
+            if (! in_array($name, ['sales-returns', 'purchase-returns', 'receipts', 'payments', 'leaves', 'leads', 'opportunities'], true)) {
                 $this->assertGreaterThan(1, $sheet->getHighestDataRow(), $name);
             }
         }

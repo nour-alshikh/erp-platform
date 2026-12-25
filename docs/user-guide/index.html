@@ -258,6 +258,7 @@ footer a{color:var(--lime)}
           <li>طلب إجازة ينتظر الموافقة</li>
           <li>شهر انتهى ولم يُسجَّل إهلاك أصوله</li>
           <li>مصروف تجاوز موازنته</li>
+          <li>متابعة مع عميل موعدها اليوم أو تأخرت</li>
         </ul>
         <p class="tip">يرى كل مستخدم ما تسمح به صلاحياته فقط. ويختفي التنبيه وحده عندما يُحل سببه، مثل سداد الفاتورة.</p>
       </div>
@@ -644,7 +645,7 @@ footer a{color:var(--lime)}
 <section class="band mod" id="sales" style="background:var(--soft)">
   <div class="wrap">
     <h2>المبيعات: عرض سعر ← أمر بيع ← فاتورة ← تحصيل</h2>
-    <p class="intro">للبيع للشركات والعملاء الذين يشترون بفاتورة وقد يدفعون لاحقًا. للبيع السريع في المحل استخدم <a href="#pos">نقطة البيع</a>.</p>
+    <p class="intro">للبيع للشركات والعملاء الذين يشترون بفاتورة وقد يدفعون لاحقًا. للبيع السريع في المحل استخدم <a href="#pos">نقطة البيع</a>. ولمن سأل ولم يشترِ بعد، ابدأ من <a href="#crm">العملاء المحتملين</a>.</p>
 
     <div class="grid2">
       <div>
@@ -726,6 +727,27 @@ footer a{color:var(--lime)}
       <div class="figs">
         <figure><img src="img/56-sales-return.jpg" alt="نموذج مرتجع مبيعات من فاتورة مؤكدة" loading="lazy" width="1200" height="755"><figcaption>العميل أرجع لابتوب واحدًا من ثلاثة.</figcaption></figure>
         <figure><img src="img/57-credit-note.jpg" alt="إشعار دائن مطبوع يوضح كيف استُخدم رصيده" loading="lazy" width="1200" height="755"><figcaption>الفاتورة كانت مدفوعة: 700 خُصمت من فاتورة أخرى، و500 رُدّت للعميل.</figcaption></figure>
+      </div>
+    </div>
+    <h3 id="crm">قبل البيع: العملاء المحتملون والفرص <span class="en" data-en="CRM → Leads / Opportunities / Follow-ups">متابعة العملاء ← العملاء المحتملون / فرص البيع / المتابعات</span></h3>
+    <div class="grid2">
+      <div>
+        <p>سجّل كل من سأل ولم يشترِ بعد، وما يريده، وموعد الاتصال القادم به. هكذا لا تضيع منك بيعة لأنك نسيت.</p>
+        <ol class="how">
+          <li>من <span class="ui" data-en="Leads">العملاء المحتملون</span> اضغط <span class="ui" data-en="+ New Lead">+ عميل محتمل جديد</span>، واكتب اسمه وهاتفه و<span class="ui" data-en="Responsible">المسؤول</span> عنه.</li>
+          <li>في صفحته اضغط <span class="ui" data-en="Plan a follow-up">تخطيط متابعة</span> وحدد اليوم والمطلوب. يصل <a href="#alerts">تنبيه</a> للمسؤول في يومها. ولو حدثت المكالمة بالفعل استخدم <span class="ui" data-en="Write down what happened">تسجيل ما حدث</span>.</li>
+          <li>عندما تعرف ما يريد شراءه اضغط <span class="ui" data-en="+ New Opportunity">+ فرصة جديدة</span>، واكتب القيمة المتوقعة وموعد الإغلاق المتوقع.</li>
+          <li>انقل الفرصة بين المراحل كلما تقدمت: <span class="ui" data-en="New">جديد</span>، <span class="ui" data-en="Serious">جادّ</span>، <span class="ui" data-en="Offer sent">أُرسل عرض</span>، <span class="ui" data-en="Negotiating">تفاوض</span>.</li>
+          <li>اضغط <span class="ui" data-en="Make a quotation">عمل عرض سعر</span> داخل الفرصة. لو لم يكن عميلًا بعد، يضيفه النظام إلى العملاء أولًا.</li>
+          <li>عندما تحوّل عرض السعر إلى أمر بيع، تُسجَّل الفرصة <span class="ui" data-en="Won">تم البيع</span> وحدها. ولو ضاعت اضغط <span class="ui" data-en="We lost it">خسرناها</span> واكتب السبب.</li>
+        </ol>
+        <p>كل صباح افتح <span class="ui" data-en="Follow-ups">المتابعات</span>: ترى ما عليك اليوم وما تأخر. بعد كل مكالمة اضغط <span class="ui" data-en="Done">تم</span>، واكتب النتيجة، وخطّط المتابعة التالية في نفس الخطوة.</p>
+        <p class="tip">لو كان العميل المحتمل موجودًا عندك بالفعل بين العملاء، اضغط <span class="ui" data-en="Make a customer">تحويل إلى عميل</span> في صفحته واختر اسمه، حتى لا يتكرر.</p>
+        <div class="warn"><b>انتبه:</b> القيمة المتوقعة تقديرك أنت؛ لا تدخل في الحسابات ولا تتغير مع عرض السعر. وكل من يرى المبيعات يرى كل العملاء المحتملين، لا الخاصين به فقط.</div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/58-opportunities.jpg" alt="شاشة فرص البيع وفوقها مجموع كل مرحلة" loading="lazy" width="1200" height="755"><figcaption>عدد الفرص وقيمتها في كل مرحلة. اضغط المرحلة لترى فرصها.</figcaption></figure>
+        <figure><img src="img/59-opportunity.jpg" alt="صفحة فرصة بيع وفيها المراحل والمتابعات" loading="lazy" width="1200" height="755"><figcaption>المراحل فوق، وتحتها ما حدث مع العميل وما هو مخطط.</figcaption></figure>
       </div>
     </div>
   </div>

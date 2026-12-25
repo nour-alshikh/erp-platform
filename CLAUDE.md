@@ -2,7 +2,7 @@
 
 ## Project Overview
 Full-stack ERP built with Laravel 11 + Next.js 14.
-Covers: HR, Accounting, Inventory, Sales, Purchasing, POS, Fixed Assets, Budgets.
+Covers: HR, Accounting, Inventory, CRM, Sales, Purchasing, POS, Fixed Assets, Budgets.
 
 ## Commands
 
@@ -52,6 +52,7 @@ See `.env.example` — required: DB_*, REDIS_*, MAIL_*, FILESYSTEM_DISK, APP_KEY
 - **HR** — employees, departments, positions, attendance, leaves, payroll
 - **Accounting** — chart of accounts, journal entries, AP/AR, bank reconciliation, currencies, reports
 - **Inventory** — products, warehouses, stock movements, FIFO layers
+- **CRM** — leads, opportunities by stage, dated follow-ups; uses the sales permissions, and a sales order wins its opportunity
 - **Sales** — customers, quotations, sales orders, invoices, payments received
 - **Purchasing** — vendors, purchase orders, GRN, vendor bills, payments made
 - **POS** — sessions, transactions, payments, reconciliation

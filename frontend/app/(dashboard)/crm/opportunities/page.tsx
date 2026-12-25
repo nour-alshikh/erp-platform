@@ -1,0 +1,68 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { OPEN_STAGES } from '@/lib/api/crm';
+import { useCrmSummary, useOpportunities } from '@/lib/hooks/useCrm';
+import { useListState } from '@/lib/hooks/useList';
+import { usePermissions } from '@/lib/hooks/usePermissions';
+import { t, term } from '@/lib/i18n';
+import { formatCents, formatNumber } from '@/lib/utils/money';
+import { cn } from '@/lib/utils';
+import { AssigneeFilter } from '@/components/crm/AssigneeFilter';
+import { OpportunityForm } from '@/components/crm/CrmForms';
+import { OpportunityTable } from '@/components/crm/OpportunityTable';
+import { ListFilters, ListPager } from '@/components/lists';
+import { Button } from '@/components/ui/button';
+
+const OPEN = OPEN_STAGES.join();
+
+export default function OpportunitiesPage() {
+  const list = useListState('stage', 'assigned_to', 'date_from', 'date_to');
+  const opportunities = useOpportunities(list.filters);
+  const { data: summary } = useCrmSummary(list.filters.assigned_to);
+  const router = useRouter();
+  const { hasPermission } = usePermissions();
+  const [adding, setAdding] = useState(false);
+
+  const cards = summary && [
+    { stage: OPEN, label: t('All open'), count: summary.open_count, amount: summary.open_amount },
+    ...summary.stages.map((s) => ({
+      ...s, label: s.stage === 'won' ? t('Won this month') : s.stage === 'lost' ? t('Lost this month') : term(s.stage),
+    })),
+  ];
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">{t('Opportunities')}</h1>
+        {hasPermission('create-sales') && !adding && <Button onClick={() => setAdding(true)}>{t('+ New Opportunity')}</Button>}
+      </div>
+      {adding && <OpportunityForm onClose={() => setAdding(false)} onSaved={(o) => router.push(`/crm/opportunities/${o.id}`)} />}
+
+      {/* Each card shows its opportunities, and again to show all. */}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+        {cards?.map((c) => {
+          const chosen = list.filters.stage === c.stage;
+          return (
+            <button key={c.stage} aria-pressed={chosen} onClick={() => list.set({ stage: chosen ? '' : c.stage })}
+              className={cn('rounded-xl border p-3 text-start hover:bg-muted', chosen && 'border-primary bg-muted ring-1 ring-primary')}>
+              <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">{c.label}<span>{formatNumber(c.count)}</span></span>
+              <span className="block truncate text-lg font-bold">{formatCents(c.amount)}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      <ListFilters list={list} dates exportName="opportunities" placeholder={t('Opportunity, customer or lead')}>
+        <AssigneeFilter list={list} />
+      </ListFilters>
+
+      {opportunities.isLoading
+        ? <p className="text-muted-foreground">{t('Loading…')}</p>
+        : <OpportunityTable opportunities={opportunities.data?.data}
+            empty={list.filtered ? t('Nothing matches the filters.') : t('No opportunities yet. Add one for each sale you hope to make.')} />}
+      <ListPager list={list} query={opportunities} />
+    </div>
+  );
+}

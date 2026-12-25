@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useCreateQuotation } from '@/lib/hooks/useSales';
 import { useCustomerOptions } from '@/lib/hooks/useSales';
 import { useProductOptions } from '@/lib/hooks/useInventory';
@@ -34,7 +34,11 @@ export default function NewQuotationPage() {
   const { data: products }  = useProductOptions();
   const createMutation      = useCreateQuotation();
 
-  const [customerId,  setCustomerId]  = useState('');
+  // Opened from an opportunity, whose customer it must be for.
+  const params              = useSearchParams();
+  const opportunityId       = Number(params.get('opportunity_id')) || undefined;
+
+  const [customerId,  setCustomerId]  = useState(params.get('customer_id') ?? '');
   const [date,        setDate]        = useState(new Date().toISOString().slice(0, 10));
   const [validUntil,  setValidUntil]  = useState('');
   const [notes,       setNotes]       = useState('');
@@ -86,6 +90,7 @@ export default function NewQuotationPage() {
     createMutation.mutate(
       {
         customer_id: parseInt(customerId),
+        opportunity_id: opportunityId,
         date,
         valid_until: validUntil || undefined,
         currency:    currency || undefined,
@@ -98,7 +103,7 @@ export default function NewQuotationPage() {
         })),
       },
       {
-        onSuccess: () => { toast.success(t('Quotation created')); router.push('/sales/quotations'); },
+        onSuccess: () => { toast.success(t('Quotation created')); router.push(opportunityId ? `/crm/opportunities/${opportunityId}` : '/sales/quotations'); },
         onError: (e: any) => toast.error(apiError(e, t('Failed'))),
       },
     );
@@ -117,6 +122,7 @@ export default function NewQuotationPage() {
               className="border rounded-md px-3 py-2 text-sm bg-background w-full"
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
+              disabled={!!opportunityId}
               required
             >
               <option value="">{t('Select customer…')}</option>

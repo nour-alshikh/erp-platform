@@ -17,6 +17,8 @@ export interface QuotationLineInput {
 
 export interface StoreQuotationPayload {
   customer_id: number;
+  /** It must belong to the same customer. */
+  opportunity_id?: number;
   date: string;
   valid_until?: string;
   /** Left out for the company's own. */

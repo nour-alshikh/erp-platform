@@ -28,6 +28,8 @@ use App\Modules\Sales\Repositories\Interfaces\QuotationRepositoryInterface;
 use App\Modules\Sales\Repositories\Interfaces\SalesOrderRepositoryInterface;
 use App\Modules\Settings\Repositories\Interfaces\ActivityLogRepositoryInterface;
 use App\Modules\Budgets\Services\BudgetReportService;
+use App\Modules\CRM\Repositories\Interfaces\LeadRepositoryInterface;
+use App\Modules\CRM\Repositories\Interfaces\OpportunityRepositoryInterface;
 use App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface;
 
 /** Every list and report that can be exported. The permission is the one that opens the same screen. */
@@ -44,6 +46,8 @@ class ExportCatalog
     {
         return match ($name) {
             'customers'        => $this->customers(),
+            'leads'            => $this->leads(),
+            'opportunities'    => $this->opportunities(),
             'quotations'       => $this->salesDocuments('Quotations', QuotationRepositoryInterface::class, 'QT', [Column::date('Valid until', 'valid_until')]),
             'sales-orders'     => $this->salesDocuments('Sales orders', SalesOrderRepositoryInterface::class, 'SO'),
             'invoices'         => $this->invoices(),
@@ -101,6 +105,37 @@ class ExportCatalog
             Column::money('Credit limit', 'credit_limit'),
             Column::money('Balance', 'balance'),
         ], $this->list(CustomerRepositoryInterface::class));
+    }
+
+    private function leads(): ExportTable
+    {
+        return new ExportTable('Leads', ['view-sales'], [
+            Column::text('Name', 'name'),
+            Column::text('Company', 'company_name'),
+            Column::text('Phone', 'phone'),
+            Column::text('Email', 'email'),
+            Column::choice('Source', 'source'),
+            Column::text('Assigned to', 'assignedTo.name'),
+            Column::choice('Status', 'status'),
+            Column::text('Customer', 'customer.name'),
+            Column::date('Added', 'created_at'),
+            Column::text('Notes', 'notes'),
+        ], $this->list(LeadRepositoryInterface::class));
+    }
+
+    private function opportunities(): ExportTable
+    {
+        return new ExportTable('Opportunities', ['view-sales'], [
+            Column::text('Number', fn ($row) => "OP-{$row->id}"),
+            Column::text('Title', 'title'),
+            Column::text('Customer', fn ($row) => $row->partyName()),
+            Column::money('Expected amount', 'amount'),
+            Column::choice('Stage', 'stage'),
+            Column::date('Expected on', 'expected_on'),
+            Column::date('Closed on', 'closed_on'),
+            Column::text('Reason', 'lost_reason'),
+            Column::text('Assigned to', 'assignedTo.name'),
+        ], $this->list(OpportunityRepositoryInterface::class));
     }
 
     private function salesDocuments(string $title, string $repository, string $prefix, array $extra = []): ExportTable
