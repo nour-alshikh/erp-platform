@@ -59,6 +59,21 @@ class PurchaseReturnService extends BaseService
         });
     }
 
+    /** The goods stay with us after all, at what they cost. */
+    public function cancel(int $id): ReturnNote
+    {
+        return DB::transaction(function () use ($id) {
+            $note = $this->notes->cancel('debit', $id);
+
+            foreach ($note->lines as $line) {
+                $this->stock->receive($line->product_id, $note->warehouse_id, $line->qty, $line->cost_total,
+                    $note->cancelled_on->toDateString(), $note->company_id);
+            }
+
+            return $note;
+        });
+    }
+
     private function returnLine(GoodsReceivedNote $grn, array $input): array
     {
         $line = $grn->lines->find($input['grn_line_id'])
@@ -76,7 +91,7 @@ class PurchaseReturnService extends BaseService
             'product_id'  => $line->product_id,
             'qty'         => $input['qty'],
             'total'       => $input['qty'] * $line->unit_cost,
-            'tax'         => MoneyHelper::share($line->tax, $line->qty_received, $returned, $input['qty']),
+            'tax'         => MoneyHelper::share($line->tax, $line->qty_received, $returned, (int) $line->returnLines->sum('tax'), $input['qty']),
             'cost_total'  => $input['qty'] * MoneyHelper::convert($line->unit_cost, $grn->exchange_rate),
         ];
     }

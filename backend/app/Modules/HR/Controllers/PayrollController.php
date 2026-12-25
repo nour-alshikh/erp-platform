@@ -59,6 +59,12 @@ class PayrollController extends BaseController
         return $this->success(new PayrollRunResource($this->service->approve($id, $request->validated('paid_from') ?? 'cash')));
     }
 
+    /** Takes the approval back: the payroll is a draft again. */
+    public function cancel(int $id): JsonResponse
+    {
+        return $this->success(new PayrollRunResource($this->service->cancel($id)));
+    }
+
     public function payslip(int $id, int $emp): JsonResponse
     {
         return $this->success(new PayslipResource($this->service->payslip($id, $emp)));

@@ -9,6 +9,7 @@ use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
 use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\Accounting\Services\ReturnNoteService;
 use App\Modules\Inventory\Services\StockReturnService;
+use App\Modules\Manufacturing\Services\ReservationService;
 use App\Modules\Sales\Models\Invoice;
 use App\Modules\Sales\Repositories\Interfaces\InvoiceRepositoryInterface;
 use App\Modules\Sales\Repositories\Interfaces\SalesOrderRepositoryInterface;
@@ -25,6 +26,7 @@ class SalesReturnService extends BaseService
         private readonly ReturnNoteService $notes,
         private readonly StockReturnService $stock,
         private readonly AccountingService $accounting,
+        private readonly ReservationService $reservations,
     ) {}
 
     public function create(array $data, int $companyId): ReturnNote
@@ -47,6 +49,23 @@ class SalesReturnService extends BaseService
                 'warehouse_id' => $data['warehouse_id'],
                 'notes'        => $data['notes'] ?? null,
             ], $invoice, $lines, $companyId);
+        });
+    }
+
+    /** The customer takes the goods again, so they must still be in the warehouse they came back to. */
+    public function cancel(int $id): ReturnNote
+    {
+        return DB::transaction(function () use ($id) {
+            $note = $this->notes->cancel('credit', $id);
+
+            foreach ($note->lines as $line) {
+                $this->reservations->assertFree($line->product_id, $note->warehouse_id, $line->qty, 'status');
+                $this->stock->takeBack($line->product_id, $note->warehouse_id, $line->qty, $line->cost_total,
+                    $note->cancelled_on->toDateString(), $note->company_id,
+                    __('Some of the returned goods have already left the warehouse, so this return cannot be cancelled.'));
+            }
+
+            return $note;
         });
     }
 
@@ -125,9 +144,9 @@ class SalesReturnService extends BaseService
             'invoice_line_id' => $line->id,
             'product_id'      => $line->product_id,
             'qty'             => $input['qty'],
-            'total'           => MoneyHelper::share($line->total, $line->qty, $returned, $input['qty']),
-            'tax'             => MoneyHelper::share($line->tax, $line->qty, $returned, $input['qty']),
-            'cost_total'      => MoneyHelper::share($line->cost_total, $line->qty, $returned, $input['qty']),
+            'total'           => MoneyHelper::share($line->total, $line->qty, $returned, (int) $line->returnLines->sum('total'), $input['qty']),
+            'tax'             => MoneyHelper::share($line->tax, $line->qty, $returned, (int) $line->returnLines->sum('tax'), $input['qty']),
+            'cost_total'      => MoneyHelper::share($line->cost_total, $line->qty, $returned, (int) $line->returnLines->sum('cost_total'), $input['qty']),
         ];
     }
 }

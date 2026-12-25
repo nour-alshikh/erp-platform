@@ -74,6 +74,7 @@ const navGroups: NavGroup[] = [
     { label: msg('Terminal'), href: '/pos/terminal' },
   ] },
   { label: msg('Reports'), permission: 'view-reports', links: [
+    { label: msg('Sales Report'),     href: '/reports/sales' },
     { label: msg('Trial Balance'),    href: '/reports/trial-balance' },
     { label: msg('Income Statement'), href: '/reports/income-statement' },
     { label: msg('Budget vs Actual'), href: '/reports/budget' },

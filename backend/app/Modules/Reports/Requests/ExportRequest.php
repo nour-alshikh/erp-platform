@@ -4,7 +4,9 @@ namespace App\Modules\Reports\Requests;
 
 use App\Modules\Reports\Exports\ExportTable;
 use App\Modules\Reports\Services\ExportService;
+use App\Modules\Reports\Services\SalesReportService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class ExportRequest extends FormRequest
 {
@@ -26,6 +28,7 @@ class ExportRequest extends FormRequest
             'as_of'      => ['sometimes', 'date_format:Y-m-d'],
             'date_from'  => ['sometimes', 'date_format:Y-m-d'],
             'date_to'    => ['sometimes', 'date_format:Y-m-d'],
+            'group'      => ['sometimes', Rule::in(SalesReportService::GROUPS)],
             'branch_id'  => ['sometimes', 'regex:/^(none|\d+)$/'],
             'account_id' => ['sometimes', 'integer'],
             'party_id'   => ['sometimes', 'integer'],

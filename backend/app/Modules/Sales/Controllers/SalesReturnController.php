@@ -16,4 +16,9 @@ class SalesReturnController extends ReturnNoteController
     {
         return $this->created(new ReturnNoteResource($service->create($request->validated(), $request->user()->company_id)));
     }
+
+    public function cancel(int $id, SalesReturnService $service): JsonResponse
+    {
+        return $this->success(new ReturnNoteResource($service->cancel($id)));
+    }
 }

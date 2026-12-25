@@ -41,6 +41,7 @@ const sections: Record<string, string> = {
   '/pos': 'pos',
   '/pos/terminal': 'pos-sale',
   '/reports': 'reports',
+  '/reports/sales': 'sales-report',
   '/reports/budget': 'budgets',
   '/reports/vat-return': 'vat',
   '/settings': 'settings',

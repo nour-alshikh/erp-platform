@@ -89,6 +89,7 @@ export interface PosReturn {
   return_number: string;
   transaction_number: string;
   date: string;
+  cancelled_on: string | null;
   method: 'cash' | 'card';
   total: number; // cents
   lines: { id: number; product: { id: number; name: string } | null; qty: number; total: number }[];
@@ -116,4 +117,5 @@ export const posApi = {
   getReturns:   (sessionId: number) =>
     client.get<{ data: PosReturn[] }>('/pos/returns', { params: { session_id: sessionId } }).then((r) => r.data.data),
   createReturn: (data: PosReturnPayload) => client.post<{ data: PosReturn }>('/pos/returns', data).then((r) => r.data.data),
+  cancelReturn: (id: number) => client.post<{ data: PosReturn }>(`/pos/returns/${id}/cancel`, {}).then((r) => r.data.data),
 };

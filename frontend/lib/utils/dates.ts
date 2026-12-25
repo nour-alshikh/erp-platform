@@ -7,6 +7,13 @@ function format(date: Date, name: string, options: Intl.DateTimeFormatOptions): 
   return (formatters[`${locale}:${name}`] ??= new Intl.DateTimeFormat(locale, options)).format(date);
 }
 
+/** The user's own day, "2026-03-05". An ISO time would still say yesterday for the first hours after midnight. */
+export function today(): string {
+  const now = new Date();
+  const two = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
+}
+
 /** "2026-03-05" → "5 Mar 2026", or "٥ مارس ٢٠٢٦" in Arabic. */
 export function formatDate(value: string | null | undefined): string {
   if (!value) return '—';

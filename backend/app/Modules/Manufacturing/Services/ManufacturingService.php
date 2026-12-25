@@ -148,7 +148,8 @@ class ManufacturingService extends BaseService
             }
 
             $date = max(now()->toDateString(), $order->done_on->toDateString());
-            $this->receipts->takeBack($order->product_id, $order->warehouse_id, $order->produced_qty, $order->total_cost, $date, $order->company_id);
+            $this->receipts->takeBack($order->product_id, $order->warehouse_id, $order->produced_qty, $order->total_cost, $date, $order->company_id,
+                __('Some of what was made has already left the warehouse, so this cannot be undone.'));
 
             foreach ($order->lines as $line) {
                 if ($line->used_qty) {

@@ -663,6 +663,7 @@ footer a{color:var(--lime)}
         </ol>
         <div class="books"><h4>في الحسابات:</h4><ul><li>البضاعة تخرج من مخزن الاستلام بنفس تكلفة شرائها، وما عليك للمورد يقل (مدين الموردين / دائن المخزون).</li></ul></div>
         <p class="tip">لا يمكن إرجاع بضاعة بِيعت أو نُقلت لمخزن آخر: لا بد أن تكون موجودة في مخزن الاستلام.</p>
+        <p><b>أخطأت في المرتجع؟</b> افتح الإشعار واضغط <span class="ui" data-en="Cancel return">إلغاء المرتجع</span>: ترجع البضاعة إلى المخزن ويعود المبلغ مستحقًا للمورد. لو ردّ المورد المبلغ، ألغِ <a href="#vouchers">سند القبض</a> أولًا.</p>
       </div>
       <div class="figs">
         <figure><img src="img/46-purchase-return.jpg" alt="نموذج إرجاع بضاعة للمورد من استلام مؤكد" loading="lazy" width="1200" height="755"><figcaption>إرجاع 3 قطع من استلام فيه 10؛ القيمة 51.30 شاملة الضريبة تُخصم من فاتورة المورد.</figcaption></figure>
@@ -748,7 +749,8 @@ footer a{color:var(--lime)}
             <li>البضاعة ترجع للمخزن بنفس التكلفة التي خرجت بها (مدين المخزون / دائن تكلفة البضاعة).</li>
           </ul>
         </div>
-        <div class="warn"><b>راجع الكمية قبل الحفظ:</b> المرتجع لا يُعدَّل ولا يُلغى بعد حفظه.</div>
+        <p><b>أخطأت في المرتجع؟</b> المرتجع لا يُعدَّل، لكن يمكنك إلغاؤه وعمل غيره. افتح الإشعار واضغط <span class="ui" data-en="Cancel return">إلغاء المرتجع</span>: تخرج البضاعة من المخزن مرة أخرى، ويُسجَّل قيد عكسي، ويعود المبلغ مستحقًا على العميل. والرصيد الذي استخدمته على فواتير أخرى يُسحب منها.</p>
+        <p class="tip">لو رددت المبلغ للعميل، ألغِ <a href="#vouchers">سند الصرف</a> أولًا. ولا يمكن الإلغاء بعد خروج البضاعة المرتجعة من المخزن.</p>
 
         <h3 id="cancel-invoice">إلغاء فاتورة مؤكدة</h3>
         <p>اضغط <span class="ui" data-en="Cancel">إلغاء</span> بجانب الفاتورة، اختر المخزن، ثم <span class="ui" data-en="Yes, cancel invoice">نعم، إلغاء الفاتورة</span>. ترجع البضاعة كلها، ويُسجَّل قيد عكسي، وتبقى الفاتورة ظاهرة بحالة <span class="ui" data-en="cancelled">ملغي</span>. ويمكنك إصدار فاتورة جديدة من نفس أمر البيع.</p>
@@ -826,6 +828,7 @@ footer a{color:var(--lime)}
           <li><span class="ui" data-en="Save return">حفظ المرتجع</span>، ثم ردّ للعميل المبلغ الذي يظهر.</li>
         </ol>
         <p class="tip">البضاعة ترجع لمخزن الوردية الحالية، والنقدية تُخصم من درجها. لا يمكن ردّ نقدية أكثر من الموجود في الدرج.</p>
+        <p><b>أخطأت في المرتجع؟</b> اضغط <span class="ui" data-en="Cancel return">إلغاء المرتجع</span> بجانبه ما دامت الوردية مفتوحة، ثم سلّم البضاعة للعميل واسترد منه المبلغ.</p>
 
         <h3>3. إغلاق الوردية</h3>
         <ol class="how">
@@ -914,7 +917,8 @@ footer a{color:var(--lime)}
         <p><b>الإعدادات:</b> اضغط <span class="ui" data-en="Settings">الإعدادات</span> مرة واحدة في البداية، واكتب نسبة التأمينات (من الراتب الأساسي) ونسبة الضريبة (من الراتب بعد الغياب والجزاءات والتأمينات). واختر هل تُخصم أيام الغياب، وعلى كم يوم عمل يُقسم الراتب. النسب تبدأ بصفر؛ اسأل محاسبك عن النسب الصحيحة.</p>
         <p><b>السلف:</b> سلفة الموظف تُخصم وحدها من أول راتب، وما لا يكفيه الراتب ينتقل للشهر التالي. لتقسيطها اختر <span class="ui" data-en="Advance repayment">سداد سلفة</span> من <span class="ui" data-en="Add / deduct">إضافة / خصم</span> واكتب قسط هذا الشهر، أو 0 لتأجيلها.</p>
         <div class="books"><h4>عند الاعتماد، بتاريخ آخر يوم في الشهر:</h4><ul><li>الراتب قبل الخصومات يُسجَّل مصروفًا، وينقص منه الغياب والجزاءات (مدين مصروف الرواتب 5020).</li><li>الصافي يخرج من الخزنة أو البنك، والسلفة المخصومة تُقفل من سلف الموظفين (1050).</li><li>التأمينات (2030) والضريبة (2040) تبقى التزامًا عليك حتى تدفعها للجهة المختصة بـ<a href="#vouchers">سند صرف</a> على نفس الحساب.</li></ul></div>
-        <div class="warn"><b>الاعتماد نهائي:</b> لا يُعدَّل ولا يُلغى، فراجع الجدول أولًا. والتأمينات هنا حصة الموظف فقط؛ حصة الشركة سجّلها بسند صرف على حساب مصروف.</div>
+        <p><b>أخطأت بعد الاعتماد؟</b> اضغط <span class="ui" data-en="Cancel approval">إلغاء الاعتماد</span> أعلى الجدول. يُسجَّل قيد عكسي، وتعود السلف المخصومة مستحقة على الموظفين، وتصبح الرواتب مسودة تصحّحها وتعتمدها من جديد. لو كان المبلغ مطابَقًا مع <a href="#bank">كشف البنك</a>، تراجع عن المطابقة أولًا.</p>
+        <div class="warn"><b>حصة الشركة في التأمينات:</b> التأمينات هنا حصة الموظف فقط؛ حصة الشركة سجّلها بسند صرف على حساب مصروف.</div>
       </div>
       <div class="figs">
         <figure><img src="img/16-payroll-draft.jpg" alt="شاشة الرواتب: مسودة شهر للمراجعة قبل الاعتماد" loading="lazy" width="1200" height="755"><figcaption>أليس: حافز 500، وغياب يومين، وسلفة 1000 خُصمت تلقائيًا.</figcaption></figure>
@@ -928,13 +932,14 @@ footer a{color:var(--lime)}
 <section class="band mod" id="reports">
   <div class="wrap">
     <h2>التقارير: أين تقف الشركة الآن؟</h2>
-    <p class="intro">كل التقارير تُبنى من القيود المُرحّلة، أي من كل ما فعلته في الأقسام السابقة. لا يوجد شيء تدخله هنا؛ فقط اختر الفترة واقرأ.</p>
+    <p class="intro">التقارير تُبنى وحدها من كل ما فعلته في الأقسام السابقة. لا يوجد شيء تدخله هنا؛ فقط اختر الفترة واقرأ.</p>
 
     <div class="scroll">
       <table class="stack">
         <thead><tr><th>التقرير</th><th>يجيب عن سؤال</th><th>كيف تقرأه</th></tr></thead>
         <tbody>
           <tr><td><span class="ui" data-en="Dashboard">الرئيسية</span></td><td>كيف يمشي الشغل اليوم؟</td><td>أرقام الإيرادات والمصروفات، منحنى الإيراد الشهري، أكثر المنتجات والعملاء، المنتجات التي قاربت على النفاد، وآخر العمليات.</td></tr>
+          <tr><td><span class="ui" data-en="Sales Report">تقرير المبيعات</span></td><td>مَن يشتري أكثر، وما الذي يكسب أكثر؟</td><td>المبيعات والمرتجعات والتكلفة والربح لكل عميل أو صنف أو شهر أو يوم. <a href="#sales-report">الشرح تحت الجدول</a>.</td></tr>
           <tr><td><span class="ui" data-en="Income Statement">قائمة الدخل</span><span class="gloss"><br>قائمة الدخل</span></td><td>هل كسبنا أم خسرنا في هذه الفترة؟</td><td>الإيرادات − المصروفات = صافي الربح. اختر من تاريخ إلى تاريخ، أو اضغط <span class="ui" data-en="This financial year">السنة المالية الحالية</span> للسنة المالية كلها.</td></tr>
           <tr><td><span class="ui" data-en="Budget vs Actual">الموازنة والفعلي</span></td><td>هل نمشي على الخطة؟</td><td>المخطط والفعلي والفرق لكل حساب. <a href="#budgets">الشرح تحت الجدول</a>.</td></tr>
           <tr><td><span class="ui" data-en="Balance Sheet">الميزانية العمومية</span><span class="gloss"><br>الميزانية</span></td><td>ماذا نملك وماذا علينا في يوم معيّن؟</td><td>الأصول في جهة، والالتزامات وحقوق الملكية في الأخرى، ويجب أن يتساويا. سطر <span class="ui" data-en="Current Year Earnings">أرباح العام الحالي</span> هو الأرباح المتراكمة.</td></tr>
@@ -949,6 +954,21 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <figure><img src="img/72-income-statement.jpg" alt="قائمة الدخل" loading="lazy" width="1200" height="755"><figcaption>قائمة الدخل: الإيرادات والمصروفات وصافي الربح.</figcaption></figure>
       <figure><img src="img/73-balance-sheet.jpg" alt="الميزانية العمومية متوازنة" loading="lazy" width="1200" height="755"><figcaption>الميزانية: الأصول = الالتزامات + حقوق الملكية.</figcaption></figure>
+    </div>
+
+    <h3 id="sales-report">تقرير المبيعات <span class="en" data-en="Reports → Sales Report">التقارير ← تقرير المبيعات</span></h3>
+    <div class="grid2">
+      <div>
+        <p>يجمع الفواتير المؤكدة ومبيعات الكاشير معًا، ويوضح ربحك في كل سطر.</p>
+        <ol class="how">
+          <li>اختر من <span class="ui" data-en="Show by">عرض حسب</span>: <span class="ui" data-en="Customer">العميل</span> أو <span class="ui" data-en="Product">الصنف</span> أو <span class="ui" data-en="Month">الشهر</span> أو <span class="ui" data-en="Day">اليوم</span>.</li>
+          <li>حدّد الفترة واضغط <span class="ui" data-en="Run Report">عرض التقرير</span>، أو اضغط <span class="ui" data-en="This financial year">السنة المالية الحالية</span>.</li>
+          <li>العملاء والأصناف مرتبة من الأعلى مبيعات. و<span class="ui" data-en="Net sales">صافي المبيعات</span> هو المبيعات ناقص المرتجعات، و<span class="ui" data-en="Profit">الربح</span> هو الصافي ناقص تكلفة البضاعة.</li>
+          <li>لتنزيله ملفًا اضغط <span class="ui same">Excel</span> أو <span class="ui same">CSV</span>.</li>
+        </ol>
+        <p class="tip">المبالغ قبل الضريبة وبعملة الشركة. مبيعات الكاشير تظهر في سطر واحد باسم <span class="ui" data-en="Cash customers (POS)">عملاء نقطة البيع</span> لأنها بلا اسم عميل. والمرتجع يُحسب في يوم رجوع البضاعة، فقد يظهر في شهر غير شهر البيع.</p>
+      </div>
+      <div class="figs"><figure><img src="img/78-sales-report.jpg" alt="تقرير المبيعات حسب العميل" loading="lazy" width="1200" height="755"><figcaption>كل عميل: كم اشترى وكم أرجع وكم ربحت منه.</figcaption></figure></div>
     </div>
 
     <h3 id="branch-profit">ربح كل فرع <span class="en" data-en="Reports → Income Statement">التقارير ← قائمة الدخل</span></h3>

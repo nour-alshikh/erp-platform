@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import type { PayrollAddition, PayrollItem, PayrollRun } from '@/lib/api/hr';
-import { useAddPayrollItem, useApprovePayroll, useRecalculatePayroll, useRemovePayrollItem } from '@/lib/hooks/useHR';
+import { useAddPayrollItem, useApprovePayroll, useCancelPayroll, useRecalculatePayroll, useRemovePayrollItem } from '@/lib/hooks/useHR';
 import { monthName } from '@/lib/utils/dates';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t, term } from '@/lib/i18n';
@@ -30,6 +30,7 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
   const [adding, setAdding] = useState<{ id: number; name: string } | null>(null);
   const recalculate = useRecalculatePayroll();
   const removeItem = useRemovePayrollItem();
+  const cancel = useCancelPayroll();
   const isDraft = run.status === 'draft';
 
   const items = run.items ?? [];
@@ -38,12 +39,20 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
     return { id, name: own[0].employee?.name ?? `#${id}`, items: own };
   }).sort((a, b) => a.name.localeCompare(b.name));
 
+  function handleCancel() {
+    if (!confirm(t('Cancel the approval of {month}?\n\nA reversing entry is posted, the money counts as not paid, and advances taken from the salaries are owed again. The payroll becomes a draft that you can correct and approve again.', { month: monthName(run) }))) return;
+    cancel.mutate(run.id, { onSuccess: () => toast.success(t('The payroll is a draft again')), onError });
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="font-semibold text-lg">
           {monthName(run)} <Badge variant={isDraft ? 'secondary' : 'default'}>{term(run.status)}</Badge>
         </h2>
+        {!isDraft && (
+          <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={handleCancel}>{t('Cancel approval')}</Button>
+        )}
         {isDraft && (
           <Button variant="outline" disabled={recalculate.isPending}
             onClick={() => recalculate.mutate(run.id, { onSuccess: () => toast.success(t('Payroll recalculated')), onError })}>
@@ -147,8 +156,8 @@ function ApproveForm({ run, net }: { run: PayrollRun; net: number }) {
     e.preventDefault();
     const params = { month: monthName(run), amount: formatCents(net) };
     if (!confirm(paidFrom === 'bank'
-      ? t('Approve payroll for {month}?\n\nThis records {amount} as salaries paid from the bank and cannot be undone.', params)
-      : t('Approve payroll for {month}?\n\nThis records {amount} as salaries paid from cash and cannot be undone.', params))) return;
+      ? t('Approve payroll for {month}?\n\nThis records {amount} as salaries paid from the bank.', params)
+      : t('Approve payroll for {month}?\n\nThis records {amount} as salaries paid from cash.', params))) return;
     approve.mutate({ id: run.id, paidFrom }, {
       onSuccess: () => toast.success(t('Payroll approved and posted to accounting')),
       onError,

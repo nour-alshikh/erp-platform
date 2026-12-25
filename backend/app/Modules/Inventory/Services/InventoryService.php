@@ -132,7 +132,7 @@ class InventoryService extends BaseService
                 ]);
             }
 
-            $cogsTotal   = $this->reduceLayers($data['product_id'], $data['warehouse_id'], $data['qty']);
+            $cogsTotal   = $this->costOf($this->reduceLayers($data['product_id'], $data['warehouse_id'], $data['qty']));
             $costPerUnit = $data['qty'] > 0 ? intdiv($cogsTotal, $data['qty']) : 0;
 
             $movement = $this->movements->create([
@@ -184,8 +184,8 @@ class InventoryService extends BaseService
 
             $this->reservations->assertFree($productId, $fromId, $qty, 'qty');
 
-            $cogsTotal   = $this->reduceLayers($productId, $fromId, $qty);
-            $costPerUnit = $qty > 0 ? intdiv($cogsTotal, $qty) : 0;
+            $taken       = $this->reduceLayers($productId, $fromId, $qty);
+            $costPerUnit = $qty > 0 ? intdiv($this->costOf($taken), $qty) : 0;
             $date        = $data['date'] ?? now()->toDateString();
 
             $out = $this->movements->create([
@@ -208,14 +208,17 @@ class InventoryService extends BaseService
                 'date'          => $date,
             ]);
 
-            StockLayer::create([
-                'company_id'    => $companyId,
-                'product_id'    => $productId,
-                'warehouse_id'  => $toId,
-                'qty_remaining' => $qty,
-                'cost_per_unit' => $costPerUnit,
-                'date'          => $date,
-            ]);
+            // Goods bought at different costs keep them, so the value of the stock does not change by a cent.
+            foreach ($taken as [$units, $unitCost]) {
+                StockLayer::create([
+                    'company_id'    => $companyId,
+                    'product_id'    => $productId,
+                    'warehouse_id'  => $toId,
+                    'qty_remaining' => $units,
+                    'cost_per_unit' => $unitCost,
+                    'date'          => $date,
+                ]);
+            }
 
             $out->logManualMovement();
             $in->logManualMovement();
@@ -259,10 +262,11 @@ class InventoryService extends BaseService
 
     // ── FIFO helpers ──────────────────────────────────────────────────────────
 
-    private function reduceLayers(int $productId, int $warehouseId, int $qty): int
+    /** Oldest first. @return array{int, int}[] units taken and the cost of each */
+    private function reduceLayers(int $productId, int $warehouseId, int $qty): array
     {
         $remaining = $qty;
-        $totalCost = 0;
+        $taken     = [];
 
         $layers = StockLayer::where('product_id', $productId)
             ->where('warehouse_id', $warehouseId)
@@ -275,14 +279,20 @@ class InventoryService extends BaseService
             if ($remaining <= 0) {
                 break;
             }
-            $take       = min($remaining, $layer->qty_remaining);
-            $totalCost += $take * $layer->cost_per_unit;
+            $take    = min($remaining, $layer->qty_remaining);
+            $taken[] = [$take, $layer->cost_per_unit];
             $layer->decrement('qty_remaining', $take);
             $remaining -= $take;
         }
 
-        return $totalCost;
+        return $taken;
     }
+
+    private function costOf(array $taken): int
+    {
+        return array_sum(array_map(fn (array $part) => $part[0] * $part[1], $taken));
+    }
+
     /** Posts a balanced two-line journal for a manual stock adjustment. */
     private function postAdjustment(StockMovement $movement, string $reference, string $description, string $debitCode, string $creditCode, int $amount): void
     {

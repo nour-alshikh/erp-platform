@@ -135,6 +135,7 @@ export const hrApi = {
     client.delete<{ data: PayrollRun }>(`/hr/payroll/${id}/items/${itemId}`).then(payrollRun),
   approvePayroll: ({ id, paidFrom }: { id: number; paidFrom: 'cash' | 'bank' }) =>
     client.post<{ data: PayrollRun }>(`/hr/payroll/${id}/approve`, { paid_from: paidFrom }).then(payrollRun),
+  cancelPayroll: (id: number) => client.post<{ data: PayrollRun }>(`/hr/payroll/${id}/cancel`, {}).then(payrollRun),
   getPayslip: (runId: number, employeeId: number) =>
     client.get<{ data: Payslip }>(`/hr/payroll/${runId}/payslip/${employeeId}`).then((r) => r.data.data),
   getPayrollSettings: () => client.get<{ data: PayrollSettings }>('/hr/payroll/settings').then((r) => r.data.data),

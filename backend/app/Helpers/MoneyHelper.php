@@ -13,11 +13,12 @@ class MoneyHelper
 
     /**
      * The part of a line's amount that belongs to $take of its $qty units, after $before units were
-     * already taken. The parts always add up to the whole amount, whatever the rounding.
+     * already taken for $taken cents. The parts always add up to the whole amount, whatever the rounding,
+     * even when some of them were cancelled in between.
      */
-    public static function share(int $amount, int $qty, int $before, int $take): int
+    public static function share(int $amount, int $qty, int $before, int $taken, int $take): int
     {
-        return intdiv($amount * ($before + $take), $qty) - intdiv($amount * $before, $qty);
+        return max(intdiv($amount * ($before + $take), $qty) - $taken, 0);
     }
 
     /** A percentage of an amount, rounded to the nearest cent. Rates have up to two decimals: 14 or 2.75. */

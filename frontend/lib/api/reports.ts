@@ -19,7 +19,34 @@ export interface VatReturn {
   other: { vat_payable: number; vat_receivable: number };
 }
 
+export type SalesGroup = 'customer' | 'product' | 'month' | 'day';
+
+/** Amounts in cents, before VAT and in the company's currency. */
+export interface SalesSums {
+  documents: number;
+  /** Sold less returned. */
+  qty: number;
+  sales: number;
+  returns: number;
+  net: number;
+  cost: number;
+  profit: number;
+  /** % of the net sales; null when nothing was left. */
+  margin: number | null;
+}
+
+export interface SalesReport {
+  group: SalesGroup;
+  from_date: string;
+  to_date: string;
+  /** Name: a customer (null for cashier sales), a product, "2026-03" or "2026-03-05". */
+  rows: (SalesSums & { id: number | null; name: string | null })[];
+  total: SalesSums;
+}
+
 export const reportsApi = {
+  sales: (params: { group: SalesGroup; from: string; to: string }) =>
+    client.get<{ data: SalesReport }>('/reports/sales', { params }).then((r) => r.data.data),
   trialBalance:    (params?: { from?: string; to?: string }) =>
     client.get('/reports/trial-balance', { params }),
   incomeStatement: (params?: { from?: string; to?: string; branch_id?: string }) =>

@@ -33,9 +33,10 @@ class PosTransactionLine extends BaseModel
         return $this->belongsTo(PosTransaction::class, 'pos_transaction_id');
     }
 
+    /** Without those of cancelled returns. */
     public function returnLines(): HasMany
     {
-        return $this->hasMany(PosReturnLine::class);
+        return $this->hasMany(PosReturnLine::class)->whereHas('posReturn', fn ($q) => $q->whereNull('cancelled_on'));
     }
 
     public function product(): BelongsTo

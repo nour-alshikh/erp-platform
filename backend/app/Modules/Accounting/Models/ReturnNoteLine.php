@@ -17,6 +17,11 @@ class ReturnNoteLine extends BaseModel
         return ['qty' => 'integer', 'total' => 'integer', 'tax' => 'integer', 'cost_total' => 'integer'];
     }
 
+    public function returnNote(): BelongsTo
+    {
+        return $this->belongsTo(ReturnNote::class);
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class)->withTrashed();

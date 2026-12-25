@@ -15,6 +15,11 @@ class PosReturnLine extends BaseModel
         return ['qty' => 'integer', 'total' => 'integer', 'tax' => 'integer', 'cost_total' => 'integer'];
     }
 
+    public function posReturn(): BelongsTo
+    {
+        return $this->belongsTo(PosReturn::class);
+    }
+
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class)->withTrashed();

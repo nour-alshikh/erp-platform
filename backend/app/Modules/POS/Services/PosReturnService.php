@@ -4,9 +4,12 @@ namespace App\Modules\POS\Services;
 
 use App\Base\BaseService;
 use App\Helpers\MoneyHelper;
+use App\Modules\Accounting\Repositories\Interfaces\BankRepositoryInterface;
 use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\Inventory\Services\StockReturnService;
+use App\Modules\Manufacturing\Services\ReservationService;
 use App\Modules\POS\Models\PosReturn;
+use App\Modules\POS\Models\PosSession;
 use App\Modules\POS\Models\PosTransaction;
 use App\Modules\POS\Repositories\Interfaces\PosReturnRepositoryInterface;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,6 +23,8 @@ class PosReturnService extends BaseService
         private readonly PosReturnRepositoryInterface $returns,
         private readonly StockReturnService $stock,
         private readonly AccountingService $accounting,
+        private readonly ReservationService $reservations,
+        private readonly BankRepositoryInterface $bank,
     ) {}
 
     public function forSession(int $sessionId): Collection
@@ -88,6 +93,48 @@ class PosReturnService extends BaseService
         });
     }
 
+    /** The customer takes the goods again and gives the money back, while the session that paid it is still open. */
+    public function cancel(int $id): PosReturn
+    {
+        return DB::transaction(function () use ($id) {
+            $return  = $this->returns->lock($id);
+            $session = $this->returns->lockSession($return->pos_session_id);
+            $this->assertCanCancel($return, $session);
+
+            foreach ($return->lines as $line) {
+                $this->reservations->assertFree($line->product_id, $session->warehouse_id, $line->qty, 'status');
+                $this->stock->takeBack($line->product_id, $session->warehouse_id, $line->qty, $line->cost_total,
+                    now()->toDateString(), $return->company_id,
+                    __('Some of the returned goods have already left the warehouse, so this return cannot be cancelled.'));
+            }
+
+            if ($return->method === 'cash') {
+                $this->returns->takeFromDrawer($session, -$return->total);
+            }
+            if ($return->journal_entry_id) {
+                $this->accounting->reverseEntry($return->journal_entry_id, now()->toDateString());
+            }
+
+            return $this->returns->update($return, ['cancelled_on' => now()->toDateString()]);
+        });
+    }
+
+    private function assertCanCancel(PosReturn $return, PosSession $session): void
+    {
+        $error = match (true) {
+            $return->cancelled_on !== null => __('This return is already cancelled.'),
+            // That drawer was already counted.
+            $session->status !== 'open'    => __('The session of this return is closed. Sell the goods again instead.'),
+            $return->journal_entry_id && $this->bank->lockIsMatched($return->journal_entry_id)
+                => __('This amount is matched with a bank statement. Undo the match first.'),
+            default => null,
+        };
+
+        if ($error) {
+            throw ValidationException::withMessages(['status' => $error]);
+        }
+    }
+
     private function assertCanRefund(PosTransaction $receipt, int $drawer, string $method, int $total): void
     {
         if ($method === 'cash' && $total > $drawer) {
@@ -116,9 +163,9 @@ class PosReturnService extends BaseService
             'pos_transaction_line_id' => $line->id,
             'product_id'              => $line->product_id,
             'qty'                     => $input['qty'],
-            'total'                   => MoneyHelper::share($line->total, $line->qty, $returned, $input['qty']),
-            'tax'                     => MoneyHelper::share($line->tax, $line->qty, $returned, $input['qty']),
-            'cost_total'              => MoneyHelper::share($line->cost_total, $line->qty, $returned, $input['qty']),
+            'total'                   => MoneyHelper::share($line->total, $line->qty, $returned, (int) $line->returnLines->sum('total'), $input['qty']),
+            'tax'                     => MoneyHelper::share($line->tax, $line->qty, $returned, (int) $line->returnLines->sum('tax'), $input['qty']),
+            'cost_total'              => MoneyHelper::share($line->cost_total, $line->qty, $returned, (int) $line->returnLines->sum('cost_total'), $input['qty']),
         ];
     }
 }

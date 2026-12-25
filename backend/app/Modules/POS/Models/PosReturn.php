@@ -13,12 +13,12 @@ class PosReturn extends BaseModel
     use LogsActivity;
 
     protected $fillable = [
-        'company_id', 'pos_session_id', 'pos_transaction_id', 'return_number', 'date', 'method', 'tax', 'total', 'notes', 'journal_entry_id',
+        'company_id', 'pos_session_id', 'pos_transaction_id', 'return_number', 'date', 'cancelled_on', 'method', 'tax', 'total', 'notes', 'journal_entry_id',
     ];
 
     protected function casts(): array
     {
-        return ['date' => 'datetime', 'tax' => 'integer', 'total' => 'integer'];
+        return ['date' => 'datetime', 'cancelled_on' => 'date', 'tax' => 'integer', 'total' => 'integer'];
     }
 
     public function transaction(): BelongsTo

@@ -36,6 +36,16 @@ class PosReturnRepository extends BaseRepository implements PosReturnRepositoryI
         return PosTransaction::with(self::RECEIPT)->lockForUpdate()->findOrFail($id);
     }
 
+    public function lock(int $id): PosReturn
+    {
+        return $this->model->with(['lines', 'transaction'])->lockForUpdate()->findOrFail($id);
+    }
+
+    public function lockSession(int $id): PosSession
+    {
+        return PosSession::lockForUpdate()->findOrFail($id);
+    }
+
     public function lockOpenSession(int $userId): ?PosSession
     {
         return PosSession::where('opened_by', $userId)->where('status', 'open')->lockForUpdate()->first();

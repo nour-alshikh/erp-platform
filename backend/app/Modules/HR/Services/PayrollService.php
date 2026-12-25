@@ -5,6 +5,8 @@ namespace App\Modules\HR\Services;
 use App\Base\BaseService;
 use App\Helpers\MoneyHelper;
 use App\Models\Company;
+use App\Modules\Accounting\Models\JournalEntry;
+use App\Modules\Accounting\Repositories\Interfaces\BankRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
 use App\Modules\Accounting\Services\AccountingService;
 use App\Modules\HR\Models\Employee;
@@ -37,6 +39,7 @@ class PayrollService extends BaseService
         private readonly CompanyRepositoryInterface $companies,
         private readonly VoucherRepositoryInterface $vouchers,
         private readonly AccountingService $accounting,
+        private readonly BankRepositoryInterface $bank,
     ) {}
 
     public function list(array $filters = []): LengthAwarePaginator
@@ -224,8 +227,33 @@ class PayrollService extends BaseService
             $items = $this->runs->items($run);
 
             $this->assertAdvancesStillOwed($items);
-            $this->post($run, $items, $paidFrom);
-            $this->runs->update($run, ['status' => 'approved', 'paid_from' => $paidFrom]);
+            $entry = $this->post($run, $items, $paidFrom);
+            $this->runs->update($run, ['status' => 'approved', 'paid_from' => $paidFrom, 'journal_entry_id' => $entry?->id]);
+
+            return $this->runs->findOrFail($id);
+        });
+    }
+
+    /**
+     * Back to a draft, to be corrected and approved again. The advances it took are owed again.
+     * The reversing entry has the date of the salaries, so the month only shows what was really paid for it.
+     */
+    public function cancel(int $id): PayrollRun
+    {
+        return DB::transaction(function () use ($id) {
+            $run = $this->runs->lock($id);
+
+            if ($run->status !== 'approved') {
+                throw ValidationException::withMessages(['status' => __('This payroll is not approved.')]);
+            }
+            if ($run->journal_entry_id) {
+                if ($this->bank->lockIsMatched($run->journal_entry_id)) {
+                    throw ValidationException::withMessages(['status' => __('This amount is matched with a bank statement. Undo the match first.')]);
+                }
+                $this->accounting->reverseEntry($run->journal_entry_id, $this->lastDay($run));
+            }
+
+            $this->runs->update($run, ['status' => 'draft', 'paid_from' => null, 'journal_entry_id' => null]);
 
             return $this->runs->findOrFail($id);
         });
@@ -243,7 +271,7 @@ class PayrollService extends BaseService
         }
     }
 
-    private function post(PayrollRun $run, Collection $items, string $paidFrom): void
+    private function post(PayrollRun $run, Collection $items, string $paidFrom): ?JournalEntry
     {
         $sum       = fn (string ...$categories) => (int) $items->whereIn('category', $categories)->sum('amount');
         // Each branch carries the salaries of its own employees.
@@ -254,19 +282,24 @@ class PayrollService extends BaseService
         $tax       = $sum('tax');
         $advances  = $sum('advance');
 
-        $this->accounting->postAmounts([
+        return $this->accounting->postAmounts([
             '5020' => $expenses,
             '2030' => -$insurance,
             '2040' => -$tax,
             '1050' => -$advances,
             $paidFrom === 'bank' ? '1015' : '1010' => $insurance + $tax + $advances - $expense,
         ], [
-            'date'        => Carbon::create($run->year, $run->month, 1)->endOfMonth()->toDateString(),
+            'date'        => $this->lastDay($run),
             'reference'   => sprintf('PAYROLL-%04d-%02d', $run->year, $run->month),
             'source_type' => 'payroll_run',
             'source_id'   => $run->id,
             'description' => sprintf('Payroll %02d/%04d', $run->month, $run->year),
         ], $run->company_id);
+    }
+
+    private function lastDay(PayrollRun $run): string
+    {
+        return Carbon::create($run->year, $run->month, 1)->endOfMonth()->toDateString();
     }
 
     // ── Payslip ───────────────────────────────────────────────────────────────

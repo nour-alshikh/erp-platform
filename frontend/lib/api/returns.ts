@@ -9,6 +9,7 @@ export interface ReturnNote {
   type: 'credit' | 'debit';
   number: string;
   date: string;
+  cancelled_on: string | null;
   party: { id: number; name: string } | null;
   document_number: string | null;
   /** Those of the invoice or bill. */
@@ -66,4 +67,6 @@ export const returnsApi = {
     client.post<{ data: ReturnNote }>(`/${module}/returns/${id}/allocate`, data).then((r) => r.data.data),
   refund: (module: ReturnModule, id: number, data: RefundPayload) =>
     client.post<{ data: Voucher }>(`/${module}/returns/${id}/refund`, data).then((r) => r.data.data),
+  cancel: (module: ReturnModule, id: number) =>
+    client.post<{ data: ReturnNote }>(`/${module}/returns/${id}/cancel`, {}).then((r) => r.data.data),
 };

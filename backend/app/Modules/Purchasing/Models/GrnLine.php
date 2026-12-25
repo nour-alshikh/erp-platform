@@ -30,9 +30,10 @@ class GrnLine extends BaseModel
         return $this->belongsTo(GoodsReceivedNote::class, 'grn_id');
     }
 
+    /** Without those of cancelled returns. */
     public function returnLines(): HasMany
     {
-        return $this->hasMany(ReturnNoteLine::class);
+        return $this->hasMany(ReturnNoteLine::class)->whereHas('returnNote', fn ($q) => $q->whereNull('cancelled_on'));
     }
 
     public function product(): BelongsTo

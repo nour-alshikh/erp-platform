@@ -36,5 +36,6 @@ Route::prefix('purchasing')->middleware('permission:view-purchasing')->group(fun
         Route::post('returns',               [PurchaseReturnController::class, 'store']);
         Route::post('returns/{id}/allocate', [PurchaseReturnController::class, 'allocate']);
         Route::post('returns/{id}/refund',   [PurchaseReturnController::class, 'refund']);
+        Route::post('returns/{id}/cancel',   [PurchaseReturnController::class, 'cancel']);
     });
 });

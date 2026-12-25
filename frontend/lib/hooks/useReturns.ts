@@ -36,3 +36,6 @@ export const useAllocateReturn = (module: ReturnModule, id: number) =>
 
 export const useRefundReturn = (module: ReturnModule, id: number) =>
   useReturnMutation((data: RefundPayload) => returnsApi.refund(module, id, data));
+
+export const useCancelReturn = (module: ReturnModule, id: number) =>
+  useReturnMutation(() => returnsApi.cancel(module, id));

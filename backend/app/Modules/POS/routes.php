@@ -22,5 +22,6 @@ Route::prefix('pos')->middleware('permission:use-pos')->group(function () {
     Route::middleware('permission:manage-pos-sessions')->group(function () {
         Route::get('receipts/{number}', [PosReturnController::class, 'receipt']);
         Route::post('returns',          [PosReturnController::class, 'store']);
+        Route::post('returns/{id}/cancel', [PosReturnController::class, 'cancel']);
     });
 });

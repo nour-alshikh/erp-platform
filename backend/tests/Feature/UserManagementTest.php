@@ -185,7 +185,7 @@ class UserManagementTest extends TestCase
             'HR Manager'  => ['view-hr'],
             'Accountant'  => ['view-accounting', 'view-reports'],
             'Warehouse'   => ['view-inventory'],
-            'Sales Rep'   => ['view-sales', 'use-pos'],
+            'Sales Rep'   => ['view-sales', 'use-pos', 'view-inventory'],
             'Purchasing'  => ['view-purchasing', 'view-inventory'],
             'Viewer'      => ['view-reports'],
         ];

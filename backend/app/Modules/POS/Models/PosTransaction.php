@@ -37,9 +37,10 @@ class PosTransaction extends BaseModel
         return $this->hasMany(PosTransactionLine::class);
     }
 
+    /** Without the cancelled ones. */
     public function returns(): HasMany
     {
-        return $this->hasMany(PosReturn::class);
+        return $this->hasMany(PosReturn::class)->whereNull('cancelled_on');
     }
 
     public function payments(): HasMany

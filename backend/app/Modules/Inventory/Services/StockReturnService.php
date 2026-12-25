@@ -33,13 +33,13 @@ class StockReturnService extends BaseService
         $this->move('in', $productId, $warehouseId, $qty, intdiv($cost, $qty), $date, $companyId);
     }
 
-    /** The opposite of receive(), while the same goods are still in the warehouse. */
-    public function takeBack(int $productId, int $warehouseId, int $qty, int $cost, string $date, int $companyId): void
+    /** The opposite of receive(), while the same goods are still in the warehouse. $error says what cannot be done without them. */
+    public function takeBack(int $productId, int $warehouseId, int $qty, int $cost, string $date, int $companyId, string $error): void
     {
         foreach ($this->split($qty, $cost) as [$units, $costPerUnit]) {
             $layers = $this->layers->lockAtCost($productId, $warehouseId, $costPerUnit);
             if ($layers->sum('qty_remaining') < $units) {
-                throw ValidationException::withMessages(['status' => __('Some of what was made has already left the warehouse, so this cannot be undone.')]);
+                throw ValidationException::withMessages(['status' => $error]);
             }
             $this->takeFrom($layers, $units);
         }

@@ -10,7 +10,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
-import { NativeSelect, apiError } from '@/components/forms';
+import { NativeSelect, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import {
   Table,
@@ -70,7 +70,7 @@ export default function BillsPage() {
       amount: String(bill.balance_due / 100),
       currency: bill.currency,
       rate: rateOf(bill.currency),
-      date:   new Date().toISOString().slice(0, 10),
+      date:   today(),
       method: 'bank',
       reference: '',
     });

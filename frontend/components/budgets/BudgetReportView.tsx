@@ -6,7 +6,7 @@ import type { BudgetReportQuery, BudgetReportRow, Compared } from '@/lib/api/bud
 import { useBudgetReport } from '@/lib/hooks/useBudgets';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t } from '@/lib/i18n';
-import { formatMonth } from '@/lib/utils/dates';
+import { formatMonth, today } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
 import { ExportButtons } from '@/components/ExportButtons';
@@ -107,7 +107,7 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
             </TableHeader>
             <TableBody>
               {months.map((m) => {
-                const future = m.month > new Date().toISOString().slice(0, 7);
+                const future = m.month > today().slice(0, 7);
                 return (
                   <TableRow key={m.month} className={m.month >= from && m.month <= to ? '' : 'text-muted-foreground'}>
                     <TableCell>{formatMonth(m.month)}</TableCell>

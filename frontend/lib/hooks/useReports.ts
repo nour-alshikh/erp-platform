@@ -1,7 +1,7 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
-import { reportsApi } from '../api/reports';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { reportsApi, type SalesGroup } from '../api/reports';
 
 export function useTrialBalance(from: string, to: string) {
   return useQuery({
@@ -17,6 +17,15 @@ export function useIncomeStatement(from: string, to: string, branch = '') {
     queryKey: ['incomeStatement', from, to, branch],
     queryFn:  () => reportsApi.incomeStatement({ from, to, branch_id: branch || undefined }).then((r) => r.data.data),
     enabled:  !!from && !!to,
+  });
+}
+
+export function useSalesReport(group: SalesGroup, from: string, to: string) {
+  return useQuery({
+    queryKey: ['salesReport', group, from, to],
+    queryFn:  () => reportsApi.sales({ group, from, to }),
+    enabled:  !!from && !!to,
+    placeholderData: keepPreviousData,
   });
 }
 

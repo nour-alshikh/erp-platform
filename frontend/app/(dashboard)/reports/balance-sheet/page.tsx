@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useBalanceSheet } from '@/lib/hooks/useReports';
 import { formatCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
-import { formatDate } from '@/lib/utils/dates';
+import { formatDate, today } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,6 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 
-function today() { return new Date().toISOString().slice(0, 10); }
 
 function Section({ title, totalLabel, rows, total, color }: {
   title: string;

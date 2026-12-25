@@ -130,6 +130,7 @@ export const useRecalculatePayroll = () => usePayrollMutation(hrApi.recalculateP
 export const useAddPayrollItem = () => usePayrollMutation(hrApi.addPayrollItem);
 export const useRemovePayrollItem = () => usePayrollMutation(hrApi.removePayrollItem);
 export const useApprovePayroll = () => usePayrollMutation(hrApi.approvePayroll);
+export const useCancelPayroll = () => usePayrollMutation(hrApi.cancelPayroll);
 export const useUpdatePayrollSettings = () => usePayrollMutation(hrApi.updatePayrollSettings, 'payroll-settings');
 
 // ── Departments & positions ─────────────────────────────────────────────────

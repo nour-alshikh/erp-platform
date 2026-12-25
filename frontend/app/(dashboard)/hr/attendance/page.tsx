@@ -21,7 +21,7 @@ import {
 
 export default function AttendancePage() {
   const [employeeId, setEmployeeId] = useState<number | null>(null);
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => today().slice(0, 7));
 
   const { data: employees } = useEmployeeOptions();
   const { data: attendance, isLoading } = useAttendance(employeeId ?? 0, month);

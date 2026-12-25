@@ -5,13 +5,13 @@ import { useParams } from 'next/navigation';
 import { useEmployee, useAttendance } from '@/lib/hooks/useHR';
 import { formatCents } from '@/lib/utils/money';
 import { t, term } from '@/lib/i18n';
-import { formatDate, formatTime } from '@/lib/utils/dates';
+import { formatDate, formatTime, today } from '@/lib/utils/dates';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function EmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
-  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [month, setMonth] = useState(() => today().slice(0, 7));
 
   const { data: employee, isLoading } = useEmployee(Number(id));
   const { data: attendance } = useAttendance(Number(id), month);

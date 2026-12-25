@@ -18,14 +18,14 @@ class ReturnNote extends BaseModel
     use LogsActivity;
 
     protected $fillable = [
-        'company_id', 'type', 'number', 'date', 'party_type', 'party_id', 'invoice_id', 'vendor_bill_id',
+        'company_id', 'type', 'number', 'date', 'cancelled_on', 'party_type', 'party_id', 'invoice_id', 'vendor_bill_id',
         'warehouse_id', 'tax', 'total', 'applied_amount', 'currency', 'exchange_rate', 'base_total', 'base_applied', 'notes', 'journal_entry_id',
     ];
 
     protected function casts(): array
     {
         return [
-            'date' => 'date', 'tax' => 'integer', 'total' => 'integer', 'applied_amount' => 'integer',
+            'date' => 'date', 'cancelled_on' => 'date', 'tax' => 'integer', 'total' => 'integer', 'applied_amount' => 'integer',
             'exchange_rate' => 'decimal:6', 'base_total' => 'integer', 'base_applied' => 'integer',
         ];
     }
@@ -74,7 +74,7 @@ class ReturnNote extends BaseModel
     /** Credit not used on another document or paid back yet. */
     public function getRemainingAttribute(): int
     {
-        return $this->total - $this->applied_amount
+        return $this->cancelled_on ? 0 : $this->total - $this->applied_amount
             - (int) $this->allocations->sum('amount')
             - (int) $this->refunds->sum('amount');
     }
@@ -82,7 +82,7 @@ class ReturnNote extends BaseModel
     /** The same credit in the books. */
     public function getRemainingBaseAttribute(): int
     {
-        return $this->base_total - $this->base_applied
+        return $this->cancelled_on ? 0 : $this->base_total - $this->base_applied
             - (int) $this->allocations->sum(fn ($a) => $a->base_amount + $a->exchange_difference)
             - (int) $this->refunds->sum('party_amount');
     }

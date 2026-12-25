@@ -50,7 +50,7 @@ class PosSessionRepository extends BaseRepository implements PosSessionRepositor
         $sales   = fn (string $status) => PosTransaction::where('pos_session_id', $sessionId)->where('status', $status);
         $paid    = PosPayment::whereIn('pos_transaction_id', $sales('completed')->select('id'))
             ->groupBy('method')->selectRaw('method, SUM(amount) as amount')->pluck('amount', 'method');
-        $returns = PosReturn::where('pos_session_id', $sessionId)->get(['method', 'tax', 'total']);
+        $returns = PosReturn::where('pos_session_id', $sessionId)->whereNull('cancelled_on')->get(['method', 'tax', 'total']);
 
         return [
             'sales'    => $this->sums($sales('completed'), ['subtotal', 'discount', 'tax', 'total']),

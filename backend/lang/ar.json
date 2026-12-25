@@ -534,5 +534,19 @@
     "Work": "العمالة والتشغيل",
     "Total cost": "إجمالي التكلفة",
     "Planned": "مخطط",
-    "Done": "تم"
+    "Done": "تم",
+    "This payroll is not approved.": "هذه الرواتب غير معتمدة.",
+    "This return was paid back. Cancel its vouchers first.": "تم رد مبلغ هذا المرتجع. ألغِ سنداته أولًا.",
+    "This return is already cancelled.": "هذا المرتجع ملغى بالفعل.",
+    "Some of the returned goods have already left the warehouse, so this return cannot be cancelled.": "خرج جزء من البضاعة المرتجعة من المخزن بالفعل، لذلك لا يمكن إلغاء هذا المرتجع.",
+    "The session of this return is closed. Sell the goods again instead.": "وردية هذا المرتجع مغلقة. بِع البضاعة من جديد بدلًا من ذلك.",
+    "Sales report": "تقرير المبيعات",
+    "Invoices and receipts": "الفواتير والإيصالات",
+    "Net sales": "صافي المبيعات",
+    "Profit": "الربح",
+    "Profit %": "نسبة الربح %",
+    "Cash customers (POS)": "عملاء نقطة البيع",
+    "Return cancelled": "إلغاء مرتجع",
+    "Exchange difference": "فرق عملة",
+    "Cancelled on": "تاريخ الإلغاء"
 }

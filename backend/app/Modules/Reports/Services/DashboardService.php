@@ -58,7 +58,7 @@ class DashboardService extends BaseService
 
     public function revenueTrend(int $companyId): array
     {
-        $since = now()->subMonths(11)->startOfMonth()->toDateString();
+        $since = now()->startOfMonth()->subMonths(11)->toDateString();
 
         $rows = DB::table('journal_lines')
             ->join('accounts', 'journal_lines.account_id', '=', 'accounts.id')
@@ -79,7 +79,7 @@ class DashboardService extends BaseService
             ->keyBy(fn ($r) => "{$r->yr}-{$r->mo}");
 
         return collect(range(11, 0))->map(function ($i) use ($rows) {
-            $date = now()->subMonths($i)->startOfMonth();
+            $date = now()->startOfMonth()->subMonths($i);
             $key  = "{$date->year}-{$date->month}";
             return [
                 'month'   => $date->format('Y-m'),
@@ -130,6 +130,7 @@ class DashboardService extends BaseService
         return DB::table('return_note_lines')
             ->join('return_notes', 'return_note_lines.return_note_id', '=', 'return_notes.id')
             ->where('return_notes.type', 'credit')
+            ->whereNull('return_notes.cancelled_on')
             ->groupBy($key)
             ->selectRaw("{$key} as id, SUM(ROUND(return_note_lines.total * return_notes.exchange_rate)) as total");
     }

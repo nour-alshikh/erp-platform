@@ -39,5 +39,6 @@ Route::prefix('sales')->middleware('permission:view-sales')->group(function () {
         Route::post('returns',               [SalesReturnController::class, 'store']);
         Route::post('returns/{id}/allocate', [SalesReturnController::class, 'allocate']);
         Route::post('returns/{id}/refund',   [SalesReturnController::class, 'refund']);
+        Route::post('returns/{id}/cancel',   [SalesReturnController::class, 'cancel']);
     });
 });

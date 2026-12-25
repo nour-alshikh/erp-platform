@@ -2,13 +2,14 @@
 
 import { useState } from 'react';
 import { toast } from 'sonner';
-import type { PosReceipt } from '@/lib/api/pos';
-import { useCreatePosReturn, useFindReceipt, usePosReturns } from '@/lib/hooks/usePOS';
+import type { PosReceipt, PosReturn } from '@/lib/api/pos';
+import { useCancelPosReturn, useCreatePosReturn, useFindReceipt, usePosReturns } from '@/lib/hooks/usePOS';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { isolate, t, term } from '@/lib/i18n';
 import { formatDateTime, formatTime } from '@/lib/utils/dates';
 import { Field, NativeSelect, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -17,6 +18,18 @@ import { ReturnLines, chosenLines, type QtyInputs } from './ReturnLines';
 /** Returns paid from the open session, on a receipt of any session. */
 export function PosReturns({ sessionId }: { sessionId: number }) {
   const { data: returns } = usePosReturns(sessionId);
+  const cancel = useCancelPosReturn();
+
+  function handleCancel(r: PosReturn) {
+    const params = { number: r.return_number, total: formatCents(r.total) };
+    if (!confirm(r.method === 'cash'
+      ? t('Cancel {number}? Give the goods to the customer and take {total} back into the drawer.', params)
+      : t('Cancel {number}? Give the goods to the customer and charge {total} to the card again.', params))) return;
+    cancel.mutate(r.id, {
+      onSuccess: () => toast.success(t('{number} cancelled', { number: r.return_number })),
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
 
   return (
     <div className="space-y-3">
@@ -33,17 +46,27 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
                 <TableHead>{t('Items')}</TableHead>
                 <TableHead>{t('Refunded by')}</TableHead>
                 <TableHead className="text-end">{t('Total')}</TableHead>
+                <TableHead />
               </TableRow>
             </TableHeader>
             <TableBody>
               {returns.map((r) => (
-                <TableRow key={r.id}>
+                <TableRow key={r.id} className={r.cancelled_on ? 'opacity-60' : ''}>
                   <TableCell className="font-mono text-xs">{r.return_number}</TableCell>
                   <TableCell className="font-mono text-xs">{r.transaction_number}</TableCell>
                   <TableCell className="text-sm">{formatTime(r.date)}</TableCell>
                   <TableCell className="text-sm">{r.lines.map((l) => `${formatNumber(l.qty)}× ${isolate(l.product?.name)}`).join(t(', '))}</TableCell>
                   <TableCell className="text-sm">{term(r.method)}</TableCell>
                   <TableCell className="text-end font-medium">{formatCents(r.total)}</TableCell>
+                  <TableCell className="text-end">
+                    {r.cancelled_on ? <Badge variant="destructive">{t('Cancelled')}</Badge> : (
+                      <PermissionGate permission="manage-pos-sessions">
+                        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => handleCancel(r)}>
+                          {t('Cancel return')}
+                        </Button>
+                      </PermissionGate>
+                    )}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

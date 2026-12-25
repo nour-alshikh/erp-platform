@@ -23,6 +23,7 @@ Route::prefix('reports')->middleware('permission:view-reports')->group(function 
     Route::get('/income-statement', [ReportController::class, 'incomeStatement']);
     Route::get('/balance-sheet',    [ReportController::class, 'balanceSheet']);
     Route::get('/vat-return',       [ReportController::class, 'vatReturn']);
+    Route::get('/sales',            [ReportController::class, 'sales']);
     Route::get('/ar-aging',         [ReportController::class, 'arAging']);
     Route::get('/ap-aging',         [ReportController::class, 'apAging']);
 });

@@ -23,13 +23,15 @@ const kindLabel = {
   invoice_cancelled: msg('Invoice cancelled'),
   credit_note: msg('Return (credit note)'),
   debit_note: msg('Return (debit note)'),
+  credit_note_cancelled: msg('Return cancelled'),
+  debit_note_cancelled: msg('Return cancelled'),
   exchange_difference: msg('Exchange difference'),
 };
 
 function rowLink(row: StatementRow, accounting: boolean): string | null {
   // Whoever can see a customer or vendor statement can open its returns.
-  if (row.kind === 'credit_note') return `/sales/returns/${row.id}`;
-  if (row.kind === 'debit_note') return `/purchasing/returns/${row.id}`;
+  if (row.kind?.startsWith('credit_note')) return `/sales/returns/${row.id}`;
+  if (row.kind?.startsWith('debit_note')) return `/purchasing/returns/${row.id}`;
   if (!accounting) return null;
   if (row.entry_id) return `/accounting/journal-entries/${row.entry_id}`;
   return row.kind?.startsWith('voucher') ? `/accounting/vouchers/${row.id}` : null;

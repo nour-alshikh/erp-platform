@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { NativeSelect, apiError } from '@/components/forms';
+import { NativeSelect, apiError, today } from '@/components/forms';
 import { BranchField } from '@/components/BranchField';
 
 interface LineItem {
@@ -28,7 +28,7 @@ export default function NewJournalEntryPage() {
   const { data: accounts } = useAccounts();
   const createMutation = useCreateJournalEntry();
 
-  const [date, setDate]              = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate]              = useState(today());
   const [reference, setReference]    = useState('');
   const [description, setDescription] = useState('');
   const [branchId, setBranchId]      = useState('');

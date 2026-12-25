@@ -48,6 +48,7 @@ Route::prefix('hr')->middleware('permission:view-hr')->group(function () {
         Route::post('/{id}/items',        [PayrollController::class, 'storeItem']);
         Route::delete('/{id}/items/{item}', [PayrollController::class, 'destroyItem']);
         Route::post('/{id}/approve',      [PayrollController::class, 'approve']);
+        Route::post('/{id}/cancel',       [PayrollController::class, 'cancel']);
         Route::get('/{id}/payslip/{emp}', [PayrollController::class, 'payslip']);
     });
 });

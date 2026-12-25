@@ -15,6 +15,7 @@ class ReturnNoteResource extends JsonResource
             'type'             => $this->type,
             'number'           => $this->number,
             'date'             => $this->date->toDateString(),
+            'cancelled_on'     => $this->cancelled_on?->toDateString(),
             'party'            => $this->party ? ['id' => $this->party->id, 'name' => $this->party->name] : null,
             'document_number'  => $this->invoice?->invoice_number ?? $this->vendorBill?->bill_number,
             'currency'         => $this->currency,

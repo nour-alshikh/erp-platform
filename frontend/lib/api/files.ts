@@ -1,3 +1,4 @@
+import { today } from '@/lib/utils/dates';
 import client from './client';
 import type { Filters } from './list';
 
@@ -35,7 +36,7 @@ const file = (r: { data: { data: DocumentFile } }) => r.data.data;
 export const filesApi = {
   /** `filters` are those of the list or report on screen; every page is exported. */
   export: (name: string, format: 'xlsx' | 'csv', filters: Filters) =>
-    download(`/exports/${name}`, `${name}-${new Date().toISOString().slice(0, 10)}.${format}`, { ...filters, page: undefined, format }),
+    download(`/exports/${name}`, `${name}-${today()}.${format}`, { ...filters, page: undefined, format }),
   createDocument: (data: DocumentPayload) => client.post('/documents', data).then(file),
   getDocument: (id: number) => client.get(`/documents/${id}`).then(file),
   downloadDocument: (document: DocumentFile) => download(`/documents/${document.id}/download`, document.name),

@@ -13,6 +13,7 @@ class PosReturnResource extends JsonResource
             'id'                 => $this->id,
             'return_number'      => $this->return_number,
             'date'               => $this->date->toDateTimeString(),
+            'cancelled_on'       => $this->cancelled_on?->toDateString(),
             'transaction_number' => $this->transaction?->transaction_number,
             'pos_session_id'     => $this->pos_session_id,
             'method'             => $this->method,

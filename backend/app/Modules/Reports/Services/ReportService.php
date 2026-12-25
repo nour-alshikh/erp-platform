@@ -215,8 +215,8 @@ class ReportService extends BaseService
                 DB::raw('(invoices.base_total - invoices.base_settled) as balance_due'),
                 'invoices.currency',
                 DB::raw('(invoices.total - invoices.paid_amount - invoices.credited_amount) as currency_due'),
-                DB::raw('DATEDIFF(CURDATE(), COALESCE(invoices.due_date, invoices.date)) as days_overdue'),
             ])
+            ->selectRaw('DATEDIFF(?, COALESCE(invoices.due_date, invoices.date)) as days_overdue', [now()->toDateString()])
             ->get()
             ->map(fn ($r) => [
                 'customer_name'  => $r->customer_name,
@@ -254,8 +254,8 @@ class ReportService extends BaseService
                 DB::raw('(vendor_bills.base_total - vendor_bills.base_settled) as balance_due'),
                 'vendor_bills.currency',
                 DB::raw('(vendor_bills.total - vendor_bills.paid_amount - vendor_bills.credited_amount) as currency_due'),
-                DB::raw('DATEDIFF(CURDATE(), COALESCE(vendor_bills.due_date, vendor_bills.date)) as days_overdue'),
             ])
+            ->selectRaw('DATEDIFF(?, COALESCE(vendor_bills.due_date, vendor_bills.date)) as days_overdue', [now()->toDateString()])
             ->get()
             ->map(fn ($r) => [
                 'vendor_name'  => $r->vendor_name,

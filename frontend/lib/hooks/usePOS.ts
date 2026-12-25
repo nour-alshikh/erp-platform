@@ -97,6 +97,11 @@ export function useFindReceipt() {
   return useMutation({ mutationFn: (number: string) => posApi.findReceipt(number) });
 }
 
+export function useCancelPosReturn() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: posApi.cancelReturn, onSuccess: () => { qc.invalidateQueries(); } });
+}
+
 export function useCreatePosReturn() {
   const qc = useQueryClient();
   return useMutation({

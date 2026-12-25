@@ -61,9 +61,10 @@ class Invoice extends BaseModel
         return $this->hasMany(VoucherAllocation::class)->active();
     }
 
+    /** Without the cancelled ones. */
     public function returnNotes(): HasMany
     {
-        return $this->hasMany(ReturnNote::class);
+        return $this->hasMany(ReturnNote::class)->whereNull('cancelled_on');
     }
 
     public function getBalanceDueAttribute(): int

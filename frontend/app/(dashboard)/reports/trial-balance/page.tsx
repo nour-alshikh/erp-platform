@@ -5,7 +5,7 @@ import { useTrialBalance } from '@/lib/hooks/useReports';
 import { useCompany } from '@/lib/hooks/useSettings';
 import { formatCents } from '@/lib/utils/money';
 import { t, term } from '@/lib/i18n';
-import { formatDate } from '@/lib/utils/dates';
+import { formatDate, today } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,7 +13,6 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 
-function today()      { return new Date().toISOString().slice(0, 10); }
 function monthStart() { return today().slice(0, 8) + '01'; }
 
 export default function TrialBalancePage() {

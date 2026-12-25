@@ -129,6 +129,7 @@ trait LogsActivity
         $new = $this->getChanges()['status'] ?? null;
 
         return match (true) {
+            isset($this->getChanges()['cancelled_on'])                          => 'cancelled',
             $new === null                                                       => 'updated',
             in_array($new, self::CANCELLED, true)                               => 'cancelled',
             in_array($this->getRawOriginal('status'), self::UNCONFIRMED, true) => 'confirmed',

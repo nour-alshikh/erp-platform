@@ -8,7 +8,7 @@ import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { CurrencyField, convertPrice } from '@/components/CurrencyFields';
-import { apiError } from '@/components/forms';
+import { apiError, today } from '@/components/forms';
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
@@ -32,7 +32,7 @@ export default function NewPurchaseOrderPage() {
   const createMutation = useCreatePurchaseOrder();
 
   const [vendorId, setVendorId] = useState('');
-  const [date, setDate]         = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate]         = useState(today());
   const [notes, setNotes]       = useState('');
   const [currency, setCurrency] = useState('');
   const rateOf = useRateOf();

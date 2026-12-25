@@ -114,7 +114,7 @@ for running totals, Laravel Observers to auto-trigger low-stock checks after OUT
 - [x] Convert Sales Order → Invoice
 - [x] Invoice PDF generation (queued)
 - [x] Record payment (partial/full) → auto-creates AR journal entry
-- [ ] Sales reports (by customer, product, period)
+- [x] Sales reports (by customer, product, period)
 - [x] Frontend: customer list, quotation builder, invoice view, payment modal
 
 📚 Dev Guide — Sales Pipeline State Machine:

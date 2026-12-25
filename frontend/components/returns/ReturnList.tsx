@@ -9,6 +9,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { DocumentAmount } from '@/components/CurrencyFields';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { returnLabel } from './labels';
 
@@ -39,9 +40,10 @@ export function ReturnList({ module }: { module: ReturnModule }) {
             </TableHeader>
             <TableBody>
               {rows?.length ? rows.map((n) => (
-                <TableRow key={n.id}>
+                <TableRow key={n.id} className={n.cancelled_on ? 'opacity-60' : ''}>
                   <TableCell className="font-mono text-sm">
                     <Link href={`${label.path}/${n.id}`} className="underline underline-offset-4">{n.number}</Link>
+                    {n.cancelled_on && <Badge variant="destructive" className="ms-2 font-sans">{t('Cancelled')}</Badge>}
                   </TableCell>
                   <TableCell>{formatDate(n.date)}</TableCell>
                   <TableCell className="font-medium">{n.party?.name ?? '—'}</TableCell>

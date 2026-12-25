@@ -12,7 +12,7 @@ import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { apiError } from '@/components/forms';
+import { apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
 
 interface LineItem {
@@ -39,7 +39,7 @@ export default function NewQuotationPage() {
   const opportunityId       = Number(params.get('opportunity_id')) || undefined;
 
   const [customerId,  setCustomerId]  = useState(params.get('customer_id') ?? '');
-  const [date,        setDate]        = useState(new Date().toISOString().slice(0, 10));
+  const [date,        setDate]        = useState(today());
   const [validUntil,  setValidUntil]  = useState('');
   const [notes,       setNotes]       = useState('');
   const [lines,       setLines]       = useState<LineItem[]>([]);

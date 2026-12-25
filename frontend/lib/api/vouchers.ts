@@ -88,7 +88,7 @@ export interface StatementRow {
   description?: string | null;
   /** Customer and vendor statement rows */
   id?: number;
-  kind?: 'invoice' | 'bill' | 'voucher' | 'voucher_cancelled' | 'invoice_cancelled' | 'credit_note' | 'debit_note' | 'exchange_difference';
+  kind?: 'invoice' | 'bill' | 'voucher' | 'voucher_cancelled' | 'invoice_cancelled' | 'credit_note' | 'debit_note' | 'credit_note_cancelled' | 'debit_note_cancelled' | 'exchange_difference';
 }
 
 export interface Statement {

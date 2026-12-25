@@ -24,7 +24,7 @@ class RolePermissionSeeder extends Seeder
             'HR Manager'  => [...$full('hr'), 'manage-employees', 'manage-payroll'],
             'Accountant'  => [...$full('accounting'), 'manage-journals', 'view-reports'],
             'Warehouse'   => [...$full('inventory'), 'manage-stock'],
-            'Sales Rep'   => [...$full('sales'), 'manage-invoices', 'use-pos'],
+            'Sales Rep'   => [...$full('sales'), 'manage-invoices', 'use-pos', 'view-inventory'],
             'Purchasing'  => [...$full('purchasing'), ...$full('inventory'), 'manage-vendors'],
             'Viewer'      => ['view-reports'],
         ];

@@ -10,7 +10,7 @@ class PayrollRun extends BaseModel
 {
     use LogsActivity;
 
-    protected $fillable = ['company_id', 'month', 'year', 'status', 'paid_from'];
+    protected $fillable = ['company_id', 'month', 'year', 'status', 'paid_from', 'journal_entry_id'];
 
     public function payrollItems(): HasMany
     {

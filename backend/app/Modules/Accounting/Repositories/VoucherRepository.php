@@ -221,6 +221,9 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
             ->unionAll($vouchers()->where('status', 'cancelled')
                 ->selectRaw("id, cancelled_on as date, 'voucher_cancelled' as kind, number as reference, 3 as position, {$reverse}")->toBase());
 
+        $movements->unionAll(ReturnNote::query()->where('party_type', $type)->where('party_id', $partyId)->whereNotNull('cancelled_on')
+            ->selectRaw("id, cancelled_on as date, CONCAT(type, '_note_cancelled') as kind, number as reference, 3 as position, {$document}")->toBase());
+
         foreach ($this->exchangeDifferences($type, $partyId) as $differences) {
             $movements->unionAll($differences);
         }
@@ -235,7 +238,7 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
 
     /**
      * An advance or a credit used on a document with another exchange rate: the two do not cancel out in the
-     * books, so the balance moves by the difference. It goes back when the voucher is cancelled.
+     * books, so the balance moves by the difference. It goes back when the voucher or the return is cancelled.
      *
      * @return Builder[]
      */
@@ -258,6 +261,7 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
             $used('voucher_allocations', 'voucher_id', 'vouchers')->selectRaw($row('COALESCE(e.date, s.date)', $debit, $credit)),
             $used('voucher_allocations', 'voucher_id', 'vouchers')->where('s.status', 'cancelled')->selectRaw($row('s.cancelled_on', $credit, $debit)),
             $used('return_note_allocations', 'return_note_id', 'return_notes')->selectRaw($row('COALESCE(e.date, s.date)', $debit, $credit)),
+            $used('return_note_allocations', 'return_note_id', 'return_notes')->whereNotNull('s.cancelled_on')->selectRaw($row('s.cancelled_on', $credit, $debit)),
         ];
     }
 }

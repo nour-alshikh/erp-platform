@@ -156,8 +156,51 @@ class ReturnNoteService extends BaseService
         });
     }
 
+    /**
+     * Reverses the entry of a note and of what its credit was used on, so those documents are owed again.
+     * The caller moves the stock back.
+     */
+    public function cancel(string $type, int $id): ReturnNote
+    {
+        return DB::transaction(function () use ($type, $id) {
+            $note = $this->notes->lockOfType($type, $id);
+            $this->assertNotCancelled($note);
+
+            if ($note->refunds->isNotEmpty()) {
+                throw ValidationException::withMessages(['status' => __('This return was paid back. Cancel its vouchers first.')]);
+            }
+
+            $date = max(now()->toDateString(), $note->date->toDateString());
+            $undo = fn (int $documentId, int $amount, int $base) => $this->documents->changeCreditedAmount(
+                $this->documents->lockDocument($note->party_type, $documentId), -$amount, -$base,
+            );
+
+            $undo($note->invoice_id ?? $note->vendor_bill_id, $note->applied_amount, $note->base_applied);
+            foreach ($note->allocations as $allocation) {
+                $undo($allocation->invoice_id ?? $allocation->vendor_bill_id, $allocation->amount, $allocation->base_amount);
+            }
+            foreach ($note->allocations->pluck('journal_entry_id')->push($note->journal_entry_id)->filter()->unique() as $entryId) {
+                $this->accounting->reverseEntry($entryId, $date);
+            }
+
+            $this->documents->changePartyBalance($note->party, $note->base_total - (int) $note->allocations->sum('exchange_difference'));
+            $this->notes->update($note, ['cancelled_on' => $date]);
+
+            return $this->notes->findOfType($type, $id);
+        });
+    }
+
+    private function assertNotCancelled(ReturnNote $note): void
+    {
+        if ($note->cancelled_on) {
+            throw ValidationException::withMessages(['status' => __('This return is already cancelled.')]);
+        }
+    }
+
     private function assertDate(ReturnNote $note, string $date): void
     {
+        $this->assertNotCancelled($note);
+
         if ($date < $note->date->toDateString()) {
             throw ValidationException::withMessages(['date' => __('The date cannot be before the return date.')]);
         }

@@ -30,4 +30,9 @@ class PosReturnController extends BaseController
         $return = $this->service->create($request->validated(), $request->user()->id, $request->user()->company_id);
         return $this->created(new PosReturnResource($return));
     }
+
+    public function cancel(int $id): JsonResponse
+    {
+        return $this->success(new PosReturnResource($this->service->cancel($id)));
+    }
 }

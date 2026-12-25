@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { toast } from 'sonner';
 import type { ReturnModule, ReturnNote } from '@/lib/api/returns';
 import type { VoucherMethod } from '@/lib/api/vouchers';
-import { useAllocateReturn, useRefundReturn, useReturn, useReturnOpenDocuments } from '@/lib/hooks/useReturns';
+import { useAllocateReturn, useCancelReturn, useRefundReturn, useReturn, useReturnOpenDocuments } from '@/lib/hooks/useReturns';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { formatCents, formatRate, toCents, formatNumber } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
@@ -16,6 +16,7 @@ import { methodLabel } from '@/components/accounting/labels';
 import { RateField } from '@/components/CurrencyFields';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { returnLabel } from './labels';
@@ -25,15 +26,31 @@ export function ReturnDetails({ module }: { module: ReturnModule }) {
   const label = returnLabel[module];
   const { data: note, isLoading } = useReturn(module, Number(id));
   const { hasPermission } = usePermissions();
+  const cancel = useCancelReturn(module, Number(id));
 
   if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
   if (!note) return <p className="text-destructive">{t('Return not found.')}</p>;
+
+  function handleCancel(number: string) {
+    if (!confirm(t(label.cancelHint, { number }))) return;
+    cancel.mutate(undefined, {
+      onSuccess: () => toast.success(t('{number} cancelled', { number })),
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
 
   return (
     <div className="max-w-3xl space-y-6">
       <div className="flex items-center justify-between gap-2 print:hidden">
         <Link href={label.path} className="text-sm text-muted-foreground hover:underline">{t(label.back)}</Link>
-        <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+        <div className="flex gap-2">
+          {!note.cancelled_on && hasPermission(label.permission) && (
+            <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => handleCancel(note.number)}>
+              {t('Cancel return')}
+            </Button>
+          )}
+          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+        </div>
       </div>
 
       <ReturnPaper module={module} note={note} />
@@ -71,6 +88,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
           <h1 className="text-xl font-bold">{t(label.paper)}</h1>
           <p className="font-mono">{note.number}</p>
           <p className="text-sm">{formatDate(note.date)}</p>
+          {note.cancelled_on && <Badge variant="destructive">{t('Cancelled on {cancelledOn}', { cancelledOn: formatDate(note.cancelled_on) })}</Badge>}
         </div>
       </div>
 

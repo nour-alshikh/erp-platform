@@ -41,6 +41,7 @@ class ExportCatalog
         private readonly StatementService $statements,
         private readonly CompanyRepositoryInterface $companies,
         private readonly BudgetReportService $budgets,
+        private readonly SalesReportService $sales,
     ) {}
 
     public function find(string $name): ?ExportTable
@@ -74,6 +75,7 @@ class ExportCatalog
             'trial-balance'    => $this->trialBalance(),
             'income-statement' => $this->incomeStatement(),
             'balance-sheet'    => $this->balanceSheet(),
+            'sales-report'     => $this->sales(),
             'vat-return'       => $this->vatReturn(),
             'budget'           => $this->budget(),
             'ar-aging'         => $this->aging('Receivables aging', 'arAging', 'Customer', 'customer_name', 'Invoice', 'invoice_number'),
@@ -202,6 +204,7 @@ class ExportCatalog
             Column::money('VAT', 'tax'),
             Column::money('Total', 'total'),
             Column::money('Credit left', 'remaining'),
+            Column::date('Cancelled on', 'cancelled_on'),
             Column::text('Notes', 'notes'),
         ], $this->list(ReturnNoteRepositoryInterface::class, ['type' => $type]));
     }
@@ -514,6 +517,29 @@ class ExportCatalog
         });
     }
 
+    private function sales(): ExportTable
+    {
+        return new ExportTable('Sales report', ['view-reports'], [
+            Column::text('Item', 'name'),
+            Column::number('Invoices and receipts', 'documents'),
+            Column::number('Quantity', 'qty'),
+            Column::money('Sales', 'sales'),
+            Column::money('Returns', 'returns'),
+            Column::money('Net sales', 'net'),
+            Column::money('Cost', 'cost'),
+            Column::money('Profit', 'profit'),
+            Column::number('Profit %', 'margin'),
+        ], function (array $filters) {
+            [$companyId, $from, $to] = $this->period($filters);
+            $report = $this->sales->report($companyId, $filters['group'] ?? 'customer', $from, $to);
+
+            return [
+                ...array_map(fn (array $row) => ['name' => $row['name'] ?? __('Cash customers (POS)')] + $row, $report['rows']),
+                ['name' => __('Total')] + $report['total'],
+            ];
+        });
+    }
+
     private function vatReturn(): ExportTable
     {
         $names = [
@@ -583,6 +609,7 @@ class ExportCatalog
         $kinds = [
             'invoice' => 'Invoice', 'bill' => 'Vendor bill', 'voucher' => 'Voucher', 'voucher_cancelled' => 'Voucher cancelled',
             'invoice_cancelled' => 'Invoice cancelled', 'credit_note' => 'Return (credit note)', 'debit_note' => 'Return (debit note)',
+            'credit_note_cancelled' => 'Return cancelled', 'debit_note_cancelled' => 'Return cancelled', 'exchange_difference' => 'Exchange difference',
         ];
 
         return [
