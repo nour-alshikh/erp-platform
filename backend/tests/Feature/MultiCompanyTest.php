@@ -220,7 +220,7 @@ class MultiCompanyTest extends TestCase
         $this->assertGreaterThan(40, $lists);
         $this->assertSame(count(self::RECORDS), $records);
 
-        foreach (['customers', 'employees', 'fixed-assets', 'invoices', 'receipts', 'payments', 'journal-entries', 'activity', 'income-statement'] as $export) {
+        foreach (['customers', 'employees', 'fixed-assets', 'invoices', 'receipts', 'payments', 'journal-entries', 'activity', 'income-statement', 'budget'] as $export) {
             $this->assertStringNotContainsString('SECRET', $this->get("/api/exports/$export?format=csv")->assertOk()->streamedContent());
         }
         foreach (['revenue', 'expenses'] as $total) {
@@ -235,6 +235,7 @@ class MultiCompanyTest extends TestCase
         'api/accounting/journal-entries/{journal_entry}'  => 'journal_entries',
         'api/accounting/vouchers/{voucher}'               => 'vouchers',
         'api/assets/fixed-assets/{fixed_asset}'           => 'fixed_assets',
+        'api/budgets/{budget}'                            => 'budgets',
         'api/hr/departments/{department}'                 => 'departments',
         'api/hr/employees/{employee}'                     => 'employees',
         'api/hr/leaves/types/{type}'                      => 'leave_types',
@@ -297,6 +298,7 @@ class MultiCompanyTest extends TestCase
             ['post', 'hr/leaves', ['employee_id' => $employee, 'leave_type_id' => $leaveType, 'from_date' => '2026-01-01', 'to_date' => '2026-01-02'], ['employee_id', 'leave_type_id']],
             ['post', 'assets/fixed-assets', ['name' => 'x', 'category' => 'other', 'source' => 'vendor', 'vendor_id' => $vendor, 'branch_id' => $branch, 'purchase_date' => '2026-01-01', 'cost' => 1], ['vendor_id', 'branch_id']],
             ['post', 'assets/fixed-assets', ['name' => 'x', 'category' => 'other', 'source' => 'cash', 'cash_account_id' => $account, 'purchase_date' => '2026-01-01', 'cost' => 1], ['cash_account_id']],
+            ['post', 'budgets', ['year_start' => '2026-07-01', 'branch_id' => $branch, 'lines' => [['account_id' => $account, 'amounts' => array_fill(0, 12, 1)]]], ['branch_id', 'lines.0.account_id']],
             ['post', 'accounting/accounts', ['code' => '9', 'name' => 'x', 'type' => 'asset', 'parent_id' => $account], ['parent_id']],
             ['post', 'accounting/journal-entries', ['date' => '2026-01-01', 'branch_id' => $branch, 'lines' => [$entry($account), $entry($account)]], ['lines.0.account_id', 'branch_id']],
         ] as [$method, $url, $data, $errors]) {
@@ -350,6 +352,8 @@ class MultiCompanyTest extends TestCase
             'purchase_date' => now()->toDateString(), 'cost' => 6000, 'life_months' => 6,
         ])->assertCreated();
         $this->postJson('/api/assets/depreciation', ['through' => now()->format('Y-m')])->assertCreated();
+        $secret = $this->postJson('/api/accounting/accounts', ['code' => '5999', 'name' => 'SECRET costs', 'type' => 'expense'])->assertCreated()->json('data.id');
+        $this->postJson('/api/budgets', ['year_start' => now()->startOfYear()->toDateString(), 'lines' => [['account_id' => $secret, 'amounts' => array_fill(0, 12, 100)]]])->assertCreated();
         $this->assertGreaterThan(0, JournalEntry::count());
         $this->assertNotNull(Customer::where('name', 'SECRET Customer')->first() && Vendor::where('name', 'SECRET Vendor')->first());
     }

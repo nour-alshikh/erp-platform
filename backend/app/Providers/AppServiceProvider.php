@@ -86,6 +86,12 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Assets\Repositories\DepreciationRunRepository::class,
         );
 
+        // ── Budgets Module ───────────────────────────────────────────────────
+        $this->app->bind(
+            \App\Modules\Budgets\Repositories\Interfaces\BudgetRepositoryInterface::class,
+            \App\Modules\Budgets\Repositories\BudgetRepository::class,
+        );
+
         // ── Auth & Settings Modules ──────────────────────────────────────────
         $this->app->bind(
             \App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface::class,

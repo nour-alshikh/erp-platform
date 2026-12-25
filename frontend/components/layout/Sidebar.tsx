@@ -35,6 +35,7 @@ const navGroups: NavGroup[] = [
     { label: msg('Payments'),          href: '/accounting/payments' },
     { label: msg('Bank Accounts'),     href: '/accounting/bank-accounts' },
     { label: msg('Fixed Assets'),      href: '/assets/fixed-assets' },
+    { label: msg('Budgets'),           href: '/budgets' },
     { label: msg('Currencies'),        href: '/accounting/currencies' },
     { label: msg('Ledger'),            href: '/accounting/ledger' },
     { label: msg('Opening Balances'),  href: '/accounting/opening-balances', permission: 'manage-journals' },
@@ -65,6 +66,7 @@ const navGroups: NavGroup[] = [
   { label: msg('Reports'), permission: 'view-reports', links: [
     { label: msg('Trial Balance'),    href: '/reports/trial-balance' },
     { label: msg('Income Statement'), href: '/reports/income-statement' },
+    { label: msg('Budget vs Actual'), href: '/reports/budget' },
     { label: msg('Balance Sheet'),    href: '/reports/balance-sheet' },
     { label: msg('VAT Return'),       href: '/reports/vat-return' },
     { label: msg('AR Aging'),         href: '/reports/ar-aging' },

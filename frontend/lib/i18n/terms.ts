@@ -28,7 +28,7 @@ export const TERMS: Record<string, string> = {
   invoice: 'Invoice', quotation: 'Quotation', sales_order: 'Sales order', voucher: 'Voucher', return_note: 'Return',
   purchase_order: 'Purchase order', goods_received_note: 'Goods received', vendor_bill: 'Vendor bill',
   journal_entry: 'Journal entry', payroll_run: 'Payroll', payroll_item: 'Salary addition or deduction',
-  fixed_asset: 'Fixed asset', depreciation_run: 'Depreciation', bank_account: 'Bank account', bank_statement: 'Bank statement',
+  fixed_asset: 'Fixed asset', budget: 'Budget', depreciation_run: 'Depreciation', bank_account: 'Bank account', bank_statement: 'Bank statement',
   pos_session: 'POS session', pos_transaction: 'POS sale', pos_return: 'POS return', product: 'Product',
   account: 'Account', stock_movement: 'Stock movement', company: 'Company settings', branch: 'Branch', leave_request: 'Leave request',
 
@@ -60,5 +60,6 @@ export const TERMS: Record<string, string> = {
   depreciation_from: 'First month of depreciation', disposed_on: 'Sold or scrapped on', sale_price: 'Price', sale_tax: 'VAT on the sale',
   land: 'Land', building: 'Building', vehicle: 'Vehicle', machinery: 'Machinery', computer: 'Computers and devices', furniture: 'Furniture',
   other: 'Other', owned: 'Already owned',
+  year_start: 'Financial year', revenue: 'Revenue', expenses: 'Expenses',
   opening_date: 'Opening date', opening_entry: 'Opening entry', reference_type: 'Source', party_type: 'Party type',
 };

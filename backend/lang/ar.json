@@ -474,5 +474,14 @@
     "Furniture": "أثاث",
     "Other": "أخرى",
     "Sold": "مُباع",
-    "Scrapped": "مُخرَّد"
+    "Scrapped": "مُخرَّد",
+    "Budget and actual": "الموازنة والفعلي",
+    "Budget": "الموازنة",
+    "Actual": "الفعلي",
+    "% of budget": "النسبة من الموازنة",
+    "Budget for the year": "موازنة السنة",
+    "There is already a budget for this year. Open it to change it.": "توجد موازنة لهذه السنة بالفعل. افتحها لتعديلها.",
+    "A budget is for income and expense accounts only.": "الموازنة لحسابات الإيرادات والمصروفات فقط.",
+    "Enter an amount for at least one account.": "أدخل مبلغًا لحساب واحد على الأقل.",
+    "This is not the first day of a financial year.": "هذا ليس أول يوم في سنة مالية."
 }

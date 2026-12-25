@@ -257,6 +257,7 @@ footer a{color:var(--lime)}
           <li>فاتورة مورد اقترب موعدها أو فات</li>
           <li>طلب إجازة ينتظر الموافقة</li>
           <li>شهر انتهى ولم يُسجَّل إهلاك أصوله</li>
+          <li>مصروف تجاوز موازنته</li>
         </ul>
         <p class="tip">يرى كل مستخدم ما تسمح به صلاحياته فقط. ويختفي التنبيه وحده عندما يُحل سببه، مثل سداد الفاتورة.</p>
       </div>
@@ -883,6 +884,7 @@ footer a{color:var(--lime)}
         <tbody>
           <tr><td><span class="ui" data-en="Dashboard">الرئيسية</span></td><td>كيف يمشي الشغل اليوم؟</td><td>أرقام الإيرادات والمصروفات، منحنى الإيراد الشهري، أكثر المنتجات والعملاء، المنتجات التي قاربت على النفاد، وآخر العمليات.</td></tr>
           <tr><td><span class="ui" data-en="Income Statement">قائمة الدخل</span><span class="gloss"><br>قائمة الدخل</span></td><td>هل كسبنا أم خسرنا في هذه الفترة؟</td><td>الإيرادات − المصروفات = صافي الربح. اختر من تاريخ إلى تاريخ، أو اضغط <span class="ui" data-en="This financial year">السنة المالية الحالية</span> للسنة المالية كلها.</td></tr>
+          <tr><td><span class="ui" data-en="Budget vs Actual">الموازنة والفعلي</span></td><td>هل نمشي على الخطة؟</td><td>المخطط والفعلي والفرق لكل حساب. <a href="#budgets">الشرح تحت الجدول</a>.</td></tr>
           <tr><td><span class="ui" data-en="Balance Sheet">الميزانية العمومية</span><span class="gloss"><br>الميزانية</span></td><td>ماذا نملك وماذا علينا في يوم معيّن؟</td><td>الأصول في جهة، والالتزامات وحقوق الملكية في الأخرى، ويجب أن يتساويا. سطر <span class="ui" data-en="Current Year Earnings">أرباح العام الحالي</span> هو الأرباح المتراكمة.</td></tr>
           <tr><td><span class="ui" data-en="Trial Balance">ميزان المراجعة</span><span class="gloss"><br>ميزان المراجعة</span></td><td>هل الدفاتر سليمة؟</td><td>كل حساب ومجموع مدينه ودائنه. مجموع العمود المدين = مجموع العمود الدائن دائمًا.</td></tr>
           <tr><td><span class="ui" data-en="VAT Return">الإقرار الضريبي</span><span class="gloss"><br>الإقرار الضريبي</span></td><td>كم ندفع لمصلحة الضرائب عن هذه الفترة؟</td><td>ضريبة المبيعات − ضريبة المشتريات، بعد خصم المرتجعات. <a href="#vat">الشرح تحت الجدول</a>.</td></tr>
@@ -908,6 +910,27 @@ footer a{color:var(--lime)}
         <p class="tip">الفرع في قائمة الدخل فقط. الميزانية وميزان المراجعة للشركة كلها.</p>
       </div>
       <div class="figs"><figure><img src="img/75-income-by-branch.jpg" alt="قائمة الدخل وفيها جدول يقارن الفروع" loading="lazy" width="1200" height="755"><figcaption>مصروفات كل فرع، ثم الشركة كلها.</figcaption></figure></div>
+    </div>
+
+    <h3 id="budgets">الموازنة: المخطط مقابل الفعلي <span class="en" data-en="Accounting → Budgets">الحسابات ← الموازنات</span></h3>
+    <div class="grid2">
+      <div>
+        <p>اكتب ما تتوقع أن تكسبه وتصرفه في السنة، ثم قارنه كل شهر بما حدث فعلًا. هكذا تعرف مبكرًا أين زاد الصرف.</p>
+        <ol class="how">
+          <li>اضغط <span class="ui" data-en="+ New Budget">+ موازنة جديدة</span> واختر <span class="ui" data-en="Financial year">السنة المالية</span>. لو عندك فروع يمكنك عمل موازنة لكل فرع أيضًا.</li>
+          <li>الأسهل أن تبدأ من السنة السابقة: اكتب نسبة الزيادة، مثل 10، واضغط <span class="ui" data-en="Fill the amounts">املأ المبالغ</span>، ثم راجع الأرقام.</li>
+          <li>أو اكتب مبلغ <span class="ui" data-en="Whole year">السنة كلها</span> أمام كل حساب فيتوزع بالتساوي. لو المبلغ يختلف من شهر لآخر، اضغط <span class="ui" data-en="Months">الشهور</span> واكتب كل شهر.</li>
+          <li>أسفل الصفحة ترى الربح المتوقع. اضغط <span class="ui" data-en="Save budget">حفظ الموازنة</span>.</li>
+          <li>للمقارنة افتح <span class="ui" data-en="Budget vs Actual">الموازنة والفعلي</span> من التقارير. الأخضر جيد، والأحمر يحتاج انتباهك: مصروف زاد أو إيراد نقص.</li>
+        </ol>
+        <p><b>مثال:</b> خططت للمرتبات 33,000 كل شهر، أي 363,000 في 11 شهرًا. صُرف فعلًا 366,000، فيظهر الفرق 3,000 بالأحمر و100.8% من الموازنة.</p>
+        <p class="tip">يعرض التقرير أولًا الشهور التي انتهت، لأن الشهر الحالي لم يكتمل. ولو زاد مصروف منذ بداية السنة عن موازنته حتى نهاية الشهر الحالي يصلك <a href="#alerts">تنبيه</a>.</p>
+        <div class="warn"><b>انتبه:</b> الموازنة خطة فقط؛ لا تسجّل قيودًا ولا تمنع الصرف. وموازنات الفروع لا تُجمع في موازنة الشركة: كل واحدة تُقارن بأرقامها.</div>
+      </div>
+      <div class="figs">
+        <figure><img src="img/76-budget-report.jpg" alt="تقرير الموازنة والفعلي وفيه الفرق لكل حساب" loading="lazy" width="1200" height="755"><figcaption>المخطط والفعلي والفرق لكل حساب.</figcaption></figure>
+        <figure><img src="img/77-budget-form.jpg" alt="نموذج الموازنة وفيه شهور حساب الإيجار مفتوحة" loading="lazy" width="1200" height="755"><figcaption>مبلغ السنة لكل حساب، والشهور لمن يحتاجها.</figcaption></figure>
+      </div>
     </div>
 
     <h3 id="vat">ضريبة القيمة المضافة <span class="en" data-en="Reports → VAT Return">التقارير ← الإقرار الضريبي</span></h3>

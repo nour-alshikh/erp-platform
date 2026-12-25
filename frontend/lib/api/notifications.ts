@@ -6,6 +6,7 @@ export type AppNotification = { key: string; read: boolean } & (
   | { type: 'low_stock'; data: { product_name: string; warehouse_name: string; qty: number; reorder_point: number } }
   | { type: 'invoice_overdue' | 'bill_due'; data: Amounts }
   | { type: 'depreciation_due'; data: { month: string; amount: number } }
+  | { type: 'over_budget'; data: { budget_id: number; account_id: number; account: string; branch: string | null; budget: number; actual: number; month: string } }
   | { type: 'leave_pending'; data: { employee: string | null; type: string | null; from: string; to: string } }
 );
 

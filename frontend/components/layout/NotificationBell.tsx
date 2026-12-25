@@ -42,10 +42,15 @@ function describe(n: AppNotification): { title: string; detail: string } {
         title: t('Depreciation of {month} is not recorded', { month: monthOf(n.data.month) }),
         detail: t('{amount} for the fixed assets', { amount: formatCents(n.data.amount) }),
       };
+    case 'over_budget':
+      return {
+        title: t('Over budget: {account}', { account: n.data.branch ? `${n.data.account} · ${n.data.branch}` : n.data.account }),
+        detail: t('Spent {actual} this year. The budget until the end of this month is {budget}.', { actual: formatCents(n.data.actual), budget: formatCents(n.data.budget) }),
+      };
   }
 }
 
-/** Alerts about stock, invoices, bills, leaves and depreciation. Each opens the record it is about. */
+/** Alerts about stock, invoices, bills, leaves, depreciation and budgets. Each opens the record it is about. */
 export function NotificationBell({ align }: { align: 'start' | 'end' }) {
   const { data: all = [] } = useNotifications();
   const { hasPermission } = usePermissions();
@@ -61,6 +66,7 @@ export function NotificationBell({ align }: { align: 'start' | 'end' }) {
       case 'bill_due': return `/purchasing/bills?search=${encodeURIComponent(n.data.number)}`;
       case 'leave_pending': return hasPermission('view-hr') ? '/hr/leaves?status=pending' : null;
       case 'depreciation_due': return hasPermission('view-accounting') ? '/assets/depreciation' : null;
+      case 'over_budget': return `/reports/budget?budget_id=${n.data.budget_id}`;
     }
   }
 

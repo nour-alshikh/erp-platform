@@ -27,6 +27,7 @@ use App\Modules\Sales\Repositories\Interfaces\InvoiceRepositoryInterface;
 use App\Modules\Sales\Repositories\Interfaces\QuotationRepositoryInterface;
 use App\Modules\Sales\Repositories\Interfaces\SalesOrderRepositoryInterface;
 use App\Modules\Settings\Repositories\Interfaces\ActivityLogRepositoryInterface;
+use App\Modules\Budgets\Services\BudgetReportService;
 use App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface;
 
 /** Every list and report that can be exported. The permission is the one that opens the same screen. */
@@ -36,6 +37,7 @@ class ExportCatalog
         private readonly ReportService $reports,
         private readonly StatementService $statements,
         private readonly CompanyRepositoryInterface $companies,
+        private readonly BudgetReportService $budgets,
     ) {}
 
     public function find(string $name): ?ExportTable
@@ -67,6 +69,7 @@ class ExportCatalog
             'income-statement' => $this->incomeStatement(),
             'balance-sheet'    => $this->balanceSheet(),
             'vat-return'       => $this->vatReturn(),
+            'budget'           => $this->budget(),
             'ar-aging'         => $this->aging('Receivables aging', 'arAging', 'Customer', 'customer_name', 'Invoice', 'invoice_number'),
             'ap-aging'         => $this->aging('Payables aging', 'apAging', 'Vendor', 'vendor_name', 'Bill', 'bill_number'),
             'ledger'           => $this->ledger(),
@@ -425,6 +428,33 @@ class ExportCatalog
             }
 
             return $lines;
+        });
+    }
+
+    private function budget(): ExportTable
+    {
+        return new ExportTable('Budget and actual', ['view-reports'], [
+            Column::text('Code', 'code'),
+            Column::text('Account', 'name'),
+            Column::choice('Type', 'type'),
+            Column::money('Budget', 'budget'),
+            Column::money('Actual', 'actual'),
+            Column::money('Difference', 'difference'),
+            Column::number('% of budget', 'percent'),
+            Column::money('Budget for the year', 'year_budget'),
+        ], function (array $filters) {
+            $report = $this->budgets->compare($filters['company_id'], $filters['budget_id'] ?? null, $filters['from_month'] ?? null, $filters['to_month'] ?? null);
+            if (! $report['budget']) {
+                return [];
+            }
+
+            return [
+                ...$report['rows']->where('type', 'income'),
+                ['name' => __('Total revenue')] + $report['totals']['revenue'],
+                ...$report['rows']->where('type', 'expense'),
+                ['name' => __('Total expenses')] + $report['totals']['expenses'],
+                ['name' => __('Net profit')] + $report['totals']['profit'],
+            ];
         });
     }
 

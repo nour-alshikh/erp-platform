@@ -29,6 +29,9 @@ class ExportRequest extends FormRequest
             'branch_id'  => ['sometimes', 'regex:/^(none|\d+)$/'],
             'account_id' => ['sometimes', 'integer'],
             'party_id'   => ['sometimes', 'integer'],
+            'budget_id'  => ['sometimes', 'integer'],
+            'from_month' => ['sometimes', 'date_format:Y-m'],
+            'to_month'   => ['sometimes', 'date_format:Y-m'],
         ];
     }
 

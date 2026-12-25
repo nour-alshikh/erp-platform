@@ -5,6 +5,7 @@ namespace App\Modules\Notifications\Services;
 use App\Base\BaseService;
 use App\Models\User;
 use App\Modules\Assets\Services\DepreciationService;
+use App\Modules\Budgets\Services\BudgetReportService;
 use App\Modules\HR\Repositories\Interfaces\LeaveRequestRepositoryInterface;
 use App\Modules\Inventory\Repositories\Interfaces\StockLayerRepositoryInterface;
 use App\Modules\Notifications\Repositories\Interfaces\NotificationRepositoryInterface;
@@ -30,6 +31,7 @@ class NotificationService extends BaseService
         'bill_due'        => ['view-purchasing'],
         'leave_pending'   => ['manage-employees'],
         'depreciation_due' => ['manage-journals'],
+        'over_budget'     => ['view-reports'],
     ];
 
     public function __construct(
@@ -39,6 +41,7 @@ class NotificationService extends BaseService
         private readonly VendorBillRepositoryInterface $bills,
         private readonly LeaveRequestRepositoryInterface $leaves,
         private readonly DepreciationService $depreciation,
+        private readonly BudgetReportService $budgets,
     ) {}
 
     /** Unread first. */
@@ -51,7 +54,7 @@ class NotificationService extends BaseService
             if (! $user->canAny($permissions)) {
                 continue;
             }
-            $found = $this->find($type);
+            $found = $this->find($type, $user->company_id);
 
             // Alerts that are over are forgotten, so they are new if they come back.
             $over = array_diff(preg_grep("/^{$type}:/", $read), $found->pluck('key')->all());
@@ -69,7 +72,7 @@ class NotificationService extends BaseService
         $this->reads->markRead($user->id, $user->company_id, $keys);
     }
 
-    private function find(string $type): Collection
+    private function find(string $type, int $companyId): Collection
     {
         return match ($type) {
             'low_stock' => $this->stock->lowStock(self::LIMIT)->map(fn ($row) => [
@@ -96,6 +99,11 @@ class NotificationService extends BaseService
             'depreciation_due' => collect($this->depreciation->due())->map(fn (array $due) => [
                 'key'  => "depreciation_due:{$due['month']->format('Y-m')}",
                 'data' => ['month' => $due['month']->toDateString(), 'amount' => array_sum($due['amounts'])],
+            ])->take(self::LIMIT),
+            // Told again in a new month, if it is still over.
+            'over_budget' => $this->budgets->overspent($companyId)->map(fn (array $over) => [
+                'key'  => "over_budget:{$over['budget_id']}:{$over['account_id']}:{$over['month']}",
+                'data' => $over,
             ])->take(self::LIMIT),
         };
     }
