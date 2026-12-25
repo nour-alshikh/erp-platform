@@ -9,6 +9,8 @@ import {
 } from '@/lib/hooks/usePurchasing';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
+import { useRateOf } from '@/lib/hooks/useCurrencies';
+import { RateField } from '@/components/CurrencyFields';
 import { priceLines } from '@/lib/utils/pricing';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
@@ -55,6 +57,10 @@ export default function GrnPage() {
   const [notes, setNotes]             = useState('');
   const [lines, setLines]             = useState<LineInput[]>([]);
   const { data: po } = usePurchaseOrder(poId ? Number(poId) : 0);
+  const [typedRate, setRate]          = useState<string | null>(null);
+  const rateOf = useRateOf();
+  const currency = poId ? po?.currency : null;
+  const rate = typedRate ?? rateOf(currency);
 
   // Pre-fill the lines from the selected purchase order.
   useEffect(() => {
@@ -72,7 +78,7 @@ export default function GrnPage() {
   const totals = priceLines(lines.map((l) => ({ qty: Number(l.qty || 0), unit_price: toCents(l.cost || '0'), tax_rate: Number(l.taxRate || 0) })));
 
   function openCreate() {
-    setPoId(''); setLines([]); setWarehouseId(''); setDate(today()); setDueDate(''); setNotes(''); setShowForm(true);
+    setPoId(''); setRate(null); setLines([]); setWarehouseId(''); setDate(today()); setDueDate(''); setNotes(''); setShowForm(true);
   }
 
   function updateLine(i: number, patch: Partial<LineInput>) {
@@ -91,6 +97,7 @@ export default function GrnPage() {
       warehouse_id: Number(warehouseId),
       date,
       due_date: dueDate || undefined,
+      exchange_rate: currency ? Number(rate) : undefined,
       notes: notes || undefined,
       lines: received.map((l) => ({
         product_id: l.product_id,
@@ -143,11 +150,11 @@ export default function GrnPage() {
               ? t('Only orders that were sent to the vendor appear here')
               : t('No sent purchase orders — create one and click Send first')}
           >
-            <NativeSelect value={poId} onChange={(e) => setPoId(e.target.value)} required>
+            <NativeSelect value={poId} onChange={(e) => { setPoId(e.target.value); setRate(null); }} required>
               <option value="">{t('Select purchase order…')}</option>
               {openPos.map((p: any) => (
                 <option key={p.id} value={p.id}>
-                  PO-{p.id} · {p.vendor?.name} · {formatCents(p.total)}
+                  PO-{p.id} · {p.vendor?.name} · {formatCents(p.total, p.currency)}
                 </option>
               ))}
             </NativeSelect>
@@ -164,6 +171,7 @@ export default function GrnPage() {
           <Field label={t('Bill due date')} hint={t('Optional — leave empty to use the vendor\'s payment terms')}>
             <Input type="date" min={date} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </Field>
+          <RateField currency={currency} value={rate} onChange={setRate} cents={totals.total} />
           <Field label={t('Notes')}>
             <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('e.g. 2 boxes damaged')} />
           </Field>
@@ -199,7 +207,7 @@ export default function GrnPage() {
                 </TableBody>
               </Table>
               <p className="text-sm px-3 pt-3 text-end">
-                {t('VAT')} {formatCents(totals.tax)} · <span className="font-semibold">{t('Bill total {total}', { total: formatCents(totals.total) })}</span>
+                {t('VAT')} {formatCents(totals.tax)} · <span className="font-semibold">{t('Bill total {total}', { total: formatCents(totals.total, currency) })}</span>
               </p>
               <p className="text-xs text-muted-foreground p-3">
                 {t('Set “Received” to what actually arrived. Use 0 for items that have not come yet — you can receive them later with another GRN.')}

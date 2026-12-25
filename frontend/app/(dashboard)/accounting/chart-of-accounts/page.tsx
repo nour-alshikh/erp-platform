@@ -26,7 +26,7 @@ import {
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
 /** Accounts the system posts to automatically, looked up by code. */
-const SYSTEM_CODES = ['1010', '1015', '1020', '1030', '1040', '1050', '1060', '2010', '2020', '2030', '2040', '2050', '3010', '4010', '4020', '4030', '5010', '5020'];
+const SYSTEM_CODES = ['1010', '1015', '1020', '1030', '1040', '1050', '1060', '2010', '2020', '2030', '2040', '2050', '3010', '4010', '4020', '4030', '4040', '5010', '5020', '5040'];
 
 const typeHelp: Record<string, string> = {
   asset:     msg('What the business owns (cash, stock, money customers owe you)'),
@@ -116,7 +116,7 @@ export default function ChartOfAccountsPage() {
               {parentOptions.map((a: any) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
             </NativeSelect>
           </Field>
-          <Field label={t('Code')} required hint={lockedCode ? t('System account — the code cannot change because automatic entries use it') : t('A unique number, e.g. 5040. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses')}>
+          <Field label={t('Code')} required hint={lockedCode ? t('System account — the code cannot change because automatic entries use it') : t('A unique number, e.g. 5050. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses')}>
             <Input value={form.code} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
           </Field>
           <Field label={t('Name')} required>

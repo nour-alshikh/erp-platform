@@ -65,7 +65,7 @@ class SalesReturnService extends BaseService
                 $this->stock->receive($line->product_id, $warehouseId, $line->qty, $line->cost_total, $date, $invoice->company_id);
             }
 
-            $this->parties->changePartyBalance($this->parties->findParty('customer', $invoice->customer_id), -$invoice->total);
+            $this->parties->changePartyBalance($this->parties->findParty('customer', $invoice->customer_id), -$invoice->base_total);
             $this->invoices->update($invoice, ['status' => 'cancelled', 'cancelled_on' => $date]);
 
             if ($invoice->salesOrder) {

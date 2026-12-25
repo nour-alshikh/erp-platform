@@ -2,6 +2,7 @@
 
 namespace App\Modules\Accounting\Requests;
 
+use App\Rules\ExchangeRate;
 use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -13,6 +14,7 @@ class StoreVoucherRequest extends FormRequest
             'type'                      => ['required', 'in:receipt,payment'],
             'date'                      => ['required', 'date_format:Y-m-d'],
             'amount'                    => ['required', 'integer', 'min:1'],
+            ...ExchangeRate::ofDocument(),
             'method'                    => ['required', 'in:cash,bank,cheque,card'],
             'reference'                 => ['nullable', 'string', 'max:100'],
             'notes'                     => ['nullable', 'string', 'max:1000'],

@@ -7,9 +7,12 @@ import type { PartyType, VoucherMethod, VoucherType } from '@/lib/api/vouchers';
 import type { Account } from '@/lib/types/accounting';
 import { useAccounts } from '@/lib/hooks/useAccounting';
 import { useCreateVoucher, useOpenDocuments, useParties } from '@/lib/hooks/useVouchers';
+import { useCompany } from '@/lib/hooks/useSettings';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t } from '@/lib/i18n';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { useRateOf } from '@/lib/hooks/useCurrencies';
+import { CurrencyField, RateField } from '@/components/CurrencyFields';
 import { BranchField } from '@/components/BranchField';
 import { Input } from '@/components/ui/input';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from './AllocationTable';
@@ -44,6 +47,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
   const { add, path } = voucherLabel[type];
   const create = useCreateVoucher();
   const { data: accounts } = useAccounts() as { data?: Account[] };
+  const { data: company } = useCompany();
 
   const [kind, setKind] = useState<Kind>(kinds[type][0].value);
   const [partyId, setPartyId] = useState('');
@@ -56,10 +60,16 @@ export function VoucherForm({ type }: { type: VoucherType }) {
   const [notes, setNotes] = useState('');
   const [branchId, setBranchId] = useState('');
   const [amounts, setAmounts] = useState<AmountInputs>({});
+  const [currency, setCurrency] = useState('');
+  const [typedRate, setRate] = useState<string | null>(null);
+  const rateOf = useRateOf();
+  const rate = typedRate ?? rateOf(currency);
 
   const partyType = kind === 'other' ? null : kind;
   const { data: parties } = useParties(partyType);
-  const { data: documents } = useOpenDocuments(partyType, Number(partyId));
+  const { data: unpaid } = useOpenDocuments(partyType, Number(partyId));
+  const documents = unpaid?.filter((d) => (d.currency ?? '') === currency);
+  const otherCurrencies = Array.from(new Set(unpaid?.map((d) => d.currency ?? '').filter((c) => c !== currency)));
 
   const active = (accounts ?? []).filter((a) => a.is_active);
   const cashAccounts = active.filter((a) => a.is_cash);
@@ -73,6 +83,11 @@ export function VoucherForm({ type }: { type: VoucherType }) {
 
   function changeKind(value: Kind) {
     setKind(value); setPartyId(''); setCounterId(''); setAmounts({});
+    if (value === 'employee') changeCurrency('');
+  }
+
+  function changeCurrency(code: string) {
+    setCurrency(code); setRate(null); setAmounts({});
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -83,6 +98,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
     }
     create.mutate({
       type, date, amount: total, method,
+      ...(currency ? { currency, exchange_rate: Number(rate) } : {}),
       cash_account_id: Number(cashId),
       reference: reference || undefined,
       notes: notes || undefined,
@@ -129,6 +145,8 @@ export function VoucherForm({ type }: { type: VoucherType }) {
         <Field label={t('Amount')} required>
           <Input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
         </Field>
+        {kind !== 'employee' && <CurrencyField value={currency} onChange={changeCurrency} />}
+        <RateField currency={currency} value={rate} onChange={setRate} cents={total} />
         <Field label={t('Date')} required>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
@@ -155,19 +173,24 @@ export function VoucherForm({ type }: { type: VoucherType }) {
         {settles && partyId && documents && (
           <div className="sm:col-span-2 space-y-2">
             <h3 className="text-sm font-medium">{kind === 'customer' ? t('Unpaid invoices') : t('Unpaid bills')}</h3>
+            {otherCurrencies.length > 0 && (
+              <p className="text-sm text-muted-foreground">
+                {t('There are also unpaid documents in {currencies}. Change the currency of the voucher to pay them.', { currencies: otherCurrencies.map((c) => c || company?.currency).join(' · ') })}
+              </p>
+            )}
             {documents.length ? (
               <AllocationTable documents={documents} available={total} value={amounts} onChange={setAmounts} />
-            ) : (
+            ) : otherCurrencies.length > 0 ? null : (
               <p className="text-sm text-muted-foreground">{kind === 'customer' ? t('This customer has no unpaid invoices.') : t('This vendor has no unpaid bills.')}</p>
             )}
             {total > applied && (
               <p className="text-sm text-muted-foreground">
-                {t('{total} is not applied and will be kept as an advance. You can apply it later from the voucher.', { total: formatCents(total - applied) })}
+                {t('{total} is not applied and will be kept as an advance. You can apply it later from the voucher.', { total: formatCents(total - applied, currency) })}
               </p>
             )}
             {applied > total && (
               <p className="text-sm text-destructive">
-                {t('The amounts applied are {applied} more than the voucher amount.', { applied: formatCents(applied - total) })}
+                {t('The amounts applied are {applied} more than the voucher amount.', { applied: formatCents(applied - total, currency) })}
               </p>
             )}
           </div>

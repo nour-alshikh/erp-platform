@@ -158,6 +158,15 @@ class AccountingService extends BaseService
         return $lines ? $this->createPostedEntry($data + ['lines' => $lines], $companyId) : null;
     }
 
+    /**
+     * The line for an exchange difference, ready for postAmounts: a loss when $debit is above zero, a gain
+     * when it is below.
+     */
+    public static function exchangeLine(int $debit): array
+    {
+        return [$debit > 0 ? '5040' : '4040' => $debit];
+    }
+
     /** Reverses every entry a document posted. */
     public function reverseSource(string $sourceType, int $sourceId, string $date): void
     {

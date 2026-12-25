@@ -71,6 +71,10 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Accounting\Repositories\Interfaces\BankRepositoryInterface::class,
             \App\Modules\Accounting\Repositories\BankRepository::class,
         );
+        $this->app->bind(
+            \App\Modules\Accounting\Repositories\Interfaces\CurrencyRepositoryInterface::class,
+            \App\Modules\Accounting\Repositories\CurrencyRepository::class,
+        );
 
         // ── Auth & Settings Modules ──────────────────────────────────────────
         $this->app->bind(

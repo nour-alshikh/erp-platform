@@ -15,6 +15,8 @@ class OpenDocumentResource extends JsonResource
             'number'      => $this->invoice_number ?? $this->bill_number,
             'date'        => $this->date->toDateString(),
             'due_date'    => $this->due_date?->toDateString(),
+            'currency'    => $this->currency,
+            'exchange_rate' => (float) $this->exchange_rate,
             'total'       => $this->total,
             'balance_due' => $this->balance_due,
         ];

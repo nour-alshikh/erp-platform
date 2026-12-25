@@ -26,6 +26,7 @@ use App\Modules\Sales\Repositories\Interfaces\InvoiceRepositoryInterface;
 use App\Modules\Sales\Repositories\Interfaces\QuotationRepositoryInterface;
 use App\Modules\Sales\Repositories\Interfaces\SalesOrderRepositoryInterface;
 use App\Modules\Settings\Repositories\Interfaces\ActivityLogRepositoryInterface;
+use App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface;
 
 /** Every list and report that can be exported. The permission is the one that opens the same screen. */
 class ExportCatalog
@@ -33,6 +34,7 @@ class ExportCatalog
     public function __construct(
         private readonly ReportService $reports,
         private readonly StatementService $statements,
+        private readonly CompanyRepositoryInterface $companies,
     ) {}
 
     public function find(string $name): ?ExportTable
@@ -72,6 +74,16 @@ class ExportCatalog
         };
     }
 
+    /** The amounts of a row are in its own currency, so they can only be added up per currency. */
+    private function currency(): Column
+    {
+        $own = null;
+
+        return Column::text('Currency', function ($row) use (&$own) {
+            return $row->currency ?? $own ??= $this->companies->findOrFail($row->company_id)->currency;
+        });
+    }
+
     // ── Sales ─────────────────────────────────────────────────────────────────
 
     private function customers(): ExportTable
@@ -93,6 +105,7 @@ class ExportCatalog
             Column::text('Customer', 'customer.name'),
             Column::date('Date', 'date'),
             ...$extra,
+            $this->currency(),
             Column::money('Subtotal', 'subtotal'),
             Column::money('VAT', 'tax'),
             Column::money('Total', 'total'),
@@ -107,12 +120,14 @@ class ExportCatalog
             Column::text('Customer', 'customer.name'),
             Column::date('Date', 'date'),
             Column::date('Due date', 'due_date'),
+            $this->currency(),
             Column::money('Subtotal', 'subtotal'),
             Column::money('VAT', 'tax'),
             Column::money('Total', 'total'),
             Column::money('Paid', 'paid_amount'),
             Column::money('Returns', 'credited_amount'),
             Column::money('Balance due', 'balance_due'),
+            Column::money('Balance due in company currency', 'base_due'),
             Column::choice('Status', 'status'),
         ], $this->list(InvoiceRepositoryInterface::class));
     }
@@ -124,6 +139,7 @@ class ExportCatalog
             Column::text($type === 'credit' ? 'Customer' : 'Vendor', 'party.name'),
             Column::text($type === 'credit' ? 'Invoice' : 'Bill', fn ($row) => $row->invoice?->invoice_number ?? $row->vendorBill?->bill_number),
             Column::date('Date', 'date'),
+            $this->currency(),
             Column::money('VAT', 'tax'),
             Column::money('Total', 'total'),
             Column::money('Credit left', 'remaining'),
@@ -150,6 +166,7 @@ class ExportCatalog
             Column::text('Number', fn ($row) => "PO-{$row->id}"),
             Column::text('Vendor', 'vendor.name'),
             Column::date('Date', 'date'),
+            $this->currency(),
             Column::money('VAT', 'tax'),
             Column::money('Total', 'total'),
             Column::choice('Status', 'status'),
@@ -177,11 +194,13 @@ class ExportCatalog
             Column::text('Vendor', 'vendor.name'),
             Column::date('Date', 'date'),
             Column::date('Due date', 'due_date'),
+            $this->currency(),
             Column::money('VAT', 'tax'),
             Column::money('Total', 'total'),
             Column::money('Paid', 'paid_amount'),
             Column::money('Returns', 'credited_amount'),
             Column::money('Balance due', 'balance_due'),
+            Column::money('Balance due in company currency', 'base_due'),
             Column::choice('Status', 'status'),
         ], $this->list(VendorBillRepositoryInterface::class));
     }
@@ -259,8 +278,10 @@ class ExportCatalog
             Column::text($type === 'receipt' ? 'Received from' : 'Paid to', fn ($row) => $row->party?->name ?? BuiltinText::translate($row->counterAccount?->name)),
             Column::choice('Payment method', fn ($row) => $row->method === 'bank' ? 'bank transfer' : $row->method),
             Column::text('Reference', 'reference'),
+            $this->currency(),
             Column::money('Amount', 'amount'),
             Column::money('Advance', 'unallocated'),
+            Column::money('Amount in company currency', 'base_amount'),
             Column::choice('Status', 'status'),
             Column::text('Notes', 'notes'),
         ], $this->list(VoucherRepositoryInterface::class, ['type' => $type]));

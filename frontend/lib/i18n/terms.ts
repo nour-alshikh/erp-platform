@@ -51,7 +51,7 @@ export const TERMS: Record<string, string> = {
   month: 'Month', year: 'Year', paid_from: 'Paid from', category: 'Category', is_auto: 'Automatic',
   opened_by: 'Opened by', closed_by: 'Closed by', opened_at: 'Opened', closed_at: 'Closed at',
   opening_float: 'Opening float', expected_cash: 'Expected cash', actual_cash: 'Counted cash', grn: 'Goods received',
-  currency: 'Currency', address: 'Address', tax_number: 'Tax number', logo_path: 'Logo',
+  currency: 'Currency', exchange_rate: 'Exchange rate', address: 'Address', tax_number: 'Tax number', logo_path: 'Logo',
   social_insurance_rate: 'Social insurance %', payroll_tax_rate: 'Payroll tax %', deduct_absences: 'Deduct absences',
   working_days_per_month: 'Working days per month', fiscal_year_start_month: 'First month of the financial year',
   pos_session_id: 'POS session', pos_transaction_id: 'POS sale', balance: 'Balance',

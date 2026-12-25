@@ -6,6 +6,7 @@ use App\Base\BaseService;
 use App\Helpers\MoneyHelper;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Services\AccountingService;
+use App\Modules\Accounting\Services\CurrencyService;
 use App\Modules\Accounting\Services\StatementService;
 use App\Modules\Accounting\Services\VoucherService;
 use App\Modules\Inventory\Models\StockLayer;
@@ -37,6 +38,7 @@ class SalesService extends BaseService
         private readonly StatementService               $statements,
         private readonly ProductTaxService              $taxes,
         private readonly AccountingService              $accounting,
+        private readonly CurrencyService                $currencies,
     ) {}
 
     // ── Customers ─────────────────────────────────────────────────────────────
@@ -95,6 +97,7 @@ class SalesService extends BaseService
                 'date'        => $data['date'],
                 'valid_until' => $data['valid_until'] ?? null,
                 'status'      => 'draft',
+                'currency'    => $this->currencies->resolve($data['currency'] ?? null, null, $companyId)['currency'],
                 'subtotal'    => $subtotal,
                 'tax'         => $tax,
                 'total'       => $total,
@@ -126,6 +129,7 @@ class SalesService extends BaseService
                 'customer_id' => $data['customer_id'],
                 'date'        => $data['date'],
                 'valid_until' => $data['valid_until'] ?? null,
+                'currency'    => $this->currencies->resolve($data['currency'] ?? null, null, $companyId)['currency'],
                 'subtotal'    => $subtotal,
                 'tax'         => $tax,
                 'total'       => $total,
@@ -156,6 +160,7 @@ class SalesService extends BaseService
                 'customer_id'  => $quotation->customer_id,
                 'date'         => now()->toDateString(),
                 'status'       => 'confirmed',
+                'currency'     => $quotation->currency,
                 'subtotal'     => $quotation->subtotal,
                 'tax'          => $quotation->tax,
                 'total'        => $quotation->total,
@@ -213,6 +218,7 @@ class SalesService extends BaseService
                 'date'           => now()->toDateString(),
                 'due_date'       => now()->addDays($termsDays)->toDateString(),
                 'status'         => 'draft',
+                ...$this->currencies->resolve($order->currency, null, $companyId),
                 'subtotal'       => $order->subtotal,
                 'tax'            => $order->tax,
                 'total'          => $order->total,
@@ -250,10 +256,13 @@ class SalesService extends BaseService
         return $this->invoices->findOrFail($id);
     }
 
-    /** $overrideLimit: the user may go over the customer's credit limit and chose to. */
-    public function confirmInvoice(int $id, int $warehouseId, int $companyId, ?string $dueDate = null, bool $overrideLimit = false): Invoice
+    /**
+     * $overrideLimit: the user may go over the customer's credit limit and chose to.
+     * $exchangeRate: of an invoice in another currency, when it is not the one of the day the invoice was made.
+     */
+    public function confirmInvoice(int $id, int $warehouseId, int $companyId, ?string $dueDate = null, bool $overrideLimit = false, float|string|null $exchangeRate = null): Invoice
     {
-        return DB::transaction(function () use ($id, $warehouseId, $companyId, $dueDate, $overrideLimit) {
+        return DB::transaction(function () use ($id, $warehouseId, $companyId, $dueDate, $overrideLimit, $exchangeRate) {
             $invoice = $this->invoices->lock($id);
 
             if ($invoice->status !== 'draft') {
@@ -263,10 +272,15 @@ class SalesService extends BaseService
                 throw ValidationException::withMessages(['due_date' => __('The due date cannot be before the invoice date.')]);
             }
 
+            if ($invoice->currency && $exchangeRate) {
+                $this->invoices->update($invoice, ['exchange_rate' => $exchangeRate]);
+                $invoice->refresh();
+            }
+
             // Locked, so two invoices confirmed together cannot both fit under the limit.
             $customer = $this->customers->lock($invoice->customer_id);
             if (! $overrideLimit) {
-                $this->assertWithinCreditLimit($customer, $invoice->total);
+                $this->assertWithinCreditLimit($customer, $invoice->base_total);
             }
 
             $totalCogs = 0;
@@ -285,7 +299,7 @@ class SalesService extends BaseService
 
             $this->journalForInvoice($invoice, $totalCogs, $companyId);
 
-            $customer->increment('balance', $invoice->total);
+            $customer->increment('balance', $invoice->base_total);
 
             return $this->invoices->findOrFail($invoice->id);
         });
@@ -300,6 +314,8 @@ class SalesService extends BaseService
             'type'        => 'receipt',
             'date'        => $data['date'] ?? now()->toDateString(),
             'amount'      => $data['amount'],
+            'currency'    => $invoice->currency,
+            'exchange_rate' => $data['exchange_rate'] ?? null,
             'method'      => $data['method'] ?? 'cash',
             'reference'   => $data['reference'] ?? null,
             'notes'       => $data['notes'] ?? null,
@@ -418,8 +434,10 @@ class SalesService extends BaseService
             'warehouse_id' => $invoice->warehouse_id,
         ];
 
+        $tax = MoneyHelper::convert($invoice->tax, $invoice->exchange_rate);
+
         $this->accounting->postAmounts(
-            ['1020' => $invoice->total, '4010' => $invoice->tax - $invoice->total, '2050' => -$invoice->tax],
+            ['1020' => $invoice->base_total, '4010' => $tax - $invoice->base_total, '2050' => -$tax],
             $entry + ['description' => "Invoice {$invoice->invoice_number}"], $companyId,
         );
         $this->accounting->postAmounts(

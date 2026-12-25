@@ -6,6 +6,9 @@ import { useVendorOptions } from '@/lib/hooks/usePurchasing';
 import { useProductOptions } from '@/lib/hooks/useInventory';
 import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { useRateOf } from '@/lib/hooks/useCurrencies';
+import { CurrencyField, convertPrice } from '@/components/CurrencyFields';
+import { apiError } from '@/components/forms';
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
@@ -31,9 +34,17 @@ export default function NewPurchaseOrderPage() {
   const [vendorId, setVendorId] = useState('');
   const [date, setDate]         = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes]       = useState('');
+  const [currency, setCurrency] = useState('');
+  const rateOf = useRateOf();
   const [lines, setLines]       = useState<LineItem[]>([emptyLine()]);
 
   const totals = useMemo(() => priceLines(lines.map(priced)), [lines]);
+
+  /** Costs already typed keep their value. */
+  function changeCurrency(code: string) {
+    setLines((prev) => prev.map((l) => ({ ...l, unit_cost: convertPrice(l.unit_cost, rateOf(currency), rateOf(code)) })));
+    setCurrency(code);
+  }
 
   function updateLine(index: number, field: keyof LineItem, value: string) {
     setLines((prev) => prev.map((l, i) => {
@@ -42,7 +53,7 @@ export default function NewPurchaseOrderPage() {
       // Pre-fill the unit cost and VAT from the product card when a product is picked.
       if (field === 'product_id') {
         const p = products?.find((x: any) => String(x.id) === value);
-        if (p && !l.unit_cost) next.unit_cost = String(p.cost_price / 100);
+        if (p && !l.unit_cost) next.unit_cost = convertPrice(String(p.cost_price / 100), '1', rateOf(currency));
         if (p) next.tax_rate = String(p.effective_tax_rate);
       }
       return next;
@@ -70,6 +81,7 @@ export default function NewPurchaseOrderPage() {
       {
         vendor_id: Number(vendorId),
         date,
+        currency: currency || undefined,
         notes: notes || undefined,
         lines: validLines.map((l) => ({
           product_id: Number(l.product_id),
@@ -83,7 +95,7 @@ export default function NewPurchaseOrderPage() {
           toast.success(t('Purchase order created'));
           router.push('/purchasing/purchase-orders');
         },
-        onError: (err: any) => toast.error(err?.response?.data?.message ?? t('Failed to create purchase order')),
+        onError: (err: any) => toast.error(apiError(err, t('Failed to create purchase order'))),
       },
     );
   }
@@ -117,6 +129,7 @@ export default function NewPurchaseOrderPage() {
               required
             />
           </div>
+          <CurrencyField value={currency} onChange={changeCurrency} hint={t('The bill will be in it too')} />
         </div>
 
         <div>
@@ -221,7 +234,7 @@ export default function NewPurchaseOrderPage() {
                 </tr>
                 <tr>
                   <td colSpan={4} className="px-3 py-2 text-end font-medium">{t('Total')}</td>
-                  <td className="px-3 py-2 text-end font-semibold">{formatCents(totals.total)}</td>
+                  <td className="px-3 py-2 text-end font-semibold">{formatCents(totals.total, currency)}</td>
                   <td />
                 </tr>
               </tfoot>

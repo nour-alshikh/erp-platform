@@ -91,7 +91,7 @@ export default function PurchaseOrdersPage() {
                         {term(po.status)}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-end">{formatCents(po.total)}</TableCell>
+                    <TableCell className="text-end">{formatCents(po.total, po.currency)}</TableCell>
                     <TableCell className="text-end space-x-2">
                       <PdfButton size="sm" variant="ghost" document={{ type: 'purchase_order', source_id: po.id }} />
                       {po.status === 'draft' && (

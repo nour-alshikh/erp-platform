@@ -55,7 +55,7 @@ return [
         'cost_price' => 'سعر التكلفة', 'counter_account_id' => 'الحساب المقابل', 'credit_limit' => 'حد الائتمان', 'currency' => 'العملة',
         'current_password' => 'كلمة المرور الحالية', 'customer_id' => 'العميل', 'date' => 'التاريخ', 'date_from' => 'تاريخ البداية',
         'date_to' => 'تاريخ النهاية', 'days_allowed_per_year' => 'عدد الأيام في السنة', 'department_id' => 'القسم', 'description' => 'البيان',
-        'discount' => 'الخصم', 'due_date' => 'تاريخ الاستحقاق', 'email' => 'البريد الإلكتروني', 'employee_id' => 'الموظف',
+        'discount' => 'الخصم', 'due_date' => 'تاريخ الاستحقاق', 'email' => 'البريد الإلكتروني', 'exchange_rate' => 'سعر الصرف', 'employee_id' => 'الموظف',
         'fiscal_year_start_month' => 'بداية السنة المالية', 'format' => 'نوع الملف', 'from' => 'تاريخ البداية', 'from_date' => 'تاريخ البداية',
         'from_warehouse_id' => 'المخزن المحوَّل منه', 'grn_id' => 'إذن الاستلام', 'branch_id' => 'الفرع', 'company_id' => 'الشركة', 'hire_date' => 'تاريخ التعيين', 'invoice_id' => 'الفاتورة',
         'leave_type_id' => 'نوع الإجازة', 'lines' => 'الأصناف', 'lines.*.account_id' => 'الحساب', 'lines.*.credit' => 'الدائن',

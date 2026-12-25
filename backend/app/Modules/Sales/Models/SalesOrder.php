@@ -13,7 +13,7 @@ class SalesOrder extends BaseModel
     use LogsActivity;
 
     protected $fillable = [
-        'company_id', 'quotation_id', 'customer_id', 'date', 'status', 'subtotal', 'tax', 'total',
+        'company_id', 'quotation_id', 'customer_id', 'date', 'status', 'currency', 'subtotal', 'tax', 'total',
     ];
 
     protected function casts(): array

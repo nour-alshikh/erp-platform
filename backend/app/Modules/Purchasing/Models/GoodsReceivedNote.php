@@ -14,11 +14,11 @@ class GoodsReceivedNote extends BaseModel
 
     protected $table = 'goods_received_notes';
 
-    protected $fillable = ['company_id', 'purchase_order_id', 'warehouse_id', 'date', 'due_date', 'status', 'notes'];
+    protected $fillable = ['company_id', 'purchase_order_id', 'warehouse_id', 'date', 'due_date', 'status', 'exchange_rate', 'notes'];
 
     protected function casts(): array
     {
-        return ['date' => 'date', 'due_date' => 'date'];
+        return ['date' => 'date', 'due_date' => 'date', 'exchange_rate' => 'decimal:6'];
     }
 
     public function purchaseOrder(): BelongsTo

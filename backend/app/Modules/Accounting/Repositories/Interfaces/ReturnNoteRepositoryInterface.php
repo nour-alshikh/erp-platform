@@ -12,6 +12,7 @@ interface ReturnNoteRepositoryInterface extends ListsRecords
     public function lockOfType(string $type, int $id): ReturnNote;
     public function createWithLines(array $data, array $lines): ReturnNote;
     public function update(ReturnNote $note, array $data): ReturnNote;
-    public function addAllocation(ReturnNote $note, Model $document, int $amount, int $journalEntryId): void;
+    /** @param array{amount: int, base_amount: int, exchange_difference: int} $amounts */
+    public function addAllocation(ReturnNote $note, Model $document, array $amounts, int $journalEntryId): void;
     public function nextNumber(string $type, string $date, int $companyId): string;
 }

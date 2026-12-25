@@ -422,5 +422,16 @@
     "You are working in this company. Open another one first, then close it.": "أنت تعمل الآن في هذه الشركة. افتح شركة أخرى أولًا ثم أوقفها.",
     "This branch has :warehouses warehouse(s) and :employees employee(s). Move them to another branch first.": "لهذا الفرع مخازن عددها :warehouses وموظفون عددهم :employees. انقلهم إلى فرع آخر أولًا.",
     "No branch": "بدون فرع",
-    "Branch": "الفرع"
+    "Branch": "الفرع",
+    "This is the currency of the company itself.": "هذه هي عملة الشركة نفسها.",
+    "Add the currency :code and its exchange rate first.": "أضف العملة :code وسعر صرفها أولًا.",
+    ":code is in the list of foreign currencies. Delete it there first.": ":code موجودة في قائمة العملات الأجنبية. احذفها من هناك أولًا.",
+    "An employee advance is paid in the currency of the company.": "سلفة الموظف تُدفع بعملة الشركة.",
+    ":number is in another currency. Pay each currency on its own.": ":number بعملة أخرى. ادفع كل عملة على حدة.",
+    "Exchange rate": "سعر الصرف",
+    "Currency": "العملة",
+    "Balance due in company currency": "المتبقي بعملة الشركة",
+    "Amount in company currency": "المبلغ بعملة الشركة",
+    "Exchange Gains": "أرباح فروق العملة",
+    "Exchange Losses": "خسائر فروق العملة"
 }

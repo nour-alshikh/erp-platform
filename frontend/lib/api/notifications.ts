@@ -1,6 +1,6 @@
 import client from './client';
 
-interface Amounts { number: string; party: string | null; amount: number; due_date: string; /** Negative: days late. */ days: number }
+interface Amounts { number: string; party: string | null; amount: number; currency: string | null; due_date: string; /** Negative: days late. */ days: number }
 
 export type AppNotification = { key: string; read: boolean } & (
   | { type: 'low_stock'; data: { product_name: string; warehouse_name: string; qty: number; reorder_point: number } }

@@ -14,11 +14,13 @@ class GrnResource extends JsonResource
             'date'              => $this->date?->toDateString(),
             'due_date'          => $this->due_date?->toDateString(),
             'status'            => $this->status,
+            'exchange_rate'     => (float) $this->exchange_rate,
             'notes'             => $this->notes,
             'purchase_order_id' => $this->purchase_order_id,
             'purchase_order'    => $this->whenLoaded('purchaseOrder', fn () => [
                 'id'     => $this->purchaseOrder->id,
                 'date'   => $this->purchaseOrder->date?->toDateString(),
+                'currency' => $this->purchaseOrder->currency,
                 'vendor' => $this->purchaseOrder->relationLoaded('vendor')
                     ? ['id' => $this->purchaseOrder->vendor->id, 'name' => $this->purchaseOrder->vendor->name]
                     : null,

@@ -24,12 +24,12 @@ function describe(n: AppNotification): { title: string; detail: string } {
     case 'invoice_overdue':
       return {
         title: t('Overdue invoice {number}', { number: n.data.number }),
-        detail: t('{party} owes {amount} since {date}', { party: n.data.party, amount: formatCents(n.data.amount), date: formatDate(n.data.due_date) }),
+        detail: t('{party} owes {amount} since {date}', { party: n.data.party, amount: formatCents(n.data.amount, n.data.currency), date: formatDate(n.data.due_date) }),
       };
     case 'bill_due':
       return {
         title: n.data.days < 0 ? t('Overdue vendor bill {number}', { number: n.data.number }) : t('Vendor bill {number} is due soon', { number: n.data.number }),
-        detail: t('{amount} to {party}, due {date}', { party: n.data.party, amount: formatCents(n.data.amount), date: formatDate(n.data.due_date) }),
+        detail: t('{amount} to {party}, due {date}', { party: n.data.party, amount: formatCents(n.data.amount, n.data.currency), date: formatDate(n.data.due_date) }),
       };
     case 'leave_pending':
       return {

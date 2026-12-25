@@ -4,11 +4,11 @@ import Link from 'next/link';
 import type { VoucherType } from '@/lib/api/vouchers';
 import { useParties, useVouchers } from '@/lib/hooks/useVouchers';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { formatCents } from '@/lib/utils/money';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
+import { DocumentAmount } from '@/components/CurrencyFields';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -71,7 +71,7 @@ export function VoucherList({ type }: { type: VoucherType }) {
                     <Badge variant={v.status === 'posted' ? 'default' : 'destructive'}>{term(v.status)}</Badge>
                   </TableCell>
                   <TableCell className={`text-end font-medium ${v.status === 'cancelled' ? 'line-through text-muted-foreground' : ''}`}>
-                    {formatCents(v.amount)}
+                    <DocumentAmount cents={v.amount} currency={v.currency} base={v.base_amount} />
                   </TableCell>
                 </TableRow>
               )) : (

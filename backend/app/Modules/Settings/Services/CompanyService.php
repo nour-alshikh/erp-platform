@@ -6,6 +6,7 @@ use App\Base\BaseService;
 use App\Models\Company;
 use App\Models\User;
 use App\Modules\Accounting\Repositories\StarterBooksRepository;
+use App\Modules\Accounting\Services\CurrencyService;
 use App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface;
 use App\Modules\Auth\Support\Permissions;
 use App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface;
@@ -22,6 +23,7 @@ class CompanyService extends BaseService
         private readonly CompanyRepositoryInterface $companies,
         private readonly UserRepositoryInterface $users,
         private readonly StarterBooksRepository $books,
+        private readonly CurrencyService $currencies,
     ) {}
 
     public function get(int $id): Company
@@ -31,7 +33,13 @@ class CompanyService extends BaseService
 
     public function update(int $id, array $data): Company
     {
-        return $this->companies->update($this->get($id), $data);
+        return DB::transaction(function () use ($id, $data) {
+            if (isset($data['currency'])) {
+                $this->currencies->renameBase($data['currency']);
+            }
+
+            return $this->companies->update($this->get($id), $data);
+        });
     }
 
     /** Companies this person may close or open again, closed ones too. */

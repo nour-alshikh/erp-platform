@@ -11,6 +11,10 @@ export interface ReturnNote {
   date: string;
   party: { id: number; name: string } | null;
   document_number: string | null;
+  /** Those of the invoice or bill. */
+  currency: string | null;
+  exchange_rate: number;
+  base_total: number;     // cents, in the company's currency
   tax: number;            // cents, part of the total
   total: number;          // cents
   /** Taken off the invoice or bill itself. */
@@ -45,6 +49,8 @@ export interface PurchaseReturnPayload {
 export interface RefundPayload {
   date: string;
   amount: number; // cents
+  /** Of a return in another currency, on the day it was paid back. */
+  exchange_rate?: number;
   method: VoucherMethod;
   reference?: string;
 }

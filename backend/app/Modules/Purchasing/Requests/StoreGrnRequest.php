@@ -2,6 +2,7 @@
 
 namespace App\Modules\Purchasing\Requests;
 
+use App\Rules\ExchangeRate;
 use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -14,6 +15,8 @@ class StoreGrnRequest extends FormRequest
             'warehouse_id'           => ['required', 'integer', InCompany::exists('warehouses')],
             'date'                   => ['required', 'date'],
             'due_date'               => ['nullable', 'date', 'after_or_equal:date'],
+            // Used when the order is in another currency. Left out: today's rate.
+            'exchange_rate' => ['nullable', ...ExchangeRate::rules()],
             'notes'                  => ['nullable', 'string'],
             'lines'                  => ['required', 'array', 'min:1'],
             'lines.*.product_id'     => ['required', 'integer', InCompany::exists('products')],

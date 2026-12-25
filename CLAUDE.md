@@ -29,6 +29,7 @@ Covers: HR, Accounting, Inventory, Sales, Purchasing, POS.
 - Validate ids with `InCompany::exists('table')`, never plain `exists:` (it accepts other companies' rows)
 - Roles are assigned per company (Spatie teams); use `CompanyTeams::within($companyId, fn)` to work on another company's roles
 - Branches are optional: pass `branch_id` or `warehouse_id` to `AccountingService::createEntry`
+- Documents can be in another currency: `currency` is null for the company's own, amounts are in the document's currency, `base_*` columns are in the company's. Journal entries, balances and reports use `base_*` only; convert with `MoneyHelper::convert`, settle with `MoneyHelper::release`
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)
 - Double-entry accounting: every transaction creates balanced journal entries

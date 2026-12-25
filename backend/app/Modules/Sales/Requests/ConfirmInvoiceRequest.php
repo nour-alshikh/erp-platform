@@ -2,6 +2,7 @@
 
 namespace App\Modules\Sales\Requests;
 
+use App\Rules\ExchangeRate;
 use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -12,6 +13,7 @@ class ConfirmInvoiceRequest extends FormRequest
         return [
             'warehouse_id' => ['required', 'integer', InCompany::exists('warehouses')],
             'due_date'     => ['nullable', 'date_format:Y-m-d'],
+            'exchange_rate' => ['nullable', ...ExchangeRate::rules()],
             'override_credit_limit' => ['sometimes', 'boolean'],
         ];
     }

@@ -99,6 +99,7 @@ class NotificationService extends BaseService
             'number'   => $number,
             'party'    => $party,
             'amount'   => $document->balance_due,
+            'currency' => $document->currency,
             'due_date' => $document->due_date->toDateString(),
             'days'     => (int) today()->diffInDays($document->due_date, false), // negative: days late
         ];

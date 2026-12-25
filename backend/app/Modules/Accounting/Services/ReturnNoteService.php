@@ -3,6 +3,7 @@
 namespace App\Modules\Accounting\Services;
 
 use App\Base\BaseService;
+use App\Helpers\MoneyHelper;
 use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Repositories\Interfaces\ReturnNoteRepositoryInterface;
@@ -54,7 +55,9 @@ class ReturnNoteService extends BaseService
      * Saves and posts a note. The caller has locked $document and moved the stock.
      *
      * @param array $data  type, number, date, warehouse_id, notes
-     * @param array $lines product_id, qty, total (before VAT), tax, cost_total, and invoice_line_id or grn_line_id
+     * The note has the currency and exchange rate of the document, so it takes back exactly what was posted.
+     *
+     * @param array $lines product_id, qty, total (before VAT), tax, cost_total (company's currency), and invoice_line_id or grn_line_id
      */
     public function create(array $data, Model $document, array $lines, int $companyId): ReturnNote
     {
@@ -67,6 +70,11 @@ class ReturnNoteService extends BaseService
         $cost    = array_sum(array_column($lines, 'cost_total'));
         $applied = min($total, max($document->balance_due, 0));
 
+        $baseApplied = $document->baseOf($applied);
+        $baseCredit  = MoneyHelper::convert($total - $applied, $document->exchange_rate);
+        $baseTotal   = $baseApplied + $baseCredit;
+        $baseTax     = MoneyHelper::convert($tax, $document->exchange_rate);
+
         $note = $this->notes->createWithLines($data + [
             'company_id'     => $companyId,
             'party_type'     => $partyType,
@@ -75,47 +83,59 @@ class ReturnNoteService extends BaseService
             'tax'            => $tax,
             'total'          => $total,
             'applied_amount' => $applied,
+            'currency'       => $document->currency,
+            'exchange_rate'  => $document->exchange_rate,
+            'base_total'     => $baseTotal,
+            'base_applied'   => $baseApplied,
         ], $lines);
 
         $entry = $this->post($note, $data['date'], $data['type'] === 'credit'
-            ? ['4030' => $net, '2050' => $tax, $settles => -$applied, $advance => $applied - $total, '1030' => $cost, '5010' => -$cost]
-            : [$settles => $applied, $advance => $total - $applied, '1030' => -$cost, '1060' => -$tax],
+            ? ['4030' => $baseTotal - $baseTax, '2050' => $baseTax, $settles => -$baseApplied, $advance => -$baseCredit, '1030' => $cost, '5010' => -$cost]
+            // Unit costs in stock are rounded to the cent, so a few cents can be left.
+            : [$settles => $baseApplied, $advance => $baseCredit, '1030' => -$cost, '1060' => -$baseTax]
+                + AccountingService::exchangeLine($cost + $baseTax - $baseTotal),
             ($data['type'] === 'credit' ? 'Credit note' : 'Debit note')." — {$party->name}");
         $this->notes->update($note, ['journal_entry_id' => $entry?->id]);
 
-        $this->documents->changeCreditedAmount($document, $applied);
-        $this->documents->changePartyBalance($party, -$total);
+        $this->documents->changeCreditedAmount($document, $applied, $baseApplied);
+        $this->documents->changePartyBalance($party, -$baseTotal);
 
         return $this->notes->findOfType($note->type, $note->id);
     }
 
-    /** Unpaid documents of the same customer or vendor that the credit can be used on. */
+    /** Unpaid documents of the same customer or vendor, in the same currency, that the credit can be used on. */
     public function openDocuments(string $type, int $id): Collection
     {
         $note = $this->notes->findOfType($type, $id);
 
-        return $this->documents->openDocuments($note->party_type, $note->party_id);
+        return $this->documents->openDocuments($note->party_type, $note->party_id)->where('currency', $note->currency)->values();
     }
 
-    /** Uses the credit left on other invoices or bills. The party's net balance does not change. */
+    /** Uses the credit left on other invoices or bills. The party's net balance only changes when their exchange rates differ. */
     public function allocate(string $type, int $id, array $data): ReturnNote
     {
         return DB::transaction(function () use ($type, $id, $data) {
             $note = $this->notes->lockOfType($type, $id);
             $this->assertDate($note, $data['date']);
 
-            $documents = $this->vouchers->lockDocuments($note->party_type, $note->party, $data['allocations'], $note->remaining);
-            $total     = array_sum(array_column($documents, 'amount'));
+            $documents = $this->vouchers->lockDocuments($note->party_type, $note->party, $data['allocations'], $note->remaining, $note->currency);
+            $documents = VoucherService::useAdvance($documents, $note->remaining, $note->remaining_base, $note->exchange_rate);
+            $settled   = array_sum(array_column($documents, 'base'));
+            $gap       = array_sum(array_column($documents, 'difference'));
             ['settles' => $settles, 'advance' => $advance] = self::TYPES[$type];
             $sign      = $type === 'credit' ? 1 : -1;
 
-            $entry = $this->post($note, $data['date'], [$advance => $sign * $total, $settles => -$sign * $total],
+            $entry = $this->post($note, $data['date'], [$advance => $sign * ($settled + $gap), $settles => -$sign * $settled]
+                + AccountingService::exchangeLine(-$sign * $gap),
                 "Credit applied — {$note->number} — {$note->party->name}");
 
-            foreach ($documents as ['document' => $document, 'amount' => $amount]) {
-                $this->notes->addAllocation($note, $document, $amount, $entry->id);
-                $this->documents->changeCreditedAmount($document, $amount);
+            foreach ($documents as ['document' => $document, 'amount' => $amount, 'base' => $base, 'difference' => $difference]) {
+                $this->notes->addAllocation($note, $document, [
+                    'amount' => $amount, 'base_amount' => $base, 'exchange_difference' => $difference,
+                ], $entry->id);
+                $this->documents->changeCreditedAmount($document, $amount, $base);
             }
+            $this->documents->changePartyBalance($note->party, $gap);
 
             return $this->notes->findOfType($type, $id);
         });

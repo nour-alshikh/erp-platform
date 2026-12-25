@@ -14,7 +14,11 @@ use Illuminate\Support\Str;
  */
 trait LogsActivity
 {
-    private const NEVER_LOGGED = ['id', 'company_id', 'created_at', 'updated_at', 'deleted_at'];
+    private const NEVER_LOGGED = [
+        'id', 'company_id', 'created_at', 'updated_at', 'deleted_at',
+        // Calculated from the amounts and the exchange rate.
+        'base_total', 'base_settled', 'base_amount', 'base_applied', 'exchange_difference',
+    ];
 
     private const CANCELLED = ['cancelled', 'voided', 'rejected'];
 
@@ -112,7 +116,12 @@ trait LogsActivity
 
     private function activityAttributes(array $attributes): array
     {
-        return array_diff_key($attributes, array_flip([...self::NEVER_LOGGED, ...$this->unloggedAttributes()]));
+        // The rate of a document in the company's own currency is always 1.
+        $ownCurrency = array_key_exists('currency', $this->getAttributes()) && $this->getAttribute('currency') === null;
+
+        return array_diff_key($attributes, array_flip([
+            ...self::NEVER_LOGGED, ...$this->unloggedAttributes(), ...($ownCurrency ? ['exchange_rate'] : []),
+        ]));
     }
 
     private function activityEvent(): string

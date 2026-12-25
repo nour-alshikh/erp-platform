@@ -13,6 +13,9 @@ export interface VoucherPayload {
   type: VoucherType;
   date: string;
   amount: number; // cents
+  /** Left out for the company's own. */
+  currency?: string;
+  exchange_rate?: number;
   method: VoucherMethod;
   cash_account_id: number;
   reference?: string;
@@ -36,6 +39,13 @@ export interface Voucher {
   number: string;
   date: string;
   amount: number;
+  /** Null for the company's own. */
+  currency: string | null;
+  exchange_rate: number;
+  /** The amount in the company's currency. */
+  base_amount: number;
+  /** In the company's currency. Above zero: a gain on a receipt, a loss on a payment. */
+  exchange_difference: number;
   /** Customer or vendor money not applied to a document yet. */
   unallocated: number;
   method: VoucherMethod;
@@ -61,6 +71,8 @@ export interface OpenDocument {
   number: string;
   date: string;
   due_date: string | null;
+  currency: string | null;
+  exchange_rate: number;
   total: number;
   balance_due: number;
 }
@@ -76,7 +88,7 @@ export interface StatementRow {
   description?: string | null;
   /** Customer and vendor statement rows */
   id?: number;
-  kind?: 'invoice' | 'bill' | 'voucher' | 'voucher_cancelled' | 'invoice_cancelled' | 'credit_note' | 'debit_note';
+  kind?: 'invoice' | 'bill' | 'voucher' | 'voucher_cancelled' | 'invoice_cancelled' | 'credit_note' | 'debit_note' | 'exchange_difference';
 }
 
 export interface Statement {

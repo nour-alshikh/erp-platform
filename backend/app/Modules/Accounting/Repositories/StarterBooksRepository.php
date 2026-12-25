@@ -18,8 +18,8 @@ class StarterBooksRepository
         '2000' => 'Liabilities', '2010' => 'Accounts Payable', '2020' => 'Customer Advances', '2030' => 'Social Insurance Payable',
         '2040' => 'Payroll Tax Payable', '2050' => 'VAT Payable',
         '3000' => 'Equity', '3010' => 'Owner Equity', '3020' => 'Retained Earnings',
-        '4000' => 'Revenue', '4010' => 'Sales Revenue', '4020' => 'POS Revenue', '4030' => 'Sales Returns',
-        '5000' => 'Expenses', '5010' => 'Cost of Goods Sold', '5020' => 'Salaries Expense', '5030' => 'Rent Expense',
+        '4000' => 'Revenue', '4010' => 'Sales Revenue', '4020' => 'POS Revenue', '4030' => 'Sales Returns', '4040' => 'Exchange Gains',
+        '5000' => 'Expenses', '5010' => 'Cost of Goods Sold', '5020' => 'Salaries Expense', '5030' => 'Rent Expense', '5040' => 'Exchange Losses',
     ];
 
     private const TYPES = [1 => 'asset', 'liability', 'equity', 'income', 'expense'];
@@ -34,9 +34,9 @@ class StarterBooksRepository
     /** Can run again: what is already there stays as it is. */
     public function createFor(Company $company): void
     {
-        $this->all(Currency::class)->firstOrCreate(['company_id' => $company->id, 'code' => $company->currency], [
+        Currency::withoutEvents(fn () => $this->all(Currency::class)->firstOrCreate(['company_id' => $company->id, 'code' => $company->currency], [
             'name' => self::CURRENCIES[$company->currency] ?? $company->currency, 'exchange_rate' => 1, 'is_base' => true,
-        ]);
+        ]));
 
         // Without events: 25 lines in the activity log would hide the one that matters, the new company.
         $accounts = Account::withoutEvents(function () use ($company) {

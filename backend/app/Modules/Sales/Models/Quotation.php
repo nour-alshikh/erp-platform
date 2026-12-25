@@ -14,7 +14,7 @@ class Quotation extends BaseModel
 
     protected $fillable = [
         'company_id', 'customer_id', 'date', 'valid_until',
-        'status', 'subtotal', 'tax', 'total', 'notes',
+        'status', 'currency', 'subtotal', 'tax', 'total', 'notes',
     ];
 
     protected function casts(): array

@@ -6,6 +6,8 @@ import { useCreateQuotation } from '@/lib/hooks/useSales';
 import { useCustomerOptions } from '@/lib/hooks/useSales';
 import { useProductOptions } from '@/lib/hooks/useInventory';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { useRateOf } from '@/lib/hooks/useCurrencies';
+import { CurrencyField, convertPrice } from '@/components/CurrencyFields';
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
@@ -38,8 +40,17 @@ export default function NewQuotationPage() {
   const [notes,       setNotes]       = useState('');
   const [lines,       setLines]       = useState<LineItem[]>([]);
   const [productSel,  setProductSel]  = useState('');
+  const [currency,    setCurrency]    = useState('');
+  const rateOf = useRateOf();
 
   const totals = useMemo(() => priceLines(lines.map(priced)), [lines]);
+
+  /** Prices already typed keep their value. */
+  function changeCurrency(code: string) {
+    const convert = (price: string) => convertPrice(price, rateOf(currency), rateOf(code));
+    setLines((prev) => prev.map((l) => ({ ...l, unit_price: convert(l.unit_price), discount: convert(l.discount) })));
+    setCurrency(code);
+  }
 
   function addLine() {
     if (!productSel) return;
@@ -53,7 +64,7 @@ export default function NewQuotationPage() {
     } else {
       setLines((prev) => [
         ...prev,
-        { product_id: product.id, name: product.name, qty: 1, unit_price: String(product.selling_price / 100), discount: '', tax_rate: product.effective_tax_rate },
+        { product_id: product.id, name: product.name, qty: 1, unit_price: convertPrice(String(product.selling_price / 100), '1', rateOf(currency)), discount: '', tax_rate: product.effective_tax_rate },
       ]);
     }
     setProductSel('');
@@ -77,6 +88,7 @@ export default function NewQuotationPage() {
         customer_id: parseInt(customerId),
         date,
         valid_until: validUntil || undefined,
+        currency:    currency || undefined,
         notes:       notes || undefined,
         lines: lines.map((l) => ({
           product_id: l.product_id,
@@ -121,6 +133,7 @@ export default function NewQuotationPage() {
             <label className="text-sm font-medium mb-1 block">{t('Valid Until')}</label>
             <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
           </div>
+          <CurrencyField value={currency} onChange={changeCurrency} hint={t('The order and the invoice will be in it too')} />
           <div className="col-span-2">
             <label className="text-sm font-medium mb-1 block">{t('Notes')}</label>
             <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Optional notes…')} />
@@ -226,7 +239,7 @@ export default function NewQuotationPage() {
                   </tr>
                   <tr>
                     <td colSpan={5} className="px-4 py-2 text-end font-semibold">{t('Total')}</td>
-                    <td className="px-4 py-2 text-end font-bold">{formatCents(totals.total)}</td>
+                    <td className="px-4 py-2 text-end font-bold">{formatCents(totals.total, currency)}</td>
                     <td />
                   </tr>
                 </tfoot>

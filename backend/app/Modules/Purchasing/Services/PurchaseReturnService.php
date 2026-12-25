@@ -43,7 +43,7 @@ class PurchaseReturnService extends BaseService
             foreach ($data['lines'] as $input) {
                 $lines[] = $line = $this->returnLine($grn, $input);
                 $this->stock->sendBack($line['product_id'], $grn->warehouse_id, $line['qty'],
-                    intdiv($line['total'], $line['qty']), $data['date'], $companyId);
+                    intdiv($line['cost_total'], $line['qty']), $data['date'], $companyId);
             }
 
             return $this->notes->create([
@@ -68,15 +68,13 @@ class PurchaseReturnService extends BaseService
             throw ValidationException::withMessages(['lines' => __('Only :count of :product can still be returned.', ['count' => $left, 'product' => $line->product?->name])]);
         }
 
-        $value = $input['qty'] * $line->unit_cost;
-
         return [
             'grn_line_id' => $line->id,
             'product_id'  => $line->product_id,
             'qty'         => $input['qty'],
-            'total'       => $value,
+            'total'       => $input['qty'] * $line->unit_cost,
             'tax'         => MoneyHelper::share($line->tax, $line->qty_received, $returned, $input['qty']),
-            'cost_total'  => $value,
+            'cost_total'  => $input['qty'] * MoneyHelper::convert($line->unit_cost, $grn->exchange_rate),
         ];
     }
 }

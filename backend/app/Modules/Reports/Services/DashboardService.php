@@ -38,13 +38,13 @@ class DashboardService extends BaseService
         $outstandingAr = (int) (DB::table('invoices')
             ->where('company_id', $companyId)
             ->whereIn('status', ['unpaid', 'partial'])
-            ->selectRaw('COALESCE(SUM(total - paid_amount - credited_amount), 0) as amount')
+            ->selectRaw('COALESCE(SUM(base_total - base_settled), 0) as amount')
             ->value('amount') ?? 0);
 
         $outstandingAp = (int) (DB::table('vendor_bills')
             ->where('company_id', $companyId)
             ->whereIn('status', ['unpaid', 'partial'])
-            ->selectRaw('COALESCE(SUM(total - paid_amount - credited_amount), 0) as amount')
+            ->selectRaw('COALESCE(SUM(base_total - base_settled), 0) as amount')
             ->value('amount') ?? 0);
 
         return [
@@ -100,7 +100,7 @@ class DashboardService extends BaseService
             ->groupBy('products.id', 'products.name')
             ->orderByDesc('revenue')
             ->limit(5)
-            ->selectRaw('products.name as product, CAST(SUM(invoice_lines.total) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
+            ->selectRaw('products.name as product, CAST(SUM(ROUND(invoice_lines.total * invoices.exchange_rate)) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
             ->get()
             ->map(fn ($r) => ['product' => $r->product, 'revenue' => (int) $r->revenue])
             ->all();
@@ -118,7 +118,7 @@ class DashboardService extends BaseService
             ->groupBy('customers.id', 'customers.name')
             ->orderByDesc('revenue')
             ->limit(5)
-            ->selectRaw('customers.name as customer, CAST(SUM(invoices.total - invoices.tax) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
+            ->selectRaw('customers.name as customer, CAST(SUM(ROUND((invoices.total - invoices.tax) * invoices.exchange_rate)) - SUM(COALESCE(returned.total, 0)) AS SIGNED) as revenue')
             ->get()
             ->map(fn ($r) => ['customer' => $r->customer, 'revenue' => (int) $r->revenue])
             ->all();
@@ -131,7 +131,7 @@ class DashboardService extends BaseService
             ->join('return_notes', 'return_note_lines.return_note_id', '=', 'return_notes.id')
             ->where('return_notes.type', 'credit')
             ->groupBy($key)
-            ->selectRaw("{$key} as id, SUM(return_note_lines.total) as total");
+            ->selectRaw("{$key} as id, SUM(ROUND(return_note_lines.total * return_notes.exchange_rate)) as total");
     }
 
     public function lowStock(int $companyId): array
@@ -177,7 +177,7 @@ class DashboardService extends BaseService
             ->selectRaw("
                 invoices.invoice_number as reference,
                 customers.name          as party,
-                invoices.total          as amount,
+                invoices.base_total     as amount,
                 invoices.status,
                 invoices.created_at,
                 'invoice'               as type

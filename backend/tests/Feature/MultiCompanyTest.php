@@ -47,7 +47,7 @@ class MultiCompanyTest extends TestCase
 
         $this->enter('admin@erp.test', $second);
         $this->getJson('/api/settings/company')->assertJsonPath('data.name', 'Second Co')->assertJsonPath('data.tax_rate', 14);
-        $this->assertSame(25, Account::count());
+        $this->assertSame(27, Account::count());
         $this->assertSame([$second], Account::with('parent')->get()->pluck('parent.company_id')->filter()->unique()->values()->all());
         $this->getJson('/api/accounting/bank-accounts')->assertJsonCount(1, 'data');
         $this->getJson('/api/hr/employees')->assertJsonCount(0, 'data');

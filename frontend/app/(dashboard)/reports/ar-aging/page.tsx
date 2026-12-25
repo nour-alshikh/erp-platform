@@ -99,6 +99,7 @@ export default function ArAgingPage() {
                     <TableCell>{agingBadge(r.days_overdue)}</TableCell>
                     <TableCell className="text-end font-semibold text-destructive">
                       {formatCents(r.balance_due)}
+                      {r.currency && <span className="block text-xs font-normal text-muted-foreground">{formatCents(r.currency_due, r.currency)}</span>}
                     </TableCell>
                   </TableRow>
                 )) : (

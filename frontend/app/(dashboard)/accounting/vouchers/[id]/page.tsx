@@ -7,7 +7,7 @@ import { toast } from 'sonner';
 import type { Voucher } from '@/lib/api/vouchers';
 import { useAllocateVoucher, useCancelVoucher, useOpenDocuments, useVoucher } from '@/lib/hooks/useVouchers';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { formatCents } from '@/lib/utils/money';
+import { formatCents, formatRate } from '@/lib/utils/money';
 import { amountInArabic, amountInEnglish } from '@/lib/utils/words';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
@@ -73,11 +73,14 @@ export default function VoucherPage() {
 /** The part that is printed. */
 function VoucherPaper({ voucher }: { voucher: Voucher }) {
   const isReceipt = voucher.type === 'receipt';
-  const currency = voucher.company?.currency ?? '';
+  const own = voucher.company?.currency ?? '';
+  const currency = voucher.currency ?? own;
   const details: [string, string | null | undefined][] = [
     [isReceipt ? t('Received from') : t('Paid to'), voucher.party?.name],
     [t('Account'), voucher.counter_account && `${voucher.counter_account.code} · ${voucher.counter_account.name}`],
     [t('Refund for return'), voucher.return_note?.number],
+    [t('Exchange rate'), voucher.currency && formatRate(voucher.currency, voucher.exchange_rate, own)],
+    [t('Value in {currency}', { currency: own }), voucher.currency && formatCents(voucher.base_amount, own)],
     [t('Method'), t(methodLabel[voucher.method])],
     [t('Reference'), voucher.reference],
     [isReceipt ? t('Paid into') : t('Paid from'), voucher.cash_account?.name],
@@ -117,6 +120,14 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
         ))}
       </dl>
 
+      {voucher.exchange_difference !== 0 && voucher.status === 'posted' && (
+        <p className="text-sm text-muted-foreground print:hidden">
+          {(voucher.exchange_difference > 0) === isReceipt
+            ? t('Exchange gain: {amount}', { amount: formatCents(Math.abs(voucher.exchange_difference), own) })
+            : t('Exchange loss: {amount}', { amount: formatCents(Math.abs(voucher.exchange_difference), own) })}
+        </p>
+      )}
+
       {(voucher.allocations.length > 0 || voucher.unallocated > 0) && (
         <table className="w-full text-sm">
           <thead>
@@ -151,14 +162,15 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
 }
 
 function ApplyAdvance({ voucher }: { voucher: Voucher }) {
-  const { data: documents } = useOpenDocuments(voucher.party_type, voucher.party?.id ?? 0);
+  const { data: unpaid } = useOpenDocuments(voucher.party_type, voucher.party?.id ?? 0);
+  const documents = unpaid?.filter((d) => d.currency === voucher.currency);
   const allocate = useAllocateVoucher();
   const [open, setOpen] = useState(false);
   const [date, setDate] = useState(today());
   const [amounts, setAmounts] = useState<AmountInputs>({});
 
   if (!documents?.length) return null;
-  const title = t('Apply the {amount} advance', { amount: formatCents(voucher.unallocated) });
+  const title = t('Apply the {amount} advance', { amount: formatCents(voucher.unallocated, voucher.currency) });
 
   if (!open) return <Button className="print:hidden" onClick={() => setOpen(true)}>{title}</Button>;
 

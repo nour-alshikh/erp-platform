@@ -12,7 +12,7 @@ class PurchaseOrder extends BaseModel
 {
     use LogsActivity;
 
-    protected $fillable = ['company_id', 'vendor_id', 'date', 'status', 'tax', 'total', 'notes'];
+    protected $fillable = ['company_id', 'vendor_id', 'date', 'status', 'currency', 'tax', 'total', 'notes'];
 
     protected function casts(): array
     {

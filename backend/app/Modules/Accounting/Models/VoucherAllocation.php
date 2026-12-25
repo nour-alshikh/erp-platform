@@ -11,12 +11,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class VoucherAllocation extends BaseModel
 {
     protected $fillable = [
-        'company_id', 'voucher_id', 'invoice_id', 'vendor_bill_id', 'amount', 'journal_entry_id',
+        'company_id', 'voucher_id', 'invoice_id', 'vendor_bill_id', 'amount', 'base_amount', 'exchange_difference', 'journal_entry_id',
     ];
 
     protected function casts(): array
     {
-        return ['amount' => 'integer'];
+        return ['amount' => 'integer', 'base_amount' => 'integer', 'exchange_difference' => 'integer'];
     }
 
     public function voucher(): BelongsTo

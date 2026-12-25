@@ -12,7 +12,7 @@ class BuiltinText
         // Accounts
         'Assets', 'Cash', 'Bank', 'Accounts Receivable', 'Inventory', 'Vendor Advances', 'Employee Advances', 'VAT Receivable',
         'Liabilities', 'Accounts Payable', 'Customer Advances', 'Social Insurance Payable', 'Payroll Tax Payable', 'VAT Payable',
-        'Equity', 'Owner Equity', 'Retained Earnings', 'Current Year Earnings', 'Revenue', 'Sales Revenue', 'POS Revenue', 'Sales Returns',
+        'Equity', 'Owner Equity', 'Retained Earnings', 'Current Year Earnings', 'Revenue', 'Sales Revenue', 'POS Revenue', 'Sales Returns', 'Exchange Gains', 'Exchange Losses',
         'Expenses', 'Cost of Goods Sold', 'Salaries Expense', 'Rent Expense',
         // Entries. The parts of a description are joined with a dash.
         'Opening balances', 'Receipt voucher', 'Payment voucher', 'Credit note', 'Debit note', 'Credit applied', 'Advance applied',

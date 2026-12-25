@@ -8,11 +8,13 @@ import type { ReturnModule, ReturnNote } from '@/lib/api/returns';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { useAllocateReturn, useRefundReturn, useReturn, useReturnOpenDocuments } from '@/lib/hooks/useReturns';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
+import { formatCents, formatRate, toCents, formatNumber } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from '@/components/accounting/AllocationTable';
 import { methodLabel } from '@/components/accounting/labels';
+import { RateField } from '@/components/CurrencyFields';
+import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -76,6 +78,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
         <div><dt className="text-muted-foreground">{t(label.party)}</dt><dd className="font-medium">{note.party?.name}</dd></div>
         <div><dt className="text-muted-foreground">{t(label.document)}</dt><dd className="font-medium font-mono">{note.document_number}</dd></div>
         <div><dt className="text-muted-foreground">{t('Warehouse')}</dt><dd className="font-medium">{note.warehouse?.name}</dd></div>
+        {note.currency && <div><dt className="text-muted-foreground">{t('Exchange rate')}</dt><dd className="font-medium"><bdi>{formatRate(note.currency, note.exchange_rate, note.company?.currency)}</bdi></dd></div>}
         {note.notes && <div><dt className="text-muted-foreground">{t('Notes')}</dt><dd className="font-medium">{note.notes}</dd></div>}
       </dl>
 
@@ -103,7 +106,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
           )}
           <tr className="font-bold">
             <td className="py-2" colSpan={2}>{t('Total')}</td>
-            <td className="py-2 text-end">{formatCents(note.total, note.company?.currency)}</td>
+            <td className="py-2 text-end">{formatCents(note.total, note.currency ?? note.company?.currency)}</td>
           </tr>
         </tbody>
       </table>
@@ -139,7 +142,7 @@ function UseCredit({ module, note }: { module: ReturnModule; note: ReturnNote })
     <div className="print:hidden space-y-4">
       {!action && (
         <div className="flex flex-wrap gap-2">
-          {!!documents?.length && <Button onClick={() => setAction('apply')}>{t(label.useCredit, { amount: formatCents(note.remaining) })}</Button>}
+          {!!documents?.length && <Button onClick={() => setAction('apply')}>{t(label.useCredit, { amount: formatCents(note.remaining, note.currency) })}</Button>}
           <Button variant="outline" onClick={() => setAction('refund')}>{t(label.refund)}</Button>
         </div>
       )}
@@ -170,7 +173,7 @@ function ApplyForm({ module, note, documents, onClose }: {
   }
 
   return (
-    <FormPanel title={t('Use the {remaining} credit', { remaining: formatCents(note.remaining) })} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Apply')} pending={allocate.isPending}>
+    <FormPanel title={t('Use the {remaining} credit', { remaining: formatCents(note.remaining, note.currency) })} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Apply')} pending={allocate.isPending}>
       <Field label={t('Date')} required>
         <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
@@ -188,10 +191,13 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
   const [amount, setAmount] = useState(String(note.remaining / 100));
   const [method, setMethod] = useState<VoucherMethod>('cash');
   const [reference, setReference] = useState('');
+  const rateOf = useRateOf();
+  const [typedRate, setRate] = useState<string | null>(null);
+  const rate = typedRate ?? rateOf(note.currency);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    refund.mutate({ date, amount: toCents(amount), method, reference: reference || undefined }, {
+    refund.mutate({ date, amount: toCents(amount), exchange_rate: note.currency ? Number(rate) : undefined, method, reference: reference || undefined }, {
       onSuccess: (voucher) => { toast.success(t('{number} saved', { number: voucher.number })); onClose(); },
       onError: (err) => toast.error(apiError(err)),
     });
@@ -202,6 +208,7 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
       <Field label={t('Amount')} required hint={t(label.refundHint)}>
         <Input type="number" min="0.01" step="0.01" max={note.remaining / 100} value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </Field>
+      <RateField currency={note.currency} value={rate} onChange={setRate} cents={toCents(amount || '0')} />
       <Field label={t('Date')} required>
         <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>

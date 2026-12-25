@@ -19,6 +19,11 @@ class VoucherResource extends JsonResource
             'number'                  => $this->number,
             'date'                    => $this->date->toDateString(),
             'amount'                  => $this->amount,
+            'currency'                => $this->currency,
+            'exchange_rate'           => (float) $this->exchange_rate,
+            'base_amount'             => $this->base_amount,
+            // In the company's currency: above zero is a gain on a receipt and a loss on a payment.
+            'exchange_difference'     => $this->total_exchange_difference,
             'unallocated'             => $this->unallocated,
             'method'                  => $this->method,
             'reference'               => $this->reference,

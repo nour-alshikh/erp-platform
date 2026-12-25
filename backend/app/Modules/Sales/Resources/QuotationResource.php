@@ -15,6 +15,7 @@ class QuotationResource extends JsonResource
             'date'        => $this->date,
             'valid_until' => $this->valid_until,
             'status'      => $this->status,
+            'currency'    => $this->currency,
             'subtotal'    => $this->subtotal,
             'tax'         => $this->tax,
             'total'       => $this->total,

@@ -17,6 +17,8 @@ export interface PurchaseOrderLineInput {
 export interface PurchaseOrderPayload {
   vendor_id: number;
   date: string;
+  /** Left out for the company's own. */
+  currency?: string;
   notes?: string;
   lines: PurchaseOrderLineInput[];
 }
@@ -33,6 +35,8 @@ export interface GrnPayload {
   warehouse_id: number;
   date: string;
   due_date?: string;
+  /** When the order is in another currency. */
+  exchange_rate?: number;
   notes?: string;
   lines: GrnLineInput[];
 }
@@ -40,6 +44,8 @@ export interface GrnPayload {
 export interface PaymentPayload {
   vendor_bill_id: number;
   amount: number;
+  /** Of a bill in another currency, on the day it was paid. */
+  exchange_rate?: number;
   date: string;
   method?: 'cash' | 'bank' | 'cheque' | 'card';
   reference?: string;

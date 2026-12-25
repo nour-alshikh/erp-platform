@@ -19,6 +19,8 @@ export interface StoreQuotationPayload {
   customer_id: number;
   date: string;
   valid_until?: string;
+  /** Left out for the company's own. */
+  currency?: string;
   notes?: string;
   lines: QuotationLineInput[];
 }
@@ -26,6 +28,8 @@ export interface StoreQuotationPayload {
 export interface StorePaymentPayload {
   invoice_id: number;
   amount: number;
+  /** Of an invoice in another currency, on the day it was paid. */
+  exchange_rate?: number;
   date?: string;
   method?: 'cash' | 'bank' | 'cheque' | 'card';
   reference?: string;
@@ -35,6 +39,8 @@ export interface StorePaymentPayload {
 export interface ConfirmInvoicePayload {
   warehouse_id: number;
   due_date?: string;
+  /** Of an invoice in another currency. */
+  exchange_rate?: number;
   /** Needs the override-credit-limit permission. */
   override_credit_limit?: boolean;
 }

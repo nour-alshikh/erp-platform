@@ -11,9 +11,15 @@ function formatter(digits?: number): Intl.NumberFormat {
 }
 
 /** Format integer cents to a display string: 123456 → "1,234.56", or "١٬٢٣٤٫٥٦" in Arabic. */
-export function formatCents(cents: number, currency = ''): string {
+export function formatCents(cents: number, currency?: string | null): string {
   const formatted = formatter(2).format(cents / 100);
   return currency ? `${currency} ${formatted}` : formatted;
+}
+
+/** "1 USD = 48.5 EGP" */
+export function formatRate(code: string, rate: number, company: string | undefined): string {
+  const value = new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 6 }).format(rate);
+  return `${formatNumber(1)} ${code} = ${value} ${company ?? ''}`;
 }
 
 /** Quantities, counts and percentages. */

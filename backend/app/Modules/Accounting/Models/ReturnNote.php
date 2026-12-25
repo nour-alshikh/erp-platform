@@ -19,12 +19,15 @@ class ReturnNote extends BaseModel
 
     protected $fillable = [
         'company_id', 'type', 'number', 'date', 'party_type', 'party_id', 'invoice_id', 'vendor_bill_id',
-        'warehouse_id', 'tax', 'total', 'applied_amount', 'notes', 'journal_entry_id',
+        'warehouse_id', 'tax', 'total', 'applied_amount', 'currency', 'exchange_rate', 'base_total', 'base_applied', 'notes', 'journal_entry_id',
     ];
 
     protected function casts(): array
     {
-        return ['date' => 'date', 'tax' => 'integer', 'total' => 'integer', 'applied_amount' => 'integer'];
+        return [
+            'date' => 'date', 'tax' => 'integer', 'total' => 'integer', 'applied_amount' => 'integer',
+            'exchange_rate' => 'decimal:6', 'base_total' => 'integer', 'base_applied' => 'integer',
+        ];
     }
 
     public function party(): MorphTo
@@ -74,5 +77,13 @@ class ReturnNote extends BaseModel
         return $this->total - $this->applied_amount
             - (int) $this->allocations->sum('amount')
             - (int) $this->refunds->sum('amount');
+    }
+
+    /** The same credit in the books. */
+    public function getRemainingBaseAttribute(): int
+    {
+        return $this->base_total - $this->base_applied
+            - (int) $this->allocations->sum(fn ($a) => $a->base_amount + $a->exchange_difference)
+            - (int) $this->refunds->sum('party_amount');
     }
 }

@@ -15,6 +15,7 @@ class SalesOrderResource extends JsonResource
             'customer'     => new CustomerResource($this->whenLoaded('customer')),
             'date'         => $this->date,
             'status'       => $this->status,
+            'currency'     => $this->currency,
             'subtotal'     => $this->subtotal,
             'tax'          => $this->tax,
             'total'        => $this->total,

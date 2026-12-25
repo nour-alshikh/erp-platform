@@ -48,7 +48,7 @@ class NotificationTest extends TestCase
 
         $alerts = $this->alerts('invoice_overdue');
         $this->assertSame(["invoice_overdue:{$late->id}"], $alerts->pluck('key')->all());
-        $this->assertEquals(['number' => $late->invoice_number, 'party' => 'Late Customer', 'amount' => 600, 'due_date' => $late->due_date->toDateString(), 'days' => -4], $alerts[0]['data']);
+        $this->assertEquals(['number' => $late->invoice_number, 'party' => 'Late Customer', 'amount' => 600, 'currency' => null, 'due_date' => $late->due_date->toDateString(), 'days' => -4], $alerts[0]['data']);
 
         $late->update(['status' => 'paid']);
         $this->assertCount(0, $this->alerts('invoice_overdue'));

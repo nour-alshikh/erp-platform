@@ -3,8 +3,10 @@
 namespace App\Modules\Purchasing\Services;
 
 use App\Base\BaseService;
+use App\Helpers\MoneyHelper;
 use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Services\AccountingService;
+use App\Modules\Accounting\Services\CurrencyService;
 use App\Modules\Accounting\Services\StatementService;
 use App\Modules\Accounting\Services\VoucherService;
 use App\Modules\Inventory\Models\StockLayer;
@@ -34,6 +36,7 @@ class PurchasingService extends BaseService
         private readonly StatementService                $statements,
         private readonly ProductTaxService               $taxes,
         private readonly AccountingService               $accounting,
+        private readonly CurrencyService                 $currencies,
     ) {}
 
     // ── Vendors ───────────────────────────────────────────────────────────────
@@ -88,6 +91,7 @@ class PurchasingService extends BaseService
                 'vendor_id'  => $data['vendor_id'],
                 'date'       => $data['date'],
                 'status'     => 'draft',
+                'currency'   => $this->currencies->resolve($data['currency'] ?? null, null, $companyId)['currency'],
                 'total'      => 0,
                 'notes'      => $data['notes'] ?? null,
             ]);
@@ -170,7 +174,9 @@ class PurchasingService extends BaseService
             ]);
         }
 
-        return DB::transaction(function () use ($data, $companyId) {
+        $rate = $this->currencies->resolve($po->currency, $data['exchange_rate'] ?? null, $companyId)['exchange_rate'];
+
+        return DB::transaction(function () use ($data, $companyId, $rate) {
             $grn = $this->grns->create([
                 'company_id'        => $companyId,
                 'purchase_order_id' => $data['purchase_order_id'],
@@ -178,6 +184,7 @@ class PurchasingService extends BaseService
                 'date'              => $data['date'],
                 'due_date'          => $data['due_date'] ?? null,
                 'status'            => 'draft',
+                'exchange_rate'     => $rate,
                 'notes'             => $data['notes'] ?? null,
             ]);
 
@@ -228,18 +235,24 @@ class PurchasingService extends BaseService
                 throw ValidationException::withMessages(['status' => __('GRN is already confirmed.')]);
             }
 
-            $net  = 0;
-            $tax  = (int) $grn->lines->sum('tax');
+            // The bill is in the currency of the order. Stock and entries are in the company's.
+            $rate    = $grn->exchange_rate;
+            $net     = 0;
+            $tax     = (int) $grn->lines->sum('tax');
+            $baseNet = 0;
+            $baseTax = MoneyHelper::convert($tax, $rate);
             $date = $grn->date->toDateString();
 
             foreach ($grn->lines as $line) {
+                $baseCost = MoneyHelper::convert($line->unit_cost, $rate);
+
                 StockMovement::create([
                     'company_id'    => $companyId,
                     'product_id'    => $line->product_id,
                     'warehouse_id'  => $grn->warehouse_id,
                     'type'          => 'in',
                     'qty'           => $line->qty_received,
-                    'cost_per_unit' => $line->unit_cost,
+                    'cost_per_unit' => $baseCost,
                     'date'          => $date,
                 ]);
 
@@ -248,18 +261,20 @@ class PurchasingService extends BaseService
                     'product_id'    => $line->product_id,
                     'warehouse_id'  => $grn->warehouse_id,
                     'qty_remaining' => $line->qty_received,
-                    'cost_per_unit' => $line->unit_cost,
+                    'cost_per_unit' => $baseCost,
                     'date'          => $date,
                 ]);
 
-                $net += $line->qty_received * $line->unit_cost;
+                $net     += $line->qty_received * $line->unit_cost;
+                $baseNet += $line->qty_received * $baseCost;
             }
 
             $this->grns->update($grn, ['status' => 'confirmed']);
 
             $this->refreshPurchaseOrderStatus($grn->purchaseOrder);
 
-            $total   = $net + $tax;
+            $total     = $net + $tax;
+            $baseTotal = $baseNet + $baseTax;
             $vendor  = $grn->purchaseOrder->vendor;
             $dueDate = $grn->due_date ?? $grn->date->copy()->addDays($vendor->payment_terms_days);
 
@@ -272,15 +287,18 @@ class PurchasingService extends BaseService
                 'date'        => $date,
                 'due_date'    => $dueDate->toDateString(),
                 'status'      => 'unpaid',
+                'currency'      => $grn->purchaseOrder->currency,
+                'exchange_rate' => $rate,
+                'base_total'    => $baseTotal,
                 'tax'         => $tax,
                 'total'       => $total,
                 'paid_amount' => 0,
             ]);
 
             // Increase vendor AP balance
-            $vendor->increment('balance', $total);
+            $vendor->increment('balance', $baseTotal);
 
-            $this->accounting->postAmounts(['1030' => $net, '1060' => $tax, '2010' => -$total], [
+            $this->accounting->postAmounts(['1030' => $baseNet, '1060' => $baseTax, '2010' => -$baseTotal], [
                 'date'         => $date,
                 'reference'    => "GRN-{$grn->id}",
                 'description'  => 'Goods received — inventory purchased on account',
@@ -315,6 +333,8 @@ class PurchasingService extends BaseService
             'type'        => 'payment',
             'date'        => $data['date'],
             'amount'      => $data['amount'],
+            'currency'    => $bill->currency,
+            'exchange_rate' => $data['exchange_rate'] ?? null,
             'method'      => $data['method'] ?? 'bank',
             'reference'   => $data['reference'] ?? null,
             'notes'       => $data['notes'] ?? null,

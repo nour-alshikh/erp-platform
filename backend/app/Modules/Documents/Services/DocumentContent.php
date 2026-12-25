@@ -46,17 +46,18 @@ class DocumentContent
 
     private function invoice(Invoice $invoice, Company $company): array
     {
+        $currency = $invoice->currency ?? $company->currency;
         $totals = [
             [__('Subtotal'), $this->money($invoice->subtotal)],
             [__('VAT'), $this->money($invoice->tax)],
-            [__('Total'), $this->money($invoice->total, $company), true],
+            [__('Total'), $this->money($invoice->total, $currency), true],
         ];
         if ($invoice->status !== 'draft' && $invoice->status !== 'cancelled') {
             if ($invoice->credited_amount) {
                 $totals[] = [__('Returns'), $this->money($invoice->credited_amount)];
             }
             $totals[] = [__('Paid'), $this->money($invoice->paid_amount)];
-            $totals[] = [__('Balance due'), $this->money($invoice->balance_due, $company), true];
+            $totals[] = [__('Balance due'), $this->money($invoice->balance_due, $currency), true];
         }
 
         return [
@@ -67,9 +68,10 @@ class DocumentContent
             'details' => $this->details([
                 [__('Date'), $this->date($invoice->date)],
                 [__('Due date'), $this->date($invoice->due_date)],
+                [__('Exchange rate'), $this->rate($invoice, $company)],
             ]),
             'totals'  => $totals,
-            'words'   => $this->words($invoice->total, $company),
+            'words'   => $this->words($invoice->total, $currency),
             'stamp'   => match ($invoice->status) {
                 'draft'     => __('Draft'),
                 'cancelled' => __('Cancelled'),
@@ -81,6 +83,7 @@ class DocumentContent
 
     private function quotation(Quotation $quotation, Company $company): array
     {
+        $currency = $quotation->currency ?? $company->currency;
         return [
             'file'    => "QT-{$quotation->id}",
             'title'   => __('Quotation'),
@@ -93,15 +96,16 @@ class DocumentContent
             'totals'  => [
                 [__('Subtotal'), $this->money($quotation->subtotal)],
                 [__('VAT'), $this->money($quotation->tax)],
-                [__('Total'), $this->money($quotation->total, $company), true],
+                [__('Total'), $this->money($quotation->total, $currency), true],
             ],
-            'words'   => $this->words($quotation->total, $company),
+            'words'   => $this->words($quotation->total, $currency),
             'notes'   => $quotation->notes,
         ] + $this->lines($quotation->lines, 'unit_price');
     }
 
     private function purchaseOrder(PurchaseOrder $order, Company $company): array
     {
+        $currency = $order->currency ?? $company->currency;
         return [
             'file'       => "PO-{$order->id}",
             'title'      => __('Purchase order'),
@@ -111,9 +115,9 @@ class DocumentContent
             'totals'     => [
                 [__('Subtotal'), $this->money($order->total - $order->tax)],
                 [__('VAT'), $this->money($order->tax)],
-                [__('Total'), $this->money($order->total, $company), true],
+                [__('Total'), $this->money($order->total, $currency), true],
             ],
-            'words'      => $this->words($order->total, $company),
+            'words'      => $this->words($order->total, $currency),
             'notes'      => $order->notes,
             'stamp'      => $order->status === 'draft' ? __('Draft') : null,
             'signatures' => [__('Prepared by'), __('Approved by')],
@@ -122,6 +126,7 @@ class DocumentContent
 
     private function voucher(Voucher $voucher, Company $company): array
     {
+        $currency = $voucher->currency ?? $company->currency;
         $receipt = $voucher->type === 'receipt';
         $rows    = $voucher->allocations
             ->map(fn ($a) => [$a->invoice?->invoice_number ?? $a->vendorBill?->bill_number ?? '—', $this->money($a->amount)])->all();
@@ -138,12 +143,13 @@ class DocumentContent
                 [__($receipt ? 'Received from' : 'Paid to'), $voucher->party?->name],
                 [__('Account'), $voucher->counterAccount ? "{$voucher->counterAccount->code} · ".BuiltinText::translate($voucher->counterAccount->name) : null],
                 [__('Refund for return'), $voucher->returnNote?->number],
+                [__('Exchange rate'), $this->rate($voucher, $company)],
                 [__('Payment method'), __(self::METHODS[$voucher->method] ?? $voucher->method)],
                 [__('Reference'), self::code($voucher->reference)],
                 [__($receipt ? 'Received into' : 'Paid from'), BuiltinText::translate($voucher->cashAccount?->name)],
             ]),
-            'amount'     => $this->money($voucher->amount, $company),
-            'words'      => $this->words($voucher->amount, $company),
+            'amount'     => $this->money($voucher->amount, $currency),
+            'words'      => $this->words($voucher->amount, $currency),
             'columns'    => $rows ? [[__($receipt ? 'Invoice' : 'Bill'), 'start'], [__('Amount'), 'end']] : [],
             'rows'       => $rows,
             'notes'      => $voucher->notes,
@@ -178,9 +184,9 @@ class DocumentContent
             'totals'     => [
                 [__('Total earnings'), $this->money($earnings)],
                 [__('Total deductions'), $this->money($deductions)],
-                [__('Net salary'), $this->money($net, $company), true],
+                [__('Net salary'), $this->money($net, $company->currency), true],
             ],
-            'words'      => $this->words($net, $company),
+            'words'      => $this->words($net, $company->currency),
             'stamp'      => $run->status === 'draft' ? __('Draft') : null,
             'signatures' => [__('Approved by'), __('Received by')],
         ];
@@ -237,14 +243,22 @@ class DocumentContent
         return array_values(array_filter($rows, fn (array $row) => filled($row[1])));
     }
 
-    private function money(int $cents, ?Company $company = null): string
+    private function money(int $cents, ?string $currency = null): string
     {
-        return $this->digits(MoneyHelper::format($cents)).($company ? " {$company->currency}" : '');
+        return $this->digits(MoneyHelper::format($cents)).($currency ? " {$currency}" : '');
     }
 
-    private function words(int $cents, Company $company): ?string
+    private function words(int $cents, string $currency): ?string
     {
-        return $cents > 0 ? AmountInWords::format($cents, $company->currency, app()->getLocale()) : null;
+        return $cents > 0 ? AmountInWords::format($cents, $currency, app()->getLocale()) : null;
+    }
+
+    /** Only on a document in another currency, for the customer's and the tax authority's books. */
+    private function rate(Invoice|Voucher $document, Company $company): ?string
+    {
+        return $document->currency
+            ? self::code($this->digits("1 {$document->currency} = ".rtrim(rtrim(number_format((float) $document->exchange_rate, 6), '0'), '.')." {$company->currency}"))
+            : null;
     }
 
     private function date(?CarbonInterface $date): ?string

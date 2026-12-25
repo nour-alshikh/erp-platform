@@ -71,15 +71,14 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
         return $voucher;
     }
 
-    public function addAllocation(Voucher $voucher, Model $document, int $amount, ?int $journalEntryId = null): VoucherAllocation
+    public function addAllocation(Voucher $voucher, Model $document, array $amounts, ?int $journalEntryId = null): VoucherAllocation
     {
         return $voucher->allocations()->create([
             'company_id'       => $voucher->company_id,
             'invoice_id'       => $document instanceof Invoice ? $document->id : null,
             'vendor_bill_id'   => $document instanceof VendorBill ? $document->id : null,
-            'amount'           => $amount,
             'journal_entry_id' => $journalEntryId,
-        ]);
+        ] + $amounts);
     }
 
     /** RV-2026-0001 / PV-2026-0001: one sequence per company, type and year. Call inside a transaction. */
@@ -146,21 +145,22 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
         return $this->documents($partyType)->lockForUpdate()->find($id);
     }
 
-    /** Adds to (or with a negative amount takes back from) what was paid on an invoice or bill. */
-    public function changePaidAmount(Model $document, int $cents): void
+    /** Adds to (or with negative amounts takes back from) what was paid on an invoice or bill. $base is its value in the books. */
+    public function changePaidAmount(Model $document, int $cents, int $base): void
     {
-        $this->settle($document, 'paid_amount', $cents);
+        $this->settle($document, 'paid_amount', $cents, $base);
     }
 
     /** The same for what was settled by a return instead of money. */
-    public function changeCreditedAmount(Model $document, int $cents): void
+    public function changeCreditedAmount(Model $document, int $cents, int $base): void
     {
-        $this->settle($document, 'credited_amount', $cents);
+        $this->settle($document, 'credited_amount', $cents, $base);
     }
 
-    private function settle(Model $document, string $column, int $cents): void
+    private function settle(Model $document, string $column, int $cents, int $base): void
     {
         $document->{$column} += $cents;
+        $document->base_settled += $base;
         $document->status = match (true) {
             $document->balance_due <= 0             => 'paid',
             $document->balance_due < $document->total => 'partial',
@@ -192,16 +192,18 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
             ->get();
     }
 
-    /** Documents, returns and vouchers, and cancellations on the day they were made. */
+    /** Documents, returns and vouchers, and cancellations on the day they were made. In the company's currency. */
     private function movements(string $type, int $partyId): Builder
     {
         $isCustomer = $type === 'customer';
         // An invoice is a debit on a customer; a bill is a credit on a vendor. Returns are the opposite.
-        $document = $isCustomer ? 'total as debit, 0 as credit' : '0 as debit, total as credit';
-        $return   = $isCustomer ? '0 as debit, total as credit' : 'total as debit, 0 as credit';
+        $document = $isCustomer ? 'base_total as debit, 0 as credit' : '0 as debit, base_total as credit';
+        $return   = $isCustomer ? '0 as debit, base_total as credit' : 'base_total as debit, 0 as credit';
         // Money received is a credit and money paid is a debit, whoever the party is (a refund is paid to a customer).
-        $voucher  = "IF(type = 'payment', amount, 0) as debit, IF(type = 'receipt', amount, 0) as credit";
-        $reverse  = "IF(type = 'receipt', amount, 0) as debit, IF(type = 'payment', amount, 0) as credit";
+        // A gain or loss on the exchange rate is not part of what the party paid off.
+        $settled  = 'CAST(base_amount AS SIGNED) - exchange_difference';
+        $voucher  = "IF(type = 'payment', {$settled}, 0) as debit, IF(type = 'receipt', {$settled}, 0) as credit";
+        $reverse  = "IF(type = 'receipt', {$settled}, 0) as debit, IF(type = 'payment', {$settled}, 0) as credit";
         $number   = $isCustomer ? 'invoice_number' : 'bill_number';
         $kind     = $isCustomer ? 'invoice' : 'bill';
 
@@ -219,11 +221,43 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
             ->unionAll($vouchers()->where('status', 'cancelled')
                 ->selectRaw("id, cancelled_on as date, 'voucher_cancelled' as kind, number as reference, 3 as position, {$reverse}")->toBase());
 
+        foreach ($this->exchangeDifferences($type, $partyId) as $differences) {
+            $movements->unionAll($differences);
+        }
+
         if ($isCustomer) {
             $movements->unionAll(Invoice::query()->where('customer_id', $partyId)->where('status', 'cancelled')
                 ->selectRaw("id, cancelled_on as date, 'invoice_cancelled' as kind, invoice_number as reference, 3 as position, {$return}")->toBase());
         }
 
         return $movements;
+    }
+
+    /**
+     * An advance or a credit used on a document with another exchange rate: the two do not cancel out in the
+     * books, so the balance moves by the difference. It goes back when the voucher is cancelled.
+     *
+     * @return Builder[]
+     */
+    private function exchangeDifferences(string $type, int $partyId): array
+    {
+        $up   = 'GREATEST(a.exchange_difference, 0)';
+        $down = 'GREATEST(-a.exchange_difference, 0)';
+        // More owed is a debit on a customer and a credit on a vendor.
+        [$debit, $credit] = $type === 'customer' ? [$up, $down] : [$down, $up];
+
+        $used = fn (string $allocations, string $key, string $source) => DB::table("{$allocations} as a")
+            ->join("{$source} as s", 's.id', '=', "a.{$key}")
+            ->leftJoin('journal_entries as e', 'e.id', '=', 'a.journal_entry_id')
+            ->where('s.party_type', $type)->where('s.party_id', $partyId)
+            ->whereNull('a.deleted_at')->whereNull('s.deleted_at')
+            ->where('a.exchange_difference', '!=', 0);
+        $row = fn (string $date, string $debit, string $credit) => "s.id, {$date} as date, 'exchange_difference' as kind, s.number as reference, 3 as position, {$debit} as debit, {$credit} as credit";
+
+        return [
+            $used('voucher_allocations', 'voucher_id', 'vouchers')->selectRaw($row('COALESCE(e.date, s.date)', $debit, $credit)),
+            $used('voucher_allocations', 'voucher_id', 'vouchers')->where('s.status', 'cancelled')->selectRaw($row('s.cancelled_on', $credit, $debit)),
+            $used('return_note_allocations', 'return_note_id', 'return_notes')->selectRaw($row('COALESCE(e.date, s.date)', $debit, $credit)),
+        ];
     }
 }

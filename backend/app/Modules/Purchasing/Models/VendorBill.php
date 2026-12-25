@@ -4,13 +4,14 @@ namespace App\Modules\Purchasing\Models;
 
 use App\Models\BaseModel;
 use App\Models\Concerns\LogsActivity;
+use App\Modules\Accounting\Models\Concerns\HasOpenBalance;
 use App\Modules\Accounting\Models\VoucherAllocation;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class VendorBill extends BaseModel
 {
-    use LogsActivity;
+    use HasOpenBalance, LogsActivity;
 
     protected $fillable = [
         'company_id', 'vendor_id', 'grn_id', 'bill_number',

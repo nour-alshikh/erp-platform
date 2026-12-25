@@ -65,7 +65,7 @@ export function AllocationTable({
               <TableRow key={doc.id}>
                 <TableCell className="font-mono text-sm">{doc.number}</TableCell>
                 <TableCell>{formatDate(doc.due_date)}</TableCell>
-                <TableCell className="text-end">{formatCents(doc.balance_due)}</TableCell>
+                <TableCell className="text-end">{formatCents(doc.balance_due, doc.currency)}</TableCell>
                 <TableCell>
                   <Input
                     type="number"

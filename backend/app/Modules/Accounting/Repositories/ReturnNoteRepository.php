@@ -61,14 +61,13 @@ class ReturnNoteRepository extends BaseRepository implements ReturnNoteRepositor
         return $note;
     }
 
-    public function addAllocation(ReturnNote $note, Model $document, int $amount, int $journalEntryId): void
+    public function addAllocation(ReturnNote $note, Model $document, array $amounts, int $journalEntryId): void
     {
         $note->allocations()->create([
             'company_id'       => $note->company_id,
             $document instanceof Invoice ? 'invoice_id' : 'vendor_bill_id' => $document->id,
-            'amount'           => $amount,
             'journal_entry_id' => $journalEntryId,
-        ]);
+        ] + $amounts);
     }
 
     /** CN-2026-0001 / DN-2026-0001. Locks the company, so call it first inside the transaction. */

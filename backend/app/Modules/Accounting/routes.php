@@ -3,11 +3,15 @@
 use App\Modules\Accounting\Controllers\AccountController;
 use App\Modules\Accounting\Controllers\BankAccountController;
 use App\Modules\Accounting\Controllers\BankStatementController;
+use App\Modules\Accounting\Controllers\CurrencyController;
 use App\Modules\Accounting\Controllers\JournalEntryController;
 use App\Modules\Accounting\Controllers\LedgerController;
 use App\Modules\Accounting\Controllers\OpeningBalanceController;
 use App\Modules\Accounting\Controllers\VoucherController;
 use Illuminate\Support\Facades\Route;
+
+// Quotations, invoices and purchase orders offer the currencies.
+Route::get('accounting/currencies', [CurrencyController::class, 'index']);
 
 // Financial reports live in the Reports module (/api/reports/*).
 Route::prefix('accounting')->middleware('permission:view-accounting')->group(function () {
@@ -37,6 +41,9 @@ Route::prefix('accounting')->middleware('permission:view-accounting')->group(fun
         Route::post('vouchers/{id}/allocate', [VoucherController::class, 'allocate']);
         Route::post('vouchers/{id}/cancel',   [VoucherController::class, 'cancel']);
     });
+
+    Route::apiResource('currencies', CurrencyController::class)->only(['store', 'update', 'destroy'])
+        ->middleware('permission:manage-journals');
 
     Route::apiResource('bank-accounts', BankAccountController::class)->except(['destroy'])
         ->middlewareFor('store', 'permission:create-accounting')

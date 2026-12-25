@@ -9,6 +9,8 @@ import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { useRateOf } from '@/lib/hooks/useCurrencies';
+import { DocumentAmount, RateField } from '@/components/CurrencyFields';
 import { PdfButton } from '@/components/PdfButton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
@@ -50,6 +52,8 @@ export default function InvoicesPage() {
   const [payAmount,     setPayAmount]     = useState('');
   const [payMethod,     setPayMethod]     = useState<VoucherMethod>('cash');
   const [payReference,  setPayReference]  = useState('');
+  const [rate,          setRate]          = useState(''); // of the open form
+  const rateOf = useRateOf();
 
   function handleConfirm(e: React.FormEvent) {
     e.preventDefault();
@@ -59,7 +63,7 @@ export default function InvoicesPage() {
   function confirmInvoice(override: boolean) {
     if (!confirming || !warehouseId) return;
     confirmMutation.mutate(
-      { id: confirming.id, data: { warehouse_id: parseInt(warehouseId), due_date: dueDate || undefined, override_credit_limit: override || undefined } },
+      { id: confirming.id, data: { warehouse_id: parseInt(warehouseId), due_date: dueDate || undefined, exchange_rate: confirming.currency ? Number(rate) : undefined, override_credit_limit: override || undefined } },
       {
         onSuccess: () => {
           toast.success(t('Invoice confirmed — stock deducted'));
@@ -87,7 +91,7 @@ export default function InvoicesPage() {
     e.preventDefault();
     if (!payingInvoice) return;
     paymentMutation.mutate(
-      { invoice_id: payingInvoice.id, amount: toCents(payAmount), method: payMethod, reference: payReference || undefined },
+      { invoice_id: payingInvoice.id, amount: toCents(payAmount), exchange_rate: payingInvoice.currency ? Number(rate) : undefined, method: payMethod, reference: payReference || undefined },
       {
         onSuccess: (voucher) => {
           toast.success(t('Payment recorded: {number}', { number: voucher.number }));
@@ -108,7 +112,7 @@ export default function InvoicesPage() {
       {confirming && (
         <div className="border rounded-xl p-6 bg-muted/20 space-y-3">
           <h2 className="font-semibold">{t('Confirm {invoiceNumber} — Select Warehouse for Stock Deduction', { invoiceNumber: confirming.invoice_number })}</h2>
-          <form onSubmit={handleConfirm} className="flex items-end gap-3">
+          <form onSubmit={handleConfirm} className="flex flex-wrap items-start gap-3">
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Warehouse *')}</label>
               <select
@@ -133,10 +137,11 @@ export default function InvoicesPage() {
                 className="w-40"
               />
             </div>
-            <Button type="submit" disabled={!warehouseId || confirmMutation.isPending}>
+            <RateField currency={confirming.currency} value={rate} onChange={setRate} cents={confirming.total} className="w-52" />
+            <Button type="submit" className="mt-6" disabled={!warehouseId || confirmMutation.isPending}>
               {confirmMutation.isPending ? t('Confirming…') : t('Confirm')}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setConfirming(null)}>{t('Cancel')}</Button>
+            <Button type="button" variant="ghost" className="mt-6" onClick={() => setConfirming(null)}>{t('Cancel')}</Button>
           </form>
         </div>
       )}
@@ -151,7 +156,7 @@ export default function InvoicesPage() {
             </NativeSelect>
           </Field>
           <p className="text-sm text-muted-foreground self-center">
-            {t('The invoice and its cost are reversed, and the customer no longer owes {total}. Its sales order can be invoiced again.', { total: formatCents(cancelling.total) })}
+            {t('The invoice and its cost are reversed, and the customer no longer owes {total}. Its sales order can be invoiced again.', { total: formatCents(cancelling.total, cancelling.currency) })}
           </p>
         </FormPanel>
       )}
@@ -161,9 +166,9 @@ export default function InvoicesPage() {
         <div className="border rounded-xl p-6 bg-muted/20 space-y-3">
           <h2 className="font-semibold">{t('Record Payment — {invoiceNumber}', { invoiceNumber: payingInvoice.invoice_number })}</h2>
           <p className="text-sm text-muted-foreground">
-            {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due)}</span>
+            {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due, payingInvoice.currency)}</span>
           </p>
-          <form onSubmit={handlePayment} className="flex items-end gap-3">
+          <form onSubmit={handlePayment} className="flex flex-wrap items-start gap-3">
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Amount *')}</label>
               <Input
@@ -178,6 +183,7 @@ export default function InvoicesPage() {
                 required
               />
             </div>
+            <RateField currency={payingInvoice.currency} value={rate} onChange={setRate} cents={toCents(payAmount || '0')} className="w-52" />
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
               <select
@@ -194,10 +200,10 @@ export default function InvoicesPage() {
                 <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder={t('Cheque or transfer no.')} className="w-48" />
               </div>
             )}
-            <Button type="submit" disabled={paymentMutation.isPending}>
+            <Button type="submit" className="mt-6" disabled={paymentMutation.isPending}>
               {paymentMutation.isPending ? t('Saving…') : t('Record Payment')}
             </Button>
-            <Button type="button" variant="ghost" onClick={() => setPayingInvoice(null)}>{t('Cancel')}</Button>
+            <Button type="button" variant="ghost" className="mt-6" onClick={() => setPayingInvoice(null)}>{t('Cancel')}</Button>
           </form>
         </div>
       )}
@@ -233,16 +239,16 @@ export default function InvoicesPage() {
                   <TableCell className="text-sm">{formatDate(inv.due_date)}</TableCell>
                   <TableCell>
                     <Badge variant={statusVariant[inv.status] ?? 'secondary'}>{term(inv.status)}</Badge>
-                    {inv.credited_amount > 0 && <Badge variant="outline" className="ms-1">{t('returned {creditedAmount}', { creditedAmount: formatCents(inv.credited_amount) })}</Badge>}
+                    {inv.credited_amount > 0 && <Badge variant="outline" className="ms-1">{t('returned {creditedAmount}', { creditedAmount: formatCents(inv.credited_amount, inv.currency) })}</Badge>}
                     {inv.is_opening && <Badge variant="outline" className="ms-1">{t('Opening')}</Badge>}
                   </TableCell>
                   <TableCell className="text-end">
-                    {formatCents(inv.total)}
+                    <DocumentAmount cents={inv.total} currency={inv.currency} base={inv.base_total} />
                     {inv.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(inv.tax) })}</span>}
                   </TableCell>
                   <TableCell className="text-end font-semibold">
                     {inv.balance_due > 0
-                      ? <span className="text-destructive">{formatCents(inv.balance_due)}</span>
+                      ? <span className="text-destructive">{formatCents(inv.balance_due, inv.currency)}</span>
                       : <span className="text-green-600">—</span>}
                   </TableCell>
                   <TableCell>
@@ -250,7 +256,7 @@ export default function InvoicesPage() {
                       <PdfButton size="sm" variant="ghost" document={{ type: 'invoice', source_id: inv.id }} />
                       {inv.status === 'draft' && (
                         <PermissionGate permission="manage-invoices">
-                          <Button size="sm" variant="outline" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); }}>
+                          <Button size="sm" variant="outline" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); setPayingInvoice(null); setRate(String(inv.exchange_rate)); }}>
                             {t('Confirm')}
                           </Button>
                         </PermissionGate>
@@ -260,7 +266,7 @@ export default function InvoicesPage() {
                           <Button
                             size="sm"
                             variant="default"
-                            onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); }}
+                            onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); setConfirming(null); setRate(rateOf(inv.currency)); }}
                           >
                             {t('Pay')}
                           </Button>

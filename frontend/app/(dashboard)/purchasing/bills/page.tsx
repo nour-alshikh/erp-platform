@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { useVendorBills, usePayBill } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { useRateOf } from '@/lib/hooks/useCurrencies';
+import { DocumentAmount, RateField } from '@/components/CurrencyFields';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
@@ -48,6 +50,8 @@ function DueFilter({ list }: { list: ListState }) {
 interface PayForm {
   billId: number;
   amount: string;
+  currency: string | null;
+  rate: string;
   date: string;
   method: VoucherMethod;
   reference: string;
@@ -57,12 +61,15 @@ export default function BillsPage() {
   const list = useListState('status', 'overdue', 'due_within', 'date_from', 'date_to');
   const bills = useVendorBills(list.filters);
   const payMutation = usePayBill();
+  const rateOf = useRateOf();
   const [payForm, setPayForm] = useState<PayForm | null>(null);
 
   function openPayForm(bill: any) {
     setPayForm({
       billId: bill.id,
       amount: String(bill.balance_due / 100),
+      currency: bill.currency,
+      rate: rateOf(bill.currency),
       date:   new Date().toISOString().slice(0, 10),
       method: 'bank',
       reference: '',
@@ -77,6 +84,7 @@ export default function BillsPage() {
       {
         vendor_bill_id: payForm.billId,
         amount:         toCents(payForm.amount),
+        exchange_rate:  payForm.currency ? Number(payForm.rate) : undefined,
         date:           payForm.date,
         method:         payForm.method,
         reference:      payForm.reference || undefined,
@@ -106,7 +114,7 @@ export default function BillsPage() {
           >
             <h2 className="text-lg font-semibold">{t('Record Payment')}</h2>
             <div>
-              <label className="text-sm font-medium mb-1 block">{t('Amount')}</label>
+              <label className="text-sm font-medium mb-1 block">{t('Amount')}{payForm.currency && ` (${payForm.currency})`}</label>
               <Input
                 type="number"
                 min="0.01"
@@ -116,6 +124,7 @@ export default function BillsPage() {
                 required
               />
             </div>
+            <RateField currency={payForm.currency} value={payForm.rate} onChange={(rate) => setPayForm({ ...payForm, rate })} cents={toCents(payForm.amount || '0')} />
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Date')}</label>
               <Input
@@ -192,12 +201,12 @@ export default function BillsPage() {
                       {b.is_opening && <Badge variant="outline" className="ms-1">{t('Opening')}</Badge>}
                     </TableCell>
                     <TableCell className="text-end">
-                      {formatCents(b.total)}
+                      <DocumentAmount cents={b.total} currency={b.currency} base={b.base_total} />
                       {b.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(b.tax) })}</span>}
                     </TableCell>
                     <TableCell className="text-end">{formatCents(b.paid_amount)}</TableCell>
                     <TableCell className="text-end">{b.credited_amount ? formatCents(b.credited_amount) : '—'}</TableCell>
-                    <TableCell className="text-end font-medium">{formatCents(b.balance_due)}</TableCell>
+                    <TableCell className="text-end font-medium">{formatCents(b.balance_due, b.currency)}</TableCell>
                     <TableCell className="text-end">
                       {b.status !== 'paid' && (
                         <PermissionGate permission="manage-vendors">

@@ -68,7 +68,7 @@ export default function SalesOrdersPage() {
                   <TableCell>
                     <Badge variant={statusVariant[o.status] ?? 'secondary'}>{term(o.status)}</Badge>
                   </TableCell>
-                  <TableCell className="text-end font-semibold">{formatCents(o.total)}</TableCell>
+                  <TableCell className="text-end font-semibold">{formatCents(o.total, o.currency)}</TableCell>
                   <TableCell>
                     {!o.invoice_id && o.status !== 'invoiced' && (
                       <PermissionGate permission="manage-invoices">

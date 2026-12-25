@@ -4,6 +4,7 @@ namespace App\Modules\Accounting\Services;
 
 use App\Base\BaseService;
 use App\Helpers\BuiltinText;
+use App\Helpers\MoneyHelper;
 use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\ReturnNote;
 use App\Modules\Accounting\Models\Voucher;
@@ -22,6 +23,10 @@ use Illuminate\Validation\ValidationException;
  * A voucher with a customer or vendor settles the documents it is allocated to, and
  * whatever is left over is held as an advance. A voucher without a party is posted
  * against a counter account chosen by the user (rent, capital, loan...).
+ *
+ * `amount` and the allocations are in the voucher's currency, which is also the currency of the documents it
+ * pays. Entries and party balances use the company's currency (`base_...`): cash at the rate of the voucher and
+ * each document at its own rate, with the difference as an exchange gain or loss.
  */
 class VoucherService extends BaseService
 {
@@ -40,6 +45,7 @@ class VoucherService extends BaseService
         private readonly AccountRepositoryInterface $accounts,
         private readonly AccountingService $accounting,
         private readonly BankRepositoryInterface $bank,
+        private readonly CurrencyService $currencies,
     ) {}
 
     public function list(array $filters): LengthAwarePaginator
@@ -71,7 +77,17 @@ class VoucherService extends BaseService
             $party     = $partyType ? $this->findParty($data['type'], $partyType, $data['party_id']) : null;
             $cash      = $this->cashAccount($data, $companyId);
             $counter   = $party ? null : $this->counterAccount($data, $cash);
-            $documents = $this->lockDocuments($partyType, $party, $data['allocations'] ?? [], $data['amount']);
+            $currency  = $this->currencies->resolve($data['currency'] ?? null, $data['exchange_rate'] ?? null, $companyId);
+            $documents = $this->lockDocuments($partyType, $party, $data['allocations'] ?? [], $data['amount'], $currency['currency']);
+
+            if ($partyType === 'employee' && $currency['currency']) {
+                throw ValidationException::withMessages(['currency' => __('An employee advance is paid in the currency of the company.')]);
+            }
+
+            $base       = MoneyHelper::convert($data['amount'], $currency['exchange_rate']);
+            $settled    = array_sum(array_column($documents, 'base'));
+            $advance    = MoneyHelper::convert($data['amount'] - array_sum(array_column($documents, 'amount')), $currency['exchange_rate']);
+            $difference = $party ? $base - $settled - $advance : 0;
 
             $voucher = $this->vouchers->create([
                 'company_id'         => $companyId,
@@ -79,6 +95,9 @@ class VoucherService extends BaseService
                 'number'             => $number,
                 'date'               => $data['date'],
                 'amount'             => $data['amount'],
+                ...$currency,
+                'base_amount'         => $base,
+                'exchange_difference' => $difference,
                 'method'             => $data['method'],
                 'reference'          => $data['reference'] ?? null,
                 'notes'              => $data['notes'] ?? null,
@@ -90,21 +109,20 @@ class VoucherService extends BaseService
                 'status'             => 'posted',
             ]);
 
-            $settled = array_sum(array_column($documents, 'amount'));
-            $others  = $party
+            $others = $party
                 ? [
                     [self::PARTIES[$partyType]['settles'], $settled],
-                    [self::PARTIES[$partyType]['advance'], $data['amount'] - $settled],
+                    [self::PARTIES[$partyType]['advance'], $advance],
                 ]
-                : [[$counter, $data['amount']]];
+                : [[$counter, $base]];
 
-            $entry = $this->post($voucher, $data['date'], $this->description($voucher, $party), [[$cash, $data['amount']]], $others);
+            $entry = $this->post($voucher, $data['date'], $this->description($voucher, $party), [[$cash, $base]], $others, $difference);
             $this->vouchers->update($voucher, ['journal_entry_id' => $entry->id]);
 
             $this->applyTo($voucher, $documents);
 
             if ($party && $partyType !== 'employee') {
-                $this->vouchers->changePartyBalance($party, -$data['amount']);
+                $this->vouchers->changePartyBalance($party, -$voucher->party_amount);
             }
 
             return $this->vouchers->findOrFail($voucher->id);
@@ -121,12 +139,21 @@ class VoucherService extends BaseService
             $type    = $note->party_type === 'customer' ? 'payment' : 'receipt';
             $number  = $this->vouchers->nextNumber($type, $data['date'], $companyId);
             $cash    = $this->cashAccount($data, $companyId);
+
+            $currency   = $this->currencies->resolve($note->currency, $data['exchange_rate'] ?? null, $companyId);
+            $base       = MoneyHelper::convert($data['amount'], $currency['exchange_rate']);
+            $released   = MoneyHelper::release($data['amount'], $note->remaining, $note->remaining_base, $note->exchange_rate);
+            $difference = $base - $released;
+
             $voucher = $this->vouchers->create([
                 'company_id'      => $companyId,
                 'type'            => $type,
                 'number'          => $number,
                 'date'            => $data['date'],
                 'amount'          => $data['amount'],
+                ...$currency,
+                'base_amount'         => $base,
+                'exchange_difference' => $difference,
                 'method'          => $data['method'],
                 'reference'       => $data['reference'] ?? null,
                 'notes'           => $data['notes'] ?? null,
@@ -139,16 +166,16 @@ class VoucherService extends BaseService
 
             $entry = $this->post(
                 $voucher, $data['date'], "Refund for {$note->number} — {$note->party->name}",
-                [[$cash, $data['amount']]], [[self::PARTIES[$note->party_type]['advance'], $data['amount']]],
+                [[$cash, $base]], [[self::PARTIES[$note->party_type]['advance'], $released]], $difference,
             );
             $this->vouchers->update($voucher, ['journal_entry_id' => $entry->id]);
-            $this->vouchers->changePartyBalance($note->party, $data['amount']);
+            $this->vouchers->changePartyBalance($note->party, $released);
 
             return $this->vouchers->findOrFail($voucher->id);
         });
     }
 
-    /** Uses an advance to pay invoices or bills. The party's net balance does not change. */
+    /** Uses an advance to pay invoices or bills. The party's net balance only changes when their exchange rates differ. */
     public function allocate(int $id, array $data): Voucher
     {
         return DB::transaction(function () use ($id, $data) {
@@ -159,16 +186,19 @@ class VoucherService extends BaseService
             }
 
             $party     = $voucher->party;
-            $documents = $this->lockDocuments($voucher->party_type, $party, $data['allocations'], $voucher->unallocated);
-            $total     = array_sum(array_column($documents, 'amount'));
+            $documents = $this->lockDocuments($voucher->party_type, $party, $data['allocations'], $voucher->unallocated, $voucher->currency);
+            $documents = self::useAdvance($documents, $voucher->unallocated, $voucher->unallocated_base, $voucher->exchange_rate);
+            $settled   = array_sum(array_column($documents, 'base'));
+            $gap       = array_sum(array_column($documents, 'difference'));
             $codes     = self::PARTIES[$voucher->party_type];
 
             // The advance account takes the side cash had on the voucher itself.
             $entry = $this->post(
                 $voucher, $data['date'], "Advance applied — {$voucher->number} — {$party->name}",
-                [[$codes['advance'], $total]], [[$codes['settles'], $total]],
+                [[$codes['advance'], $settled + $gap]], [[$codes['settles'], $settled]], $gap,
             );
             $this->applyTo($voucher, $documents, $entry->id);
+            $this->vouchers->changePartyBalance($party, $gap);
 
             return $this->vouchers->findOrFail($voucher->id);
         });
@@ -192,13 +222,15 @@ class VoucherService extends BaseService
             foreach ($voucher->allocations as $allocation) {
                 $document = $this->vouchers->lockDocument($voucher->party_type, $allocation->invoice_id ?? $allocation->vendor_bill_id);
                 if ($document) {
-                    $this->vouchers->changePaidAmount($document, -$allocation->amount);
+                    $this->vouchers->changePaidAmount($document, -$allocation->amount, -$allocation->base_amount);
                 }
             }
 
             if ($voucher->party && $voucher->party_type !== 'employee') {
                 // A refund raised the balance; every other voucher lowered it.
-                $this->vouchers->changePartyBalance($voucher->party, $voucher->return_note_id ? -$voucher->amount : $voucher->amount);
+                $this->vouchers->changePartyBalance($voucher->party, $voucher->return_note_id
+                    ? -$voucher->party_amount
+                    : $voucher->party_amount - (int) $voucher->allocations->sum('exchange_difference'));
             }
 
             foreach ($voucher->allocations->pluck('journal_entry_id')->filter()->unique() as $entryId) {
@@ -278,9 +310,10 @@ class VoucherService extends BaseService
     /**
      * Locks the documents being paid and checks each one.
      *
-     * @return array<int, array{document: Model, amount: int}>
+     * @param ?string $currency of the money used to pay them
+     * @return array<int, array{document: Model, amount: int, base: int}> base: what it takes off the books
      */
-    public function lockDocuments(?string $partyType, ?Model $party, array $allocations, int $available): array
+    public function lockDocuments(?string $partyType, ?Model $party, array $allocations, int $available, ?string $currency): array
     {
         if (! $allocations) {
             return [];
@@ -294,7 +327,7 @@ class VoucherService extends BaseService
             throw ValidationException::withMessages(['allocations' => __('The amounts applied are more than the amount available.')]);
         }
 
-        return array_map(function (array $allocation) use ($partyType, $party) {
+        return array_map(function (array $allocation) use ($partyType, $party, $currency) {
             $document = $this->vouchers->lockDocument($partyType, $allocation['document_id']);
 
             if (! $document || $document->{$partyType.'_id'} !== $party->id) {
@@ -306,33 +339,63 @@ class VoucherService extends BaseService
             if (! in_array($document->status, ['unpaid', 'partial'], true)) {
                 throw ValidationException::withMessages(['allocations' => __(':number is not open for payment.', ['number' => $number])]);
             }
+            if ($document->currency !== $currency) {
+                throw ValidationException::withMessages(['allocations' => __(':number is in another currency. Pay each currency on its own.', ['number' => $number])]);
+            }
             if ($allocation['amount'] > $document->balance_due) {
                 throw ValidationException::withMessages(['allocations' => __('The amount for :number is more than its balance due.', ['number' => $number])]);
             }
 
-            return ['document' => $document, 'amount' => $allocation['amount']];
+            return ['document' => $document, 'amount' => $allocation['amount'], 'base' => $document->baseOf($allocation['amount'])];
         }, array_values($allocations));
+    }
+
+    /**
+     * Adds to each document the `difference` between the advance or credit used on it, at its own exchange
+     * rate, and what the document was worth in the books.
+     */
+    public static function useAdvance(array $documents, int $open, int $baseOpen, float|string $rate): array
+    {
+        return array_map(function (array $item) use (&$open, &$baseOpen, $rate) {
+            $used      = MoneyHelper::release($item['amount'], $open, $baseOpen, $rate);
+            $open     -= $item['amount'];
+            $baseOpen -= $used;
+
+            return $item + ['difference' => $used - $item['base']];
+        }, $documents);
     }
 
     // ── Posting ───────────────────────────────────────────────────────────────
 
     private function applyTo(Voucher $voucher, array $documents, ?int $journalEntryId = null): void
     {
-        foreach ($documents as ['document' => $document, 'amount' => $amount]) {
-            $this->vouchers->addAllocation($voucher, $document, $amount, $journalEntryId);
-            $this->vouchers->changePaidAmount($document, $amount);
+        foreach ($documents as $item) {
+            ['document' => $document, 'amount' => $amount, 'base' => $base] = $item;
+            $this->vouchers->addAllocation($voucher, $document, [
+                'amount' => $amount, 'base_amount' => $base, 'exchange_difference' => $item['difference'] ?? 0,
+            ], $journalEntryId);
+            $this->vouchers->changePaidAmount($document, $amount, $base);
         }
     }
 
     /**
      * Posts an entry for the voucher. $cashSide is debited when an amount is received and
      * credited when it is paid; $otherSide is the opposite. Sides are [account or code, cents].
+     * $difference is what is missing on the other side because exchange rates changed. It can be negative.
      */
-    private function post(Voucher $voucher, string $date, string $description, array $cashSide, array $otherSide)
+    private function post(Voucher $voucher, string $date, string $description, array $cashSide, array $otherSide, int $difference = 0)
     {
         // Applying an advance moves it off the advance account, on the same sides as a receipt or payment.
         $received = $voucher->type === 'receipt';
         $lines    = [];
+
+        if ($difference) {
+            // More received, or less paid, than the books expected is a gain.
+            $isGain = $received === ($difference > 0);
+            $difference > 0
+                ? $otherSide[] = [$isGain ? '4040' : '5040', $difference]
+                : $cashSide[] = [$isGain ? '4040' : '5040', -$difference];
+        }
 
         foreach ([[$cashSide, $received], [$otherSide, ! $received]] as [$side, $isDebit]) {
             foreach ($side as [$account, $amount]) {

@@ -212,7 +212,9 @@ class ReportService extends BaseService
                 'customers.name as customer_name',
                 'invoices.invoice_number',
                 DB::raw('COALESCE(invoices.due_date, invoices.date) as due_date'),
-                DB::raw('(invoices.total - invoices.paid_amount - invoices.credited_amount) as balance_due'),
+                DB::raw('(invoices.base_total - invoices.base_settled) as balance_due'),
+                'invoices.currency',
+                DB::raw('(invoices.total - invoices.paid_amount - invoices.credited_amount) as currency_due'),
                 DB::raw('DATEDIFF(CURDATE(), COALESCE(invoices.due_date, invoices.date)) as days_overdue'),
             ])
             ->get()
@@ -221,6 +223,9 @@ class ReportService extends BaseService
                 'invoice_number' => $r->invoice_number,
                 'due_date'       => $r->due_date,
                 'balance_due'    => (int) $r->balance_due,
+                // The same balance in the currency of the invoice, when it is another one.
+                'currency'       => $r->currency,
+                'currency_due'   => (int) $r->currency_due,
                 'days_overdue'   => (int) $r->days_overdue,
             ]);
 
@@ -246,7 +251,9 @@ class ReportService extends BaseService
                 'vendors.name as vendor_name',
                 'vendor_bills.bill_number',
                 DB::raw('COALESCE(vendor_bills.due_date, vendor_bills.date) as due_date'),
-                DB::raw('(vendor_bills.total - vendor_bills.paid_amount - vendor_bills.credited_amount) as balance_due'),
+                DB::raw('(vendor_bills.base_total - vendor_bills.base_settled) as balance_due'),
+                'vendor_bills.currency',
+                DB::raw('(vendor_bills.total - vendor_bills.paid_amount - vendor_bills.credited_amount) as currency_due'),
                 DB::raw('DATEDIFF(CURDATE(), COALESCE(vendor_bills.due_date, vendor_bills.date)) as days_overdue'),
             ])
             ->get()
@@ -255,6 +262,8 @@ class ReportService extends BaseService
                 'bill_number'  => $r->bill_number,
                 'due_date'     => $r->due_date,
                 'balance_due'  => (int) $r->balance_due,
+                'currency'     => $r->currency,
+                'currency_due' => (int) $r->currency_due,
                 'days_overdue' => (int) $r->days_overdue,
             ]);
 

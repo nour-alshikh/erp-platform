@@ -6,6 +6,7 @@ import { useReturns } from '@/lib/hooks/useReturns';
 import { formatCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
+import { DocumentAmount } from '@/components/CurrencyFields';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -45,8 +46,8 @@ export function ReturnList({ module }: { module: ReturnModule }) {
                   <TableCell>{formatDate(n.date)}</TableCell>
                   <TableCell className="font-medium">{n.party?.name ?? '—'}</TableCell>
                   <TableCell className="font-mono text-sm">{n.document_number ?? '—'}</TableCell>
-                  <TableCell className="text-end">{formatCents(n.total)}</TableCell>
-                  <TableCell className="text-end font-medium">{n.remaining ? formatCents(n.remaining) : '—'}</TableCell>
+                  <TableCell className="text-end"><DocumentAmount cents={n.total} currency={n.currency} base={n.base_total} /></TableCell>
+                  <TableCell className="text-end font-medium">{n.remaining ? formatCents(n.remaining, n.currency) : '—'}</TableCell>
                 </TableRow>
               )) : (
                 <TableRow>

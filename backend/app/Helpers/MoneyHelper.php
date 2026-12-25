@@ -26,6 +26,21 @@ class MoneyHelper
         return intdiv($amount * (int) round($rate * 100) + 5000, 10000);
     }
 
+    /** An amount in another currency, in the company's. $rate is what one unit is worth. */
+    public static function convert(int $cents, float|string $rate): int
+    {
+        return (int) round($cents * (float) $rate);
+    }
+
+    /**
+     * The value in the books of $amount out of an open balance. The last part takes whatever is left, so a
+     * balance that reaches zero in its own currency also reaches zero in the books.
+     */
+    public static function release(int $amount, int $open, int $baseOpen, float|string $rate): int
+    {
+        return $amount === $open ? $baseOpen : min(self::convert($amount, $rate), $baseOpen);
+    }
+
     /** Convert a display value to cents integer: "99.99" → 9999 */
     public static function toCents(float|string $value): int
     {

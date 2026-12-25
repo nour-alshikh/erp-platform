@@ -23,6 +23,7 @@ const kindLabel = {
   invoice_cancelled: msg('Invoice cancelled'),
   credit_note: msg('Return (credit note)'),
   debit_note: msg('Return (debit note)'),
+  exchange_difference: msg('Exchange difference'),
 };
 
 function rowLink(row: StatementRow, accounting: boolean): string | null {

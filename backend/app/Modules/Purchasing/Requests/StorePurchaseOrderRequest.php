@@ -2,6 +2,7 @@
 
 namespace App\Modules\Purchasing\Requests;
 
+use App\Rules\ExchangeRate;
 use App\Rules\InCompany;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -13,6 +14,7 @@ class StorePurchaseOrderRequest extends FormRequest
             'vendor_id'          => ['required', 'integer', InCompany::exists('vendors')],
             'date'               => ['required', 'date'],
             'notes'              => ['nullable', 'string'],
+            ...ExchangeRate::currency(),
             'lines'              => ['required', 'array', 'min:1'],
             'lines.*.product_id' => ['required', 'integer', InCompany::exists('products')],
             'lines.*.qty'        => ['required', 'integer', 'min:1'],

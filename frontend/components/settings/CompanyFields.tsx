@@ -3,11 +3,15 @@
 import { useState } from 'react';
 import type { CompanyPayload } from '@/lib/api/settings';
 import { monthNames } from '@/lib/utils/dates';
-import { t } from '@/lib/i18n';
+import { msg, t } from '@/lib/i18n';
 import { Field, NativeSelect } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 
-const CURRENCIES = ['EGP', 'SAR', 'AED', 'KWD', 'QAR', 'BHD', 'OMR', 'JOD', 'USD', 'EUR', 'GBP'];
+export const CURRENCIES: Record<string, string> = {
+  EGP: msg('Egyptian Pound'), SAR: msg('Saudi Riyal'), AED: msg('UAE Dirham'), KWD: msg('Kuwaiti Dinar'), QAR: msg('Qatari Riyal'),
+  BHD: msg('Bahraini Dinar'), OMR: msg('Omani Rial'), JOD: msg('Jordanian Dinar'), USD: msg('US Dollar'), EUR: msg('Euro'), GBP: msg('Pound Sterling'),
+  CNY: msg('Chinese Yuan'), TRY: msg('Turkish Lira'),
+};
 
 /** The details of a company, when adding one and in its settings. */
 export function CompanyFields({ form, onChange }: { form: CompanyPayload; onChange: (form: CompanyPayload) => void }) {
@@ -28,7 +32,7 @@ export function CompanyFields({ form, onChange }: { form: CompanyPayload; onChan
       </Field>
       <Field label={t('Currency')} required hint={t('Changes the name of the currency only. Saved amounts are not converted.')}>
         <NativeSelect value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
-          {Array.from(new Set([saved, ...CURRENCIES])).map((c) => <option key={c} value={c}>{c}</option>)}
+          {Array.from(new Set([saved, ...Object.keys(CURRENCIES)])).map((c) => <option key={c} value={c}>{c}</option>)}
         </NativeSelect>
       </Field>
       <Field label={t('VAT rate %')} required hint={t('Added on top of prices. 0 means no VAT. A product can have its own rate.')}>

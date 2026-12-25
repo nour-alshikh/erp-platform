@@ -77,7 +77,7 @@ export default function QuotationsPage() {
                   <TableCell>
                     <Badge variant={statusVariant[q.status] ?? 'secondary'}>{term(q.status)}</Badge>
                   </TableCell>
-                  <TableCell className="text-end font-semibold">{formatCents(q.total)}</TableCell>
+                  <TableCell className="text-end font-semibold">{formatCents(q.total, q.currency)}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
                       <PdfButton size="sm" variant="ghost" document={{ type: 'quotation', source_id: q.id }} />
