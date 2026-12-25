@@ -21,7 +21,7 @@ class StarterBooksRepository
         '3000' => 'Equity', '3010' => 'Owner Equity', '3020' => 'Retained Earnings',
         '4000' => 'Revenue', '4010' => 'Sales Revenue', '4020' => 'POS Revenue', '4030' => 'Sales Returns', '4040' => 'Exchange Gains', '4110' => 'Gain on Asset Sale',
         '5000' => 'Expenses', '5010' => 'Cost of Goods Sold', '5020' => 'Salaries Expense', '5030' => 'Rent Expense', '5040' => 'Exchange Losses',
-        '5110' => 'Depreciation Expense', '5120' => 'Loss on Asset Disposal',
+        '5110' => 'Depreciation Expense', '5120' => 'Loss on Asset Disposal', '5130' => 'Production Costs Added to Stock',
     ];
 
     private const TYPES = [1 => 'asset', 'liability', 'equity', 'income', 'expense'];

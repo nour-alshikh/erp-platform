@@ -514,5 +514,22 @@
     "This opportunity has a quotation. Mark it as lost instead of deleting it.": "لهذه الفرصة عرض سعر. علّمها كخسارة بدلًا من حذفها.",
     "The quotation must be for the customer of the opportunity.": "يجب أن يكون عرض السعر لعميل الفرصة نفسه.",
     "This opportunity is closed.": "هذه الفرصة مغلقة.",
-    "This follow-up is already done.": "هذه المتابعة تمت بالفعل."
+    "This follow-up is already done.": "هذه المتابعة تمت بالفعل.",
+    "This product already has a bill of materials. Open it to change it.": "لهذا المنتج قائمة مواد بالفعل. افتحها لتعديلها.",
+    "A product cannot be a material of itself.": "لا يمكن أن يكون المنتج خامة لنفسه.",
+    "This product has no bill of materials yet.": "لا توجد قائمة مواد لهذا المنتج بعد.",
+    "Enter how much was used of at least one material.": "أدخل الكمية المستخدمة من خامة واحدة على الأقل.",
+    "This order is not done.": "هذا الأمر لم ينتهِ.",
+    "Only a planned order can be changed.": "يمكن تعديل الأمر المخطط فقط.",
+    "Not enough :product in this warehouse. Available: :available, needed: :needed.": "الكمية من :product لا تكفي في هذا المخزن. المتاح: :available، المطلوب: :needed.",
+    "Some of what was made has already left the warehouse, so this cannot be undone.": "خرج جزء مما صُنع من المخزن بالفعل، لذلك لا يمكن التراجع.",
+    "Manufacturing orders": "أوامر التصنيع",
+    "Planned quantity": "الكمية المخططة",
+    "Made": "المُصنَّع",
+    "Done on": "تاريخ الانتهاء",
+    "Materials": "الخامات",
+    "Work": "العمالة والتشغيل",
+    "Total cost": "إجمالي التكلفة",
+    "Planned": "مخطط",
+    "Done": "تم"
 }

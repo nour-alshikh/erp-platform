@@ -30,6 +30,7 @@ use App\Modules\Settings\Repositories\Interfaces\ActivityLogRepositoryInterface;
 use App\Modules\Budgets\Services\BudgetReportService;
 use App\Modules\CRM\Repositories\Interfaces\LeadRepositoryInterface;
 use App\Modules\CRM\Repositories\Interfaces\OpportunityRepositoryInterface;
+use App\Modules\Manufacturing\Repositories\Interfaces\ManufacturingOrderRepositoryInterface;
 use App\Modules\Settings\Repositories\Interfaces\CompanyRepositoryInterface;
 
 /** Every list and report that can be exported. The permission is the one that opens the same screen. */
@@ -46,6 +47,7 @@ class ExportCatalog
     {
         return match ($name) {
             'customers'        => $this->customers(),
+            'manufacturing-orders' => $this->manufacturingOrders(),
             'leads'            => $this->leads(),
             'opportunities'    => $this->opportunities(),
             'quotations'       => $this->salesDocuments('Quotations', QuotationRepositoryInterface::class, 'QT', [Column::date('Valid until', 'valid_until')]),
@@ -105,6 +107,23 @@ class ExportCatalog
             Column::money('Credit limit', 'credit_limit'),
             Column::money('Balance', 'balance'),
         ], $this->list(CustomerRepositoryInterface::class));
+    }
+
+    private function manufacturingOrders(): ExportTable
+    {
+        return new ExportTable('Manufacturing orders', ['view-inventory'], [
+            Column::text('Number', 'number'),
+            Column::text('Product', 'product.name'),
+            Column::text('Warehouse', 'warehouse.name'),
+            Column::date('Date', 'date'),
+            Column::choice('Status', 'status'),
+            Column::number('Planned quantity', 'qty'),
+            Column::number('Made', 'produced_qty'),
+            Column::date('Done on', 'done_on'),
+            Column::money('Materials', 'material_cost'),
+            Column::money('Work', fn ($row) => $row->status === 'done' ? $row->labour_cost : null),
+            Column::money('Total cost', 'total_cost'),
+        ], $this->list(ManufacturingOrderRepositoryInterface::class));
     }
 
     private function leads(): ExportTable

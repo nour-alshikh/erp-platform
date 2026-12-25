@@ -25,6 +25,7 @@ Route::middleware(['auth:sanctum', 'throttle:120,1'])->group(function () {
     require base_path('app/Modules/Assets/routes.php');
     require base_path('app/Modules/Budgets/routes.php');
     require base_path('app/Modules/Inventory/routes.php');
+    require base_path('app/Modules/Manufacturing/routes.php');
     require base_path('app/Modules/Sales/routes.php');
     require base_path('app/Modules/CRM/routes.php');
     require base_path('app/Modules/Purchasing/routes.php');

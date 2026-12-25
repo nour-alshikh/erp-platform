@@ -92,6 +92,16 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Budgets\Repositories\BudgetRepository::class,
         );
 
+        // ── Manufacturing Module ─────────────────────────────────────────────
+        $this->app->bind(
+            \App\Modules\Manufacturing\Repositories\Interfaces\BomRepositoryInterface::class,
+            \App\Modules\Manufacturing\Repositories\BomRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\Manufacturing\Repositories\Interfaces\ManufacturingOrderRepositoryInterface::class,
+            \App\Modules\Manufacturing\Repositories\ManufacturingOrderRepository::class,
+        );
+
         // ── CRM Module ───────────────────────────────────────────────────────
         $this->app->bind(
             \App\Modules\CRM\Repositories\Interfaces\LeadRepositoryInterface::class,

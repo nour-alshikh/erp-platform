@@ -25,6 +25,7 @@ const sources: Record<string, { label: string; permission: string; href: (id: nu
   owned_asset:     { label: msg('Fixed asset'), permission: 'view-accounting', href: (id) => `/assets/fixed-assets/${id}` },
   asset_disposal:  { label: msg('Fixed asset sold or scrapped'), permission: 'view-accounting', href: (id) => `/assets/fixed-assets/${id}` },
   depreciation_run: { label: msg('Depreciation'), permission: 'view-accounting', href: () => '/assets/depreciation' },
+  manufacturing_order: { label: msg('Manufacturing order'), permission: 'view-inventory', href: (id) => `/manufacturing/orders/${id}` },
   payroll_run:     { label: msg('Payroll'),        permission: 'view-hr',         href: () => '/hr/payroll' },
 };
 

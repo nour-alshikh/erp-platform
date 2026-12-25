@@ -7,6 +7,7 @@ export const TERMS: Record<string, string> = {
   open: 'Open', closed: 'Closed', completed: 'Completed', voided: 'Voided',
   active: 'Active', inactive: 'Inactive', terminated: 'Terminated', sold: 'Sold', scrapped: 'Scrapped',
   new: 'New', contacted: 'Contacted', converted: 'Became a customer', lost: 'Lost', won: 'Won',
+  planned: 'Planned', done: 'Done',
   qualified: 'Serious', proposal: 'Offer sent', negotiation: 'Negotiating',
 
   // What happened to a record
@@ -32,7 +33,7 @@ export const TERMS: Record<string, string> = {
   invoice: 'Invoice', quotation: 'Quotation', sales_order: 'Sales order', voucher: 'Voucher', return_note: 'Return',
   purchase_order: 'Purchase order', goods_received_note: 'Goods received', vendor_bill: 'Vendor bill',
   journal_entry: 'Journal entry', payroll_run: 'Payroll', payroll_item: 'Salary addition or deduction',
-  fixed_asset: 'Fixed asset', budget: 'Budget', lead: 'Lead', opportunity: 'Opportunity', depreciation_run: 'Depreciation', bank_account: 'Bank account', bank_statement: 'Bank statement',
+  fixed_asset: 'Fixed asset', budget: 'Budget', bom: 'Bill of materials', manufacturing_order: 'Manufacturing order', lead: 'Lead', opportunity: 'Opportunity', depreciation_run: 'Depreciation', bank_account: 'Bank account', bank_statement: 'Bank statement',
   pos_session: 'POS session', pos_transaction: 'POS sale', pos_return: 'POS return', product: 'Product',
   account: 'Account', stock_movement: 'Stock movement', company: 'Company settings', branch: 'Branch', leave_request: 'Leave request',
 
@@ -65,6 +66,7 @@ export const TERMS: Record<string, string> = {
   land: 'Land', building: 'Building', vehicle: 'Vehicle', machinery: 'Machinery', computer: 'Computers and devices', furniture: 'Furniture',
   other: 'Other', owned: 'Already owned',
   year_start: 'Financial year', revenue: 'Revenue', expenses: 'Expenses',
+  labour_cost: 'Work and running costs', material_cost: 'Materials', produced_qty: 'Quantity made', done_on: 'Done on',
   company_name: 'Company', assigned_to: 'Responsible', title: 'What they want', stage: 'Stage', expected_on: 'Expected to close on',
   closed_on: 'Closed on', lost_reason: 'Why it was lost',
   opening_date: 'Opening date', opening_entry: 'Opening entry', reference_type: 'Source', party_type: 'Party type',

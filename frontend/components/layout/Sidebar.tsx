@@ -45,6 +45,10 @@ const navGroups: NavGroup[] = [
     { label: msg('Warehouses'), href: '/inventory/warehouses' },
     { label: msg('Stock Movements'), href: '/inventory/stock' },
   ] },
+  { label: msg('Manufacturing'), permission: 'view-inventory', links: [
+    { label: msg('Manufacturing Orders'), href: '/manufacturing/orders' },
+    { label: msg('Bills of Materials'),   href: '/manufacturing/boms' },
+  ] },
   { label: msg('CRM'), permission: 'view-sales', links: [
     { label: msg('Leads'),         href: '/crm/leads' },
     { label: msg('Opportunities'), href: '/crm/opportunities' },

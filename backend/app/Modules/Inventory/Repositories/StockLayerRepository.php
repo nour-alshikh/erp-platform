@@ -19,6 +19,26 @@ class StockLayerRepository extends BaseRepository implements StockLayerRepositor
         return $this->model->create($data);
     }
 
+    /** Layers with stock left, oldest first. */
+    public function lockAvailable(int $productId, int $warehouseId): Collection
+    {
+        return $this->model->where('product_id', $productId)
+            ->where('warehouse_id', $warehouseId)
+            ->where('qty_remaining', '>', 0)
+            ->orderBy('date')->orderBy('id')
+            ->lockForUpdate()
+            ->get();
+    }
+
+    public function onHand(array $productIds, ?int $warehouseId = null): Collection
+    {
+        return $this->model->whereIn('product_id', $productIds)
+            ->when($warehouseId, fn ($q) => $q->where('warehouse_id', $warehouseId))
+            ->groupBy('product_id')
+            ->selectRaw('product_id, SUM(qty_remaining) as qty, SUM(qty_remaining * cost_per_unit) as value')
+            ->get()->keyBy('product_id');
+    }
+
     /** Layers with stock left that were bought at exactly this cost, oldest first. */
     public function lockAtCost(int $productId, int $warehouseId, int $unitCost): Collection
     {

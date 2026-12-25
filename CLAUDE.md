@@ -2,7 +2,7 @@
 
 ## Project Overview
 Full-stack ERP built with Laravel 11 + Next.js 14.
-Covers: HR, Accounting, Inventory, CRM, Sales, Purchasing, POS, Fixed Assets, Budgets.
+Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, Fixed Assets, Budgets.
 
 ## Commands
 
@@ -30,6 +30,7 @@ Covers: HR, Accounting, Inventory, CRM, Sales, Purchasing, POS, Fixed Assets, Bu
 - Roles are assigned per company (Spatie teams); use `CompanyTeams::within($companyId, fn)` to work on another company's roles
 - Branches are optional: pass `branch_id` or `warehouse_id` to `AccountingService::createEntry`
 - Documents can be in another currency: `currency` is null for the company's own, amounts are in the document's currency, `base_*` columns are in the company's. Journal entries, balances and reports use `base_*` only; convert with `MoneyHelper::convert`, settle with `MoneyHelper::release`
+- Take goods out of stock with `StockIssueService::issue` and put them in at a known total cost with `StockReturnService::receive`: the value of the FIFO layers must always equal account 1030
 - Fixed assets own accounts 1110 and 1120: only `Assets` services post to them. Depreciation is cumulative (`depreciationBy(month)`), never a sum of rounded months
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)
@@ -52,6 +53,7 @@ See `.env.example` — required: DB_*, REDIS_*, MAIL_*, FILESYSTEM_DISK, APP_KEY
 - **HR** — employees, departments, positions, attendance, leaves, payroll
 - **Accounting** — chart of accounts, journal entries, AP/AR, bank reconciliation, currencies, reports
 - **Inventory** — products, warehouses, stock movements, FIFO layers
+- **Manufacturing** — bills of materials, manufacturing orders; uses the inventory permissions
 - **CRM** — leads, opportunities by stage, dated follow-ups; uses the sales permissions, and a sales order wins its opportunity
 - **Sales** — customers, quotations, sales orders, invoices, payments received
 - **Purchasing** — vendors, purchase orders, GRN, vendor bills, payments made

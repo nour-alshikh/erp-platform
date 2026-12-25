@@ -47,7 +47,7 @@ class MultiCompanyTest extends TestCase
 
         $this->enter('admin@erp.test', $second);
         $this->getJson('/api/settings/company')->assertJsonPath('data.name', 'Second Co')->assertJsonPath('data.tax_rate', 14);
-        $this->assertSame(32, Account::count());
+        $this->assertSame(33, Account::count());
         $this->assertSame([$second], Account::with('parent')->get()->pluck('parent.company_id')->filter()->unique()->values()->all());
         $this->getJson('/api/accounting/bank-accounts')->assertJsonCount(1, 'data');
         $this->getJson('/api/hr/employees')->assertJsonCount(0, 'data');
@@ -220,7 +220,7 @@ class MultiCompanyTest extends TestCase
         $this->assertGreaterThan(40, $lists);
         $this->assertSame(count(self::RECORDS), $records);
 
-        foreach (['customers', 'leads', 'opportunities', 'employees', 'fixed-assets', 'invoices', 'receipts', 'payments', 'journal-entries', 'activity', 'income-statement', 'budget'] as $export) {
+        foreach (['customers', 'leads', 'opportunities', 'manufacturing-orders', 'employees', 'fixed-assets', 'invoices', 'receipts', 'payments', 'journal-entries', 'activity', 'income-statement', 'budget'] as $export) {
             $this->assertStringNotContainsString('SECRET', $this->get("/api/exports/$export?format=csv")->assertOk()->streamedContent());
         }
         foreach (['revenue', 'expenses'] as $total) {
@@ -245,6 +245,8 @@ class MultiCompanyTest extends TestCase
         'api/hr/positions/{position}'                     => 'positions',
         'api/inventory/products/{product}'                => 'products',
         'api/inventory/warehouses/{warehouse}'            => 'warehouses',
+        'api/manufacturing/boms/{bom}'                    => 'boms',
+        'api/manufacturing/orders/{order}'                => 'manufacturing_orders',
         'api/pos/receipts/{number}'                       => ['pos_transactions', 'transaction_number'],
         'api/pos/sessions/{id}/report'                    => 'pos_sessions',
         'api/pos/transactions/{id}'                       => 'pos_transactions',
@@ -302,6 +304,8 @@ class MultiCompanyTest extends TestCase
             ['post', 'hr/leaves', ['employee_id' => $employee, 'leave_type_id' => $leaveType, 'from_date' => '2026-01-01', 'to_date' => '2026-01-02'], ['employee_id', 'leave_type_id']],
             ['post', 'assets/fixed-assets', ['name' => 'x', 'category' => 'other', 'source' => 'vendor', 'vendor_id' => $vendor, 'branch_id' => $branch, 'purchase_date' => '2026-01-01', 'cost' => 1], ['vendor_id', 'branch_id']],
             ['post', 'assets/fixed-assets', ['name' => 'x', 'category' => 'other', 'source' => 'cash', 'cash_account_id' => $account, 'purchase_date' => '2026-01-01', 'cost' => 1], ['cash_account_id']],
+            ['post', 'manufacturing/boms', ['product_id' => $product, 'qty' => 1] + $line, ['product_id', 'lines.0.product_id']],
+            ['post', 'manufacturing/orders', ['product_id' => $product, 'warehouse_id' => $warehouse, 'qty' => 1, 'date' => '2026-01-01'], ['product_id', 'warehouse_id']],
             ['post', 'crm/leads', ['name' => 'x', 'assigned_to' => $stranger], ['assigned_to']],
             ['post', 'crm/opportunities', ['title' => 'x', 'amount' => 1, 'customer_id' => $customer], ['customer_id']],
             ['post', 'crm/opportunities', ['title' => 'x', 'amount' => 1, 'lead_id' => $lead], ['lead_id']],
@@ -362,6 +366,9 @@ class MultiCompanyTest extends TestCase
             'purchase_date' => now()->toDateString(), 'cost' => 6000, 'life_months' => 6,
         ])->assertCreated();
         $this->postJson('/api/assets/depreciation', ['through' => now()->format('Y-m')])->assertCreated();
+        $made = $this->postJson('/api/inventory/products', ['name' => 'SECRET set', 'sku' => 'SET', 'selling_price' => 100, 'cost_price' => 50, 'unit_of_measure' => 'pcs', 'reorder_point' => 0])->assertCreated()->json('data.id');
+        $this->postJson('/api/manufacturing/boms', ['product_id' => $made, 'qty' => 1, 'lines' => [['product_id' => $this->product(), 'qty' => 1]]])->assertCreated();
+        $this->postJson('/api/manufacturing/orders', ['product_id' => $made, 'warehouse_id' => Warehouse::firstOrFail()->id, 'qty' => 1, 'date' => now()->toDateString()])->assertCreated();
         $lead = $this->postJson('/api/crm/leads', ['name' => 'SECRET Lead'])->assertCreated()->json('data.id');
         $this->postJson('/api/crm/opportunities', ['lead_id' => $lead, 'title' => 'SECRET deal', 'amount' => 100])->assertCreated();
         $this->postJson('/api/crm/follow-ups', ['lead_id' => $lead, 'type' => 'call', 'due_on' => '2026-01-01', 'notes' => 'SECRET call'])->assertCreated();
