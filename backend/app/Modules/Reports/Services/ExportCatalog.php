@@ -9,6 +9,7 @@ use App\Modules\Accounting\Repositories\Interfaces\JournalEntryRepositoryInterfa
 use App\Modules\Accounting\Repositories\Interfaces\ReturnNoteRepositoryInterface;
 use App\Modules\Accounting\Repositories\Interfaces\VoucherRepositoryInterface;
 use App\Modules\Accounting\Services\StatementService;
+use App\Modules\Assets\Repositories\Interfaces\FixedAssetRepositoryInterface;
 use App\Modules\HR\Repositories\Interfaces\EmployeeRepositoryInterface;
 use App\Modules\HR\Repositories\Interfaces\LeaveRequestRepositoryInterface;
 use App\Modules\Inventory\Repositories\Interfaces\ProductRepositoryInterface;
@@ -57,6 +58,7 @@ class ExportCatalog
             'journal-entries'  => $this->journalEntries(),
             'receipts'         => $this->vouchers('Receipts', 'receipt'),
             'payments'         => $this->vouchers('Payments', 'payment'),
+            'fixed-assets'     => $this->fixedAssets(),
             'employees'        => $this->employees(),
             'leaves'           => $this->leaves(),
             'pos-sessions'     => $this->sessions(),
@@ -287,6 +289,24 @@ class ExportCatalog
         ], $this->list(VoucherRepositoryInterface::class, ['type' => $type]));
     }
 
+    private function fixedAssets(): ExportTable
+    {
+        return new ExportTable('Fixed assets', ['view-accounting'], [
+            Column::text('Number', 'number'),
+            Column::text('Name', 'name'),
+            Column::choice('Category', 'category'),
+            Column::text('Serial number', 'serial_number'),
+            Column::text('Branch', 'branch.name'),
+            Column::date('Purchase date', 'purchase_date'),
+            Column::money('Cost', 'cost'),
+            Column::number('Life (months)', 'life_months'),
+            Column::money('Monthly depreciation', 'monthly_depreciation'),
+            Column::money('Accumulated depreciation', 'accumulated_depreciation'),
+            Column::money('Book value', 'book_value'),
+            Column::choice('Status', 'status'),
+        ], $this->list(FixedAssetRepositoryInterface::class));
+    }
+
     // ── HR, POS and settings ──────────────────────────────────────────────────
 
     private function employees(): ExportTable
@@ -413,6 +433,7 @@ class ExportCatalog
         $names = [
             'invoice' => 'Invoices', 'pos_transaction' => 'POS sales', 'credit_note' => 'Customer returns', 'pos_return' => 'POS returns',
             'grn' => 'Goods received', 'debit_note' => 'Returns to vendors',
+            'fixed_asset' => 'Fixed assets', 'asset_disposal' => 'Fixed assets sold',
         ];
 
         return new ExportTable('VAT return', ['view-reports'], [

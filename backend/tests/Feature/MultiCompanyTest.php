@@ -47,7 +47,7 @@ class MultiCompanyTest extends TestCase
 
         $this->enter('admin@erp.test', $second);
         $this->getJson('/api/settings/company')->assertJsonPath('data.name', 'Second Co')->assertJsonPath('data.tax_rate', 14);
-        $this->assertSame(27, Account::count());
+        $this->assertSame(32, Account::count());
         $this->assertSame([$second], Account::with('parent')->get()->pluck('parent.company_id')->filter()->unique()->values()->all());
         $this->getJson('/api/accounting/bank-accounts')->assertJsonCount(1, 'data');
         $this->getJson('/api/hr/employees')->assertJsonCount(0, 'data');
@@ -220,7 +220,7 @@ class MultiCompanyTest extends TestCase
         $this->assertGreaterThan(40, $lists);
         $this->assertSame(count(self::RECORDS), $records);
 
-        foreach (['customers', 'employees', 'invoices', 'receipts', 'payments', 'journal-entries', 'activity', 'income-statement'] as $export) {
+        foreach (['customers', 'employees', 'fixed-assets', 'invoices', 'receipts', 'payments', 'journal-entries', 'activity', 'income-statement'] as $export) {
             $this->assertStringNotContainsString('SECRET', $this->get("/api/exports/$export?format=csv")->assertOk()->streamedContent());
         }
         foreach (['revenue', 'expenses'] as $total) {
@@ -234,6 +234,7 @@ class MultiCompanyTest extends TestCase
         'api/accounting/bank-accounts/{bank_account}'     => 'bank_accounts',
         'api/accounting/journal-entries/{journal_entry}'  => 'journal_entries',
         'api/accounting/vouchers/{voucher}'               => 'vouchers',
+        'api/assets/fixed-assets/{fixed_asset}'           => 'fixed_assets',
         'api/hr/departments/{department}'                 => 'departments',
         'api/hr/employees/{employee}'                     => 'employees',
         'api/hr/leaves/types/{type}'                      => 'leave_types',
@@ -294,6 +295,8 @@ class MultiCompanyTest extends TestCase
             ['post', 'hr/departments', ['name' => 'x', 'manager_id' => $employee], ['manager_id']],
             ['post', 'hr/positions', ['name' => 'x', 'department_id' => $department], ['department_id']],
             ['post', 'hr/leaves', ['employee_id' => $employee, 'leave_type_id' => $leaveType, 'from_date' => '2026-01-01', 'to_date' => '2026-01-02'], ['employee_id', 'leave_type_id']],
+            ['post', 'assets/fixed-assets', ['name' => 'x', 'category' => 'other', 'source' => 'vendor', 'vendor_id' => $vendor, 'branch_id' => $branch, 'purchase_date' => '2026-01-01', 'cost' => 1], ['vendor_id', 'branch_id']],
+            ['post', 'assets/fixed-assets', ['name' => 'x', 'category' => 'other', 'source' => 'cash', 'cash_account_id' => $account, 'purchase_date' => '2026-01-01', 'cost' => 1], ['cash_account_id']],
             ['post', 'accounting/accounts', ['code' => '9', 'name' => 'x', 'type' => 'asset', 'parent_id' => $account], ['parent_id']],
             ['post', 'accounting/journal-entries', ['date' => '2026-01-01', 'branch_id' => $branch, 'lines' => [$entry($account), $entry($account)]], ['lines.0.account_id', 'branch_id']],
         ] as [$method, $url, $data, $errors]) {
@@ -342,6 +345,11 @@ class MultiCompanyTest extends TestCase
             'invoice_id' => $invoice->id, 'date' => now()->toDateString(), 'warehouse_id' => Warehouse::firstOrFail()->id,
             'lines' => [['invoice_line_id' => $invoice->lines()->value('id'), 'qty' => 1]],
         ])->assertCreated();
+        $this->postJson('/api/assets/fixed-assets', [
+            'name' => 'SECRET car', 'category' => 'vehicle', 'source' => 'cash', 'cash_account_id' => $this->account('1010'),
+            'purchase_date' => now()->toDateString(), 'cost' => 6000, 'life_months' => 6,
+        ])->assertCreated();
+        $this->postJson('/api/assets/depreciation', ['through' => now()->format('Y-m')])->assertCreated();
         $this->assertGreaterThan(0, JournalEntry::count());
         $this->assertNotNull(Customer::where('name', 'SECRET Customer')->first() && Vendor::where('name', 'SECRET Vendor')->first());
     }

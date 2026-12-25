@@ -6,7 +6,6 @@ use App\Modules\Accounting\Models\Account;
 use App\Modules\Accounting\Models\BankAccount;
 use App\Modules\Accounting\Models\BankMatch;
 use App\Modules\Accounting\Models\BankStatement;
-use App\Modules\Accounting\Models\Voucher;
 use Illuminate\Support\Collection;
 
 interface BankRepositoryInterface
@@ -63,5 +62,5 @@ interface BankRepositoryInterface
 
     public function bankLineOfEntry(int $entryId, int $accountId): int;
 
-    public function lockIsMatched(Voucher $voucher): bool;
+    public function lockIsMatched(int $entryId): bool;
 }

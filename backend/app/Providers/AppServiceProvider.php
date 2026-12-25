@@ -76,6 +76,16 @@ class AppServiceProvider extends ServiceProvider
             \App\Modules\Accounting\Repositories\CurrencyRepository::class,
         );
 
+        // ── Assets Module ────────────────────────────────────────────────────
+        $this->app->bind(
+            \App\Modules\Assets\Repositories\Interfaces\FixedAssetRepositoryInterface::class,
+            \App\Modules\Assets\Repositories\FixedAssetRepository::class,
+        );
+        $this->app->bind(
+            \App\Modules\Assets\Repositories\Interfaces\DepreciationRunRepositoryInterface::class,
+            \App\Modules\Assets\Repositories\DepreciationRunRepository::class,
+        );
+
         // ── Auth & Settings Modules ──────────────────────────────────────────
         $this->app->bind(
             \App\Modules\Auth\Repositories\Interfaces\UserRepositoryInterface::class,

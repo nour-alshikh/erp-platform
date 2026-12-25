@@ -38,6 +38,8 @@ return [
         'string'  => 'يجب ألا يقل طول :attribute عن :min حرفاً.',
     ],
     'numeric'          => 'يجب أن يكون :attribute رقماً.',
+    'prohibited_if'    => ':attribute غير مسموح به هنا.',
+    'prohibited_unless' => ':attribute غير مسموح به هنا.',
     'regex'            => 'صيغة :attribute غير صحيحة.',
     'required'         => ':attribute مطلوب.',
     'required_if'      => ':attribute مطلوب.',
@@ -75,6 +77,8 @@ return [
         'account_number' => 'رقم الحساب', 'bank_account_id' => 'الحساب البنكي', 'bank_name' => 'اسم البنك', 'closing_balance' => 'الرصيد الختامي',
         'columns' => 'الأعمدة', 'columns.*' => 'العمود', 'date_order' => 'صيغة التاريخ', 'file' => 'الملف', 'iban' => 'رقم الآيبان',
         'opening_balance' => 'الرصيد الافتتاحي', 'bank_line_ids' => 'سطور البنك', 'book_line_ids' => 'سطور الدفاتر', 'line_id' => 'السطر',
+        'cost' => 'التكلفة', 'depreciation_from' => 'بداية الإهلاك', 'life_months' => 'العمر الإنتاجي', 'opening_depreciation' => 'الإهلاك السابق', 'price' => 'السعر',
+        'purchase_date' => 'تاريخ الشراء', 'recorded_on' => 'تاريخ التسجيل', 'salvage_value' => 'القيمة في النهاية', 'serial_number' => 'الرقم التسلسلي', 'source' => 'طريقة الشراء', 'through' => 'الشهر',
         'warehouse_id' => 'المخزن', 'working_days_per_month' => 'أيام العمل في الشهر', 'year' => 'السنة',
     ],
 ];

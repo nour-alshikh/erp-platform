@@ -139,7 +139,7 @@ class VatAndCreditLimitTest extends TestCase
         $this->assertSame([45000, 6300], [$report['purchases']['net'], $report['purchases']['tax']]);
         $this->assertSame(1400 - 6300, $report['payable']);
         $this->assertSame(['vat_payable' => -300, 'vat_receivable' => 0], $report['other']);
-        $this->assertSame([9000, 2000, 0, -1000], array_column($report['sales']['rows'], 'net'));
+        $this->assertSame([9000, 2000, 0, -1000, 0], array_column($report['sales']['rows'], 'net'));
 
         $this->assertSame(-(1400 - 300), $this->balance('2050'));
         $this->assertSame(6300, $this->balance('1060'));

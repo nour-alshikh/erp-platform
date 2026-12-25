@@ -286,6 +286,9 @@ class ReportService extends BaseService
         'pos_return'      => ['sales', '4030'],
         'grn'             => ['purchases', '1030'],
         'debit_note'      => ['purchases', '1030'],
+        'fixed_asset'     => ['purchases', '1110'],
+        // The price is everything in the entry except the money and the VAT.
+        'asset_disposal'  => ['sales', '1110', '1120', '4110', '5110', '5120'],
     ];
 
     /**
@@ -302,18 +305,19 @@ class ReportService extends BaseService
             ->whereNull('journal_lines.deleted_at')
             ->where('journal_entries.company_id', $companyId)
             ->whereBetween('journal_entries.date', [$fromDate, $toDate])
-            ->whereIn('accounts.code', ['1030', '1060', '2050', '4010', '4020', '4030'])
+            ->whereIn('accounts.code', ['1030', '1060', '2050', '4010', '4020', '4030', '1110', '1120', '4110', '5110', '5120'])
             ->groupBy('journal_entries.source_type', 'accounts.code')
             ->selectRaw('journal_entries.source_type as source, accounts.code, CAST(SUM(journal_lines.debit) - SUM(journal_lines.credit) AS SIGNED) as amount')
             ->get();
-        $amount = fn (string $source, string $code) => (int) $amounts->where('source', $source)->where('code', $code)->sum('amount');
+        $amount = fn (string $source, string ...$codes) => (int) $amounts->where('source', $source)->whereIn('code', $codes)->sum('amount');
 
         $rows = ['sales' => [], 'purchases' => []];
-        foreach (self::VAT_SOURCES as $source => [$side, $netAccount]) {
+        foreach (self::VAT_SOURCES as $source => $accounts) {
+            $side = array_shift($accounts);
             $sign = $side === 'sales' ? -1 : 1;
             $rows[$side][] = [
                 'source' => $source,
-                'net'    => $sign * $amount($source, $netAccount),
+                'net'    => $sign * $amount($source, ...$accounts),
                 'tax'    => $sign * $amount($source, $side === 'sales' ? '2050' : '1060'),
             ];
         }

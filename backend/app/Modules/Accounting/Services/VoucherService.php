@@ -40,6 +40,8 @@ class VoucherService extends BaseService
     /** Accounts that must always match other records, so a free voucher cannot post to them. */
     private const CONTROL_CODES = ['1020', '1030', '1040', '1050', '2010', '2020'];
 
+    private const ASSET_CODES = ['1110', '1120'];
+
     public function __construct(
         private readonly VoucherRepositoryInterface $vouchers,
         private readonly AccountRepositoryInterface $accounts,
@@ -211,7 +213,7 @@ class VoucherService extends BaseService
             $voucher = $this->lockPosted($id);
             $date    = max(now()->toDateString(), $voucher->date->toDateString());
 
-            if ($voucher->journal_entry_id && $this->bank->lockIsMatched($voucher)) {
+            if ($voucher->journal_entry_id && $this->bank->lockIsMatched($voucher->journal_entry_id)) {
                 throw ValidationException::withMessages(['status' => __('This voucher is matched with a bank statement. Undo the match first.')]);
             }
 
@@ -274,7 +276,7 @@ class VoucherService extends BaseService
     }
 
     /** The chosen cash or bank account, or the usual one for the payment method. */
-    private function cashAccount(array $data, int $companyId): Account
+    public function cashAccount(array $data, int $companyId): Account
     {
         $account = empty($data['cash_account_id'])
             ? $this->systemAccount($data['method'] === 'cash' ? '1010' : '1015', $companyId)
@@ -289,11 +291,21 @@ class VoucherService extends BaseService
 
     private function counterAccount(array $data, Account $cash): Account
     {
-        $account = $this->accounts->find($data['counter_account_id']);
+        $account = $this->freeAccount($data['counter_account_id']);
+
+        return $account->id === $cash->id
+            ? throw ValidationException::withMessages(['counter_account_id' => __('The account must be different from the cash or bank account.')])
+            : $account;
+    }
+
+    /** An account the user may post to directly. */
+    public function freeAccount(int $id): Account
+    {
+        $account = $this->accounts->find($id);
 
         $error = match (true) {
             ! $account || ! $account->is_active                        => __('Choose an active account.'),
-            $account->id === $cash->id                                 => __('The account must be different from the cash or bank account.'),
+            in_array($account->code, self::ASSET_CODES, true)          => __(':account is updated by the system. Use the fixed assets screen instead.', ['account' => BuiltinText::translate($account->name)]),
             in_array($account->code, self::CONTROL_CODES, true)        => __(':account is updated by the system. Choose the customer, vendor or employee instead.', ['account' => BuiltinText::translate($account->name)]),
             default                                                    => null,
         };

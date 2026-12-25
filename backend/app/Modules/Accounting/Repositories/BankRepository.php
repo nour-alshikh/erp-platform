@@ -9,7 +9,6 @@ use App\Modules\Accounting\Models\BankMatch;
 use App\Modules\Accounting\Models\BankStatement;
 use App\Modules\Accounting\Models\BankStatementLine;
 use App\Modules\Accounting\Models\JournalLine;
-use App\Modules\Accounting\Models\Voucher;
 use App\Modules\Accounting\Repositories\Interfaces\BankRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -255,10 +254,10 @@ class BankRepository implements BankRepositoryInterface
         return JournalLine::where('journal_entry_id', $entryId)->where('account_id', $accountId)->firstOrFail()->id;
     }
 
-    /** Is the money of this voucher matched with a bank statement? The lines stay locked until the transaction ends. */
-    public function lockIsMatched(Voucher $voucher): bool
+    /** Is the money of this entry matched with a bank statement? The lines stay locked until the transaction ends. */
+    public function lockIsMatched(int $entryId): bool
     {
-        return JournalLine::where('journal_entry_id', $voucher->journal_entry_id)->lockForUpdate()->get()
+        return JournalLine::where('journal_entry_id', $entryId)->lockForUpdate()->get()
             ->contains(fn (JournalLine $line) => $line->bank_match_id !== null);
     }
 }

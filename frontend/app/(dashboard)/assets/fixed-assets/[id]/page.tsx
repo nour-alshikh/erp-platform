@@ -1,0 +1,236 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { toast } from 'sonner';
+import type { FixedAsset } from '@/lib/api/assets';
+import { useAccounts } from '@/lib/hooks/useAccounting';
+import { useAsset, useCancelAsset, useDisposeAsset, useUndoDisposal, useUpdateAsset } from '@/lib/hooks/useAssets';
+import { usePermissions } from '@/lib/hooks/usePermissions';
+import { useCompany } from '@/lib/hooks/useSettings';
+import type { Account } from '@/lib/types/accounting';
+import { t, term } from '@/lib/i18n';
+import { formatDate } from '@/lib/utils/dates';
+import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
+import { DescriptionFields, LifeFields, categoryLabel, inputsOf, toDetails, yearsOf } from '@/components/assets/AssetFields';
+import { monthOf } from '@/components/assets/DepreciationDue';
+import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+export default function AssetPage() {
+  const { id } = useParams<{ id: string }>();
+  const { data: asset, isLoading } = useAsset(Number(id));
+  const { hasPermission } = usePermissions();
+  const cancel = useCancelAsset();
+  const undo = useUndoDisposal();
+  const [form, setForm] = useState<'edit' | 'dispose' | null>(null);
+
+  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (!asset) return <p className="text-destructive">{t('Asset not found.')}</p>;
+
+  const canEdit = hasPermission('manage-journals');
+  const gone = asset.status === 'sold' || asset.status === 'scrapped';
+  const done = (message: string) => ({ onSuccess: () => { toast.success(message); }, onError: (err: unknown) => { toast.error(apiError(err)); } });
+
+  function handleCancel(a: FixedAsset) {
+    if (!confirm(t('Cancel {number}? Only for an asset entered by mistake: its purchase will be reversed.', { number: a.number }))) return;
+    cancel.mutate(a.id, done(t('{number} cancelled', { number: a.number })));
+  }
+
+  function handleUndo(a: FixedAsset) {
+    if (!confirm(t('Put {number} back in use? A reversing entry will be posted.', { number: a.number }))) return;
+    undo.mutate(a.id, done(t('{number} is in use again', { number: a.number })));
+  }
+
+  const details: [string, string | null | undefined][] = [
+    [t('Category'), t(categoryLabel[asset.category])],
+    [t('Purchase date'), formatDate(asset.purchase_date)],
+    [t('Vendor bill'), asset.bill && `${asset.bill.number} · ${asset.bill.vendor ?? ''}`],
+    [t('In the books from'), asset.source === 'owned' ? formatDate(asset.recorded_on) : null],
+    [t('VAT'), asset.tax ? formatCents(asset.tax) : null],
+    [asset.source === 'owned' ? t('Years left to use it') : t('Years of use'), asset.life_months ? formatNumber(yearsOf(asset.life_months)) : t('Does not lose value')],
+    [t('Monthly depreciation'), asset.life_months ? formatCents(asset.monthly_depreciation) : null],
+    [t('First month of depreciation'), asset.depreciation_from && monthOf(asset.depreciation_from)],
+    [t('Value at the end'), asset.life_months ? formatCents(asset.salvage_value) : null],
+    [t('Serial number'), asset.serial_number],
+    [t('Branch'), asset.branch?.name],
+    [t('Notes'), asset.notes],
+  ];
+
+  return (
+    <div className="max-w-4xl space-y-6">
+      <Link href="/assets/fixed-assets" className="text-sm text-muted-foreground hover:underline">{t('Back to fixed assets')}</Link>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold">{asset.number} · <bdi>{asset.name}</bdi></h1>
+          <Badge variant={asset.status === 'active' ? 'default' : asset.status === 'cancelled' ? 'destructive' : 'secondary'}>{term(asset.status)}</Badge>
+        </div>
+        {canEdit && asset.status === 'active' && !form && (
+          <div className="flex flex-wrap gap-2">
+            {!asset.has_depreciated && <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => handleCancel(asset)}>{t('Entered by mistake')}</Button>}
+            <Button variant="outline" onClick={() => setForm('edit')}>{t('Edit')}</Button>
+            <Button onClick={() => setForm('dispose')}>{t('Sell or scrap')}</Button>
+          </div>
+        )}
+        {canEdit && gone && <Button variant="outline" disabled={undo.isPending} onClick={() => handleUndo(asset)}>{t('Undo')}</Button>}
+      </div>
+
+      {form === 'edit' && <EditForm asset={asset} onClose={() => setForm(null)} />}
+      {form === 'dispose' && <DisposeForm asset={asset} onClose={() => setForm(null)} />}
+
+      {gone && (
+        <section className="border rounded-xl p-4 bg-muted/20 text-sm space-y-1">
+          <p className="font-medium">
+            {asset.status === 'sold'
+              ? t('Sold on {date} for {price}', { date: formatDate(asset.disposed_on), price: formatCents(asset.sale_price ?? 0) })
+              : t('Scrapped on {date}', { date: formatDate(asset.disposed_on) })}
+          </p>
+          <p>{t('It was still worth {amount}.', { amount: formatCents(asset.cost - asset.accumulated_depreciation) })}{' '}
+            {!!asset.disposal_gain && ((asset.disposal_gain ?? 0) > 0
+              ? t('Gain: {amount}', { amount: formatCents(asset.disposal_gain) })
+              : t('Loss: {amount}', { amount: formatCents(-asset.disposal_gain) }))}
+          </p>
+        </section>
+      )}
+
+      <dl className="grid gap-4 sm:grid-cols-3">
+        {([[t('Cost'), asset.cost], [t('Depreciated until now'), asset.accumulated_depreciation], [t('Book value'), asset.book_value]] as const).map(([label, value]) => (
+          <div key={label} className="border rounded-xl p-4">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-2xl font-bold">{formatCents(value)}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm">
+        {details.filter(([, value]) => value).map(([label, value]) => (
+          <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
+        ))}
+      </dl>
+
+      <div className="flex flex-wrap gap-4 text-sm">
+        {([[asset.journal_entry_id, t('Purchase entry')], [asset.disposal_entry_id, t('Sale or scrap entry')], [asset.cancel_journal_entry_id, t('Reversing entry')]] as const).map(([entry, label]) =>
+          entry && <Link key={entry} className="underline underline-offset-4" href={`/accounting/journal-entries/${entry}`}>{label}</Link>)}
+      </div>
+
+      {(!!asset.depreciation?.length || asset.opening_depreciation > 0) && (
+        <div className="border rounded-lg overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow><TableHead>{t('Depreciation')}</TableHead><TableHead className="text-end">{t('Amount')}</TableHead><TableHead /></TableRow>
+            </TableHeader>
+            <TableBody>
+              {!!asset.disposal_depreciation && (
+                <TableRow>
+                  <TableCell>{t('Adjusted when it was sold or scrapped')}</TableCell>
+                  <TableCell className="text-end">{formatCents(asset.disposal_depreciation)}</TableCell>
+                  <TableCell />
+                </TableRow>
+              )}
+              {asset.depreciation?.map((line) => (
+                <TableRow key={line.id}>
+                  <TableCell>{monthOf(line.month)}</TableCell>
+                  <TableCell className="text-end">{formatCents(line.amount)}</TableCell>
+                  <TableCell className="text-end">
+                    {line.journal_entry_id && <Link className="underline underline-offset-4" href={`/accounting/journal-entries/${line.journal_entry_id}`}>{t('Journal entry')}</Link>}
+                  </TableCell>
+                </TableRow>
+              ))}
+              {asset.opening_depreciation > 0 && (
+                <TableRow>
+                  <TableCell>{t('Before it was entered here')}</TableCell>
+                  <TableCell className="text-end">{formatCents(asset.opening_depreciation)}</TableCell>
+                  <TableCell />
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EditForm({ asset, onClose }: { asset: FixedAsset; onClose: () => void }) {
+  const update = useUpdateAsset();
+  const [value, setValue] = useState(() => inputsOf(asset));
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    const { life_months, salvage_value, depreciation_from, ...details } = toDetails(value);
+    // The life shown in years may be rounded, so what cannot change is sent as it was.
+    const life = asset.has_depreciated
+      ? { life_months: asset.life_months ?? undefined, salvage_value: asset.salvage_value, depreciation_from: asset.depreciation_from ?? undefined }
+      : { life_months, salvage_value, depreciation_from };
+    update.mutate({ id: asset.id, ...details, ...life }, {
+      onSuccess: () => { toast.success(t('{number} saved', { number: asset.number })); onClose(); },
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
+
+  return (
+    <FormPanel title={t('Edit {name}', { name: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={update.isPending}>
+      <DescriptionFields value={value} onChange={setValue} />
+      {asset.has_depreciated
+        ? <p className="sm:col-span-2 text-sm text-muted-foreground">{t('Depreciation has started, so the years of use and the value at the end cannot change.')}</p>
+        : <LifeFields value={value} onChange={setValue} worth={asset.cost - asset.opening_depreciation} owned={asset.source === 'owned'} />}
+    </FormPanel>
+  );
+}
+
+function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => void }) {
+  const dispose = useDisposeAsset();
+  const { data: company } = useCompany();
+  const { data } = useAccounts();
+  const [type, setType] = useState<'sold' | 'scrapped'>('sold');
+  const [date, setDate] = useState(today());
+  const [price, setPrice] = useState('');
+  const [typedTax, setTax] = useState<string | null>(null);
+  const [chosenCash, setCash] = useState('');
+
+  const cashAccounts = ((data ?? []) as Account[]).filter((a) => a.is_active && a.is_cash);
+  const cashId = chosenCash || String(cashAccounts[0]?.id ?? '');
+  const tax = typedTax ?? String(company?.tax_rate ?? 0);
+  const cents = price ? toCents(price) : 0;
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    dispose.mutate({ id: asset.id, type, date, ...(type === 'sold' ? { price: cents, tax_rate: Number(tax || 0), cash_account_id: Number(cashId) } : {}) }, {
+      onSuccess: () => { toast.success(type === 'sold' ? t('{number} sold', { number: asset.number }) : t('{number} scrapped', { number: asset.number })); onClose(); },
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
+
+  return (
+    <FormPanel title={t('Sell or scrap {number}', { number: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={dispose.isPending}>
+      <Field label={t('What happened')} required hint={type === 'sold' ? t('The difference between the price and its value is a gain or a loss') : t('Whatever is left of its value is a loss')}>
+        <NativeSelect value={type} onChange={(e) => setType(e.target.value as 'sold' | 'scrapped')}>
+          <option value="sold">{t('It was sold')}</option>
+          <option value="scrapped">{t('Scrapped, lost or given away')}</option>
+        </NativeSelect>
+      </Field>
+      <Field label={t('Date')} required hint={t('Its depreciation ends with the month before')}>
+        <Input type="date" min={asset.recorded_on} max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
+      </Field>
+      {type === 'sold' && (
+        <>
+          <Field label={t('Price before VAT')} required>
+            <Input type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
+          </Field>
+          <Field label={t('VAT %')} hint={cents && Number(tax) ? t('Total with VAT: {total}', { total: formatCents(cents + Math.round((cents * Number(tax)) / 100)) }) : undefined}>
+            <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} />
+          </Field>
+          <Field label={t('Money goes into')} required>
+            <NativeSelect value={cashId} onChange={(e) => setCash(e.target.value)} required>
+              {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
+            </NativeSelect>
+          </Field>
+        </>
+      )}
+    </FormPanel>
+  );
+}

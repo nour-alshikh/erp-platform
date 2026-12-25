@@ -34,6 +34,7 @@ const navGroups: NavGroup[] = [
     { label: msg('Receipts'),          href: '/accounting/receipts' },
     { label: msg('Payments'),          href: '/accounting/payments' },
     { label: msg('Bank Accounts'),     href: '/accounting/bank-accounts' },
+    { label: msg('Fixed Assets'),      href: '/assets/fixed-assets' },
     { label: msg('Currencies'),        href: '/accounting/currencies' },
     { label: msg('Ledger'),            href: '/accounting/ledger' },
     { label: msg('Opening Balances'),  href: '/accounting/opening-balances', permission: 'manage-journals' },

@@ -1,6 +1,6 @@
 import client from './client';
 
-export type VatSource = 'invoice' | 'pos_transaction' | 'credit_note' | 'pos_return' | 'grn' | 'debit_note';
+export type VatSource = 'invoice' | 'pos_transaction' | 'credit_note' | 'pos_return' | 'grn' | 'debit_note' | 'fixed_asset' | 'asset_disposal';
 
 export interface VatSection {
   rows: { source: VatSource; net: number; tax: number }[];

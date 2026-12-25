@@ -5,7 +5,7 @@ export const TERMS: Record<string, string> = {
   unpaid: 'Unpaid', partial: 'Partial', paid: 'Paid', cancelled: 'Cancelled', posted: 'Posted',
   partially_received: 'Partially received', received: 'Received', pending: 'Pending', approved: 'Approved',
   open: 'Open', closed: 'Closed', completed: 'Completed', voided: 'Voided',
-  active: 'Active', inactive: 'Inactive', terminated: 'Terminated',
+  active: 'Active', inactive: 'Inactive', terminated: 'Terminated', sold: 'Sold', scrapped: 'Scrapped',
 
   // What happened to a record
   created: 'Created', updated: 'Changed', deleted: 'Deleted',
@@ -28,7 +28,7 @@ export const TERMS: Record<string, string> = {
   invoice: 'Invoice', quotation: 'Quotation', sales_order: 'Sales order', voucher: 'Voucher', return_note: 'Return',
   purchase_order: 'Purchase order', goods_received_note: 'Goods received', vendor_bill: 'Vendor bill',
   journal_entry: 'Journal entry', payroll_run: 'Payroll', payroll_item: 'Salary addition or deduction',
-  bank_account: 'Bank account', bank_statement: 'Bank statement',
+  fixed_asset: 'Fixed asset', depreciation_run: 'Depreciation', bank_account: 'Bank account', bank_statement: 'Bank statement',
   pos_session: 'POS session', pos_transaction: 'POS sale', pos_return: 'POS return', product: 'Product',
   account: 'Account', stock_movement: 'Stock movement', company: 'Company settings', branch: 'Branch', leave_request: 'Leave request',
 
@@ -55,5 +55,10 @@ export const TERMS: Record<string, string> = {
   social_insurance_rate: 'Social insurance %', payroll_tax_rate: 'Payroll tax %', deduct_absences: 'Deduct absences',
   working_days_per_month: 'Working days per month', fiscal_year_start_month: 'First month of the financial year',
   pos_session_id: 'POS session', pos_transaction_id: 'POS sale', balance: 'Balance',
+  source: 'How it was bought', purchase_date: 'Purchase date', recorded_on: 'In the books from', cost: 'Cost', serial_number: 'Serial number',
+  salvage_value: 'Value at the end', opening_depreciation: 'Depreciation already taken', life_months: 'Life in months',
+  depreciation_from: 'First month of depreciation', disposed_on: 'Sold or scrapped on', sale_price: 'Price', sale_tax: 'VAT on the sale',
+  land: 'Land', building: 'Building', vehicle: 'Vehicle', machinery: 'Machinery', computer: 'Computers and devices', furniture: 'Furniture',
+  other: 'Other', owned: 'Already owned',
   opening_date: 'Opening date', opening_entry: 'Opening entry', reference_type: 'Source', party_type: 'Party type',
 };

@@ -1,0 +1,51 @@
+'use client';
+
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { useAssetSummary, useDepreciate } from '@/lib/hooks/useAssets';
+import { usePermissions } from '@/lib/hooks/usePermissions';
+import { t } from '@/lib/i18n';
+import { monthName } from '@/lib/utils/dates';
+import { formatCents } from '@/lib/utils/money';
+import { apiError } from '@/components/forms';
+import { Button } from '@/components/ui/button';
+
+export const monthOf = (date: string) => monthName({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) });
+
+/** Finished months whose depreciation was not recorded, with a button that records them. Nothing when there are none. */
+export function DepreciationDue() {
+  const { data: summary } = useAssetSummary();
+  const { hasPermission } = usePermissions();
+  const depreciate = useDepreciate();
+  const [all, setAll] = useState(false);
+  const due = summary?.due ?? [];
+
+  if (!due.length) return null;
+
+  const last = due[due.length - 1].month;
+  const shown = all ? due : due.slice(0, 6);
+
+  function handleRecord() {
+    depreciate.mutate(last.slice(0, 7), {
+      onSuccess: () => toast.success(t('Depreciation recorded up to {month}', { month: monthOf(last) })),
+      onError: (err) => toast.error(apiError(err)),
+    });
+  }
+
+  return (
+    <section className="border border-amber-500/50 bg-amber-500/10 rounded-xl p-4 space-y-3">
+      <h2 className="font-semibold">{t('Depreciation not recorded yet')}</h2>
+      <ul className="text-sm grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+        {shown.map((d) => <li key={d.month} className="flex justify-between gap-4"><span>{monthOf(d.month)}</span><span className="font-medium">{formatCents(d.amount)}</span></li>)}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        {hasPermission('manage-journals') && (
+          <Button onClick={handleRecord} disabled={depreciate.isPending}>
+            {depreciate.isPending ? t('Saving…') : t('Record depreciation up to {month}', { month: monthOf(last) })}
+          </Button>
+        )}
+        {due.length > shown.length && <Button variant="ghost" onClick={() => setAll(true)}>{t('Show all months')}</Button>}
+      </div>
+    </section>
+  );
+}

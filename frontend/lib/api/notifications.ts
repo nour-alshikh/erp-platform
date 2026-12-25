@@ -5,6 +5,7 @@ interface Amounts { number: string; party: string | null; amount: number; curren
 export type AppNotification = { key: string; read: boolean } & (
   | { type: 'low_stock'; data: { product_name: string; warehouse_name: string; qty: number; reorder_point: number } }
   | { type: 'invoice_overdue' | 'bill_due'; data: Amounts }
+  | { type: 'depreciation_due'; data: { month: string; amount: number } }
   | { type: 'leave_pending'; data: { employee: string | null; type: string | null; from: string; to: string } }
 );
 

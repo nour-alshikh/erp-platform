@@ -4,6 +4,7 @@ namespace App\Modules\Notifications\Services;
 
 use App\Base\BaseService;
 use App\Models\User;
+use App\Modules\Assets\Services\DepreciationService;
 use App\Modules\HR\Repositories\Interfaces\LeaveRequestRepositoryInterface;
 use App\Modules\Inventory\Repositories\Interfaces\StockLayerRepositoryInterface;
 use App\Modules\Notifications\Repositories\Interfaces\NotificationRepositoryInterface;
@@ -28,6 +29,7 @@ class NotificationService extends BaseService
         'invoice_overdue' => ['view-sales', 'view-reports'],
         'bill_due'        => ['view-purchasing'],
         'leave_pending'   => ['manage-employees'],
+        'depreciation_due' => ['manage-journals'],
     ];
 
     public function __construct(
@@ -36,6 +38,7 @@ class NotificationService extends BaseService
         private readonly InvoiceRepositoryInterface $invoices,
         private readonly VendorBillRepositoryInterface $bills,
         private readonly LeaveRequestRepositoryInterface $leaves,
+        private readonly DepreciationService $depreciation,
     ) {}
 
     /** Unread first. */
@@ -90,6 +93,10 @@ class NotificationService extends BaseService
                     'to'       => $leave->to_date->toDateString(),
                 ],
             ]),
+            'depreciation_due' => collect($this->depreciation->due())->map(fn (array $due) => [
+                'key'  => "depreciation_due:{$due['month']->format('Y-m')}",
+                'data' => ['month' => $due['month']->toDateString(), 'amount' => array_sum($due['amounts'])],
+            ])->take(self::LIMIT),
         };
     }
 

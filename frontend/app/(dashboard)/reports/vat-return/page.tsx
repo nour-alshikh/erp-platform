@@ -21,6 +21,8 @@ const SOURCES: Record<VatSource, string> = {
   pos_return: msg('POS returns'),
   grn: msg('Vendor bills'),
   debit_note: msg('Purchase returns'),
+  fixed_asset: msg('Fixed assets bought'),
+  asset_disposal: msg('Fixed assets sold'),
 };
 
 export default function VatReturnPage() {

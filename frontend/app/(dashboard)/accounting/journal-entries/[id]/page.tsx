@@ -21,6 +21,10 @@ const sources: Record<string, { label: string; permission: string; href: (id: nu
   grn:             { label: msg('Goods received'), permission: 'view-purchasing', href: () => '/purchasing/grn' },
   pos_transaction: { label: msg('POS sale'),       permission: 'use-pos',         href: () => '/pos/sessions' },
   opening_balance: { label: msg('Opening balances'), permission: 'view-accounting', href: () => '/accounting/opening-balances' },
+  fixed_asset:     { label: msg('Fixed asset'), permission: 'view-accounting', href: (id) => `/assets/fixed-assets/${id}` },
+  owned_asset:     { label: msg('Fixed asset'), permission: 'view-accounting', href: (id) => `/assets/fixed-assets/${id}` },
+  asset_disposal:  { label: msg('Fixed asset sold or scrapped'), permission: 'view-accounting', href: (id) => `/assets/fixed-assets/${id}` },
+  depreciation_run: { label: msg('Depreciation'), permission: 'view-accounting', href: () => '/assets/depreciation' },
   payroll_run:     { label: msg('Payroll'),        permission: 'view-hr',         href: () => '/hr/payroll' },
 };
 

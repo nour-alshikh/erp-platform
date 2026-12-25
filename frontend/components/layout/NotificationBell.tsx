@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
+import { monthOf } from '@/components/assets/DepreciationDue';
 import { Button } from '@/components/ui/button';
 
 function describe(n: AppNotification): { title: string; detail: string } {
@@ -36,10 +37,15 @@ function describe(n: AppNotification): { title: string; detail: string } {
         title: t('Leave request from {employee}', { employee: n.data.employee }),
         detail: t('{type}: {from} to {to}', { type: n.data.type, from: formatDate(n.data.from), to: formatDate(n.data.to) }),
       };
+    case 'depreciation_due':
+      return {
+        title: t('Depreciation of {month} is not recorded', { month: monthOf(n.data.month) }),
+        detail: t('{amount} for the fixed assets', { amount: formatCents(n.data.amount) }),
+      };
   }
 }
 
-/** Alerts about stock, invoices, bills and leaves. Each opens the record it is about. */
+/** Alerts about stock, invoices, bills, leaves and depreciation. Each opens the record it is about. */
 export function NotificationBell({ align }: { align: 'start' | 'end' }) {
   const { data: all = [] } = useNotifications();
   const { hasPermission } = usePermissions();
@@ -54,6 +60,7 @@ export function NotificationBell({ align }: { align: 'start' | 'end' }) {
       case 'invoice_overdue': return hasPermission('view-sales') ? `/sales/invoices?search=${encodeURIComponent(n.data.number)}` : '/reports/ar-aging';
       case 'bill_due': return `/purchasing/bills?search=${encodeURIComponent(n.data.number)}`;
       case 'leave_pending': return hasPermission('view-hr') ? '/hr/leaves?status=pending' : null;
+      case 'depreciation_due': return hasPermission('view-accounting') ? '/assets/depreciation' : null;
     }
   }
 

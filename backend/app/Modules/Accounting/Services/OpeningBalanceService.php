@@ -21,8 +21,8 @@ class OpeningBalanceService extends BaseService
 {
     private const EQUITY = '3010';
 
-    /** Filled from the invoices, bills and stock, or updated only by vouchers; 3010 is the difference. */
-    private const NOT_ENTERED = ['1020', '1030', '1040', '1050', '2010', '2020', self::EQUITY];
+    /** Filled from the invoices, bills and stock, or updated only by vouchers and fixed assets; 3010 is the difference. */
+    private const NOT_ENTERED = ['1020', '1030', '1040', '1050', '1110', '1120', '2010', '2020', self::EQUITY];
 
     public function __construct(
         private readonly OpeningBalanceRepositoryInterface $opening,
@@ -114,6 +114,11 @@ class OpeningBalanceService extends BaseService
         foreach ($rows as $row) {
             $account = $this->accounts->findOrFail($row['account_id']);
 
+            if (in_array($account->code, ['1110', '1120'], true)) {
+                throw ValidationException::withMessages([
+                    'accounts' => __(':account is updated by the system. Use the fixed assets screen instead.', ['account' => BuiltinText::translate($account->name)]),
+                ]);
+            }
             if (in_array($account->code, self::NOT_ENTERED, true)) {
                 throw ValidationException::withMessages([
                     'accounts' => __(':account is calculated by the system. Enter the invoices, bills or stock behind it instead.', ['account' => BuiltinText::translate($account->name)]),
