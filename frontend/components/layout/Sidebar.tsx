@@ -11,9 +11,10 @@ import { msg, t } from '@/lib/i18n';
 import { NotificationBell } from './NotificationBell';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
+import { guideUrl } from '@/lib/guide';
 import { NativeSelect, apiError } from '@/components/forms';
-import { Button } from '@/components/ui/button';
-import { Moon, Sun, X, Languages } from 'lucide-react';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { CircleHelp, Moon, Sun, X, Languages } from 'lucide-react';
 
 /** A link can need its own permission on top of the group's. */
 type NavLink = { label: string; href: string; permission?: string };
@@ -180,9 +181,16 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
             {locale === 'en' ? 'العربية' : t('English')}
           </Button>
         </div>
-        <Button variant="ghost" size="sm" className="w-full justify-start" onClick={logout}>
-          {t('Sign Out')}
-        </Button>
+        <div className="flex gap-1">
+          <a href={guideUrl(pathname, locale)} target="_blank" rel="noopener" title={t('Explains this screen')} onClick={onClose}
+            className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'flex-1 justify-start gap-2')}>
+            <CircleHelp className="h-4 w-4" />
+            {t('Help')}
+          </a>
+          <Button variant="ghost" size="sm" className="flex-1 justify-start" onClick={logout}>
+            {t('Sign Out')}
+          </Button>
+        </div>
       </div>
     </aside>
   );

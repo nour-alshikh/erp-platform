@@ -18,6 +18,7 @@ Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, F
 - `npm run build`  — production build
 - `npm run lint`   — ESLint check
 - `npm run types`  — TypeScript check
+- `dev` and `build` first copy `docs/user-guide` to `public/guide` for the Help button; a new screen gets its guide section in `lib/guide.ts`
 - `npm run i18n:check` — every screen text has an Arabic translation
 
 ## Architecture Decisions

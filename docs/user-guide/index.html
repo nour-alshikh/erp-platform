@@ -16,8 +16,9 @@
   --hero:light-dark(#00463c,#062a24)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+html{scroll-padding-top:72px}
+html.opened{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html.opened{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.8 "IBM Plex Sans Arabic","Inter",system-ui,sans-serif;overflow-x:clip}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit}
@@ -210,7 +211,9 @@ footer a{color:var(--lime)}
           <li>القائمة الجانبية مقسّمة حسب الأقسام. <b>ستظهر لك فقط الأقسام التي تسمح بها صلاحياتك</b>؛ موظف الموارد البشرية مثلًا لا يرى المحاسبة.</li>
           <li>أسفل القائمة: <span class="ui" data-en="Dark">داكن</span> للوضع الليلي، وزر اللغة <span class="ui same">العربية / English</span> الذي يحوّل الشاشات والتواريخ والأرقام كلها ويتذكّر اختيارك، و<span class="ui" data-en="Sign Out">تسجيل الخروج</span> للخروج.</li>
           <li>أعلى القائمة تحت اسم الشركة: <span class="ui" data-en="My Account">حسابي</span> لتغيير كلمة السر الخاصة بك. وبجانبه الجرس، وفيه <a href="#alerts">التنبيهات</a>.</li>
+          <li>أسفل القائمة أيضًا <span class="ui" data-en="Help">مساعدة</span>: يفتح هذا الدليل على شرح الشاشة التي أنت فيها، في صفحة جديدة.</li>
         </ol>
+        <!-- demo accounts: not copied into the app -->
         <div class="books">
           <h4>حسابات التجربة الجاهزة</h4>
           <ul>
@@ -218,8 +221,9 @@ footer a{color:var(--lime)}
             <li><span class="ui">accountant@erp.test</span> — المحاسب</li>
             <li><span class="ui">hr@erp.test</span> — مسؤول الموارد البشرية</li>
           </ul>
-          <p class="tip" style="margin:.6em 0 0">كلمة السر لها كلها: <span class="ui" data-en="password">كلمة المرور</span>. هذه حسابات تجريبية؛ قبل التشغيل الحقيقي غيّر كلمات السر من <a href="#users">صفحة المستخدمين</a>، أو أوقف الحسابات التي لا تحتاجها.</p>
+          <p class="tip" style="margin:.6em 0 0">كلمة السر لها كلها: <span class="ui">password</span>. هذه حسابات تجريبية؛ قبل التشغيل الحقيقي غيّر كلمات السر من <a href="#users">صفحة المستخدمين</a>، أو أوقف الحسابات التي لا تحتاجها.</p>
         </div>
+        <!-- end of demo accounts -->
         <p class="tip" style="margin-top:14px">كل المبالغ تُكتب بالشكل العادي، مثل <span class="ui">1250.50</span>، والنظام يحفظها بدقة بدون أخطاء تقريب.</p>
       </div>
       <figure>
@@ -594,7 +598,7 @@ footer a{color:var(--lime)}
         <h3 id="vendors" style="margin-top:0">1. الموردون <span class="en" data-en="Purchasing → Vendors">المشتريات ← الموردين</span></h3>
         <p><span class="ui" data-en="+ New Vendor">+ مورد جديد</span> ثم الاسم والبريد والهاتف و<span class="ui" data-en="Payment terms (days)">مدة السداد (أيام)</span> (مدة السداد بالأيام) ← <span class="ui" data-en="Add Vendor">إضافة مورد</span>. فاتورة المورد تستحق بعد هذه المدة من تاريخ الاستلام؛ الافتراضي 30 يومًا، و0 يعني في نفس اليوم. عمود <span class="ui" data-en="AP Balance">رصيد المورد</span> يوضح كم عليك لكل مورد الآن.</p>
 
-        <h3>2. أمر الشراء <span class="en" data-en="Purchasing → Purchase Orders">المشتريات ← أوامر الشراء</span></h3>
+        <h3 id="purchase-orders">2. أمر الشراء <span class="en" data-en="Purchasing → Purchase Orders">المشتريات ← أوامر الشراء</span></h3>
         <ol class="how">
           <li>اضغط <span class="ui" data-en="New PO">أمر شراء جديد</span> واختر المورد والتاريخ.</li>
           <li>في كل سطر اختر المنتج والكمية. <span class="ui" data-en="Unit Cost">تكلفة الوحدة</span> يُملأ تلقائيًا من سعر الشراء في كارت المنتج، ويمكنك تعديله للسعر المتفق عليه. <span class="ui" data-en="VAT %">نسبة الضريبة</span><span class="gloss"> نسبة الضريبة</span> التي يضيفها المورد؛ اكتب 0 لو كان لا يحسب ضريبة.</li>
@@ -610,7 +614,7 @@ footer a{color:var(--lime)}
 
     <div class="grid2">
       <div>
-        <h3 style="margin-top:0">3. استلام البضاعة <span class="en" data-en="Purchasing → Goods Received">المشتريات ← استلام البضاعة</span></h3>
+        <h3 id="grn" style="margin-top:0">3. استلام البضاعة <span class="en" data-en="Purchasing → Goods Received">المشتريات ← استلام البضاعة</span></h3>
         <ol class="how">
           <li>عندما تصل البضاعة اضغط <span class="ui" data-en="+ Receive Goods">+ استلام بضاعة</span>.</li>
           <li>اختر أمر الشراء (تظهر فقط الأوامر المرسلة) والمخزن الذي ستدخله البضاعة.</li>
@@ -635,7 +639,7 @@ footer a{color:var(--lime)}
 
     <div class="grid2">
       <div>
-        <h3 style="margin-top:0">4. دفع فاتورة المورد <span class="en" data-en="Purchasing → Vendor Bills">المشتريات ← فواتير الموردين</span></h3>
+        <h3 id="bills" style="margin-top:0">4. دفع فاتورة المورد <span class="en" data-en="Purchasing → Vendor Bills">المشتريات ← فواتير الموردين</span></h3>
         <ol class="how">
           <li>الفواتير هنا أُنشئت من الاستلام؛ لا تحتاج أن تكتبها. عمود <span class="ui" data-en="Due Date">تاريخ الاستحقاق</span> يوضح آخر موعد للسداد.</li>
           <li>اضغط <span class="ui" data-en="Pay">دفع</span> بجانب الفاتورة. المبلغ يُملأ بالباقي المستحق، وغيّره لو ستدفع جزءًا.</li>
@@ -680,7 +684,7 @@ footer a{color:var(--lime)}
         <p class="tip"><b>الحد الائتماني</b> أقصى مبلغ تسمح أن يكون لك عند العميل. لو تجاوزه رصيده مع الفاتورة الجديدة، يرفض النظام تأكيدها. 0 يعني بلا حد.</p>
         <p class="tip">تغيير مدة السداد لعميل أو مورد يسري على الفواتير الجديدة فقط، ولا يغيّر الفواتير السابقة.</p>
 
-        <h3>عرض السعر <span class="en" data-en="Sales → Quotations">المبيعات ← عروض الأسعار</span></h3>
+        <h3 id="quotations">عرض السعر <span class="en" data-en="Sales → Quotations">المبيعات ← عروض الأسعار</span></h3>
         <ol class="how">
           <li><span class="ui" data-en="+ New Quotation">+ عرض سعر جديد</span>، ثم اختر العميل والتاريخ وتاريخ انتهاء العرض.</li>
           <li>اختر منتجًا واضغط <span class="ui" data-en="Add">إضافة</span>. السعر يأتي من سعر البيع ويمكن تعديله، و<span class="ui" data-en="Discount">الخصم</span> خصم بالمبلغ على السطر كله.</li>
@@ -688,7 +692,7 @@ footer a{color:var(--lime)}
           <li>عندما يوافق العميل اضغط <span class="ui" data-en="→ Order">← أمر بيع</span> لتحويله إلى أمر بيع.</li>
         </ol>
 
-        <h3>أمر البيع ← الفاتورة <span class="en" data-en="Sales → Sales Orders">المبيعات ← أوامر البيع</span></h3>
+        <h3 id="sales-orders">أمر البيع ← الفاتورة <span class="en" data-en="Sales → Sales Orders">المبيعات ← أوامر البيع</span></h3>
         <p>اضغط <span class="ui" data-en="→ Invoice">← فاتورة</span> بجانب الأمر لإنشاء فاتورة. الفاتورة تبدأ مسودة.</p>
         <p class="tip">عرض السعر وأمر البيع والفاتورة المسودة لا تؤثر على المخزون ولا الحسابات.</p>
       </div>
@@ -699,7 +703,7 @@ footer a{color:var(--lime)}
 
     <div class="grid2">
       <div>
-        <h3 style="margin-top:0">تأكيد الفاتورة وتحصيلها <span class="en" data-en="Sales → Invoices">المبيعات ← الفواتير</span></h3>
+        <h3 id="invoices" style="margin-top:0">تأكيد الفاتورة وتحصيلها <span class="en" data-en="Sales → Invoices">المبيعات ← الفواتير</span></h3>
         <ol class="how">
           <li>اضغط <span class="ui" data-en="Confirm">تأكيد</span> واختر المخزن الذي ستخرج منه البضاعة. لا بد أن تكون الكمية متوفرة فيه. <span class="ui" data-en="Due date">تاريخ الاستحقاق</span> مملوء من مدة سداد العميل؛ غيّره إذا اتفقت على موعد آخر لهذه الفاتورة.</li>
           <li>عندما يدفع العميل اضغط <span class="ui" data-en="Pay">دفع</span>. المبلغ يُملأ بالمتبقي؛ غيّره للدفعة الجزئية، واختر الطريقة. يُنشأ سند قبض مرقّم تجده في <a href="#vouchers">Receipts</a>.</li>
@@ -794,7 +798,7 @@ footer a{color:var(--lime)}
           <li>اضغط زر الفتح، ثم <span class="ui" data-en="Open Terminal">فتح شاشة البيع</span>. يمكن فتح وردية واحدة فقط في نفس الوقت.</li>
         </ol>
 
-        <h3>2. البيع <span class="en" data-en="POS → Terminal">نقطة البيع ← شاشة البيع</span></h3>
+        <h3 id="pos-sale">2. البيع <span class="en" data-en="POS → Terminal">نقطة البيع ← شاشة البيع</span></h3>
         <ol class="how">
           <li>اضغط على المنتج ليُضاف للسلة، أو ابحث بالاسم أو الباركود (زر <span class="ui">/</span> يفتح البحث).</li>
           <li>عدّل الكمية من السلة بأزرار + و −.</li>
@@ -877,7 +881,7 @@ footer a{color:var(--lime)}
 
     <div class="grid2">
       <div>
-        <h3 style="margin-top:0">الحضور والانصراف <span class="en" data-en="HR → Attendance">الموارد البشرية ← الحضور والانصراف</span></h3>
+        <h3 id="attendance" style="margin-top:0">الحضور والانصراف <span class="en" data-en="HR → Attendance">الموارد البشرية ← الحضور والانصراف</span></h3>
         <ol class="how">
           <li>اختر الموظف والشهر لرؤية سجله.</li>
           <li><span class="ui" data-en="Clock In">تسجيل حضور</span> عند الحضور و<span class="ui" data-en="Clock Out">تسجيل انصراف</span> عند الانصراف؛ يسجلان الوقت الحالي. لا يمكن تسجيل الحضور مرتين في نفس اليوم.</li>
@@ -1123,6 +1127,8 @@ footer a{color:var(--lime)}
   </div>
 </footer>
 <script>
+// Links glide to their section, but the page itself opens on it at once.
+addEventListener('load', () => setTimeout(() => document.documentElement.classList.add('opened'), 300));
 {
   const button = document.getElementById('names'), spans = document.querySelectorAll('[data-en]');
   let english = false;
@@ -1133,7 +1139,8 @@ footer a{color:var(--lime)}
     button.textContent = english ? 'الأزرار بالعربي' : 'الأزرار بالإنجليزي';
     try { localStorage.setItem('names', english ? 'en' : 'ar'); } catch {}
   };
-  try { english = localStorage.getItem('names') === 'en'; } catch {}
+  // The app opens the guide with ?names=ar or en, the language of its screens.
+  try { english = (new URLSearchParams(location.search).get('names') ?? localStorage.getItem('names')) === 'en'; } catch {}
   show();
   button.addEventListener('click', () => { english = !english; show(); });
 }

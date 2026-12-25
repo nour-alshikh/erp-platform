@@ -16,6 +16,9 @@
 # production
 /build
 
+# copied from docs/user-guide
+/public/guide/
+
 # misc
 .DS_Store
 *.pem
