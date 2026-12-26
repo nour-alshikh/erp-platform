@@ -3,6 +3,7 @@
 import type { PermissionModule, RoleAction } from '@/lib/api/settings';
 import { msg, t } from '@/lib/i18n';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const ACTIONS: { key: RoleAction; label: string }[] = [
   { key: 'view', label: msg('View') },
@@ -37,7 +38,7 @@ export function PermissionTable({
   }
 
   const box = (module: PermissionModule, name: string, label: string) => (
-    <input type="checkbox" aria-label={`${module.label}: ${label}`} checked={value.includes(name)} onChange={() => toggle(module, name)} />
+    <Checkbox aria-label={`${module.label}: ${label}`} checked={value.includes(name)} onChange={() => toggle(module, name)} />
   );
 
   return (

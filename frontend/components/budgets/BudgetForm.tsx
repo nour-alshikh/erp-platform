@@ -106,7 +106,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
     <form onSubmit={handleSubmit} className="space-y-6">
       {!budget && (
         <div className="grid gap-4 sm:grid-cols-2 max-w-2xl">
-          <Field label={t('Financial year')} required>
+          <Field name="year_start" label={t('Financial year')} required>
             <SelectField value={yearStart} onChange={(e) => setYearStart(e.target.value)}>
               {years.map((y) => <option key={y} value={y}>{yearName(y)}</option>)}
             </SelectField>

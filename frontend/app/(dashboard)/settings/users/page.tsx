@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const emptyForm: UserPayload = { name: '', email: '', password: '', is_active: true, roles: [] };
 
@@ -92,14 +93,14 @@ export default function UsersPage() {
               </SelectField>
             </Field>
           ) : (<>
-          <Field label={t('Name')} required>
+          <Field name="name" label={t('Name')} required>
             <Input value={form.name} maxLength={255} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </Field>
-          <Field label={t('Email')} required hint={t('Used to sign in')}>
+          <Field name="email" label={t('Email')} required hint={t('Used to sign in')}>
             <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
           </Field>
           {!isMe && (
-            <Field label={current ? t('New password') : t('Password')} required={!current}
+            <Field name="password" label={current ? t('New password') : t('Password')} required={!current}
               hint={current ? t('Leave empty to keep the current password. A new one signs the user out.') : t('At least 8 characters. The user can change it from My Account.')}>
               <Input type="password" autoComplete="new-password" minLength={8} value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })} required={!current} />
@@ -111,14 +112,14 @@ export default function UsersPage() {
             <div className="flex flex-wrap gap-x-5 gap-y-2">
               {roles?.map((role) => (
                 <label key={role.id} className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" checked={form.roles.includes(role.name)} onChange={() => toggleRole(role.name)} />
+                  <Checkbox checked={form.roles.includes(role.name)} onChange={() => toggleRole(role.name)} />
                   {role.name}
                 </label>
               ))}
             </div>
             {editing !== 'join' && (
               <label className="flex items-center gap-2 text-sm pt-2">
-                <input type="checkbox" checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+                <Checkbox checked={form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
                 {t('Active (can sign in)')}
               </label>
             )}

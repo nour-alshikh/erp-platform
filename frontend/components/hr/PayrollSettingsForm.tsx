@@ -7,6 +7,7 @@ import type { PayrollSettings } from '@/lib/api/hr';
 import { useUpdatePayrollSettings } from '@/lib/hooks/useHR';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export function PayrollSettingsForm({ settings, onClose }: { settings: PayrollSettings; onClose: () => void }) {
   const update = useUpdatePayrollSettings();
@@ -30,18 +31,18 @@ export function PayrollSettingsForm({ settings, onClose }: { settings: PayrollSe
 
   return (
     <FormPanel title={t('Payroll settings')} onSubmit={handleSubmit} onCancel={onClose} pending={update.isPending}>
-      <Field label={t('Social insurance %')} required hint={t('The employee’s share, taken from the base salary. Goes to 2030.')}>
+      <Field name="social_insurance_rate" label={t('Social insurance %')} required hint={t('The employee’s share, taken from the base salary. Goes to 2030.')}>
         <Input type="number" min="0" max="100" step="0.01" value={insurance} onChange={(e) => setInsurance(e.target.value)} required />
       </Field>
-      <Field label={t('Payroll tax %')} required hint={t('Taken from the salary after absence, penalties and insurance. Goes to 2040.')}>
+      <Field name="payroll_tax_rate" label={t('Payroll tax %')} required hint={t('Taken from the salary after absence, penalties and insurance. Goes to 2040.')}>
         <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} required />
       </Field>
       <Field label={t('Absence')} hint={t('Counts the days marked “absent” in Attendance')}>
         <label className="flex items-center gap-2 h-10 text-sm">
-          <input type="checkbox" checked={absences} onChange={(e) => setAbsences(e.target.checked)} /> {t('Deduct absent days from the salary')}
+          <Checkbox checked={absences} onChange={(e) => setAbsences(e.target.checked)} /> {t('Deduct absent days from the salary')}
         </label>
       </Field>
-      <Field label={t('Working days per month')} required hint={t('One day’s pay = base salary ÷ this number')}>
+      <Field name="working_days_per_month" label={t('Working days per month')} required hint={t('One day’s pay = base salary ÷ this number')}>
         <Input type="number" min="1" max="31" value={days} onChange={(e) => setDays(e.target.value)} required />
       </Field>
     </FormPanel>

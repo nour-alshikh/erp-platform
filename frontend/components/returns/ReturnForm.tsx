@@ -56,17 +56,17 @@ export function ReturnForm({ module, title, note, lines, minDate, warehouses, in
       <FormPanel title={t(returnLabel[module].add)} onSubmit={handleSubmit} onCancel={() => router.push(backTo)}
         submitLabel={t('Save return')} pending={create.isPending}>
         {warehouses && (
-          <Field label={t('Goods go back to')} required>
+          <Field name="warehouse_id" label={t('Goods go back to')} required>
             <SelectField value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </SelectField>
           </Field>
         )}
-        <Field label={t('Date')} required>
+        <Field name="date" label={t('Date')} required>
           <Input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
-        <Field label={t('Notes')}>
+        <Field name="notes" label={t('Notes')}>
           <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={t('e.g. Damaged box')} />
         </Field>
         <div className="sm:col-span-2">

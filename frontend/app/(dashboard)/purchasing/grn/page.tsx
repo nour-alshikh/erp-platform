@@ -145,7 +145,7 @@ export default function GrnPage() {
           submitLabel={t('Save GRN')}
           pending={createMutation.isPending}
         >
-          <Field
+          <Field name="purchase_order_id"
             label={t('Purchase order')}
             required
             hint={openPos.length
@@ -161,20 +161,20 @@ export default function GrnPage() {
               ))}
             </SelectField>
           </Field>
-          <Field label={t('Receive into warehouse')} required>
+          <Field name="warehouse_id" label={t('Receive into warehouse')} required>
             <SelectField value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouses?.map((w: any) => <option key={w.id} value={w.id}>{w.name}</option>)}
             </SelectField>
           </Field>
-          <Field label={t('Date received')} required>
+          <Field name="date" label={t('Date received')} required>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
           </Field>
-          <Field label={t('Bill due date')} hint={t('Optional — leave empty to use the vendor\'s payment terms')}>
+          <Field name="due_date" label={t('Bill due date')} hint={t('Optional — leave empty to use the vendor\'s payment terms')}>
             <Input type="date" min={date} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </Field>
           <RateField currency={currency} value={rate} onChange={setRate} cents={totals.total} />
-          <Field label={t('Notes')}>
+          <Field name="notes" label={t('Notes')}>
             <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('e.g. 2 boxes damaged')} />
           </Field>
 

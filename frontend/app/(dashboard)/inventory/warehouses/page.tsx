@@ -79,10 +79,10 @@ export default function WarehousesPage() {
         <FormPanel title={editingId ? t('Edit Warehouse') : t('New Warehouse')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editingId ? t('Update') : t('Add Warehouse')}
           pending={createMutation.isPending || updateMutation.isPending}>
-          <Field label={t('Name')} required hint={t('e.g. Main Store, Branch 2')}>
+          <Field name="name" label={t('Name')} required hint={t('e.g. Main Store, Branch 2')}>
             <Input value={form.a} onChange={(e) => setForm({ ...form, a: e.target.value })} required />
           </Field>
-          <Field label={t('Location / address')}>
+          <Field name="location" label={t('Location / address')}>
             <Input value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />
           </Field>
           <BranchField value={form.c} onChange={(c) => setForm({ ...form, c })} hint={t('What this warehouse sells and receives from now on is recorded for the branch')} />

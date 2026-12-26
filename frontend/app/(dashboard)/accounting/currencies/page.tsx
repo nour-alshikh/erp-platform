@@ -67,7 +67,7 @@ export default function CurrenciesPage() {
       {editing && (
         <FormPanel title={current ? t('Edit {name}', { name: current.code }) : t('New Currency')} onSubmit={handleSubmit} onCancel={() => setEditing(null)} pending={save.isPending}>
           {!current && (
-            <Field label={t('Currency')} required>
+            <Field name="code" label={t('Currency')} required>
               <SelectField value={form.code} required autoFocus
                 onChange={(e) => setForm({ ...form, code: e.target.value, name: e.target.value ? t(CURRENCIES[e.target.value]) : '' })}>
                 <option value="">{t('Select currency…')}</option>
@@ -75,10 +75,10 @@ export default function CurrenciesPage() {
               </SelectField>
             </Field>
           )}
-          <Field label={t('Name')} required>
+          <Field name="name" label={t('Name')} required>
             <Input value={form.name} maxLength={100} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </Field>
-          <Field label={t('Exchange rate')} required hint={t('The value of 1 {currency} in {company}', { currency: form.code || '…', company: own })}>
+          <Field name="exchange_rate" label={t('Exchange rate')} required hint={t('The value of 1 {currency} in {company}', { currency: form.code || '…', company: own })}>
             <Input type="number" min="0.000001" step="0.000001" value={form.rate} onChange={(e) => setForm({ ...form, rate: e.target.value })} required />
           </Field>
         </FormPanel>

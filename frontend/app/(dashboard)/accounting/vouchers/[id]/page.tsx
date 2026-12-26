@@ -191,7 +191,7 @@ function ApplyAdvance({ voucher }: { voucher: Voucher }) {
   return (
     <div className="print:hidden">
       <FormPanel title={title} onSubmit={handleSubmit} onCancel={() => setOpen(false)} submitLabel={t('Apply')} pending={allocate.isPending}>
-        <Field label={t('Date')} required>
+        <Field name="date" label={t('Date')} required>
           <Input type="date" min={voucher.date} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <div className="sm:col-span-2">

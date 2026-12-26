@@ -138,6 +138,21 @@
   }
 }
 
+/* The tick of a checkbox, drawn from its short end. */
+.tick {
+  opacity: 0;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 160ms ease-in-out, opacity 80ms ease-in-out;
+  input:checked + & {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 .spinner {
   animation: spinner-turn 1.4s linear infinite;
   & circle {

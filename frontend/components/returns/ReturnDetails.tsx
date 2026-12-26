@@ -193,7 +193,7 @@ function ApplyForm({ module, note, documents, onClose }: {
 
   return (
     <FormPanel title={t('Use the {remaining} credit', { remaining: formatCents(note.remaining, note.currency) })} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Apply')} pending={allocate.isPending}>
-      <Field label={t('Date')} required>
+      <Field name="date" label={t('Date')} required>
         <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <div className="sm:col-span-2">
@@ -224,20 +224,20 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
 
   return (
     <FormPanel title={t(label.refund)} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Save voucher')} pending={refund.isPending}>
-      <Field label={t('Amount')} required hint={t(label.refundHint)}>
+      <Field name="amount" label={t('Amount')} required hint={t(label.refundHint)}>
         <Input type="number" min="0.01" step="0.01" max={note.remaining / 100} value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </Field>
       <RateField currency={note.currency} value={rate} onChange={setRate} cents={toCents(amount || '0')} />
-      <Field label={t('Date')} required>
+      <Field name="date" label={t('Date')} required>
         <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
-      <Field label={t('Method')} required hint={t('Cash uses 1010 Cash; anything else uses 1015 Bank')}>
+      <Field name="method" label={t('Method')} required hint={t('Cash uses 1010 Cash; anything else uses 1015 Bank')}>
         <SelectField value={method} onChange={(e) => setMethod(e.target.value as VoucherMethod)}>
           {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
         </SelectField>
       </Field>
       {method !== 'cash' && (
-        <Field label={t('Reference')} hint={t('Cheque or transfer number')}>
+        <Field name="reference" label={t('Reference')} hint={t('Cheque or transfer number')}>
           <Input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />
         </Field>
       )}

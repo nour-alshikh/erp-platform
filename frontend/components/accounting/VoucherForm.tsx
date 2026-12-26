@@ -120,21 +120,21 @@ export function VoucherForm({ type }: { type: VoucherType }) {
       <h1 className="text-2xl font-bold">{t(add)}</h1>
       <FormPanel title={t('Voucher details')} onSubmit={handleSubmit} onCancel={() => router.push(path)}
         submitLabel={t('Save voucher')} pending={create.isPending}>
-        <Field label={type === 'receipt' ? t('Received from') : t('Paid to')} required hint={t(kinds[type].find((k) => k.value === kind)!.hint)}>
+        <Field name="party_type" label={type === 'receipt' ? t('Received from') : t('Paid to')} required hint={t(kinds[type].find((k) => k.value === kind)!.hint)}>
           <SelectField value={kind} onChange={(e) => changeKind(e.target.value as Kind)}>
             {kinds[type].map((k) => <option key={k.value} value={k.value}>{t(k.label)}</option>)}
           </SelectField>
         </Field>
 
         {partyType ? (
-          <Field label={t('Name')} required>
+          <Field name="party_id" label={t('Name')} required>
             <SelectField value={partyId} onChange={(e) => { setPartyId(e.target.value); setAmounts({}); }} required>
               <option value="">{partyType === 'customer' ? t('Select customer…') : partyType === 'vendor' ? t('Select vendor…') : t('Select employee…')}</option>
               {parties?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </SelectField>
           </Field>
         ) : (
-          <Field label={t('Account')} required hint={t('Add missing accounts in Chart of Accounts')}>
+          <Field name="counter_account_id" label={t('Account')} required hint={t('Add missing accounts in Chart of Accounts')}>
             <SelectField value={counterId} onChange={(e) => setCounterId(e.target.value)} required>
               <option value="">{t('Select account…')}</option>
               {counterAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
@@ -142,29 +142,29 @@ export function VoucherForm({ type }: { type: VoucherType }) {
           </Field>
         )}
 
-        <Field label={t('Amount')} required>
+        <Field name="amount" label={t('Amount')} required>
           <Input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
         </Field>
         {kind !== 'employee' && <CurrencyField value={currency} onChange={changeCurrency} />}
         <RateField currency={currency} value={rate} onChange={setRate} cents={total} />
-        <Field label={t('Date')} required>
+        <Field name="date" label={t('Date')} required>
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
-        <Field label={t('Method')} required>
+        <Field name="method" label={t('Method')} required>
           <SelectField value={method} onChange={(e) => { setMethod(e.target.value as VoucherMethod); setChosenCashId(''); }}>
             {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
           </SelectField>
         </Field>
-        <Field label={type === 'receipt' ? t('Money goes into') : t('Money comes from')} required>
+        <Field name="cash_account_id" label={type === 'receipt' ? t('Money goes into') : t('Money comes from')} required>
           <SelectField value={cashId} onChange={(e) => setChosenCashId(e.target.value)} required>
             <option value="">{t('Select account…')}</option>
             {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
           </SelectField>
         </Field>
-        <Field label={t('Reference')} hint={t('Cheque or transfer number')}>
+        <Field name="reference" label={t('Reference')} hint={t('Cheque or transfer number')}>
           <Input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />
         </Field>
-        <Field label={t('Notes')}>
+        <Field name="notes" label={t('Notes')}>
           <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={type === 'receipt' ? t('e.g. Down payment') : t('e.g. Shop rent for January')} />
         </Field>
 

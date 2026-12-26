@@ -98,10 +98,10 @@ export default function AttendancePage() {
 
       {employeeId && showManual && (
         <FormPanel title={t('Manual attendance entry')} onSubmit={submitManual} onCancel={() => setShowManual(false)} pending={manual.isPending}>
-          <Field label={t('Date')} required>
+          <Field name="date" label={t('Date')} required>
             <Input type="date" value={manualForm.date} onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })} required />
           </Field>
-          <Field label={t('Type')} required>
+          <Field name="type" label={t('Type')} required>
             <SelectField value={manualForm.type} onChange={(e) => setManualForm({ ...manualForm, type: e.target.value })}>
               <option value="present">{t('Present')}</option>
               <option value="absent">{t('Absent')}</option>
@@ -110,10 +110,10 @@ export default function AttendancePage() {
           </Field>
           {manualForm.type === 'present' && (
             <>
-              <Field label={t('Clock in')}>
+              <Field name="clock_in" label={t('Clock in')}>
                 <Input type="time" value={manualForm.clock_in} onChange={(e) => setManualForm({ ...manualForm, clock_in: e.target.value })} />
               </Field>
-              <Field label={t('Clock out')}>
+              <Field name="clock_out" label={t('Clock out')}>
                 <Input type="time" value={manualForm.clock_out} onChange={(e) => setManualForm({ ...manualForm, clock_out: e.target.value })} />
               </Field>
             </>

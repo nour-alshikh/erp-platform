@@ -141,7 +141,7 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
         onChange={setQty}
       />
       <div className="flex items-end gap-3">
-        <Field label={t('Refund by')} className="w-40">
+        <Field name="method" label={t('Refund by')} className="w-40">
           <SelectField value={method} onChange={(e) => setMethod(e.target.value as 'cash' | 'card')}>
             <option value="cash">{t('Cash')}</option>
             {paidByCard && <option value="card">{t('Card')}</option>}

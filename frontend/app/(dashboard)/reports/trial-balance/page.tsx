@@ -9,6 +9,7 @@ import { formatDate, today } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Field } from '@/components/forms';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
@@ -42,14 +43,12 @@ export default function TrialBalancePage() {
 
       {/* Filters */}
       <div className="flex items-end gap-3 print:hidden">
-        <div>
-          <label className="text-sm font-medium mb-1 block">{t('From')}</label>
+        <Field name="from" label={t('From')}>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
-        </div>
-        <div>
-          <label className="text-sm font-medium mb-1 block">{t('To')}</label>
+        </Field>
+        <Field name="to" label={t('To')}>
           <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
-        </div>
+        </Field>
         <Button onClick={() => setQuery({ from, to })} loading={isFetching}>
           <Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}
         </Button>

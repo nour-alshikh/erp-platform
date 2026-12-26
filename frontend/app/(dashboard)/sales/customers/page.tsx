@@ -11,7 +11,7 @@ import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
-import { apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
@@ -103,20 +103,16 @@ export default function CustomersPage() {
         <div className="rounded-xl border bg-card p-6 space-y-4">
           <h2 className="font-semibold">{editing ? t('Edit Customer') : t('New Customer')}</h2>
           <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
-            <div className="col-span-2 sm:col-span-1">
-              <label className="text-sm font-medium mb-1 block">{t('Name *')}</label>
+            <Field name="name" label={t('Name')} required className="col-span-2 sm:col-span-1">
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Email')}</label>
+            </Field>
+            <Field name="email" label={t('Email')}>
               <Input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Phone')}</label>
+            </Field>
+            <Field name="phone" label={t('Phone')}>
               <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Credit Limit')}</label>
+            </Field>
+            <Field name="credit_limit" label={t('Credit Limit')}>
               <Input
                 type="number"
                 min="0"
@@ -125,9 +121,8 @@ export default function CustomersPage() {
                 placeholder="e.g. 5000.00"
                 step="0.01"
               />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Payment terms (days) *')}</label>
+            </Field>
+            <Field name="payment_terms_days" label={t('Payment terms (days)')} required hint={t('New invoices are due this many days after their date. Use 0 for due on the same day.')}>
               <Input
                 type="number"
                 min="0"
@@ -137,10 +132,7 @@ export default function CustomersPage() {
                 onChange={(e) => setForm({ ...form, payment_terms_days: e.target.value })}
                 required
               />
-              <p className="text-xs text-muted-foreground mt-1">
-                {t('New invoices are due this many days after their date. Use 0 for due on the same day.')}
-              </p>
-            </div>
+            </Field>
             <div className="col-span-2 flex gap-2">
               <Button type="submit" loading={createMutation.isPending || updateMutation.isPending}>
                 <Icon name="task_alt" />{editing ? t('Update') : t('Create')}

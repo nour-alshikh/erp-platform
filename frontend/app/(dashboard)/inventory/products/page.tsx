@@ -98,28 +98,28 @@ export default function ProductsPage() {
       {showForm && (
         <FormPanel title={editingId ? t('Edit Product') : t('New Product')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editingId ? t('Update') : t('Add Product')} pending={save.isPending}>
-          <Field label={t('Product name')} required className="sm:col-span-2">
+          <Field name="name" label={t('Product name')} required className="sm:col-span-2">
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </Field>
-          <Field label={t('SKU')} hint={t('Your internal product code (optional)')}>
+          <Field name="sku" label={t('SKU')} hint={t('Your internal product code (optional)')}>
             <Input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
           </Field>
-          <Field label={t('Barcode')} hint={t('Lets the POS find the product by scanning')}>
+          <Field name="barcode" label={t('Barcode')} hint={t('Lets the POS find the product by scanning')}>
             <Input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
           </Field>
-          <Field label={t('Cost price')} required hint={t('What you usually pay the vendor per unit')}>
+          <Field name="cost_price" label={t('Cost price')} required hint={t('What you usually pay the vendor per unit')}>
             <Input type="number" min="0" step="0.01" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} required />
           </Field>
-          <Field label={t('Selling price')} required hint={t('Before VAT')}>
+          <Field name="selling_price" label={t('Selling price')} required hint={t('Before VAT')}>
             <Input type="number" min="0" step="0.01" value={form.selling_price} onChange={(e) => setForm({ ...form, selling_price: e.target.value })} required />
           </Field>
-          <Field label={t('VAT %')} hint={t('Leave empty to use the company rate ({taxRate}%). 0 means exempt.', { taxRate: formatNumber(company?.tax_rate ?? 0) })}>
+          <Field name="tax_rate" label={t('VAT %')} hint={t('Leave empty to use the company rate ({taxRate}%). 0 means exempt.', { taxRate: formatNumber(company?.tax_rate ?? 0) })}>
             <Input type="number" min="0" max="100" step="0.01" value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} />
           </Field>
-          <Field label={t('Unit of measure')} hint={t('e.g. pcs, kg, box')}>
+          <Field name="unit_of_measure" label={t('Unit of measure')} hint={t('e.g. pcs, kg, box')}>
             <Input value={form.unit_of_measure} onChange={(e) => setForm({ ...form, unit_of_measure: e.target.value })} />
           </Field>
-          <Field label={t('Reorder point')} hint={t('Warn me when stock drops to this quantity')}>
+          <Field name="reorder_point" label={t('Reorder point')} hint={t('Warn me when stock drops to this quantity')}>
             <Input type="number" min="0" value={form.reorder_point} onChange={(e) => setForm({ ...form, reorder_point: e.target.value })} />
           </Field>
         </FormPanel>

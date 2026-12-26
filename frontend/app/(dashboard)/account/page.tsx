@@ -42,8 +42,8 @@ export default function AccountPage() {
 
       <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-6 space-y-4">
         <h2 className="font-semibold">{t('Change password')}</h2>
-        <Field label={t('Current password')} required>{input('current_password', 'current-password')}</Field>
-        <Field label={t('New password')} required hint={t('At least 8 characters')}>{input('password', 'new-password')}</Field>
+        <Field name="current_password" label={t('Current password')} required>{input('current_password', 'current-password')}</Field>
+        <Field name="password" label={t('New password')} required hint={t('At least 8 characters')}>{input('password', 'new-password')}</Field>
         <Field label={t('New password again')} required>{input('password_confirmation', 'new-password')}</Field>
         <Button type="submit" loading={change.isPending}><Icon name="vpn_key" />{change.isPending ? t('Saving…') : t('Change password')}</Button>
       </form>

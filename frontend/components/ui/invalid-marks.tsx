@@ -2,19 +2,46 @@
 
 import { useEffect } from "react"
 
+import { setSentForm } from "@/lib/api/refused"
+
 /**
- * Marks the fields a form refused, for the `wrong` variant in globals.css. The browser's own `:user-invalid`
- * will not do: a form that empties itself after saving would turn red.
+ * Follows the forms of the page. Marks the values that the browser refuses, for the `wrong` variant in globals.css:
+ * its own `:user-invalid` will not do, as a form that empties itself after saving would turn red.
+ * A `Field` explains the refusal under itself, so the bubble of the browser is left to controls outside of one.
  */
 export function InvalidMarks() {
   useEffect(() => {
-    const mark = (e: Event) => (e.target as HTMLElement).setAttribute("data-refused", "")
-    const clear = (e: Event) => (e.target as HTMLElement).querySelectorAll("[data-refused]").forEach((el) => el.removeAttribute("data-refused"))
-    document.addEventListener("invalid", mark, true)
-    document.addEventListener("submit", clear, true)
+    /** The first refused control of the form that is being checked. */
+    let first: HTMLElement | null = null
+    const onInvalid = (e: Event) => {
+      const control = e.target as HTMLElement
+      control.setAttribute("data-refused", "")
+      if (!first) {
+        first = control
+        setTimeout(() => {
+          if (first?.closest("[data-slot=field]")) first.focus()
+          first = null
+        })
+      }
+      if (first.closest("[data-slot=field]")) e.preventDefault()
+    }
+    const onSubmit = (e: Event) => {
+      const form = e.target as HTMLElement
+      form.querySelectorAll("[data-refused]").forEach((el) => el.removeAttribute("data-refused"))
+      setSentForm(form)
+    }
+    // An action outside of the form: what the API says about it is not about the fields.
+    const onClick = (e: Event) => {
+      const button = (e.target as HTMLElement).closest?.("button")
+      if (button && button.type !== "submit") setSentForm(null)
+    }
+    document.addEventListener("invalid", onInvalid, true)
+    document.addEventListener("submit", onSubmit, true)
+    document.addEventListener("click", onClick, true)
     return () => {
-      document.removeEventListener("invalid", mark, true)
-      document.removeEventListener("submit", clear, true)
+      document.removeEventListener("invalid", onInvalid, true)
+      document.removeEventListener("submit", onSubmit, true)
+      document.removeEventListener("click", onClick, true)
     }
   }, [])
 

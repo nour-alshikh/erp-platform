@@ -143,13 +143,13 @@ export default function EmployeesPage() {
           submitLabel={editingId ? t('Update') : t('Add Employee')}
           pending={save.isPending}
         >
-          <Field label={t('Full name')} required>
+          <Field name="name" label={t('Full name')} required>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
           </Field>
-          <Field label={t('National ID')}>
+          <Field name="national_id" label={t('National ID')}>
             <Input value={form.national_id} onChange={(e) => setForm({ ...form, national_id: e.target.value })} />
           </Field>
-          <Field label={t('Department')}>
+          <Field name="department_id" label={t('Department')}>
             <SelectField
               value={form.department_id}
               onChange={(e) => setForm({ ...form, department_id: e.target.value, position_id: '' })}
@@ -159,7 +159,7 @@ export default function EmployeesPage() {
               {departments?.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
             </SelectField>
           </Field>
-          <Field label={t('Position')} hint={form.department_id ? undefined : t('Choose a department first')}>
+          <Field name="position_id" label={t('Position')} hint={form.department_id ? undefined : t('Choose a department first')}>
             <SelectField
               value={form.position_id}
               onChange={(e) => setForm({ ...form, position_id: e.target.value })}
@@ -171,10 +171,10 @@ export default function EmployeesPage() {
             </SelectField>
           </Field>
           <BranchField value={form.branch_id} onChange={(branch_id) => setForm({ ...form, branch_id })} hint={t('The salary is recorded for this branch')} />
-          <Field label={t('Hire date')}>
+          <Field name="hire_date" label={t('Hire date')}>
             <Input type="date" value={form.hire_date} onChange={(e) => setForm({ ...form, hire_date: e.target.value })} />
           </Field>
-          <Field label={t('Monthly base salary')} required hint={t('Used by payroll every month')}>
+          <Field name="base_salary" label={t('Monthly base salary')} required hint={t('Used by payroll every month')}>
             <Input
               type="number" min="0" step="0.01" placeholder="e.g. 7000.00"
               value={form.base_salary}
@@ -182,7 +182,7 @@ export default function EmployeesPage() {
               required
             />
           </Field>
-          <Field label={t('Status')} hint={t('Only active employees are included in payroll')}>
+          <Field name="status" label={t('Status')} hint={t('Only active employees are included in payroll')}>
             <SelectField
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value as EmployeeForm['status'] })}

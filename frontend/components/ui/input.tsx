@@ -1,15 +1,21 @@
+"use client"
+
 import * as React from "react"
 import { Input as InputPrimitive } from "@base-ui/react/input"
 
 import { cn } from "@/lib/utils"
+import { useFieldControl } from "@/components/ui/field"
 import { fieldStyles } from "@/components/ui/field-styles"
 
 /** React 18 hands a ref only to a component made with forwardRef. */
-const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<"input">>(function Input({ className, type, ...props }, ref) {
+const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<"input">>(function Input({ className, type, id, ...props }, ref) {
+  const { control } = useFieldControl(id)
+
   return (
     <InputPrimitive
       ref={ref}
       type={type}
+      {...control}
       data-slot="input"
       className={cn(
         fieldStyles,

@@ -69,16 +69,16 @@ export default function VendorsPage() {
         <FormPanel title={editingId ? t('Edit Vendor') : t('New Vendor')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editingId ? t('Update') : t('Add Vendor')}
           pending={createMutation.isPending || updateMutation.isPending}>
-          <Field label={t('Vendor name')} required hint={t('The company or person you buy from')}>
+          <Field name="name" label={t('Vendor name')} required hint={t('The company or person you buy from')}>
             <Input value={form.a} onChange={(e) => setForm({ ...form, a: e.target.value })} required />
           </Field>
-          <Field label={t('Email')}>
+          <Field name="email" label={t('Email')}>
             <Input type="email" value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />
           </Field>
-          <Field label={t('Phone')}>
+          <Field name="phone" label={t('Phone')}>
             <Input value={form.c} onChange={(e) => setForm({ ...form, c: e.target.value })} />
           </Field>
-          <Field label={t('Payment terms (days)')} required
+          <Field name="payment_terms_days" label={t('Payment terms (days)')} required
             hint={t('New bills are due this many days after the goods are received. Use 0 for due on the same day.')}>
             <Input type="number" min="0" max="365" step="1" value={form.terms}
               onChange={(e) => setForm({ ...form, terms: e.target.value })} required />

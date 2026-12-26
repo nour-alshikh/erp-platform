@@ -48,19 +48,19 @@ export function BankVoucherForm({ statementId, line, onDone, onCancel }: {
   return (
     <FormPanel title={type === 'receipt' ? t('New Receipt Voucher') : t('New Payment Voucher')} onSubmit={handleSubmit} onCancel={onCancel}
       submitLabel={t('Save and match')} pending={create.isPending}>
-      <Field label={type === 'receipt' ? t('Received from') : t('Paid to')} required
+      <Field name="party_type" label={type === 'receipt' ? t('Received from') : t('Paid to')} required
         hint={kind === 'customer' || kind === 'vendor' ? t('Saved as an advance. Open the voucher afterwards to apply it to invoices or bills.') : undefined}>
         <SelectField value={kind} onChange={(e) => { setKind(e.target.value as Kind); setChosen(''); }}>
           {kinds[type].map((k) => <option key={k.value} value={k.value}>{t(k.label)}</option>)}
         </SelectField>
       </Field>
-      <Field label={partyType ? t('Name') : t('Account')} required>
+      <Field name={partyType ? 'party_id' : 'counter_account_id'} label={partyType ? t('Name') : t('Account')} required>
         <SelectField value={chosen} onChange={(e) => setChosen(e.target.value)} required>
           <option value="">{t('Choose…')}</option>
           {choices.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
         </SelectField>
       </Field>
-      <Field label={t('Notes')} className="sm:col-span-2">
+      <Field name="notes" label={t('Notes')} className="sm:col-span-2">
         <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />
       </Field>
     </FormPanel>

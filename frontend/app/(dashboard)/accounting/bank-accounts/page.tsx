@@ -67,7 +67,7 @@ export default function BankAccountsPage() {
         <FormPanel title={editing ? t('Edit Bank Account') : t('New Bank Account')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} pending={save.isPending}>
           {!editing && free.length > 0 && (
-            <Field label={t('Account')} className="sm:col-span-2" hint={t('Choose an account if you already use one for this bank')}>
+            <Field name="account_id" label={t('Account')} className="sm:col-span-2" hint={t('Choose an account if you already use one for this bank')}>
               <SelectField value={form.account_id} onChange={(e) => set({ account_id: e.target.value })}>
                 <option value="">{t('Add a new account to the chart of accounts')}</option>
                 {free.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
@@ -75,17 +75,17 @@ export default function BankAccountsPage() {
             </Field>
           )}
           {!form.account_id && (
-            <Field label={t('Name')} required hint={t('What you call it, as it will show in receipts and payments')}>
+            <Field name="name" label={t('Name')} required hint={t('What you call it, as it will show in receipts and payments')}>
               <Input value={form.name} maxLength={255} onChange={(e) => set({ name: e.target.value })} required />
             </Field>
           )}
-          <Field label={t('Bank name')}>
+          <Field name="bank_name" label={t('Bank name')}>
             <Input value={form.bank_name} maxLength={255} onChange={(e) => set({ bank_name: e.target.value })} />
           </Field>
-          <Field label={t('Account number')}>
+          <Field name="account_number" label={t('Account number')}>
             <Input value={form.account_number} maxLength={50} dir="ltr" onChange={(e) => set({ account_number: e.target.value })} />
           </Field>
-          <Field label={t('IBAN')}>
+          <Field name="iban" label={t('IBAN')}>
             <Input value={form.iban} maxLength={34} dir="ltr" onChange={(e) => set({ iban: e.target.value })} />
           </Field>
         </FormPanel>

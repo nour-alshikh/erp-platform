@@ -78,16 +78,16 @@ export default function NewAssetPage() {
         <DescriptionFields value={asset} onChange={setAsset} />
 
         <h3 className="sm:col-span-2 font-medium border-t pt-4">{t('Purchase details')}</h3>
-        <Field label={t('How it was bought')} required hint={t(sources[source].hint)}>
+        <Field name="source" label={t('How it was bought')} required hint={t(sources[source].hint)}>
           <SelectField value={source} onChange={(e) => setSource(e.target.value as AssetSource)}>
             {(Object.keys(sources) as AssetSource[]).map((s) => <option key={s} value={s}>{t(sources[s].label)}</option>)}
           </SelectField>
         </Field>
-        <Field label={t('Purchase date')} required>
+        <Field name="purchase_date" label={t('Purchase date')} required>
           <Input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         {source === 'cash' && (
-          <Field label={t('Money comes from')} required>
+          <Field name="cash_account_id" label={t('Money comes from')} required>
             <SelectField value={cashId} onChange={(e) => setCash(e.target.value)} required>
               <option value="">{t('Select account…')}</option>
               {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
@@ -95,30 +95,30 @@ export default function NewAssetPage() {
           </Field>
         )}
         {source === 'vendor' && (
-          <Field label={t('Vendor')} required>
+          <Field name="vendor_id" label={t('Vendor')} required>
             <SelectField value={vendorId} onChange={(e) => setVendorId(e.target.value)} required>
               <option value="">{t('Select vendor…')}</option>
               {vendors?.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
             </SelectField>
           </Field>
         )}
-        <Field label={owned ? t('Original cost') : t('Cost before VAT')} required hint={owned ? undefined : t('With delivery and installation')}>
+        <Field name="cost" label={owned ? t('Original cost') : t('Cost before VAT')} required hint={owned ? undefined : t('With delivery and installation')}>
           <Input type="number" min="0.01" step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} required />
         </Field>
         {!owned && (
-          <Field label={t('VAT %')} hint={costCents && Number(tax) ? t('Total with VAT: {total}', { total: formatCents(total) }) : undefined}>
+          <Field name="tax_rate" label={t('VAT %')} hint={costCents && Number(tax) ? t('Total with VAT: {total}', { total: formatCents(total) }) : undefined}>
             <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} />
           </Field>
         )}
         {owned && (
           <>
-            <Field label={t('Depreciation already taken')} hint={t('Its value today: {amount}', { amount: formatCents(costCents - takenCents) })}>
+            <Field name="opening_depreciation" label={t('Depreciation already taken')} hint={t('Its value today: {amount}', { amount: formatCents(costCents - takenCents) })}>
               <Input type="number" min="0" step="0.01" value={taken} placeholder="0.00" onChange={(e) => setTaken(e.target.value)} />
             </Field>
-            <Field label={t('In the books from')} required hint={t('The day you started using the system, or today')}>
+            <Field name="recorded_on" label={t('In the books from')} required hint={t('The day you started using the system, or today')}>
               <Input type="date" min={date} max={today()} value={recordedOn} onChange={(e) => setRecordedOn(e.target.value)} required />
             </Field>
-            <Field label={t('Where its value is in the books now')} hint={t('Choose another account only if you had recorded the asset there')}>
+            <Field name="counter_account_id" label={t('Where its value is in the books now')} hint={t('Choose another account only if you had recorded the asset there')}>
               <SelectField value={holderId} onChange={(e) => setHolderId(e.target.value)}>
                 <option value="">{t('Not in the books yet')}</option>
                 {holders.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}

@@ -115,7 +115,7 @@ function ConvertForm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
 
   return (
     <FormPanel title={t('Make a customer')} onSubmit={handleSubmit} onCancel={onClose} pending={convert.isPending}>
-      <Field label={t('Customer')} className="sm:col-span-2" hint={t('Their opportunities will belong to this customer. It cannot be undone.')}>
+      <Field name="customer_id" label={t('Customer')} className="sm:col-span-2" hint={t('Their opportunities will belong to this customer. It cannot be undone.')}>
         <SelectField value={customer} onChange={(e) => setCustomer(e.target.value)}>
           <option value="">{t('Add {name} as a new customer', { name: lead.company_name ?? lead.name })}</option>
           {customers?.map((c) => <option key={c.id} value={c.id}>{t('Already a customer: {name}', { name: c.name })}</option>)}

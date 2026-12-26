@@ -21,25 +21,25 @@ export function CompanyFields({ form, onChange }: { form: CompanyPayload; onChan
 
   return (
     <>
-      <Field label={t('Company name')} required>
+      <Field name="name" label={t('Company name')} required>
         <Input value={form.name} maxLength={255} onChange={(e) => set({ name: e.target.value })} required />
       </Field>
-      <Field label={t('Tax number')}>
+      <Field name="tax_number" label={t('Tax number')}>
         <Input value={form.tax_number ?? ''} maxLength={50} onChange={(e) => set({ tax_number: e.target.value })} />
       </Field>
-      <Field label={t('Address')} className="sm:col-span-2" hint={t('Printed under the company name')}>
+      <Field name="address" label={t('Address')} className="sm:col-span-2" hint={t('Printed under the company name')}>
         <Textarea rows={2} maxLength={1000} value={form.address ?? ''} onChange={(e) => set({ address: e.target.value })} />
       </Field>
-      <Field label={t('Currency')} required hint={t('Changes the name of the currency only. Saved amounts are not converted.')}>
+      <Field name="currency" label={t('Currency')} required hint={t('Changes the name of the currency only. Saved amounts are not converted.')}>
         <SelectField value={form.currency} onChange={(e) => set({ currency: e.target.value })}>
           {Array.from(new Set([saved, ...Object.keys(CURRENCIES)])).map((c) => <option key={c} value={c}>{c}</option>)}
         </SelectField>
       </Field>
-      <Field label={t('VAT rate %')} required hint={t('Added on top of prices. 0 means no VAT. A product can have its own rate.')}>
+      <Field name="tax_rate" label={t('VAT rate %')} required hint={t('Added on top of prices. 0 means no VAT. A product can have its own rate.')}>
         <Input type="number" min="0" max="100" step="0.01" value={Number.isNaN(form.tax_rate) ? '' : form.tax_rate}
           onChange={(e) => set({ tax_rate: e.target.valueAsNumber })} required />
       </Field>
-      <Field label={t('Financial year starts in')} required hint={t('The ledger and statements start from this month')}>
+      <Field name="fiscal_year_start_month" label={t('Financial year starts in')} required hint={t('The ledger and statements start from this month')}>
         <SelectField value={form.fiscal_year_start_month} onChange={(e) => set({ fiscal_year_start_month: Number(e.target.value) })}>
           {monthNames().map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
         </SelectField>

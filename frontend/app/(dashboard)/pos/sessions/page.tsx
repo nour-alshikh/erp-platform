@@ -24,7 +24,7 @@ import {
   TableHeader,
   TableRow, TableEmpty,
 } from '@/components/ui/table';
-import { SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
@@ -121,8 +121,7 @@ export default function PosSessionsPage() {
             </div>
           ) : (
             <form onSubmit={handleClose} className="flex items-end gap-3 mt-2">
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('Actual Cash Count')}</label>
+              <Field name="actual_cash" label={t('Actual Cash Count')} required>
                 <Input
                   type="number"
                   min="0"
@@ -133,7 +132,7 @@ export default function PosSessionsPage() {
                   className="w-52"
                   required
                 />
-              </div>
+              </Field>
               <Button type="submit" variant="destructive" loading={closeMutation.isPending}>
                 <Icon name="lock" />{closeMutation.isPending ? t('Closing…') : t('Confirm Close')}
               </Button>
@@ -147,8 +146,7 @@ export default function PosSessionsPage() {
         <div className="border rounded-xl p-6 space-y-4 bg-card">
           <p className="font-semibold">{t('Open New Session')}</p>
           <form onSubmit={handleOpen} className="flex items-end gap-3">
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Warehouse')}</label>
+            <Field name="warehouse_id" label={t('Warehouse')} required>
               <SelectField
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
@@ -159,9 +157,8 @@ export default function PosSessionsPage() {
                   <option key={w.id} value={w.id}>{w.name}</option>
                 ))}
               </SelectField>
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Opening Float (cash in drawer)')}</label>
+            </Field>
+            <Field name="opening_float" label={t('Opening Float (cash in drawer)')} required>
               <Input
                 type="number"
                 min="0"
@@ -172,7 +169,7 @@ export default function PosSessionsPage() {
                 className="w-40"
                 required
               />
-            </div>
+            </Field>
             <Button type="submit" loading={openMutation.isPending}>
               <Icon name="lock_open" />{openMutation.isPending ? t('Opening…') : t('Open Session')}
             </Button>

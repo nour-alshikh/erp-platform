@@ -290,8 +290,8 @@ export default function PosTerminalPage() {
 
           {/* Payment inputs */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
-              <label className="text-sm w-12">{t('Cash')}</label>
+            <label className="flex items-center gap-2">
+              <span className="text-sm w-12">{t('Cash')}</span>
               <Input
                 type="number"
                 min="0"
@@ -301,9 +301,9 @@ export default function PosTerminalPage() {
                 placeholder="0"
                 className="flex-1 text-end"
               />
-            </div>
-            <div className="flex items-center gap-2">
-              <label className="text-sm w-12">{t('Card')}</label>
+            </label>
+            <label className="flex items-center gap-2">
+              <span className="text-sm w-12">{t('Card')}</span>
               <Input
                 type="number"
                 min="0"
@@ -313,7 +313,7 @@ export default function PosTerminalPage() {
                 placeholder="0"
                 className="flex-1 text-end"
               />
-            </div>
+            </label>
           </div>
 
           {/* Change due */}

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { SelectField, apiError, today, RemoveButton } from '@/components/forms';
+import { Field, SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { BranchField } from '@/components/BranchField';
 import { Icon } from '@/components/ui/icon';
 
@@ -94,26 +94,23 @@ export default function NewJournalEntryPage() {
         <Card>
           <CardHeader><CardTitle>{t('Header')}</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-3 gap-4">
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('Date *')}</label>
+            <Field name="date" label={t('Date')} required>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('Reference')}</label>
+            </Field>
+            <Field name="reference" label={t('Reference')}>
               <Input
                 placeholder={t('e.g. INV-001')}
                 value={reference}
                 onChange={(e) => setReference(e.target.value)}
               />
-            </div>
-            <div className="space-y-1 col-span-1">
-              <label className="text-sm font-medium">{t('Description')}</label>
+            </Field>
+            <Field name="description" label={t('Description')}>
               <Input
                 placeholder={t('Optional note')}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
-            </div>
+            </Field>
             <BranchField value={branchId} onChange={setBranchId} />
           </CardContent>
         </Card>

@@ -56,13 +56,13 @@ export default function BranchesPage() {
 
       {editing && (
         <FormPanel title={current ? t('Edit {name}', { name: current.name }) : t('New Branch')} onSubmit={handleSubmit} onCancel={() => setEditing(null)} pending={save.isPending}>
-          <Field label={t('Name')} required>
+          <Field name="name" label={t('Name')} required>
             <Input value={form.name} maxLength={255} onChange={(e) => setForm({ ...form, name: e.target.value })} required autoFocus />
           </Field>
-          <Field label={t('Phone')}>
+          <Field name="phone" label={t('Phone')}>
             <Input value={form.phone ?? ''} maxLength={50} dir="ltr" onChange={(e) => setForm({ ...form, phone: e.target.value })} />
           </Field>
-          <Field label={t('Address')} className="sm:col-span-2">
+          <Field name="address" label={t('Address')} className="sm:col-span-2">
             <Input value={form.address ?? ''} maxLength={500} onChange={(e) => setForm({ ...form, address: e.target.value })} />
           </Field>
         </FormPanel>

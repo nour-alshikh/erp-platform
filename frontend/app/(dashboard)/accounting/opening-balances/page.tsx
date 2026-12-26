@@ -104,7 +104,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
         <p>{t('If you already recorded capital or stock by hand, do not enter the same amounts again: these balances are added to what is recorded.')}</p>
       </div>
 
-      <Field label={t('Opening date')} required className="max-w-52" hint={t('Enter the balances at the end of this day')}>
+      <Field name="date" label={t('Opening date')} required className="max-w-52" hint={t('Enter the balances at the end of this day')}>
         <Input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
       </Field>
 

@@ -65,7 +65,7 @@ export default function RolesPage() {
       {editing && modules && (
         <FormPanel title={current ? t('Edit {name}', { name: current.name }) : t('New Role')} onSubmit={handleSubmit} onCancel={() => setEditing(null)}
           submitLabel={current ? t('Update') : t('Create Role')} pending={save.isPending}>
-          <Field label={t('Name')} required className="sm:col-span-1">
+          <Field name="name" label={t('Name')} required className="sm:col-span-1">
             <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Branch Manager')} required />
           </Field>
           <div className="sm:col-span-2 space-y-2">

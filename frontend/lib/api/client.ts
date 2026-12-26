@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { getLocale } from '@/lib/i18n';
+import { announceRefused } from './refused';
 
 const client = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:8000/api',
@@ -21,6 +22,7 @@ client.interceptors.response.use(
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
+    if (err.response?.status === 422 && err.response.data?.errors) announceRefused(err.response.data.errors);
     return Promise.reject(err);
   }
 );

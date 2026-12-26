@@ -14,10 +14,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AssigneeField, useAssignee } from './CrmForms';
 import { Icon } from '@/components/ui/icon';
+import { Checkbox } from '@/components/ui/checkbox';
 
 function TypeField({ value, onChange }: { value: FollowUpType; onChange: (value: FollowUpType) => void }) {
   return (
-    <Field label={t('Type')} required>
+    <Field name="type" label={t('Type')} required>
       <SelectField value={value} onChange={(e) => onChange(e.target.value as FollowUpType)}>
         {FOLLOW_UP_TYPES.map((type) => <option key={type} value={type}>{term(type)}</option>)}
       </SelectField>
@@ -49,8 +50,8 @@ function FollowUpForm({ followUp, subject, past, onClose }: { followUp?: FollowU
     <FormPanel title={followUp ? t('Edit follow-up') : past ? t('Write down what happened') : t('Plan a follow-up')}
       onSubmit={handleSubmit} onCancel={onClose} pending={add.isPending || update.isPending}>
       <TypeField value={type} onChange={setType} />
-      <Field label={t('Date')} required><Input type="date" max={past ? today() : undefined} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
-      <Field label={past ? t('What was said') : t('What to do')} required={past} className={past ? 'sm:col-span-2' : undefined}>
+      <Field name="due_on" label={t('Date')} required><Input type="date" max={past ? today() : undefined} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+      <Field name="notes" label={past ? t('What was said') : t('What to do')} required={past} className={past ? 'sm:col-span-2' : undefined}>
         <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} required={past} />
       </Field>
       {!past && <AssigneeField value={assignee} onChange={setAssignee} current={followUp?.assigned_to} />}
@@ -76,18 +77,18 @@ function FinishForm({ followUp, onClose }: { followUp: FollowUp; onClose: () => 
 
   return (
     <FormPanel title={t('How did it go?')} onSubmit={handleSubmit} onCancel={onClose} pending={finish.isPending}>
-      <Field label={t('Result')} className="sm:col-span-2">
+      <Field name="result" label={t('Result')} className="sm:col-span-2">
         <Input value={result} onChange={(e) => setResult(e.target.value)} maxLength={2000} placeholder={t('What was said or agreed…')} autoFocus />
       </Field>
       <label className="sm:col-span-2 flex items-center gap-2 text-sm">
-        <input type="checkbox" checked={hasNext} onChange={(e) => setHasNext(e.target.checked)} />
+        <Checkbox checked={hasNext} onChange={(e) => setHasNext(e.target.checked)} />
         {t('Plan the next follow-up')}
       </label>
       {hasNext && (
         <>
           <TypeField value={type} onChange={setType} />
-          <Field label={t('Date')} required><Input type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
-          <Field label={t('What to do')} className="sm:col-span-2"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
+          <Field name="next.due_on" label={t('Date')} required><Input type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+          <Field name="next.notes" label={t('What to do')} className="sm:col-span-2"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
         </>
       )}
     </FormPanel>

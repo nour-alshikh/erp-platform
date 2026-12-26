@@ -159,10 +159,10 @@ function FinishForm({ order, onClose }: { order: ManufacturingOrder; onClose: ()
 
   return (
     <FormPanel title={t('What was made')} onSubmit={handleSubmit} onCancel={onClose} pending={finish.isPending}>
-      <Field label={t('Quantity made')} required hint={t('Only the good ones. The cost of what was spoiled is shared among them.')}>
+      <Field name="produced_qty" label={t('Quantity made')} required hint={t('Only the good ones. The cost of what was spoiled is shared among them.')}>
         <Input type="number" min="1" step="1" value={made} onChange={(e) => setMade(e.target.value)} required />
       </Field>
-      <Field label={t('Date')} required><Input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+      <Field name="date" label={t('Date')} required><Input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
       <fieldset className="sm:col-span-2 space-y-2">
         <legend className="mb-1 text-sm font-medium">{t('Materials really used')}</legend>
         {order.lines?.map((l) => (
@@ -172,7 +172,7 @@ function FinishForm({ order, onClose }: { order: ManufacturingOrder; onClose: ()
           </label>
         ))}
       </fieldset>
-      <Field label={t('Work and running costs')} className="sm:col-span-2" hint={t('Moved from the expenses, where wages and power are recorded, to the cost of the product')}>
+      <Field name="labour_cost" label={t('Work and running costs')} className="sm:col-span-2" hint={t('Moved from the expenses, where wages and power are recorded, to the cost of the product')}>
         <Input type="number" min="0" step="0.01" value={labour} onChange={(e) => setLabour(e.target.value)} placeholder="0.00" />
       </Field>
     </FormPanel>

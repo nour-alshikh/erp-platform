@@ -10,6 +10,7 @@ import { formatNumber } from '@/lib/utils/money';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
 
 export const OrderStatus = ({ status }: { status: ManufacturingOrder['status'] }) =>
   <Badge variant={status === 'done' ? 'default' : status === 'cancelled' ? 'destructive' : 'secondary'}>{term(status)}</Badge>;
@@ -44,25 +45,25 @@ export function OrderForm({ order, productId, onClose, onSaved }: {
   return (
     <FormPanel title={order ? t('Edit {name}', { name: order.number }) : t('New Manufacturing Order')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
       {!order && (
-        <Field label={t('Product')} required hint={t('Only products with a bill of materials')}>
+        <Field name="product_id" label={t('Product')} required hint={t('Only products with a bill of materials')}>
           <SelectField value={product} onChange={(e) => setProduct(e.target.value)} required>
             <option value="">{t('Choose…')}</option>
             {boms.map((b) => <option key={b.id} value={b.product.id}>{b.product.name}</option>)}
           </SelectField>
         </Field>
       )}
-      <Field label={t('Quantity')} required hint={bom ? t('The free materials in all warehouses are enough for {count}', { count: formatNumber(bom.can_make) }) : undefined}>
+      <Field name="qty" label={t('Quantity')} required hint={bom ? t('The free materials in all warehouses are enough for {count}', { count: formatNumber(bom.can_make) }) : undefined}>
         <Input type="number" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} required />
       </Field>
-      <Field label={t('Warehouse')} required hint={t('Materials leave it and the product enters it')}>
+      <Field name="warehouse_id" label={t('Warehouse')} required hint={t('Materials leave it and the product enters it')}>
         <SelectField value={warehouse} onChange={(e) => setWarehouse(e.target.value)} required>
           {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
         </SelectField>
       </Field>
-      <Field label={t('Planned for')} required><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
-      <Field label={t('Notes')} className={order ? 'sm:col-span-2' : undefined}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
+      <Field name="date" label={t('Planned for')} required><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+      <Field name="notes" label={t('Notes')} className={order ? 'sm:col-span-2' : undefined}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
       <label className="flex items-start gap-2 text-sm sm:col-span-2">
-        <input type="checkbox" className="mt-1" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />
+        <Checkbox className="mt-0.5" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />
         <span>{t('Reserve the materials')}<span className="block text-muted-foreground">{t('Until the order is done or cancelled, they cannot be sold, transferred or used by a later order.')}</span></span>
       </label>
     </FormPanel>

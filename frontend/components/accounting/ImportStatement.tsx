@@ -129,14 +129,14 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
             </div>
           </div>
 
-          <Field label={t('Row of the titles')} hint={t('The movements start after it')}>
+          <Field name="header_row" label={t('Row of the titles')} hint={t('The movements start after it')}>
             <SelectField value={headerRow} onChange={(e) => setHeaderRow(Number(e.target.value))}>
               {preview.rows.map((row, r) => (
                 <option key={r} value={r}>{formatNumber(r + 1)} · {row.filter(Boolean).slice(0, 4).join(' | ').slice(0, 60)}</option>
               ))}
             </SelectField>
           </Field>
-          <Field label={t('Date format')}>
+          <Field name="date_order" label={t('Date format')}>
             <SelectField value={dateOrder} onChange={(e) => setDateOrder(e.target.value as DateOrder)}>
               {(Object.keys(dateOrderLabel) as DateOrder[]).map((order) => <option key={order} value={order}>{t(dateOrderLabel[order])}</option>)}
             </SelectField>
@@ -148,18 +148,18 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
             </p>
           ) : (
             <>
-              <Field label={t('Statement starts on')} required>
+              <Field name="from_date" label={t('Statement starts on')} required>
                 <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} required />
               </Field>
-              <Field label={t('Opening balance')} required hint={t('The balance on the statement before its first movement')}>
+              <Field name="opening_balance" label={t('Opening balance')} required hint={t('The balance on the statement before its first movement')}>
                 <Input type="number" step="0.01" value={opening} onChange={(e) => setOpening(e.target.value)} required />
               </Field>
             </>
           )}
-          <Field label={t('Statement ends on')} required>
+          <Field name="to_date" label={t('Statement ends on')} required>
             <Input type="date" min={last?.to_date ?? from} value={to} onChange={(e) => setTo(e.target.value)} required />
           </Field>
-          <Field label={t('Closing balance')} required hint={t('The last balance on the statement. The import stops if the movements do not lead to it.')}>
+          <Field name="closing_balance" label={t('Closing balance')} required hint={t('The last balance on the statement. The import stops if the movements do not lead to it.')}>
             <Input type="number" step="0.01" value={closing} onChange={(e) => setClosing(e.target.value)} required />
           </Field>
         </>

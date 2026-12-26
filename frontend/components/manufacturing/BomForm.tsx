@@ -43,14 +43,14 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
   return (
     <FormPanel title={bom ? t('Edit {name}', { name: bom.product.name }) : t('New Bill of Materials')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
       {!bom && (
-        <Field label={t('Product you make')} required hint={t('Add it to the products first')}>
+        <Field name="product_id" label={t('Product you make')} required hint={t('Add it to the products first')}>
           <SelectField value={product} onChange={(e) => setProduct(e.target.value)} required>
             <option value="">{t('Choose…')}</option>
             {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
           </SelectField>
         </Field>
       )}
-      <Field label={t('Quantity it makes')} required hint={t('If one unit takes part of a material, write the recipe for 10 or 100 units')}>
+      <Field name="qty" label={t('Quantity it makes')} required hint={t('If one unit takes part of a material, write the recipe for 10 or 100 units')}>
         <Input type="number" min="1" step="1" value={qty} onChange={(e) => setQty(e.target.value)} required />
       </Field>
 
@@ -70,10 +70,10 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
         <Button type="button" size="sm" variant="outline" onClick={() => setRows([...rows, { key: Math.max(...rows.map((r) => r.key)) + 1, product: '', qty: '1' }])}><Icon name="playlist_add" />{t('Add a material')}</Button>
       </fieldset>
 
-      <Field label={t('Work and running costs')} hint={t('Wages, power and so on for this quantity. They become part of the cost of the product.')}>
+      <Field name="labour_cost" label={t('Work and running costs')} hint={t('Wages, power and so on for this quantity. They become part of the cost of the product.')}>
         <Input type="number" min="0" step="0.01" value={labour} onChange={(e) => setLabour(e.target.value)} placeholder="0.00" />
       </Field>
-      <Field label={t('Notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
+      <Field name="notes" label={t('Notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
     </FormPanel>
   );
 }

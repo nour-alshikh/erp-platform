@@ -58,12 +58,12 @@ export default function PayrollPage() {
       {showSettings && settings && <PayrollSettingsForm settings={settings} onClose={() => setShowSettings(false)} />}
 
       <form onSubmit={handleRun} className="rounded-xl border bg-card p-6 flex flex-wrap items-end gap-3">
-        <Field label={t('Month')}>
+        <Field name="month" label={t('Month')}>
           <SelectField value={month} onChange={(e) => setMonth(e.target.value)} className="w-40">
             {monthNames().map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
           </SelectField>
         </Field>
-        <Field label={t('Year')}>
+        <Field name="year" label={t('Year')}>
           <Input type="number" min="2000" className="w-28" value={year} onChange={(e) => setYear(e.target.value)} />
         </Field>
         <Button type="submit" loading={runPayroll.isPending}><Icon name="calculate" />{runPayroll.isPending ? t('Calculating…') : t('Run Payroll')}</Button>

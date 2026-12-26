@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
@@ -105,31 +106,31 @@ export default function ChartOfAccountsPage() {
       {showForm && (
         <FormPanel title={editing ? t('Edit Account') : t('New Account')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editing ? t('Update') : t('Create')} pending={save.isPending}>
-          <Field label={t('Type')} required hint={t(typeHelp[form.type])}>
+          <Field name="type" label={t('Type')} required hint={t(typeHelp[form.type])}>
             <SelectField value={form.type} disabled={!!lockedCode}
               onChange={(e) => setForm({ ...form, type: e.target.value as AccountPayload['type'], parent_id: null })}>
               {TYPE_ORDER.map((type) => <option key={type} value={type}>{t(typeLabel[type])}</option>)}
             </SelectField>
           </Field>
-          <Field label={t('Parent account')} hint={t('Optional — groups this account under another one')}>
+          <Field name="parent_id" label={t('Parent account')} hint={t('Optional — groups this account under another one')}>
             <SelectField value={form.parent_id ?? ''} onChange={(e) => setForm({ ...form, parent_id: e.target.value ? Number(e.target.value) : null })}>
               <option value="">{t('— None (top level) —')}</option>
               {parentOptions.map((a: any) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
             </SelectField>
           </Field>
-          <Field label={t('Code')} required hint={lockedCode ? t('System account — the code cannot change because automatic entries use it') : t('A unique number, e.g. 5050. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses')}>
+          <Field name="code" label={t('Code')} required hint={lockedCode ? t('System account — the code cannot change because automatic entries use it') : t('A unique number, e.g. 5050. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses')}>
             <Input value={form.code} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
           </Field>
-          <Field label={t('Name')} required>
+          <Field name="name" label={t('Name')} required>
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder={t('e.g. Electricity Expense')} required />
           </Field>
           <label className="flex items-center gap-2 text-sm sm:col-span-2">
-            <input type="checkbox" checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
+            <Checkbox checked={!!form.is_active} onChange={(e) => setForm({ ...form, is_active: e.target.checked })} />
             {t('Active')}
           </label>
           {form.type === 'asset' && (
             <label className="flex items-center gap-2 text-sm sm:col-span-2">
-              <input type="checkbox" checked={!!form.is_cash} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, is_cash: e.target.checked })} />
+              <Checkbox checked={!!form.is_cash} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, is_cash: e.target.checked })} />
               {t('Cash or bank account (can be chosen in receipts and payments)')}
             </label>
           )}

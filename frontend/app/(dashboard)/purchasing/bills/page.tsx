@@ -10,7 +10,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
-import { SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
@@ -116,8 +116,7 @@ export default function BillsPage() {
             className="bg-popover border rounded-xl p-6 w-96 space-y-4 shadow-xl"
           >
             <h2 className="text-lg font-semibold">{t('Record Payment')}</h2>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Amount')}{payForm.currency && ` (${payForm.currency})`}</label>
+            <Field name="amount" label={`${t('Amount')}${payForm.currency ? ` (${payForm.currency})` : ''}`} required>
               <Input
                 type="number"
                 min="0.01"
@@ -126,31 +125,28 @@ export default function BillsPage() {
                 onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}
                 required
               />
-            </div>
+            </Field>
             <RateField currency={payForm.currency} value={payForm.rate} onChange={(rate) => setPayForm({ ...payForm, rate })} cents={toCents(payForm.amount || '0')} />
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Date')}</label>
+            <Field name="date" label={t('Date')} required>
               <Input
                 type="date"
                 value={payForm.date}
                 onChange={(e) => setPayForm({ ...payForm, date: e.target.value })}
                 required
               />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
+            </Field>
+            <Field name="method" label={t('Method')}>
               <SelectField
                 value={payForm.method}
                 onChange={(e) => setPayForm({ ...payForm, method: e.target.value as PayForm['method'] })}
               >
                 {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
               </SelectField>
-            </div>
+            </Field>
             {payForm.method !== 'cash' && (
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('Reference')}</label>
+              <Field name="reference" label={t('Reference')}>
                 <Input value={payForm.reference} maxLength={100} placeholder={t('Cheque or transfer number')} onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} />
-              </div>
+              </Field>
             )}
             <div className="flex gap-3">
               <Button type="submit" loading={payMutation.isPending}>

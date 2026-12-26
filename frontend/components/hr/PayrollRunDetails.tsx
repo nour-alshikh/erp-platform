@@ -132,15 +132,15 @@ function AddItemForm({ runId, employee, onClose }: { runId: number; employee: { 
 
   return (
     <FormPanel title={t('Add or deduct — {name}', { name: employee.name })} onSubmit={handleSubmit} onCancel={onClose} pending={add.isPending}>
-      <Field label={t('Type')} required hint={isAdvance ? t('Replaces the calculated repayment. Enter 0 to skip it this month.') : undefined}>
+      <Field name="category" label={t('Type')} required hint={isAdvance ? t('Replaces the calculated repayment. Enter 0 to skip it this month.') : undefined}>
         <SelectField value={category} onChange={(e) => setCategory(e.target.value as PayrollAddition)}>
           {(Object.keys(ADDITIONS) as PayrollAddition[]).map((key) => <option key={key} value={key}>{t(ADDITIONS[key])}</option>)}
         </SelectField>
       </Field>
-      <Field label={t('Amount')} required>
+      <Field name="amount" label={t('Amount')} required>
         <Input type="number" min={isAdvance ? '0' : '0.01'} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </Field>
-      <Field label={t('Description')} className="sm:col-span-2" hint={t('Shown on the payslip')}>
+      <Field name="description" label={t('Description')} className="sm:col-span-2" hint={t('Shown on the payslip')}>
         <Input value={description} maxLength={255} onChange={(e) => setDescription(e.target.value)} placeholder={t('e.g. 12 overtime hours')} />
       </Field>
     </FormPanel>
@@ -165,7 +165,7 @@ function ApproveForm({ run, net }: { run: PayrollRun; net: number }) {
 
   return (
     <form onSubmit={handleSubmit} className="flex items-end gap-3">
-      <Field label={t('Pay from')} className="w-44">
+      <Field name="paid_from" label={t('Pay from')} className="w-44">
         <SelectField value={paidFrom} onChange={(e) => setPaidFrom(e.target.value as 'cash' | 'bank')}>
           <option value="cash">{t('1010 Cash')}</option>
           <option value="bank">{t('1015 Bank')}</option>

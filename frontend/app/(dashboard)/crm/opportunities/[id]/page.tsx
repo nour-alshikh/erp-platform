@@ -150,7 +150,7 @@ function LostForm({ id, onClose }: { id: number; onClose: () => void }) {
 
   return (
     <FormPanel title={t('We lost it')} onSubmit={handleSubmit} onCancel={onClose} pending={stage.isPending}>
-      <Field label={t('Why it was lost')} required className="sm:col-span-2" hint={t('Planned follow-ups will be deleted')}>
+      <Field name="lost_reason" label={t('Why it was lost')} required className="sm:col-span-2" hint={t('Planned follow-ups will be deleted')}>
         <Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={255} required autoFocus placeholder={t('The price, a competitor, they changed their mind…')} />
       </Field>
     </FormPanel>

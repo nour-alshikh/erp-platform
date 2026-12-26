@@ -17,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const total = (lines: { amount: number }[]) => lines.reduce((sum, line) => sum + line.amount, 0);
 const onError = (err: unknown) => { toast.error(apiError(err)); };
@@ -168,7 +169,7 @@ function LineList({ title, empty, lines, chosen, onChange, wanted }: {
         {lines.length ? lines.map((line) => (
           <label key={line.id} className={cn('flex items-start gap-3 px-3 py-2 text-sm', onChange && 'cursor-pointer hover:bg-muted/50', line.amount === wanted && 'bg-primary/10')}>
             {onChange && (
-              <input type="checkbox" className="mt-1" checked={chosen.includes(line.id)}
+              <Checkbox className="mt-0.5" checked={chosen.includes(line.id)}
                 onChange={(e) => onChange(e.target.checked ? [...chosen, line.id] : chosen.filter((id) => id !== line.id))} />
             )}
             <LineText line={line} />

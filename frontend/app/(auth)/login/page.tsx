@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
 import type { SessionUser } from '@/lib/types/auth';
-import { apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { t } from '@/lib/i18n';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -76,8 +76,7 @@ export default function LoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('Email')}</label>
+            <Field name="email" label={t('Email')} required>
               <Input
                 type="email"
                 placeholder={t('admin@erp.test')}
@@ -86,9 +85,8 @@ export default function LoginPage() {
                 required
                 autoFocus
               />
-            </div>
-            <div className="space-y-1">
-              <label className="text-sm font-medium">{t('Password')}</label>
+            </Field>
+            <Field name="password" label={t('Password')} required>
               <Input
                 type="password"
                 placeholder="••••••••"
@@ -96,7 +94,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
-            </div>
+            </Field>
             {error && <p className="text-sm text-destructive">{error}</p>}
             <Button type="submit" className="w-full" loading={loading}>
               <Icon name="login" />{loading ? t('Signing in…') : t('Sign In')}

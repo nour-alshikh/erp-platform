@@ -111,13 +111,13 @@ export default function StockPage() {
         <FormPanel title={t(modeInfo[mode].title)} onSubmit={handleSubmit} onCancel={() => setMode(null)}
           submitLabel={t(modeInfo[mode].button)} pending={pending}>
           <p className="sm:col-span-2 text-sm text-muted-foreground -mt-2">{t(modeInfo[mode].help)}</p>
-          <Field label={t('Product')} required>
+          <Field name="product_id" label={t('Product')} required>
             <SelectField value={form.product_id} onChange={(e) => onProduct(e.target.value)} required>
               <option value="">{t('Select product…')}</option>
               {products?.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </SelectField>
           </Field>
-          <Field label={mode === 'transfer' ? t('From warehouse') : t('Warehouse')} required
+          <Field name="warehouse_id" label={mode === 'transfer' ? t('From warehouse') : t('Warehouse')} required
             hint={mode !== 'in' && form.product_id && form.warehouse_id ? availableHint : undefined}>
             <SelectField value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })} required>
               <option value="">{t('Select warehouse…')}</option>
@@ -125,7 +125,7 @@ export default function StockPage() {
             </SelectField>
           </Field>
           {mode === 'transfer' && (
-            <Field label={t('To warehouse')} required>
+            <Field name="to_warehouse_id" label={t('To warehouse')} required>
               <SelectField value={form.to_warehouse_id} onChange={(e) => setForm({ ...form, to_warehouse_id: e.target.value })} required>
                 <option value="">{t('Select warehouse…')}</option>
                 {warehouses?.filter((w: any) => String(w.id) !== form.warehouse_id)
@@ -133,15 +133,15 @@ export default function StockPage() {
               </SelectField>
             </Field>
           )}
-          <Field label={t('Quantity')} required>
+          <Field name="qty" label={t('Quantity')} required>
             <Input type="number" min="1" value={form.qty} onChange={(e) => setForm({ ...form, qty: e.target.value })} required />
           </Field>
           {mode === 'in' && (
-            <Field label={t('Cost per unit')} required hint={t('What one unit cost you — this sets the stock value')}>
+            <Field name="cost_per_unit" label={t('Cost per unit')} required hint={t('What one unit cost you — this sets the stock value')}>
               <Input type="number" min="0" step="0.01" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} required />
             </Field>
           )}
-          <Field label={t('Date')}>
+          <Field name="date" label={t('Date')}>
             <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </Field>
         </FormPanel>

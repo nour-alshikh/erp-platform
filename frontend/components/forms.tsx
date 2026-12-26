@@ -4,6 +4,7 @@ import { Children, isValidElement, useId, type OptionHTMLAttributes, type ReactN
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useFieldControl } from '@/components/ui/field';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { SEARCH_ABOVE, SearchSelect } from '@/components/ui/search-select';
@@ -17,32 +18,6 @@ export function apiError(e: any, fallback = t('Something went wrong')): string {
   // Laravel's own text for an unexpected error, which it never translates.
   if (data?.message === 'Server Error') return fallback;
   return (firstFieldError as string) ?? data?.message ?? fallback;
-}
-
-/** Labelled form field with an optional hint line underneath. */
-export function Field({
-  label,
-  hint,
-  required,
-  className,
-  children,
-}: {
-  label: string;
-  hint?: string;
-  required?: boolean;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={className}>
-      <label className="text-sm font-medium mb-1 block">
-        {label}
-        {required && <span className="text-destructive"> *</span>}
-      </label>
-      {children}
-      {hint && <p className="text-xs text-muted-foreground mt-1">{hint}</p>}
-    </div>
-  );
 }
 
 type Choice = { value: string; label: string; disabled?: boolean };
@@ -79,13 +54,14 @@ export function SelectField({ value, onChange, required, disabled, autoFocus, cl
   'aria-label'?: string;
 }) {
   const name = useId();
+  const { control, accept } = useFieldControl();
   const chosen = String(value);
   const groups = readChoices(children);
   const all = groups.flatMap((group) => group.choices);
   const longest = all.reduce((text, choice) => (choice.label.length > text.length ? choice.label : text), '');
 
   const shown = groups.map((group) => ({ ...group, choices: group.choices.filter((choice) => choice.value || !required) }));
-  const choose = (next: string | null) => { if (next !== null && next !== chosen) onChange({ target: { value: next } }); };
+  const choose = (next: string | null) => { if (next === null || next === chosen) return; accept?.(); onChange({ target: { value: next } }); };
   const field = { name, value: chosen, required, disabled };
 
   const text = (
@@ -100,11 +76,11 @@ export function SelectField({ value, onChange, required, disabled, autoFocus, cl
   return (
     <div className={cn('relative w-full min-w-0 [&>input]:start-1/2 [&>input]:bottom-0', className)}>
       {all.length > SEARCH_ABOVE ? (
-        <SearchSelect {...field} groups={shown} onValueChange={choose} aria-label={label} autoFocus={autoFocus}
+        <SearchSelect {...field} groups={shown} onValueChange={choose} {...control} aria-label={label} autoFocus={autoFocus}
           searchText={t('Search…')} emptyText={t('Nothing matches the search.')}>{text}</SearchSelect>
       ) : (
         <Select {...field} items={all} onValueChange={choose}>
-          <SelectTrigger aria-label={label} autoFocus={autoFocus}>{text}</SelectTrigger>
+          <SelectTrigger {...control} aria-label={label} autoFocus={autoFocus}>{text}</SelectTrigger>
           <SelectContent>
             {all.some((choice) => choice.value) ? shown.map((group, i) => (
               <SelectGroup key={i}>
@@ -159,4 +135,5 @@ export function FormPanel({
   );
 }
 
+export { Field } from '@/components/ui/field';
 export { today } from '@/lib/utils/dates';

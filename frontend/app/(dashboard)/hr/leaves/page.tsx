@@ -110,10 +110,10 @@ export default function LeavesPage() {
             {!leaveTypes?.length && <p className="text-sm text-muted-foreground">{t('No leave types yet.')}</p>}
           </div>
           <form onSubmit={submitType} className="flex flex-wrap gap-2 items-end">
-            <Field label={t('Name')} required>
+            <Field name="name" label={t('Name')} required>
               <Input value={typeForm.name} onChange={(e) => setTypeForm({ ...typeForm, name: e.target.value })} placeholder={t('e.g. Sick Leave')} required />
             </Field>
-            <Field label={t('Days per year')} required>
+            <Field name="days_allowed_per_year" label={t('Days per year')} required>
               <Input type="number" min="0" className="w-28" value={typeForm.days} onChange={(e) => setTypeForm({ ...typeForm, days: e.target.value })} required />
             </Field>
             <Button type="submit" loading={createType.isPending}><Icon name="add_circle" />{t('Add Type')}</Button>
@@ -123,27 +123,27 @@ export default function LeavesPage() {
 
       {showForm && (
         <FormPanel title={t('New leave request')} onSubmit={submitLeave} onCancel={() => setShowForm(false)} submitLabel={t('Submit Request')} pending={createLeave.isPending}>
-          <Field label={t('Employee')} required>
+          <Field name="employee_id" label={t('Employee')} required>
             <SelectField value={form.employee_id} onChange={(e) => setForm({ ...form, employee_id: e.target.value })} required>
               <option value="">{t('Select employee…')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {employees?.map((emp: any) => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
             </SelectField>
           </Field>
-          <Field label={t('Leave type')} required>
+          <Field name="leave_type_id" label={t('Leave type')} required>
             <SelectField value={form.leave_type_id} onChange={(e) => setForm({ ...form, leave_type_id: e.target.value })} required>
               <option value="">{t('Select type…')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {leaveTypes?.map((type: any) => <option key={type.id} value={type.id}>{type.name}</option>)}
             </SelectField>
           </Field>
-          <Field label={t('From')} required>
+          <Field name="from_date" label={t('From')} required>
             <Input type="date" value={form.from_date} onChange={(e) => setForm({ ...form, from_date: e.target.value })} required />
           </Field>
-          <Field label={t('To')} required>
+          <Field name="to_date" label={t('To')} required>
             <Input type="date" value={form.to_date} min={form.from_date} onChange={(e) => setForm({ ...form, to_date: e.target.value })} required />
           </Field>
-          <Field label={t('Notes')} className="sm:col-span-2">
+          <Field name="notes" label={t('Notes')} className="sm:col-span-2">
             <Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t('Optional reason')} />
           </Field>
         </FormPanel>

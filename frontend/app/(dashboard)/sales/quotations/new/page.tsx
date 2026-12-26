@@ -12,7 +12,7 @@ import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SelectField, apiError, today, RemoveButton } from '@/components/forms';
+import { Field, SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
 
@@ -117,8 +117,7 @@ export default function NewQuotationPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Header fields */}
         <div className="grid grid-cols-2 gap-4">
-          <div className="col-span-2 sm:col-span-1">
-            <label className="text-sm font-medium mb-1 block">{t('Customer *')}</label>
+          <Field name="customer_id" label={t('Customer')} required className="col-span-2 sm:col-span-1">
             <SelectField
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
@@ -130,20 +129,17 @@ export default function NewQuotationPage() {
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
             </SelectField>
-          </div>
-          <div>
-            <label className="text-sm font-medium mb-1 block">{t('Date *')}</label>
+          </Field>
+          <Field name="date" label={t('Date')} required>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
-          </div>
-          <div>
-            <label className="text-sm font-medium mb-1 block">{t('Valid Until')}</label>
+          </Field>
+          <Field name="valid_until" label={t('Valid Until')}>
             <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
-          </div>
+          </Field>
           <CurrencyField value={currency} onChange={changeCurrency} hint={t('The order and the invoice will be in it too')} />
-          <div className="col-span-2">
-            <label className="text-sm font-medium mb-1 block">{t('Notes')}</label>
+          <Field name="notes" label={t('Notes')} className="col-span-2">
             <Input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={t('Optional notes…')} />
-          </div>
+          </Field>
         </div>
 
         {/* Line items */}

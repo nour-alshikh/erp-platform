@@ -16,7 +16,7 @@ export function BranchField({ value, onChange, hint, className }: {
   if (!branches?.length) return null;
 
   return (
-    <Field label={t('Branch')} hint={hint} className={className}>
+    <Field name="branch_id" label={t('Branch')} hint={hint} className={className}>
       <SelectField value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{t('— Whole company —')}</option>
         {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}

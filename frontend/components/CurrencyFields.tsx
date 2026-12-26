@@ -20,7 +20,7 @@ export function CurrencyField({ value, onChange, hint, className }: {
   if (!currencies?.length) return null;
 
   return (
-    <Field label={t('Currency')} hint={hint} className={className}>
+    <Field name="currency" label={t('Currency')} hint={hint} className={className}>
       <SelectField value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{t('{code} (company currency)', { code: company?.currency })}</option>
         {currencies.map((c) => <option key={c.id} value={c.code}>{c.code} · {c.name}</option>)}
@@ -42,7 +42,7 @@ export function RateField({ currency, value, onChange, cents, className }: {
   if (!currency) return null;
 
   return (
-    <Field label={t('Exchange rate')} required className={className}
+    <Field name="exchange_rate" label={t('Exchange rate')} required className={className}
       hint={cents && Number(value) > 0
         ? t('Worth {amount}', { amount: formatCents(toBase(cents, value), company?.currency) })
         : t('The value of 1 {currency} in {company}', { currency, company: company?.currency })}>

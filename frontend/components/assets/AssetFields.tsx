@@ -66,19 +66,19 @@ export function DescriptionFields({ value, onChange }: { value: AssetInputs; onC
 
   return (
     <>
-      <Field label={t('Name')} required>
+      <Field name="name" label={t('Name')} required>
         <Input value={value.name} maxLength={255} onChange={(e) => set({ name: e.target.value })} placeholder={t('e.g. Delivery van')} required autoFocus />
       </Field>
-      <Field label={t('Category')} required>
+      <Field name="category" label={t('Category')} required>
         <SelectField value={value.category} onChange={(e) => set({ category: e.target.value as AssetCategory })}>
           {(Object.keys(categoryLabel) as AssetCategory[]).map((c) => <option key={c} value={c}>{t(categoryLabel[c])}</option>)}
         </SelectField>
       </Field>
-      <Field label={t('Serial number')} hint={t('Plate, chassis or device number')}>
+      <Field name="serial_number" label={t('Serial number')} hint={t('Plate, chassis or device number')}>
         <Input value={value.serial} maxLength={100} onChange={(e) => set({ serial: e.target.value })} />
       </Field>
       <BranchField value={value.branchId} onChange={(branchId) => set({ branchId })} hint={t('Carries its depreciation')} />
-      <Field label={t('Notes')}>
+      <Field name="notes" label={t('Notes')}>
         <Input value={value.notes} maxLength={1000} onChange={(e) => set({ notes: e.target.value })} />
       </Field>
     </>
@@ -104,15 +104,15 @@ export function LifeFields({ value, onChange, worth, owned }: {
 
   return (
     <>
-      <Field label={owned ? t('Years left to use it') : t('Years of use')} hint={monthly > 0 ? t('Depreciation of {amount} a month', { amount: formatCents(monthly) }) : t('Leave empty for something that does not lose value')}>
+      <Field name="life_months" label={owned ? t('Years left to use it') : t('Years of use')} hint={monthly > 0 ? t('Depreciation of {amount} a month', { amount: formatCents(monthly) }) : t('Leave empty for something that does not lose value')}>
         <Input type="number" min="0.08" max="100" step="0.01" value={value.years} onChange={(e) => set({ years: e.target.value })} />
       </Field>
       {months > 0 && (
         <>
-          <Field label={t('Value at the end')} hint={t('What you expect to sell it for after that. Usually 0.')}>
+          <Field name="salvage_value" label={t('Value at the end')} hint={t('What you expect to sell it for after that. Usually 0.')}>
             <Input type="number" min="0" step="0.01" value={value.salvage} placeholder="0.00" onChange={(e) => set({ salvage: e.target.value })} />
           </Field>
-          <Field label={t('First month of depreciation')} hint={t('Leave empty to start from the month of the date above')}>
+          <Field name="depreciation_from" label={t('First month of depreciation')} hint={t('Leave empty to start from the month of the date above')}>
             <Input type="month" value={value.from} onChange={(e) => set({ from: e.target.value })} />
           </Field>
         </>

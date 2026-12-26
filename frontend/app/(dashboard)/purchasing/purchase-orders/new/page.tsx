@@ -8,7 +8,7 @@ import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { CurrencyField, convertPrice } from '@/components/CurrencyFields';
-import { SelectField, apiError, today, RemoveButton } from '@/components/forms';
+import { Field, SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
@@ -107,8 +107,7 @@ export default function NewPurchaseOrderPage() {
 
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-medium mb-1 block">{t('Vendor')}</label>
+          <Field name="vendor_id" label={t('Vendor')} required>
             <SelectField
               value={vendorId}
               onChange={(e) => setVendorId(e.target.value)}
@@ -119,27 +118,25 @@ export default function NewPurchaseOrderPage() {
                 <option key={v.id} value={v.id}>{v.name}</option>
               ))}
             </SelectField>
-          </div>
-          <div>
-            <label className="text-sm font-medium mb-1 block">{t('Date')}</label>
+          </Field>
+          <Field name="date" label={t('Date')} required>
             <Input
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required
             />
-          </div>
+          </Field>
           <CurrencyField value={currency} onChange={changeCurrency} hint={t('The bill will be in it too')} />
         </div>
 
-        <div>
-          <label className="text-sm font-medium mb-1 block">{t('Notes')}</label>
+        <Field name="notes" label={t('Notes')}>
           <Input
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t('Optional notes…')}
           />
-        </div>
+        </Field>
 
         <div>
           <div className="flex items-center justify-between mb-2">

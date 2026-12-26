@@ -208,24 +208,24 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
 
   return (
     <FormPanel title={t('Sell or scrap {number}', { number: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={dispose.isPending}>
-      <Field label={t('What happened')} required hint={type === 'sold' ? t('The difference between the price and its value is a gain or a loss') : t('Whatever is left of its value is a loss')}>
+      <Field name="type" label={t('What happened')} required hint={type === 'sold' ? t('The difference between the price and its value is a gain or a loss') : t('Whatever is left of its value is a loss')}>
         <SelectField value={type} onChange={(e) => setType(e.target.value as 'sold' | 'scrapped')}>
           <option value="sold">{t('It was sold')}</option>
           <option value="scrapped">{t('Scrapped, lost or given away')}</option>
         </SelectField>
       </Field>
-      <Field label={t('Date')} required hint={t('Its depreciation ends with the month before')}>
+      <Field name="date" label={t('Date')} required hint={t('Its depreciation ends with the month before')}>
         <Input type="date" min={asset.recorded_on} max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       {type === 'sold' && (
         <>
-          <Field label={t('Price before VAT')} required>
+          <Field name="price" label={t('Price before VAT')} required>
             <Input type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
           </Field>
-          <Field label={t('VAT %')} hint={cents && Number(tax) ? t('Total with VAT: {total}', { total: formatCents(cents + Math.round((cents * Number(tax)) / 100)) }) : undefined}>
+          <Field name="tax_rate" label={t('VAT %')} hint={cents && Number(tax) ? t('Total with VAT: {total}', { total: formatCents(cents + Math.round((cents * Number(tax)) / 100)) }) : undefined}>
             <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} />
           </Field>
-          <Field label={t('Money goes into')} required>
+          <Field name="cash_account_id" label={t('Money goes into')} required>
             <SelectField value={cashId} onChange={(e) => setCash(e.target.value)} required>
               {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
             </SelectField>

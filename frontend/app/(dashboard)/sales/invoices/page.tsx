@@ -115,8 +115,7 @@ export default function InvoicesPage() {
         <div className="rounded-xl border bg-card p-6 space-y-3">
           <h2 className="font-semibold">{t('Confirm {invoiceNumber} — Select Warehouse for Stock Deduction', { invoiceNumber: confirming.invoice_number })}</h2>
           <form onSubmit={handleConfirm} className="flex flex-wrap items-start gap-3">
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Warehouse *')}</label>
+            <Field name="warehouse_id" label={t('Warehouse')} required>
               <SelectField
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
@@ -127,9 +126,8 @@ export default function InvoicesPage() {
                   <option key={w.id} value={w.id}>{w.name}</option>
                 ))}
               </SelectField>
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Due date')}</label>
+            </Field>
+            <Field name="due_date" label={t('Due date')}>
               <Input
                 type="date"
                 min={confirming.date}
@@ -137,7 +135,7 @@ export default function InvoicesPage() {
                 onChange={(e) => setDueDate(e.target.value)}
                 className="w-40"
               />
-            </div>
+            </Field>
             <RateField currency={confirming.currency} value={rate} onChange={setRate} cents={confirming.total} className="w-52" />
             <Button type="submit" className="mt-6" disabled={!warehouseId} loading={confirmMutation.isPending}>
               <Icon name="task_alt" />{confirmMutation.isPending ? t('Confirming…') : t('Confirm')}
@@ -150,7 +148,7 @@ export default function InvoicesPage() {
       {cancelling && (
         <FormPanel title={t('Cancel {invoiceNumber}', { invoiceNumber: cancelling.invoice_number })} onSubmit={handleCancel} onCancel={() => setCancelling(null)}
           submitLabel={t('Yes, cancel invoice')} pending={cancelMutation.isPending}>
-          <Field label={t('Goods go back to')} required>
+          <Field name="warehouse_id" label={t('Goods go back to')} required>
             <SelectField value={returnTo} onChange={(e) => setReturnTo(e.target.value)} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouseChoices(warehouses, cancelling.warehouse).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
@@ -170,8 +168,7 @@ export default function InvoicesPage() {
             {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due, payingInvoice.currency)}</span>
           </p>
           <form onSubmit={handlePayment} className="flex flex-wrap items-start gap-3">
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Amount *')}</label>
+            <Field name="amount" label={t('Amount')} required>
               <Input
                 type="number"
                 min="0.01"
@@ -183,22 +180,20 @@ export default function InvoicesPage() {
                 className="w-40"
                 required
               />
-            </div>
+            </Field>
             <RateField currency={payingInvoice.currency} value={rate} onChange={setRate} cents={toCents(payAmount || '0')} className="w-52" />
-            <div>
-              <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
+            <Field name="method" label={t('Method')}>
               <SelectField
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value as VoucherMethod)}
               >
                 {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
               </SelectField>
-            </div>
+            </Field>
             {payMethod !== 'cash' && (
-              <div>
-                <label className="text-sm font-medium mb-1 block">{t('Reference')}</label>
+              <Field name="reference" label={t('Reference')}>
                 <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder={t('Cheque or transfer no.')} className="w-48" />
-              </div>
+              </Field>
             )}
             <Button type="submit" className="mt-6" loading={paymentMutation.isPending}>
               <Icon name="payments" />{paymentMutation.isPending ? t('Saving…') : t('Record Payment')}
