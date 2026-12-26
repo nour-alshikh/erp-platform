@@ -14,6 +14,7 @@ import { Field, FormPanel, SelectField, apiError, today } from '@/components/for
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { CurrencyField, RateField } from '@/components/CurrencyFields';
 import { BranchField } from '@/components/BranchField';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from './AllocationTable';
 import { methodLabel, voucherLabel } from './labels';
@@ -148,7 +149,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
         {kind !== 'employee' && <CurrencyField value={currency} onChange={changeCurrency} />}
         <RateField currency={currency} value={rate} onChange={setRate} cents={total} />
         <Field name="date" label={t('Date')} required>
-          <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+          <DateField value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <Field name="method" label={t('Method')} required>
           <SelectField value={method} onChange={(e) => { setMethod(e.target.value as VoucherMethod); setChosenCashId(''); }}>

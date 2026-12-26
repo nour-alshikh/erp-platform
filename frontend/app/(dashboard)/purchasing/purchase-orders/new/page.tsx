@@ -12,6 +12,7 @@ import { Field, SelectField, apiError, today, RemoveButton } from '@/components/
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
@@ -120,8 +121,7 @@ export default function NewPurchaseOrderPage() {
             </SelectField>
           </Field>
           <Field name="date" label={t('Date')} required>
-            <Input
-              type="date"
+            <DateField
               value={date}
               onChange={(e) => setDate(e.target.value)}
               required

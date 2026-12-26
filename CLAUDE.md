@@ -41,6 +41,7 @@ Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, F
 - Each module has a colour (`--module-*` in `globals.css`) and an icon in `lib/nav.ts`; inside a `data-module` use `bg-module`, `text-module`, never the colour itself
 - The first page of a big module is `ModuleOverview`: its data comes from `OverviewService` (`GET /api/overview/{module}`), its texts and links from `components/overview/modules.ts`
 - While its data loads, a page shows a skeleton of its own shape made of the parts in `components/ui/skeletons.tsx`; when you change a page, change its skeleton. `AppLoader` is only for the first opening, and `PageMotion` moves every new page in
+- A date or a month is a `DateField` (`month` for a month), never `<Input type="date">`; it takes and gives the same `2026-03-05`
 - Dates follow `APP_TIMEZONE` (Egypt by default): use `now()` and never SQL `CURDATE()`; in the frontend use `today()` from `lib/utils/dates`
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)

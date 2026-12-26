@@ -13,6 +13,7 @@ import { t } from '@/lib/i18n';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -162,7 +163,7 @@ export default function EmployeesPage() {
           </Field>
           <BranchField value={form.branch_id} onChange={(branch_id) => setForm({ ...form, branch_id })} hint={t('The salary is recorded for this branch')} />
           <Field name="hire_date" label={t('Hire date')}>
-            <Input type="date" value={form.hire_date} onChange={(e) => setForm({ ...form, hire_date: e.target.value })} />
+            <DateField value={form.hire_date} onChange={(e) => setForm({ ...form, hire_date: e.target.value })} />
           </Field>
           <Field name="base_salary" label={t('Monthly base salary')} required hint={t('Used by payroll every month')}>
             <Input

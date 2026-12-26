@@ -9,7 +9,7 @@ import { msg, t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { PeriodSkeleton, TableSkeleton, Waiting } from '@/components/ui/skeletons';
@@ -92,11 +92,11 @@ export function StatementView({
         {filters}
         <label className="text-sm font-medium space-y-1">
           <span className="block">{t('From')}</span>
-          <Input type="date" className="w-40" value={from} max={to} onChange={(e) => onPeriodChange({ from: e.target.value, to })} />
+          <DateField className="w-40" value={from} max={to} onChange={(e) => onPeriodChange({ from: e.target.value, to })} />
         </label>
         <label className="text-sm font-medium space-y-1">
           <span className="block">{t('To')}</span>
-          <Input type="date" className="w-40" value={to} min={from} onChange={(e) => onPeriodChange({ from, to: e.target.value })} />
+          <DateField className="w-40" value={to} min={from} onChange={(e) => onPeriodChange({ from, to: e.target.value })} />
         </label>
       </div>
 

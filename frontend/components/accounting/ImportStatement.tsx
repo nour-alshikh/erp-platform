@@ -10,6 +10,7 @@ import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
 import { msg, t } from '@/lib/i18n';
 import { Field, SelectField, apiError } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -150,7 +151,7 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
           ) : (
             <>
               <Field name="from_date" label={t('Statement starts on')} required>
-                <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} required />
+                <DateField value={from} onChange={(e) => setFrom(e.target.value)} required />
               </Field>
               <Field name="opening_balance" label={t('Opening balance')} required hint={t('The balance on the statement before its first movement')}>
                 <Input type="number" step="0.01" value={opening} onChange={(e) => setOpening(e.target.value)} required />
@@ -158,7 +159,7 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
             </>
           )}
           <Field name="to_date" label={t('Statement ends on')} required>
-            <Input type="date" min={last?.to_date ?? from} value={to} onChange={(e) => setTo(e.target.value)} required />
+            <DateField min={last?.to_date ?? from} value={to} onChange={(e) => setTo(e.target.value)} required />
           </Field>
           <Field name="closing_balance" label={t('Closing balance')} required hint={t('The last balance on the statement. The import stops if the movements do not lead to it.')}>
             <Input type="number" step="0.01" value={closing} onChange={(e) => setClosing(e.target.value)} required />

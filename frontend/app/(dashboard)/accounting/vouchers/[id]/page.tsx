@@ -20,7 +20,7 @@ import { Field, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PdfButton } from '@/components/PdfButton';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
@@ -202,7 +202,7 @@ function ApplyAdvance({ voucher }: { voucher: Voucher }) {
       <Presence>{open && (
       <FormDialog wide title={title} onSubmit={handleSubmit} onCancel={() => setOpen(false)} submitLabel={t('Apply')} pending={allocate.isPending}>
         <Field name="date" label={t('Date')} required>
-          <Input type="date" min={voucher.date} value={date} onChange={(e) => setDate(e.target.value)} required />
+          <DateField min={voucher.date} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <div className="sm:col-span-2">
           <AllocationTable documents={documents} available={voucher.unallocated} value={amounts} onChange={setAmounts} />

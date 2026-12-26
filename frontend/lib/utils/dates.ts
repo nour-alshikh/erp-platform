@@ -2,7 +2,7 @@ import { getLocale, intlLocale } from '@/lib/i18n';
 
 const formatters: Record<string, Intl.DateTimeFormat> = {};
 /** Always shown alone: in a list to choose from, or on the axis of a chart, which cuts isolated text. */
-const alone = ['month', 'day', 'short'];
+const alone = ['month', 'day', 'short', 'weekday'];
 
 function format(date: Date, name: string, options: Intl.DateTimeFormatOptions): string {
   const locale = intlLocale();
@@ -56,3 +56,13 @@ export function formatMonth(value: string): string {
   const [year, month] = value.split('-').map(Number);
   return format(new Date(year, month - 1, 1), 'short', { month: 'short', year: '2-digit' });
 }
+
+const day = (value: string) => { const [year, month, date] = value.split('-').map(Number); return new Date(year, month - 1, date); };
+
+/** The names a calendar needs, of a day given as "2026-03-05". */
+export const dateNames = () => ({
+  full: (value: string) => format(day(value), 'full', { dateStyle: 'full' }),
+  weekday: (value: string) => format(day(value), 'weekday', { weekday: 'narrow' }),
+  month: (value: string) => format(day(value), 'month', { month: 'long' }),
+  monthYear: (value: string) => format(day(value), 'period', { month: 'long', year: 'numeric' }),
+});

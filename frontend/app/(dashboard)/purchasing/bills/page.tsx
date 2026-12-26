@@ -12,6 +12,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
 import { Field, SelectField, apiError, today } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { FilterSelect } from '@/components/lists';
@@ -111,8 +112,7 @@ export default function BillsPage() {
             </Field>
             <RateField currency={payForm.currency} value={payForm.rate} onChange={(rate) => setPayForm({ ...payForm, rate })} cents={toCents(payForm.amount || '0')} />
             <Field name="date" label={t('Date')} required>
-              <Input
-                type="date"
+              <DateField
                 value={payForm.date}
                 onChange={(e) => setPayForm({ ...payForm, date: e.target.value })}
                 required

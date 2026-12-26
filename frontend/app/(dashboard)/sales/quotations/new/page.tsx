@@ -11,6 +11,7 @@ import { CurrencyField, convertPrice } from '@/components/CurrencyFields';
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { toast } from 'sonner';
@@ -131,10 +132,10 @@ export default function NewQuotationPage() {
             </SelectField>
           </Field>
           <Field name="date" label={t('Date')} required>
-            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+            <DateField value={date} onChange={(e) => setDate(e.target.value)} required />
           </Field>
           <Field name="valid_until" label={t('Valid Until')}>
-            <Input type="date" value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
+            <DateField value={validUntil} onChange={(e) => setValidUntil(e.target.value)} />
           </Field>
           <CurrencyField value={currency} onChange={changeCurrency} hint={t('The order and the invoice will be in it too')} />
           <Field name="notes" label={t('Notes')} className="col-span-2">

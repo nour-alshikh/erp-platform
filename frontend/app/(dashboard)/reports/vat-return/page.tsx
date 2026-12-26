@@ -11,7 +11,7 @@ import { Field, today } from '@/components/forms';
 import { AmountRow, PaperHeader } from '@/components/layout/PaperHeader';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
@@ -52,8 +52,8 @@ export default function VatReturnPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3 print:hidden">
-        <Field label={t('From')}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
-        <Field label={t('To')}><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
+        <Field label={t('From')}><DateField value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
+        <Field label={t('To')}><DateField min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
         <Button type="submit" loading={isFetching}><Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}</Button>
       </form>
 

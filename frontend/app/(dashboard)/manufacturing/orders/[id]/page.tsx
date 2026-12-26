@@ -17,6 +17,7 @@ import { OrderForm } from '@/components/manufacturing/OrderForm';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Field, apiError, today } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
@@ -166,7 +167,7 @@ function FinishForm({ order, onClose }: { order: ManufacturingOrder; onClose: ()
       <Field name="produced_qty" label={t('Quantity made')} required hint={t('Only the good ones. The cost of what was spoiled is shared among them.')}>
         <Input type="number" min="1" step="1" value={made} onChange={(e) => setMade(e.target.value)} required />
       </Field>
-      <Field name="date" label={t('Date')} required><Input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+      <Field name="date" label={t('Date')} required><DateField max={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
       <fieldset className="sm:col-span-2 space-y-2">
         <legend className="mb-1 text-sm font-medium">{t('Materials really used')}</legend>
         {order.lines?.map((l) => (

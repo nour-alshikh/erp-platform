@@ -12,6 +12,7 @@ import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatNumber } from '@/lib/utils/money';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
@@ -138,10 +139,10 @@ export default function LeavesPage() {
             </SelectField>
           </Field>
           <Field name="from_date" label={t('From')} required>
-            <Input type="date" value={form.from_date} onChange={(e) => setForm({ ...form, from_date: e.target.value })} required />
+            <DateField value={form.from_date} onChange={(e) => setForm({ ...form, from_date: e.target.value })} required />
           </Field>
           <Field name="to_date" label={t('To')} required>
-            <Input type="date" value={form.to_date} min={form.from_date} onChange={(e) => setForm({ ...form, to_date: e.target.value })} required />
+            <DateField value={form.to_date} min={form.from_date} onChange={(e) => setForm({ ...form, to_date: e.target.value })} required />
           </Field>
           <Field name="notes" label={t('Notes')} className="sm:col-span-2">
             <Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t('Optional reason')} />

@@ -7,6 +7,7 @@ import { useCreateJournalEntry } from '@/lib/hooks/useAccounting';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
@@ -93,7 +94,7 @@ export default function NewJournalEntryPage() {
       <form onSubmit={handleSubmit} className="space-y-6">
         <Card title={t('Header')} className="grid gap-4 sm:grid-cols-3">
             <Field name="date" label={t('Date')} required>
-              <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+              <DateField value={date} onChange={(e) => setDate(e.target.value)} required />
             </Field>
             <Field name="reference" label={t('Reference')}>
               <Input

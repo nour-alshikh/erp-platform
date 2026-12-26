@@ -8,7 +8,7 @@ import { t, term } from '@/lib/i18n';
 import { formatDate, today } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Field } from '@/components/forms';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
@@ -45,10 +45,10 @@ export default function TrialBalancePage() {
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <Field name="from" label={t('From')}>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+          <DateField value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
         </Field>
         <Field name="to" label={t('To')}>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
+          <DateField value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
         </Field>
         <Button onClick={() => setQuery({ from, to })} loading={isFetching}>
           <Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}

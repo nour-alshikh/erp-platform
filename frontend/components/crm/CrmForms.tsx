@@ -10,6 +10,7 @@ import { useCustomerOptions } from '@/lib/hooks/useSales';
 import { t, term } from '@/lib/i18n';
 import { toCents } from '@/lib/utils/money';
 import { Field, SelectField, apiError } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 
 /** Who takes care of it. Someone who left the company stays shown on what they had. */
@@ -116,7 +117,7 @@ export function OpportunityForm({ opportunity, lead, onClose, onSaved }: {
       <Field name="amount" label={t('Expected value')} hint={t('Your estimate before VAT, in the currency of the company')}>
         <Input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
       </Field>
-      <Field name="expected_on" label={t('Expected to close on')}><Input type="date" value={expected} onChange={(e) => setExpected(e.target.value)} /></Field>
+      <Field name="expected_on" label={t('Expected to close on')}><DateField value={expected} onChange={(e) => setExpected(e.target.value)} /></Field>
       <AssigneeField value={assignee} onChange={setAssignee} current={opportunity?.assigned_to} />
       <Field name="notes" label={t('Notes')} className="sm:col-span-2"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
     </FormDialog>

@@ -14,6 +14,7 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { DocumentAmount, RateField } from '@/components/CurrencyFields';
 import { Field, SelectField, apiError } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
@@ -118,8 +119,7 @@ export default function InvoicesPage() {
             </SelectField>
           </Field>
           <Field name="due_date" label={t('Due date')}>
-            <Input
-              type="date"
+            <DateField
               min={confirming.date}
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}

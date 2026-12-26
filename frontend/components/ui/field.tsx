@@ -3,7 +3,6 @@
 import { createContext, useContext, useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { onRefused } from '@/lib/api/refused';
 import { t } from '@/lib/i18n';
-import { formatDate } from '@/lib/utils/dates';
 import { formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
 
@@ -26,15 +25,15 @@ export function useFieldControl(id?: string) {
 /** Why the browser refuses a value, in the language of the app and not that of the browser. */
 function reasonOf(control: Control): string {
   const { validity, type } = control;
-  const limit = (value: string) => (type === 'number' ? formatNumber(Number(value)) : type === 'date' ? formatDate(value) : value);
+  const limit = (value: string) => (type === 'number' ? formatNumber(Number(value)) : value);
 
   if (validity.badInput) return type === 'number' ? t('Enter a number.') : t('Complete this field.');
   if (validity.valueMissing) return t('This field is required.');
   if (validity.typeMismatch && type === 'email') return t('Enter a valid email address.');
   if (validity.tooShort) return t('Write at least {count} characters.', { count: formatNumber(control.minLength) });
   if (control instanceof HTMLInputElement) {
-    if (validity.rangeUnderflow) return type === 'date' ? t('Choose {date} or later.', { date: limit(control.min) }) : t('It cannot be less than {min}.', { min: limit(control.min) });
-    if (validity.rangeOverflow) return type === 'date' ? t('Choose {date} or earlier.', { date: limit(control.max) }) : t('It cannot be more than {max}.', { max: limit(control.max) });
+    if (validity.rangeUnderflow) return t('It cannot be less than {min}.', { min: limit(control.min) });
+    if (validity.rangeOverflow) return t('It cannot be more than {max}.', { max: limit(control.max) });
     if (validity.stepMismatch) return Number(control.step || 1) % 1 ? t('Too many digits after the point.') : t('Enter a whole number.');
   }
   return control.validationMessage;

@@ -1651,5 +1651,16 @@
   "Overview": "نظرة عامة",
   "Any quantity": "أي كمية",
   "Low stock": "كمية منخفضة",
-  "Nothing left": "نفدت الكمية"
+  "Nothing left": "نفدت الكمية",
+  "Choose the month": "اختر الشهر",
+  "Choose the year": "اختر السنة",
+  "This month": "هذا الشهر",
+  "Today": "اليوم",
+  "Write the month like {month}.": "اكتب الشهر هكذا: {month}",
+  "Write the date like {date}.": "اكتب التاريخ هكذا: {date}",
+  "Choose a month": "اختر شهرًا",
+  "Choose a date": "اختر تاريخًا",
+  "mm/yyyy": "شهر/سنة",
+  "dd/mm/yyyy": "يوم/شهر/سنة",
+  "Open the calendar": "افتح التقويم"
 }

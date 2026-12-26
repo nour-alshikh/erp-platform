@@ -5,6 +5,7 @@ import { msg, t } from '@/lib/i18n';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { BranchField } from '@/components/BranchField';
 import { Field, SelectField } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 
 export const categoryLabel: Record<AssetCategory, string> = {
@@ -113,7 +114,7 @@ export function LifeFields({ value, onChange, worth, owned }: {
             <Input type="number" min="0" step="0.01" value={value.salvage} placeholder="0.00" onChange={(e) => set({ salvage: e.target.value })} />
           </Field>
           <Field name="depreciation_from" label={t('First month of depreciation')} hint={t('Leave empty to start from the month of the date above')}>
-            <Input type="month" value={value.from} onChange={(e) => set({ from: e.target.value })} />
+            <DateField month value={value.from} onChange={(e) => set({ from: e.target.value })} />
           </Field>
         </>
       )}

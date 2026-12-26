@@ -8,7 +8,7 @@ import { t } from '@/lib/i18n';
 import { formatDate, today } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Field, SelectField } from '@/components/forms';
 import { useBranches } from '@/lib/hooks/useBranches';
 import {
@@ -53,10 +53,10 @@ export default function IncomeStatementPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <Field name="from" label={t('From')}>
-          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
+          <DateField value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
         </Field>
         <Field name="to" label={t('To')}>
-          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
+          <DateField value={to} onChange={(e) => setTo(e.target.value)} className="w-40" />
         </Field>
         {!!branches?.length && (
           <Field name="branch_id" label={t('Branch')}>

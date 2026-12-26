@@ -6,6 +6,7 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { SelectField } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { IconButton } from '@/components/ui/icon-button';
@@ -80,8 +81,8 @@ export function DocumentRows({ kind, parties, openingDate, rows, onChange }: {
             </SelectField>
           </TableCell>
           <TableCell className="min-w-32"><Input aria-label={t('Number')} value={row.number} maxLength={50} placeholder={t('Automatic')} onChange={(e) => set(row.key, { number: e.target.value })} /></TableCell>
-          <TableCell><Input type="date" aria-label={t('Date')} value={row.date} max={openingDate} onChange={(e) => set(row.key, { date: e.target.value })} required /></TableCell>
-          <TableCell><Input type="date" aria-label={t('Due date')} title={t('Empty = use the payment terms')} value={row.due} min={row.date} onChange={(e) => set(row.key, { due: e.target.value })} /></TableCell>
+          <TableCell><DateField aria-label={t('Date')} value={row.date} max={openingDate} onChange={(e) => set(row.key, { date: e.target.value })} required /></TableCell>
+          <TableCell><DateField aria-label={t('Due date')} title={t('Empty = use the payment terms')} value={row.due} min={row.date} onChange={(e) => set(row.key, { due: e.target.value })} /></TableCell>
           <TableCell className="min-w-32"><Input type="number" aria-label={t('Unpaid amount')} min="0.01" step="0.01" value={row.amount} onChange={(e) => set(row.key, { amount: e.target.value })} required /></TableCell>
           <RemoveCell onClick={() => onChange(rows.filter((r) => r.key !== row.key))} />
         </TableRow>

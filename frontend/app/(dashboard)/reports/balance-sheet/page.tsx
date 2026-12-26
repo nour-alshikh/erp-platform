@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { formatDate, today } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Field } from '@/components/forms';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -87,7 +87,7 @@ export default function BalanceSheetPage() {
       {/* Filters */}
       <div className="flex flex-wrap items-end gap-3 print:hidden">
         <Field label={t('As of Date')}>
-          <Input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className="w-40" />
+          <DateField value={asOf} onChange={(e) => setAsOf(e.target.value)} className="w-40" />
         </Field>
         <Button onClick={() => setQuery(asOf)} loading={isFetching}>
           <Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}

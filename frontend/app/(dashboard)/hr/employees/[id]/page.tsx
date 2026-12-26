@@ -7,7 +7,7 @@ import { formatCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { formatDate, formatTime, today } from '@/lib/utils/dates';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -46,7 +46,7 @@ export default function EmployeeProfilePage() {
           ]} />
         </Card>
 
-        <Card title={t('Attendance')} action={<Input type="month" aria-label={t('Month')} value={month} onChange={(e) => setMonth(e.target.value)} className="w-44" />}>
+        <Card title={t('Attendance')} action={<DateField month aria-label={t('Month')} value={month} onChange={(e) => setMonth(e.target.value)} className="w-44" />}>
             <div className="space-y-1 text-sm max-h-64 overflow-y-auto">
               {attendance?.length ? (
                 attendance.map((a: any) => (

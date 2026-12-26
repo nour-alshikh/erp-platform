@@ -13,6 +13,7 @@ import { SelectField } from '@/components/forms';
 import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { cardStyles } from '@/components/ui/card';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
@@ -143,7 +144,7 @@ export function ListFilters({ list, placeholder, dates, exportName, exportFilter
       {dates && (['date_from', 'date_to'] as const).map((name) => (
         <label key={name} className="grid gap-1 text-xs font-medium text-muted-foreground">
           {name === 'date_from' ? t('From') : t('To')}
-          <Input type="date" className="text-foreground" value={filters[name] ?? ''} onChange={(e) => set({ [name]: e.target.value })} />
+          <DateField className="text-foreground" value={filters[name] ?? ''} onChange={(e) => set({ [name]: e.target.value })} />
         </label>
       ))}
       {children}

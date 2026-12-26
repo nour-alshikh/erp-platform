@@ -11,7 +11,7 @@ import { ExportButtons } from '@/components/ExportButtons';
 import { Field, SelectField } from '@/components/forms';
 import { PaperHeader } from '@/components/layout/PaperHeader';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { DateField } from '@/components/ui/date-field';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { PeriodSkeleton, TableSkeleton, Waiting } from '@/components/ui/skeletons';
@@ -63,8 +63,8 @@ export default function SalesReportPage() {
             {(Object.keys(GROUPS) as SalesGroup[]).map((key) => <option key={key} value={key}>{t(GROUPS[key])}</option>)}
           </SelectField>
         </Field>
-        <Field label={t('From')}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
-        <Field label={t('To')}><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
+        <Field label={t('From')}><DateField value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
+        <Field label={t('To')}><DateField min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
         <Button type="submit" loading={isFetching}><Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}</Button>
         {company && (
           <Button type="button" variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}><Icon name="date_range" />{t('This financial year')}</Button>

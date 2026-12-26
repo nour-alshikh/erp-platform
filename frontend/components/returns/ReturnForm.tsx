@@ -7,6 +7,7 @@ import type { PurchaseReturnPayload, ReturnModule, SalesReturnPayload } from '@/
 import { useCreateReturn } from '@/lib/hooks/useReturns';
 import { t } from '@/lib/i18n';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { ReturnLines, chosenLines, type QtyInputs, type ReturnableLine } from './ReturnLines';
 import { returnLabel } from './labels';
@@ -77,7 +78,7 @@ export function ReturnForm({ module, title, note, lines, minDate, warehouses, in
           </Field>
         )}
         <Field name="date" label={t('Date')} required>
-          <Input type="date" min={minDate} value={date} onChange={(e) => setDate(e.target.value)} required />
+          <DateField min={minDate} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <Field name="notes" label={t('Notes')}>
           <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder={t('e.g. Damaged box')} />

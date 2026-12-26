@@ -9,6 +9,7 @@ import { useBomOptions, useSaveManufacturingOrder } from '@/lib/hooks/useManufac
 import { t } from '@/lib/i18n';
 import { formatNumber } from '@/lib/utils/money';
 import { Field, SelectField, apiError, today } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -57,7 +58,7 @@ export function OrderForm({ order, productId, onClose, onSaved }: {
           {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
         </SelectField>
       </Field>
-      <Field name="date" label={t('Planned for')} required><Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+      <Field name="date" label={t('Planned for')} required><DateField value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
       <Field name="notes" label={t('Notes')} className={order ? 'sm:col-span-2' : undefined}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
       <label className="flex items-start gap-2 text-sm sm:col-span-2">
         <Checkbox className="mt-0.5" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />

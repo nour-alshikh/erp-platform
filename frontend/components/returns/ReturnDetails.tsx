@@ -21,6 +21,7 @@ import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { returnLabel } from './labels';
 import { Icon } from '@/components/ui/icon';
@@ -205,7 +206,7 @@ function ApplyForm({ module, note, documents, onClose }: {
   return (
     <FormDialog title={t('Use the {remaining} credit', { remaining: formatCents(note.remaining, note.currency) })} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Apply')} pending={allocate.isPending}>
       <Field name="date" label={t('Date')} required>
-        <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
+        <DateField min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <div className="sm:col-span-2">
         <AllocationTable documents={documents} available={note.remaining} value={amounts} onChange={setAmounts} />
@@ -240,7 +241,7 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
       </Field>
       <RateField currency={note.currency} value={rate} onChange={setRate} cents={toCents(amount || '0')} />
       <Field name="date" label={t('Date')} required>
-        <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
+        <DateField min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <Field name="method" label={t('Method')} required hint={t('Cash uses 1010 Cash; anything else uses 1015 Bank')}>
         <SelectField value={method} onChange={(e) => setMethod(e.target.value as VoucherMethod)}>

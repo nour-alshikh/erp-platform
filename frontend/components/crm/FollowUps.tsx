@@ -16,6 +16,7 @@ import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { AssigneeField, useAssignee } from './CrmForms';
 import { Icon, type IconName } from '@/components/ui/icon';
@@ -58,7 +59,7 @@ function FollowUpForm({ followUp, subject, past, onClose }: { followUp?: FollowU
     <FormDialog title={followUp ? t('Edit follow-up') : past ? t('Write down what happened') : t('Plan a follow-up')}
       onSubmit={handleSubmit} onCancel={onClose} pending={add.isPending || update.isPending}>
       <TypeField value={type} onChange={setType} />
-      <Field name="due_on" label={t('Date')} required><Input type="date" max={past ? today() : undefined} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+      <Field name="due_on" label={t('Date')} required><DateField max={past ? today() : undefined} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
       <Field name="notes" label={past ? t('What was said') : t('What to do')} required={past} className={past ? 'sm:col-span-2' : undefined}>
         <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} required={past} />
       </Field>
@@ -95,7 +96,7 @@ function FinishForm({ followUp, onClose }: { followUp: FollowUp; onClose: () => 
       {hasNext && (
         <>
           <TypeField value={type} onChange={setType} />
-          <Field name="next.due_on" label={t('Date')} required><Input type="date" min={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
+          <Field name="next.due_on" label={t('Date')} required><DateField min={today()} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
           <Field name="next.notes" label={t('What to do')} className="sm:col-span-2"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
         </>
       )}

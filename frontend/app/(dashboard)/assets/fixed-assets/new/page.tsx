@@ -13,6 +13,7 @@ import { msg, t } from '@/lib/i18n';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { DescriptionFields, LifeFields, emptyAsset, toDetails } from '@/components/assets/AssetFields';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 
 const sources: Record<AssetSource, { label: string; hint: string }> = {
@@ -84,7 +85,7 @@ export default function NewAssetPage() {
           </SelectField>
         </Field>
         <Field name="purchase_date" label={t('Purchase date')} required>
-          <Input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
+          <DateField max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         {source === 'cash' && (
           <Field name="cash_account_id" label={t('Money comes from')} required>
@@ -116,7 +117,7 @@ export default function NewAssetPage() {
               <Input type="number" min="0" step="0.01" value={taken} placeholder="0.00" onChange={(e) => setTaken(e.target.value)} />
             </Field>
             <Field name="recorded_on" label={t('In the books from')} required hint={t('The day you started using the system, or today')}>
-              <Input type="date" min={date} max={today()} value={recordedOn} onChange={(e) => setRecordedOn(e.target.value)} required />
+              <DateField min={date} max={today()} value={recordedOn} onChange={(e) => setRecordedOn(e.target.value)} required />
             </Field>
             <Field name="counter_account_id" label={t('Where its value is in the books now')} hint={t('Choose another account only if you had recorded the asset there')}>
               <SelectField value={holderId} onChange={(e) => setHolderId(e.target.value)}>

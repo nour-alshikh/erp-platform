@@ -13,6 +13,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
@@ -138,7 +139,7 @@ export default function StockPage() {
             </Field>
           )}
           <Field name="date" label={t('Date')}>
-            <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
+            <DateField value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </Field>
         </FormDialog>
       )}</Presence>

@@ -19,6 +19,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -166,10 +167,10 @@ export default function GrnPage() {
             </SelectField>
           </Field>
           <Field name="date" label={t('Date received')} required>
-            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
+            <DateField value={date} onChange={(e) => setDate(e.target.value)} required />
           </Field>
           <Field name="due_date" label={t('Bill due date')} hint={t('Optional — leave empty to use the vendor\'s payment terms')}>
-            <Input type="date" min={date} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+            <DateField min={date} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </Field>
           <RateField currency={currency} value={rate} onChange={setRate} cents={totals.total} />
           <Field name="notes" label={t('Notes')}>

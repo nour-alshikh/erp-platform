@@ -13,6 +13,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { Field, apiError, today } from '@/components/forms';
 import { DocumentRows, StockRows, cents, stockValue, type DocumentRow, type StockRow } from '@/components/accounting/OpeningRows';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
@@ -117,7 +118,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
       </Notice>
 
       <Field name="date" label={t('Opening date')} required className="max-w-52" hint={t('Enter the balances at the end of this day')}>
-        <Input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
+        <DateField value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
       </Field>
 
       <section className="space-y-2">

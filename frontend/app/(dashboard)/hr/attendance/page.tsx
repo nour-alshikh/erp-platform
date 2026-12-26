@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { formatDate, formatTime } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
@@ -68,8 +69,8 @@ export default function AttendancePage() {
           ))}
         </SelectField>
 
-        <Input
-          type="month"
+        <DateField
+          month
           value={month}
           onChange={(e) => setMonth(e.target.value)}
           className="w-44"
@@ -93,7 +94,7 @@ export default function AttendancePage() {
       <Presence>{employeeId && showManual && (
         <FormDialog title={t('Manual attendance entry')} onSubmit={submitManual} onCancel={() => setShowManual(false)} pending={manual.isPending}>
           <Field name="date" label={t('Date')} required>
-            <Input type="date" value={manualForm.date} onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })} required />
+            <DateField value={manualForm.date} onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })} required />
           </Field>
           <Field name="type" label={t('Type')} required>
             <SelectField value={manualForm.type} onChange={(e) => setManualForm({ ...manualForm, type: e.target.value })}>

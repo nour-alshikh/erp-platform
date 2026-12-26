@@ -21,6 +21,7 @@ import { monthOf } from '@/components/assets/DepreciationDue';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
+import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PageTabs } from '@/components/ui/tabs';
@@ -230,7 +231,7 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
         <Choice value={type} onChange={setType} options={[{ value: 'sold', label: t('It was sold'), icon: 'sell' }, { value: 'scrapped', label: t('Scrapped, lost or given away'), icon: 'delete' }]} />
       </Field>
       <Field name="date" label={t('Date')} required hint={t('Its depreciation ends with the month before')}>
-        <Input type="date" min={asset.recorded_on} max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
+        <DateField min={asset.recorded_on} max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       {type === 'sold' && (
         <>
