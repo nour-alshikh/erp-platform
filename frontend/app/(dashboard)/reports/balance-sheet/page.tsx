@@ -21,9 +21,9 @@ function Section({ title, totalLabel, rows, total, color }: {
   color: 'blue' | 'red' | 'purple';
 }) {
   const colors = {
-    blue:   { head: 'text-blue-700 dark:text-blue-400',   total: 'text-blue-700' },
-    red:    { head: 'text-red-700 dark:text-red-400',     total: 'text-red-700' },
-    purple: { head: 'text-purple-700 dark:text-purple-400', total: 'text-purple-700' },
+    blue:   { head: 'text-info',   total: 'text-info' },
+    red:    { head: 'text-destructive',     total: 'text-destructive' },
+    purple: { head: 'text-violet', total: 'text-violet' },
   };
   return (
     <section>
@@ -104,22 +104,22 @@ export default function BalanceSheetPage() {
 
           {/* Summary */}
           <div className="grid grid-cols-3 gap-4">
-            <div className="border rounded-xl p-4 bg-blue-50 dark:bg-blue-950/20">
+            <div className="border rounded-xl p-4 bg-info/10">
               <p className="text-sm text-muted-foreground">{t('Total Assets')}</p>
-              <p className="text-2xl font-bold text-blue-700 dark:text-blue-400">{formatCents(data.assets)}</p>
+              <p className="text-2xl font-bold text-info">{formatCents(data.assets)}</p>
             </div>
-            <div className="border rounded-xl p-4 bg-red-50 dark:bg-red-950/20">
+            <div className="border rounded-xl p-4 bg-destructive/10">
               <p className="text-sm text-muted-foreground">{t('Total Liabilities')}</p>
-              <p className="text-2xl font-bold text-red-700 dark:text-red-400">{formatCents(data.liabilities)}</p>
+              <p className="text-2xl font-bold text-destructive">{formatCents(data.liabilities)}</p>
             </div>
-            <div className="border rounded-xl p-4 bg-purple-50 dark:bg-purple-950/20">
+            <div className="border rounded-xl p-4 bg-violet/10">
               <p className="text-sm text-muted-foreground">{t('Total Equity')}</p>
-              <p className="text-2xl font-bold text-purple-700 dark:text-purple-400">{formatCents(data.equity)}</p>
+              <p className="text-2xl font-bold text-violet">{formatCents(data.equity)}</p>
             </div>
           </div>
 
           {/* Accounting equation check */}
-          <div className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg border ${isBalanced ? 'bg-green-50 border-green-200 text-green-700' : 'bg-red-50 border-red-200 text-red-700'}`}>
+          <div className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg border ${isBalanced ? 'bg-success/10 border-success/25 text-success' : 'bg-destructive/10 border-destructive/25 text-destructive'}`}>
             <span className="font-mono">{t('Assets ({assets}) = Liabilities ({liabilities}) + Equity ({equity})', { assets: formatCents(data.assets), liabilities: formatCents(data.liabilities), equity: formatCents(data.equity) })}</span>
             <span className="ms-auto font-bold">{isBalanced ? t('✓ Balanced') : t('✗ Out of balance')}</span>
           </div>

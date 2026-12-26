@@ -179,7 +179,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
         </section>
       ))}
 
-      <div className="border rounded-xl p-4 bg-background sm:sticky sm:bottom-0 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div className="border rounded-xl p-4 bg-card sm:sticky sm:bottom-0 flex flex-wrap items-center justify-between gap-4 shadow-sm">
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
           {([[t('Revenue'), revenue], [t('Expenses'), expenses], [t('Expected profit'), revenue - expenses]] as const).map(([label, value]) => (
             <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className={cn('text-lg font-semibold', value < 0 && 'text-destructive')}>{formatCents(value)}</dd></div>

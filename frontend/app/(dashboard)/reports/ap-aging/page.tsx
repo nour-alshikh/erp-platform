@@ -20,25 +20,25 @@ const bucketLabels: Record<string, string> = {
 };
 
 const bucketColors: Record<string, string> = {
-  current: 'bg-green-50 border-green-200 dark:bg-green-950/20',
-  '1_30':  'bg-yellow-50 border-yellow-200 dark:bg-yellow-950/20',
-  '31_60': 'bg-orange-50 border-orange-200 dark:bg-orange-950/20',
-  '61_90': 'bg-red-50 border-red-200 dark:bg-red-950/20',
-  over_90: 'bg-red-100 border-red-300 dark:bg-red-900/30',
+  current: 'bg-success/10 border-success/25',
+  '1_30':  'bg-warning/5 border-warning/20',
+  '31_60': 'bg-warning/15 border-warning/35',
+  '61_90': 'bg-destructive/10 border-destructive/25',
+  over_90: 'bg-destructive/20 border-destructive/40',
 };
 
 const bucketTextColors: Record<string, string> = {
-  current: 'text-green-700 dark:text-green-400',
-  '1_30':  'text-yellow-700 dark:text-yellow-400',
-  '31_60': 'text-orange-700 dark:text-orange-400',
-  '61_90': 'text-red-700 dark:text-red-400',
-  over_90: 'text-red-800 dark:text-red-300',
+  current: 'text-success',
+  '1_30':  'text-warning',
+  '31_60': 'text-warning',
+  '61_90': 'text-destructive',
+  over_90: 'text-destructive',
 };
 
 function agingBadge(days: number) {
   if (days <= 0)  return <Badge variant="secondary">{t('Current')}</Badge>;
   if (days <= 30) return <Badge variant="outline">{t('{days}d', { days: formatNumber(days) })}</Badge>;
-  if (days <= 60) return <Badge className="bg-orange-500 hover:bg-orange-600">{t('{days}d', { days: formatNumber(days) })}</Badge>;
+  if (days <= 60) return <Badge className="border-warning/25 bg-warning/10 text-warning">{t('{days}d', { days: formatNumber(days) })}</Badge>;
   if (days <= 90) return <Badge variant="destructive">{t('{days}d', { days: formatNumber(days) })}</Badge>;
   return <Badge variant="destructive">{t('{days}d overdue', { days: formatNumber(days) })}</Badge>;
 }

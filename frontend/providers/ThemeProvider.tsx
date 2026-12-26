@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useState } from 'react';
+import { Toaster } from 'sonner';
 
 type Theme = 'light' | 'dark';
 
@@ -30,7 +31,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     });
   };
 
-  return <ThemeContext.Provider value={{ theme, toggle }}>{children}</ThemeContext.Provider>;
+  return <ThemeContext.Provider value={{ theme, toggle }}>
+      {children}
+      <Toaster richColors position="top-center" theme={theme} />
+    </ThemeContext.Provider>;
 }
 
 export function useTheme() {

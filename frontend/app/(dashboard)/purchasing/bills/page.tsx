@@ -110,7 +110,7 @@ export default function BillsPage() {
         <div className="fixed inset-0 m-0 bg-black/50 flex items-center justify-center z-50">
           <form
             onSubmit={handlePay}
-            className="bg-background border rounded-xl p-6 w-96 space-y-4 shadow-xl"
+            className="bg-popover border rounded-xl p-6 w-96 space-y-4 shadow-xl"
           >
             <h2 className="text-lg font-semibold">{t('Record Payment')}</h2>
             <div>

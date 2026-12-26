@@ -102,7 +102,7 @@ export default function TrialBalancePage() {
                     <td colSpan={3} className="px-4 py-3 font-bold text-sm">{t('Totals')}</td>
                     <td className="px-4 py-3 text-end font-bold">{formatCents(data.total_debit)}</td>
                     <td className="px-4 py-3 text-end font-bold">{formatCents(data.total_credit)}</td>
-                    <td className={`px-4 py-3 text-end font-bold ${data.total_debit !== data.total_credit ? 'text-destructive' : 'text-green-600'}`}>
+                    <td className={`px-4 py-3 text-end font-bold ${data.total_debit !== data.total_credit ? 'text-destructive' : 'text-success'}`}>
                       {data.total_debit === data.total_credit ? t('Balanced ✓') : t('Off by {amount}', { amount: formatCents(Math.abs(data.total_debit - data.total_credit)) })}
                     </td>
                   </tr>

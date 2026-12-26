@@ -14,7 +14,7 @@ import { Field, NativeSelect } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
-const tone = (c: Compared) => (c.difference === 0 ? '' : c.is_good ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400');
+const tone = (c: Compared) => (c.difference === 0 ? '' : c.is_good ? 'text-success' : 'text-destructive');
 const signed = (amount: number) => (amount > 0 ? `+${formatCents(amount)}` : formatCents(amount));
 const percent = (c: Compared) => (c.percent === null ? '—' : `${formatNumber(c.percent)}%`);
 

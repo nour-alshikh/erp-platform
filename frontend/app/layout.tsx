@@ -5,7 +5,6 @@ import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { LocaleProvider } from '@/providers/LocaleProvider';
-import { Toaster } from 'sonner';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
 const cairo = Cairo({ subsets: ['arabic', 'latin'], variable: '--font-arabic' });
@@ -24,7 +23,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <QueryProvider>
               <AuthProvider>
                 {children}
-                <Toaster richColors position="top-center" />
               </AuthProvider>
             </QueryProvider>
           </LocaleProvider>

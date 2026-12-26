@@ -249,7 +249,7 @@ export default function InvoicesPage() {
                   <TableCell className="text-end font-semibold">
                     {inv.balance_due > 0
                       ? <span className="text-destructive">{formatCents(inv.balance_due, inv.currency)}</span>
-                      : <span className="text-green-600">—</span>}
+                      : <span className="text-success">—</span>}
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">

@@ -1,5 +1,8 @@
 'use client';
 
+import { useId } from 'react';
+import Link from 'next/link';
+import { ChevronRight, FileClock, HandCoins, Scale, TrendingUp, Wallet, type LucideIcon } from 'lucide-react';
 import {
   useDashboardKpis,
   useRevenueTrend,
@@ -9,15 +12,19 @@ import {
   useRecentActivity,
 } from '@/lib/hooks/useDashboard';
 import { useAuth } from '@/lib/hooks/useAuth';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 import { intlLocale, t, term } from '@/lib/i18n';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatMonth } from '@/lib/utils/dates';
+import { cn } from '@/lib/utils';
+import { buttonVariants } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  LineChart,
-  Line,
+  AreaChart,
+  Area,
+  Legend,
   BarChart,
   Bar,
   XAxis,
@@ -31,26 +38,83 @@ import {
 const chartMoney = (cents: number) =>
   new Intl.NumberFormat(intlLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(cents / 100);
 
-function KpiCard({
-  label,
-  value,
-  loading,
-  colorClass = 'text-foreground',
-}: {
+const chartTooltip = {
+  contentStyle: { fontSize: 12, background: 'var(--popover)', borderColor: 'var(--border)', borderRadius: 8 },
+  labelStyle: { color: 'var(--popover-foreground)' },
+  itemStyle: { color: 'var(--popover-foreground)' },
+  cursor: { fill: 'var(--muted)', stroke: 'var(--border)' },
+};
+
+const tones = {
+  teal:   { tile: 'bg-chart-1',     wash: 'from-chart-1/10',     line: 'var(--chart-1)' },
+  orange: { tile: 'bg-chart-2',     wash: 'from-chart-2/10',     line: 'var(--chart-2)' },
+  blue:   { tile: 'bg-info',        wash: 'from-info/10',        line: 'var(--info)' },
+  violet: { tile: 'bg-violet',      wash: 'from-violet/10',      line: 'var(--violet)' },
+  red:    { tile: 'bg-destructive', wash: 'from-destructive/10', line: 'var(--destructive)' },
+};
+
+/** One figure, with the months before it as a small chart, or a link to its details. */
+function KpiCard({ label, value, loading, icon: Icon, tone, history, link, className }: {
   label: string;
   value: number;
   loading: boolean;
-  colorClass?: string;
+  icon: LucideIcon;
+  tone: keyof typeof tones;
+  history?: number[];
+  link?: { href: string; label: string };
+  className?: string;
 }) {
+  const { tile, wash, line } = tones[tone];
+  const fill = useId();
+
   return (
-    <div className="border rounded-xl p-5 bg-background">
-      <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{label}</p>
-      {loading ? (
-        <Skeleton className="h-8 w-32 mt-2" />
-      ) : (
-        <p className={`text-2xl font-bold mt-1 ${colorClass}`}>{formatCents(value)}</p>
+    <div className={cn('flex flex-col overflow-hidden rounded-xl border bg-card bg-linear-to-bl to-transparent to-60% rtl:bg-linear-to-br', wash, className)}>
+      <div className="flex items-start justify-between gap-2 p-4 pb-0">
+        <p className="pt-1 text-sm text-muted-foreground">{label}</p>
+        <span className={cn('shrink-0 rounded-lg p-2 text-card', tile)}><Icon className="h-4 w-4" /></span>
+      </div>
+      {loading ? <Skeleton className="mx-4 mt-1 h-8 w-32" /> : <p className="px-4 text-2xl font-bold tabular-nums">{formatCents(value)}</p>}
+      {history && (
+        <div dir="ltr" aria-hidden className="mt-3 h-14">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={history.map((amount) => ({ amount }))} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id={fill} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor={line} stopOpacity={0.35} />
+                  <stop offset="100%" stopColor={line} stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <YAxis hide domain={['dataMin', 'dataMax']} />
+              <Area type="monotone" dataKey="amount" baseValue="dataMin" stroke={line} strokeWidth={1.5} fill={`url(#${fill})`} dot={false} activeDot={false} isAnimationActive={false} />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+      {link && (
+        <Link href={link.href} className="mt-auto flex items-center gap-1 p-4 pt-3 text-sm font-medium text-brand hover:underline">
+          {link.label}<ChevronRight className="h-4 w-4 rtl:rotate-180" />
+        </Link>
       )}
     </div>
+  );
+}
+
+/** A box of the dashboard. `href` is the screen with the whole list, for those who may open it. */
+function Panel({ title, href, permission, children }: { title: string; href?: string; permission?: string; children: React.ReactNode }) {
+  const { hasPermission } = usePermissions();
+
+  return (
+    <section className="rounded-xl border bg-card">
+      <div className="flex min-h-14 items-center justify-between gap-2 border-b px-5 py-2">
+        <h2 className="font-semibold">{title}</h2>
+        {href && (!permission || hasPermission(permission)) && (
+          <Link href={href} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}>
+            {t('View all')}<ChevronRight className="rtl:rotate-180" />
+          </Link>
+        )}
+      </div>
+      <div className="p-5">{children}</div>
+    </section>
   );
 }
 
@@ -88,6 +152,8 @@ function DashboardFigures() {
   const { data: lowStock,  isLoading: lowStockLoading }  = useDashboardLowStock();
   const { data: activity,  isLoading: activityLoading }  = useRecentActivity();
 
+  const months: { month: string; revenue: number; expenses: number }[] = trend ?? [];
+  const profit = kpis?.net_profit_mtd ?? 0;
   const maxCustomerRevenue = customers?.[0]?.revenue ?? 1;
 
   return (
@@ -95,76 +161,42 @@ function DashboardFigures() {
       <h1 className="text-2xl font-bold">{t('Dashboard')}</h1>
 
       {/* ── KPI Cards ─────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-        <KpiCard
-          label={t('Revenue MTD')}
-          value={kpis?.revenue_mtd ?? 0}
-          loading={kpisLoading}
-          colorClass="text-green-600 dark:text-green-400"
-        />
-        <KpiCard
-          label={t('Expenses MTD')}
-          value={kpis?.expenses_mtd ?? 0}
-          loading={kpisLoading}
-          colorClass="text-red-600 dark:text-red-400"
-        />
-        <KpiCard
-          label={t('Net Profit MTD')}
-          value={Math.abs(kpis?.net_profit_mtd ?? 0)}
-          loading={kpisLoading}
-          colorClass={
-            (kpis?.net_profit_mtd ?? 0) >= 0
-              ? 'text-blue-600 dark:text-blue-400'
-              : 'text-orange-600 dark:text-orange-400'
-          }
-        />
-        <KpiCard
-          label={t('Outstanding AR')}
-          value={kpis?.outstanding_ar ?? 0}
-          loading={kpisLoading}
-          colorClass="text-amber-600 dark:text-amber-400"
-        />
-        <KpiCard
-          label={t('Outstanding AP')}
-          value={kpis?.outstanding_ap ?? 0}
-          loading={kpisLoading}
-          colorClass="text-purple-600 dark:text-purple-400"
-        />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
+        <KpiCard label={t('Revenue MTD')} value={kpis?.revenue_mtd ?? 0} loading={kpisLoading} icon={TrendingUp} tone="teal"
+          history={months.map((m) => m.revenue)} className="sm:col-span-2 xl:col-span-1" />
+        <KpiCard label={t('Expenses MTD')} value={kpis?.expenses_mtd ?? 0} loading={kpisLoading} icon={Wallet} tone="orange"
+          history={months.map((m) => m.expenses)} className="lg:col-span-2 xl:col-span-1" />
+        <KpiCard label={t('Net Profit MTD')} value={profit} loading={kpisLoading} icon={Scale} tone={profit < 0 ? 'red' : 'blue'}
+          history={months.map((m) => m.revenue - m.expenses)} className="lg:col-span-2 xl:col-span-1" />
+        <KpiCard label={t('Outstanding AR')} value={kpis?.outstanding_ar ?? 0} loading={kpisLoading} icon={HandCoins} tone="teal"
+          link={{ href: '/reports/ar-aging', label: t('AR Aging') }} className="lg:col-span-3 xl:col-span-1" />
+        <KpiCard label={t('Outstanding AP')} value={kpis?.outstanding_ap ?? 0} loading={kpisLoading} icon={FileClock} tone="violet"
+          link={{ href: '/reports/ap-aging', label: t('AP Aging') }} className="lg:col-span-3 xl:col-span-1" />
       </div>
 
       {/* ── Revenue Trend ─────────────────────────────────────────────── */}
-      <div className="border rounded-xl p-5 bg-background">
-        <h2 className="font-semibold mb-4">{t('Revenue — Last 12 Months')}</h2>
+      <Panel title={t('Revenue and Expenses — Last 12 Months')} href="/reports/income-statement">
         {trendLoading ? (
           <Skeleton className="h-52 w-full" />
         ) : (
-          <div dir="ltr"><ResponsiveContainer width="100%" height={220}>
-            <LineChart data={trend?.map((m: { month: string }) => ({ ...m, month: formatMonth(m.month) })) ?? []} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-              <YAxis tickFormatter={chartMoney} tick={{ fontSize: 11 }} width={64} />
-              <Tooltip
-                formatter={(v) => [formatCents(Number(v ?? 0)), t('Revenue')]}
-                contentStyle={{ fontSize: 12 }}
-              />
-              <Line
-                type="monotone"
-                dataKey="revenue"
-                stroke="#2563eb"
-                strokeWidth={2}
-                dot={{ r: 3 }}
-                activeDot={{ r: 5 }}
-              />
-            </LineChart>
+          <div dir="ltr"><ResponsiveContainer width="100%" height={260}>
+            <AreaChart data={months.map((m) => ({ ...m, month: formatMonth(m.month) }))} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
+              <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis stroke="var(--border)" dataKey="month" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
+              <YAxis stroke="var(--border)" tickFormatter={chartMoney} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} width={64} />
+              <Tooltip {...chartTooltip} formatter={(v, name) => [formatCents(Number(v ?? 0)), name]} />
+              <Legend itemSorter={null} iconType="square" iconSize={10} formatter={(name) => <span className="text-sm text-foreground">{name}</span>} />
+              <Area type="monotone" dataKey="revenue" name={t('Revenue')} stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.12} strokeWidth={2} activeDot={{ r: 5 }} />
+              <Area type="monotone" dataKey="expenses" name={t('Expenses')} stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.12} strokeWidth={2} activeDot={{ r: 5 }} />
+            </AreaChart>
           </ResponsiveContainer></div>
         )}
-      </div>
+      </Panel>
 
       {/* ── Top Products + Top Customers ──────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Top Products */}
-        <div className="border rounded-xl p-5 bg-background">
-          <h2 className="font-semibold mb-4">{t('Top 5 Products by Revenue')}</h2>
+        <Panel title={t('Top 5 Products by Revenue')} href="/reports/sales">
           {productsLoading ? (
             <Skeleton className="h-44 w-full" />
           ) : products?.length ? (
@@ -175,28 +207,28 @@ function DashboardFigures() {
                 margin={{ top: 0, right: 16, left: 0, bottom: 0 }}
               >
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis type="number" tickFormatter={chartMoney} tick={{ fontSize: 10 }} />
+                <XAxis stroke="var(--border)" type="number" tickFormatter={chartMoney} tick={{ fontSize: 10, fill: 'var(--muted-foreground)' }} />
                 <YAxis
+                  stroke="var(--border)"
                   type="category"
                   dataKey="product"
                   width={110}
-                  tick={{ fontSize: 11 }}
+                  tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                 />
                 <Tooltip
                   formatter={(v) => [formatCents(Number(v ?? 0)), t('Revenue')]}
-                  contentStyle={{ fontSize: 12 }}
+                  {...chartTooltip}
                 />
-                <Bar dataKey="revenue" fill="#2563eb" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="revenue" fill="var(--chart-1)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer></div>
           ) : (
             <p className="text-sm text-muted-foreground py-10 text-center">{t('No sales data yet.')}</p>
           )}
-        </div>
+        </Panel>
 
         {/* Top Customers */}
-        <div className="border rounded-xl p-5 bg-background">
-          <h2 className="font-semibold mb-4">{t('Top 5 Customers by Revenue')}</h2>
+        <Panel title={t('Top 5 Customers by Revenue')} href="/sales/customers" permission="view-sales">
           {customersLoading ? (
             <Skeleton className="h-44 w-full" />
           ) : customers?.length ? (
@@ -213,7 +245,7 @@ function DashboardFigures() {
                     </div>
                     <div className="h-1.5 bg-muted rounded-full">
                       <div
-                        className="h-1.5 bg-blue-500 rounded-full transition-all"
+                        className="h-1.5 bg-chart-1 rounded-full transition-all"
                         style={{
                           width: `${Math.round((c.revenue / maxCustomerRevenue) * 100)}%`,
                         }}
@@ -226,14 +258,13 @@ function DashboardFigures() {
           ) : (
             <p className="text-sm text-muted-foreground py-10 text-center">{t('No invoice data yet.')}</p>
           )}
-        </div>
+        </Panel>
       </div>
 
       {/* ── Low Stock + Recent Activity ───────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Low Stock Alerts */}
-        <div className="border rounded-xl p-5 bg-background">
-          <h2 className="font-semibold mb-4">{t('Low Stock Alerts')}</h2>
+        <Panel title={t('Low Stock Alerts')} href="/inventory/products" permission="view-inventory">
           {lowStockLoading ? (
             <Skeleton className="h-40 w-full" />
           ) : lowStock?.length ? (
@@ -253,14 +284,13 @@ function DashboardFigures() {
             </div>
           ) : (
             <div className="py-10 text-center">
-              <p className="text-sm text-green-600 font-medium">{t('All stock levels healthy')}</p>
+              <p className="text-sm text-success font-medium">{t('All stock levels healthy')}</p>
             </div>
           )}
-        </div>
+        </Panel>
 
         {/* Recent Transactions */}
-        <div className="border rounded-xl p-5 bg-background">
-          <h2 className="font-semibold mb-4">{t('Recent Transactions')}</h2>
+        <Panel title={t('Recent Transactions')} href="/sales/invoices" permission="view-sales">
           {activityLoading ? (
             <Skeleton className="h-40 w-full" />
           ) : activity?.length ? (
@@ -283,7 +313,7 @@ function DashboardFigures() {
           ) : (
             <p className="text-sm text-muted-foreground py-10 text-center">{t('No recent transactions.')}</p>
           )}
-        </div>
+        </Panel>
       </div>
     </div>
   );

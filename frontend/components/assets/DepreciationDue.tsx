@@ -33,7 +33,7 @@ export function DepreciationDue() {
   }
 
   return (
-    <section className="border border-amber-500/50 bg-amber-500/10 rounded-xl p-4 space-y-3">
+    <section className="border border-warning/40 bg-warning/10 rounded-xl p-4 space-y-3">
       <h2 className="font-semibold">{t('Depreciation not recorded yet')}</h2>
       <ul className="text-sm grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((d) => <li key={d.month} className="flex justify-between gap-4"><span>{monthOf(d.month)}</span><span className="font-medium">{formatCents(d.amount)}</span></li>)}

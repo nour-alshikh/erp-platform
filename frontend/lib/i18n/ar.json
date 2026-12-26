@@ -27,7 +27,6 @@
   "Net Profit MTD": "صافي ربح الشهر",
   "Outstanding AR": "مستحق على العملاء",
   "Outstanding AP": "مستحق للموردين",
-  "Revenue — Last 12 Months": "الإيرادات — آخر 12 شهرًا",
   "Revenue": "الإيرادات",
   "Top 5 Products by Revenue": "أعلى 5 أصناف إيرادًا",
   "No sales data yet.": "لا توجد بيانات مبيعات بعد.",
@@ -915,7 +914,6 @@
   "AR Aging": "أعمار ديون العملاء",
   "AP Aging": "أعمار ديون الموردين",
   "Company": "الشركة",
-  "{name} · My Account": "{name} · حسابي",
   "Close menu": "إغلاق القائمة",
   "Light": "فاتح",
   "Dark": "داكن",
@@ -1530,5 +1528,11 @@
   "Cancel {number}? Give the goods to the customer and charge {total} to the card again.": "إلغاء {number}؟ سلّم البضاعة للعميل واخصم {total} من البطاقة مرة أخرى.",
   "Cancel approval": "إلغاء الاعتماد",
   "The payroll is a draft again": "عادت الرواتب إلى مسودة",
-  "Cancel the approval of {month}?\n\nA reversing entry is posted, the money counts as not paid, and advances taken from the salaries are owed again. The payroll becomes a draft that you can correct and approve again.": "إلغاء اعتماد رواتب {month}؟\n\nسيُسجَّل قيد عكسي، ويُعتبر المبلغ غير مدفوع، وتعود السلف المخصومة من الرواتب مستحقة على الموظفين. تصبح الرواتب مسودة يمكنك تعديلها واعتمادها من جديد."
+  "Cancel the approval of {month}?\n\nA reversing entry is posted, the money counts as not paid, and advances taken from the salaries are owed again. The payroll becomes a draft that you can correct and approve again.": "إلغاء اعتماد رواتب {month}؟\n\nسيُسجَّل قيد عكسي، ويُعتبر المبلغ غير مدفوع، وتعود السلف المخصومة من الرواتب مستحقة على الموظفين. تصبح الرواتب مسودة يمكنك تعديلها واعتمادها من جديد.",
+  "Revenue and Expenses — Last 12 Months": "الإيرادات والمصروفات — آخر 12 شهرًا",
+  "View all": "عرض الكل",
+  "Search products for “{text}”": "ابحث في المنتجات عن «{text}»",
+  "Search customers for “{text}”": "ابحث في العملاء عن «{text}»",
+  "Search invoices for “{text}”": "ابحث في الفواتير عن «{text}»",
+  "Search vendors for “{text}”": "ابحث في الموردين عن «{text}»"
 }

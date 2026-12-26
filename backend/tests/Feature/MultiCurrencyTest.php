@@ -327,6 +327,10 @@ class MultiCurrencyTest extends TestCase
 
         $kpis = $this->getJson('/api/reports/kpis')->assertOk()->json('data');
         $this->assertSame($aging['total'], $kpis['outstanding_ar']);
+        $trend = $this->getJson('/api/reports/revenue-trend')->assertOk()->json('data');
+        $this->assertCount(12, $trend);
+        $this->assertGreaterThan(0, $kpis['expenses_mtd']);
+        $this->assertSame(['month' => now()->format('Y-m'), 'revenue' => $kpis['revenue_mtd'], 'expenses' => $kpis['expenses_mtd']], $trend[11]);
         $this->assertSame(['customer' => 'Euro client', 'revenue' => 120000], $this->getJson('/api/reports/top-customers')->json('data.0'));
 
         $export = $this->get('/api/exports/invoices?format=csv')->assertOk();

@@ -196,7 +196,7 @@ export default function NewJournalEntryPage() {
               <span
                 className={cn(
                   'text-end font-mono text-sm font-semibold',
-                  balanced ? 'text-green-600' : 'text-destructive'
+                  balanced ? 'text-success' : 'text-destructive'
                 )}
               >
                 {formatCents(totalDebit)}
@@ -204,7 +204,7 @@ export default function NewJournalEntryPage() {
               <span
                 className={cn(
                   'text-end font-mono text-sm font-semibold',
-                  balanced ? 'text-green-600' : 'text-destructive'
+                  balanced ? 'text-success' : 'text-destructive'
                 )}
               >
                 {formatCents(totalCredit)}

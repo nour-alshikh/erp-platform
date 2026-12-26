@@ -56,6 +56,7 @@ class DashboardService extends BaseService
         ];
     }
 
+    /** Revenue and expenses of each of the last 12 months, this one included. */
     public function revenueTrend(int $companyId): array
     {
         $since = now()->startOfMonth()->subMonths(11)->toDateString();
@@ -66,15 +67,16 @@ class DashboardService extends BaseService
             ->where('journal_entries.status', 'posted')
             ->whereNull('journal_lines.deleted_at')
             ->where('journal_entries.company_id', $companyId)
-            ->where('accounts.type', 'income')
+            ->whereIn('accounts.type', ['income', 'expense'])
             ->where('journal_entries.date', '>=', $since)
             ->groupByRaw('YEAR(journal_entries.date), MONTH(journal_entries.date)')
             ->orderByRaw('YEAR(journal_entries.date) ASC, MONTH(journal_entries.date) ASC')
-            ->selectRaw('
+            ->selectRaw("
                 YEAR(journal_entries.date)  as yr,
                 MONTH(journal_entries.date) as mo,
-                COALESCE(SUM(journal_lines.credit) - SUM(journal_lines.debit), 0) as revenue
-            ')
+                SUM(IF(accounts.type = 'income', journal_lines.credit - journal_lines.debit, 0))  as revenue,
+                SUM(IF(accounts.type = 'expense', journal_lines.debit - journal_lines.credit, 0)) as expenses
+            ")
             ->get()
             ->keyBy(fn ($r) => "{$r->yr}-{$r->mo}");
 
@@ -82,8 +84,9 @@ class DashboardService extends BaseService
             $date = now()->startOfMonth()->subMonths($i);
             $key  = "{$date->year}-{$date->month}";
             return [
-                'month'   => $date->format('Y-m'),
-                'revenue' => isset($rows[$key]) ? (int) $rows[$key]->revenue : 0,
+                'month'    => $date->format('Y-m'),
+                'revenue'  => (int) ($rows[$key]->revenue ?? 0),
+                'expenses' => (int) ($rows[$key]->expenses ?? 0),
             ];
         })->values()->all();
     }

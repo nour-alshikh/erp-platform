@@ -109,7 +109,7 @@ function Reconcile({ data }: { data: Reconciliation }) {
       </div>
 
       {canEdit && (chosenBank.length > 0 || chosenBooks.length > 0) && (
-        <div className="sticky bottom-4 z-10 space-y-4 rounded-xl border bg-background p-4 shadow-lg print:hidden">
+        <div className="sticky bottom-4 z-10 space-y-4 rounded-xl border bg-card p-4 shadow-lg print:hidden">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             <span>{t('Bank')}: <b>{formatCents(total(chosenBank))}</b></span>
             <span>{t('Books')}: <b>{formatCents(total(chosenBooks))}</b></span>

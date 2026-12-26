@@ -2,7 +2,13 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@variant dark (&:is(.dark *));
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-background: var(--background);
@@ -20,6 +26,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-brand: var(--brand);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-violet: var(--violet);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -49,72 +60,88 @@
 }
 
 @layer base {
+  /* Navy for main actions, teal (brand) for highlights, orange as the second colour. */
   :root {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.145 0 0);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.145 0 0);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(0.205 0 0);
-    --primary-foreground: oklch(0.985 0 0);
-    --secondary: oklch(0.97 0 0);
-    --secondary-foreground: oklch(0.205 0 0);
-    --muted: oklch(0.97 0 0);
-    --muted-foreground: oklch(0.556 0 0);
-    --accent: oklch(0.97 0 0);
-    --accent-foreground: oklch(0.205 0 0);
-    --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
-    --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
+    color-scheme: light;
+    --background: #fdfefe;
+    --foreground: #1e2939;
+    --card: #ffffff;
+    --card-foreground: #1e2939;
+    --popover: #ffffff;
+    --popover-foreground: #1e2939;
+    --primary: #1e2939;
+    --primary-foreground: #ffffff;
+    --secondary: #eef1f4;
+    --secondary-foreground: #1e2939;
+    --muted: #f3f5f7;
+    --muted-foreground: #626c7a;
+    --accent: #e8f3f1;
+    --accent-foreground: #0b655f;
+    --brand: #0c736c;
+    --destructive: #b02525;
+    --success: #047857;
+    --warning: #9f4a08;
+    --info: #2563a8;
+    --violet: #6d4fb3;
+    --border: #e5e9ed;
+    --input: #d9dfe5;
+    --ring: #0c736c;
+    --chart-1: #0c736c;
+    --chart-2: #d97706;
+    --chart-3: #2563a8;
+    --chart-4: #6d4fb3;
+    --chart-5: #7b8794;
     --radius: 0.625rem;
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    --sidebar: #f8f9fb;
+    --sidebar-foreground: #1e2939;
+    --sidebar-primary: #1e2939;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e9edf1;
+    --sidebar-accent-foreground: #1e2939;
+    --sidebar-border: #e8ecef;
+    --sidebar-ring: #0c736c;
   }
-  .dark {
-    --background: oklch(0.145 0 0);
-    --foreground: oklch(0.985 0 0);
-    --card: oklch(0.205 0 0);
-    --card-foreground: oklch(0.985 0 0);
-    --popover: oklch(0.205 0 0);
-    --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(0.922 0 0);
-    --primary-foreground: oklch(0.205 0 0);
-    --secondary: oklch(0.269 0 0);
-    --secondary-foreground: oklch(0.985 0 0);
-    --muted: oklch(0.269 0 0);
-    --muted-foreground: oklch(0.708 0 0);
-    --accent: oklch(0.269 0 0);
-    --accent-foreground: oklch(0.985 0 0);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.556 0 0);
-    --chart-1: oklch(0.87 0 0);
-    --chart-2: oklch(0.556 0 0);
-    --chart-3: oklch(0.439 0 0);
-    --chart-4: oklch(0.371 0 0);
-    --chart-5: oklch(0.269 0 0);
-    --sidebar: oklch(0.205 0 0);
-    --sidebar-foreground: oklch(0.985 0 0);
-    --sidebar-primary: oklch(0.488 0.243 264.376);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.269 0 0);
-    --sidebar-accent-foreground: oklch(0.985 0 0);
-    --sidebar-border: oklch(1 0 0 / 10%);
-    --sidebar-ring: oklch(0.556 0 0);
+  /* Slate navy, not black. Screen only: paper always uses the light colours. */
+  @media screen {
+    .dark {
+      color-scheme: dark;
+      --background: #18202c;
+      --foreground: #e4e9f0;
+      --card: #202a38;
+      --card-foreground: #e4e9f0;
+      --popover: #273243;
+      --popover-foreground: #e4e9f0;
+      --primary: #3db8a9;
+      --primary-foreground: #0e1f23;
+      --secondary: #303c4e;
+      --secondary-foreground: #e4e9f0;
+      --muted: #2b3646;
+      --muted-foreground: #a3afbf;
+      --accent: #28464c;
+      --accent-foreground: #a5e3da;
+      --brand: #4fc4b5;
+      --destructive: #f79c97;
+      --success: #5cc99a;
+      --warning: #f0a94b;
+      --info: #82b4ee;
+      --violet: #b9a2ee;
+      --border: #334054;
+      --input: #425069;
+      --ring: #4fc4b5;
+      --chart-1: #3dafa1;
+      --chart-2: #e5953a;
+      --chart-3: #6fa3e0;
+      --chart-4: #a58ce0;
+      --chart-5: #8d9aab;
+      --sidebar: #1c2532;
+      --sidebar-foreground: #e4e9f0;
+      --sidebar-primary: #0f766e;
+      --sidebar-primary-foreground: #ffffff;
+      --sidebar-accent: #2a3545;
+      --sidebar-accent-foreground: #e4e9f0;
+      --sidebar-border: #2f3b4d;
+      --sidebar-ring: #4fc4b5;
+    }
   }
   * {
     border-color: var(--border);

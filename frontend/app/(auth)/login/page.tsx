@@ -46,7 +46,7 @@ export default function LoginPage() {
 
   if (choices) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+      <div className="min-h-screen flex items-center justify-center bg-sidebar">
         <Card className="w-full max-w-sm">
           <CardHeader>
             <CardTitle className="text-2xl text-center">{t('Choose a company')}</CardTitle>
@@ -67,7 +67,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-sidebar">
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle className="text-2xl text-center">{t('ERP System')}</CardTitle>

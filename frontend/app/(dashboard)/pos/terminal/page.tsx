@@ -169,7 +169,7 @@ export default function PosTerminalPage() {
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div className="flex gap-0 h-[calc(100vh-4rem)] -m-6 outline-none" onKeyDown={handleKeyDown} tabIndex={-1}>
+    <div className="flex gap-0 h-[calc(100vh-3.5rem)] -m-4 md:-m-6 outline-none" onKeyDown={handleKeyDown} tabIndex={-1}>
       {/* Left panel — product browser */}
       <div className="flex-1 flex flex-col border-e bg-muted/10">
         {/* Search */}
@@ -195,13 +195,13 @@ export default function PosTerminalPage() {
                 <button
                   key={p.id}
                   onClick={() => addToCart(p)}
-                  className="border rounded-xl p-4 text-start bg-background hover:bg-accent hover:border-primary transition-colors active:scale-95"
+                  className="border rounded-xl p-4 text-start bg-card hover:bg-accent hover:border-primary transition-colors active:scale-95"
                 >
                   <p className="font-semibold text-sm leading-tight line-clamp-2"><bdi>{p.name}</bdi></p>
                   {p.sku && (
                     <p className="text-xs text-muted-foreground mt-1">{p.sku}</p>
                   )}
-                  <p className="text-primary font-bold mt-2">{formatCents(p.selling_price)}</p>
+                  <p className="text-brand font-bold mt-2">{formatCents(p.selling_price)}</p>
                 </button>
               ))}
             </div>
@@ -210,7 +210,7 @@ export default function PosTerminalPage() {
       </div>
 
       {/* Right panel — cart + payment */}
-      <div className="w-96 flex flex-col bg-background">
+      <div className="w-96 flex flex-col bg-card">
         {/* Session info strip */}
         <div className="px-4 py-2 border-b bg-muted/30 text-xs text-muted-foreground flex justify-between">
           <span>{session.warehouse?.name}</span>
@@ -333,7 +333,7 @@ export default function PosTerminalPage() {
           {totalPaid > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">{t('Change Due')}</span>
-              <span className={changeDue >= 0 ? 'text-green-600 font-semibold' : 'text-destructive font-semibold'}>
+              <span className={changeDue >= 0 ? 'text-success font-semibold' : 'text-destructive font-semibold'}>
                 {changeDue >= 0 ? formatCents(changeDue) : t('Short {amount}', { amount: formatCents(Math.abs(changeDue)) })}
               </span>
             </div>

@@ -84,17 +84,17 @@ export default function IncomeStatementPage() {
 
           {/* Summary cards */}
           <div className="grid grid-cols-3 gap-4 print:gap-2">
-            <div className="border rounded-xl p-4 bg-green-50 dark:bg-green-950/20">
+            <div className="border rounded-xl p-4 bg-success/10">
               <p className="text-sm text-muted-foreground">{t('Total Revenue')}</p>
-              <p className="text-2xl font-bold text-green-700 dark:text-green-400">{formatCents(data.revenue)}</p>
+              <p className="text-2xl font-bold text-success">{formatCents(data.revenue)}</p>
             </div>
-            <div className="border rounded-xl p-4 bg-red-50 dark:bg-red-950/20">
+            <div className="border rounded-xl p-4 bg-destructive/10">
               <p className="text-sm text-muted-foreground">{t('Total Expenses')}</p>
-              <p className="text-2xl font-bold text-red-700 dark:text-red-400">{formatCents(data.expenses)}</p>
+              <p className="text-2xl font-bold text-destructive">{formatCents(data.expenses)}</p>
             </div>
-            <div className={`border rounded-xl p-4 ${data.net_profit >= 0 ? 'bg-blue-50 dark:bg-blue-950/20' : 'bg-orange-50 dark:bg-orange-950/20'}`}>
+            <div className={`border rounded-xl p-4 ${data.net_profit >= 0 ? 'bg-info/10' : 'bg-warning/10'}`}>
               <p className="text-sm text-muted-foreground">{t('Net Profit')}</p>
-              <p className={`text-2xl font-bold ${data.net_profit >= 0 ? 'text-blue-700 dark:text-blue-400' : 'text-orange-700 dark:text-orange-400'}`}>
+              <p className={`text-2xl font-bold ${data.net_profit >= 0 ? 'text-info' : 'text-warning'}`}>
                 {data.net_profit < 0 ? '(' : ''}{formatCents(Math.abs(data.net_profit))}{data.net_profit < 0 ? ')' : ''}
               </p>
             </div>
@@ -119,7 +119,7 @@ export default function IncomeStatementPage() {
                     <TableRow key={i}>
                       <TableCell className="font-mono text-sm">{r.code}</TableCell>
                       <TableCell>{r.name}</TableCell>
-                      <TableCell className="text-end text-green-700 font-medium">{formatCents(r.net)}</TableCell>
+                      <TableCell className="text-end text-success font-medium">{formatCents(r.net)}</TableCell>
                     </TableRow>
                   )) : (
                     <TableRow>
@@ -130,7 +130,7 @@ export default function IncomeStatementPage() {
                 <tfoot className="border-t bg-muted/30">
                   <tr>
                     <td colSpan={2} className="px-4 py-2 font-bold text-sm">{t('Total Revenue')}</td>
-                    <td className="px-4 py-2 text-end font-bold text-green-700">{formatCents(data.revenue)}</td>
+                    <td className="px-4 py-2 text-end font-bold text-success">{formatCents(data.revenue)}</td>
                   </tr>
                 </tfoot>
               </Table>
@@ -154,7 +154,7 @@ export default function IncomeStatementPage() {
                     <TableRow key={i}>
                       <TableCell className="font-mono text-sm">{r.code}</TableCell>
                       <TableCell>{r.name}</TableCell>
-                      <TableCell className="text-end text-red-700 font-medium">{formatCents(r.net)}</TableCell>
+                      <TableCell className="text-end text-destructive font-medium">{formatCents(r.net)}</TableCell>
                     </TableRow>
                   )) : (
                     <TableRow>
@@ -165,7 +165,7 @@ export default function IncomeStatementPage() {
                 <tfoot className="border-t bg-muted/30">
                   <tr>
                     <td colSpan={2} className="px-4 py-2 font-bold text-sm">{t('Total Expenses')}</td>
-                    <td className="px-4 py-2 text-end font-bold text-red-700">{formatCents(data.expenses)}</td>
+                    <td className="px-4 py-2 text-end font-bold text-destructive">{formatCents(data.expenses)}</td>
                   </tr>
                 </tfoot>
               </Table>
@@ -175,7 +175,7 @@ export default function IncomeStatementPage() {
           {/* Net profit bar */}
           <div className="border-t pt-4 flex justify-between items-center text-xl font-bold">
             <span>{t('Net Profit / (Loss)')}</span>
-            <span className={data.net_profit >= 0 ? 'text-blue-700' : 'text-destructive'}>
+            <span className={data.net_profit >= 0 ? 'text-info' : 'text-destructive'}>
               {data.net_profit < 0 ? '(' : ''}{formatCents(Math.abs(data.net_profit))}{data.net_profit < 0 ? ')' : ''}
             </span>
           </div>

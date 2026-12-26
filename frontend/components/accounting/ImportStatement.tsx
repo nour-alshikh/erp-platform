@@ -103,7 +103,7 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
             <p className="text-xs text-muted-foreground">
               {t('Check the choices above the columns. Rows in the file: {count}. The first rows are shown.', { count: formatNumber(preview.total_rows) })}
             </p>
-            <div className="overflow-x-auto rounded-lg border bg-background">
+            <div className="overflow-x-auto rounded-lg border bg-card">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b">

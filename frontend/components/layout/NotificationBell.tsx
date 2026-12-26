@@ -56,7 +56,7 @@ function describe(n: AppNotification): { title: string; detail: string } {
 }
 
 /** Alerts about stock, invoices, bills, leaves, follow-ups, depreciation and budgets. Each opens the record it is about. */
-export function NotificationBell({ align }: { align: 'start' | 'end' }) {
+export function NotificationBell() {
   const { data: all = [] } = useNotifications();
   const { hasPermission } = usePermissions();
   const markRead = useMarkRead();
@@ -100,7 +100,7 @@ export function NotificationBell({ align }: { align: 'start' | 'end' }) {
       {open && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
-          <div className={cn('absolute top-full z-50 mt-1 w-80 max-w-[calc(100vw-2rem)] rounded-lg border bg-popover text-popover-foreground shadow-lg', align === 'start' ? 'start-0' : 'end-0')}>
+          <div className="absolute top-full end-0 z-50 mt-1 w-80 max-w-[calc(100vw-5rem)] rounded-lg border bg-popover text-popover-foreground shadow-lg">
             <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
               <h2 className="text-sm font-semibold">{t('Notifications')}</h2>
               {unread.length > 0 && (

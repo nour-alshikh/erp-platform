@@ -99,7 +99,7 @@ export default function OpportunityPage() {
                 <Button key={s} size="sm" variant={s === o.stage ? 'default' : 'outline'} aria-pressed={s === o.stage} className="aria-pressed:opacity-100" disabled={stage.isPending || s === o.stage} onClick={() => move(s)}>{term(s)}</Button>
               ))}
               <span className="mx-1 h-6 border-s" />
-              <Button size="sm" variant="outline" className="border-green-600 text-green-700 dark:text-green-400" disabled={stage.isPending} onClick={() => move('won')}>{t('We won it')}</Button>
+              <Button size="sm" variant="outline" className="border-success text-success" disabled={stage.isPending} onClick={() => move('won')}>{t('We won it')}</Button>
               <Button size="sm" variant="outline" className="border-destructive text-destructive" onClick={() => setForm('lost')}>{t('We lost it')}</Button>
             </>
           ) : (

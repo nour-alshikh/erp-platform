@@ -176,7 +176,7 @@ export default function CustomersPage() {
                   <TableCell className="text-end">{c.credit_limit ? formatCents(c.credit_limit) : '—'}</TableCell>
                   <TableCell className="text-end">{formatNumber(c.payment_terms_days)}</TableCell>
                   <TableCell className="text-end">
-                    <span className={c.balance > 0 ? 'text-amber-600 font-medium' : ''}>
+                    <span className={c.balance > 0 ? 'text-warning font-medium' : ''}>
                       {formatCents(c.balance)}
                     </span>
                   </TableCell>
