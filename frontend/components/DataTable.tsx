@@ -193,9 +193,15 @@ interface RowsProps<T extends { id: number | string }> extends Pick<Shared<T>, '
   toggle: (id: T['id']) => void;
 }
 
+/** One or two actions stand in the row as they are; from three on they go into a "…" menu. */
 const RowMenu = ({ actions }: { actions: Actions }) => {
   const all = actions.filter(isAction);
   if (!all.length) return null;
+  if (all.length <= 2) {
+    return [...all].sort((a, b) => Number(!!a.danger) - Number(!!b.danger)).map(({ icon, label, href, onSelect, danger, loading, pending }) => (
+      <IconButton key={label} icon={icon} label={label} href={href} variant={danger ? 'danger' : 'ghost'} loading={loading} pending={pending} onClick={onSelect} />
+    ));
+  }
   return (
     <ActionMenu actions={all} label={t('Actions')} variant="ghost" size="icon-sm" loading={all.some((action) => action.loading)} pending={all.some((action) => action.pending)}>
       <Icon name="more_horiz" />

@@ -37,7 +37,7 @@ Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, F
 - Cancelled returns stay with `cancelled_on` set: relations such as `returnLines` leave them out, and any new query on `return_notes` or `pos_returns` must too
 - Lists sort by `sort=name` or `sort=-name`, only by the names in the repository's `SORTS`; screens show them with `DataTable` (paged by the API) or `LocalTable` (arrives whole)
 - Forms opened from a screen are a `FormDialog` inside a `Presence`; whatever deletes, cancels or posts asks first with `await confirm({…})` from `components/ui/confirm`, never `window.confirm`
-- Parts of a screen are `PageTabs` (the open one is `?tab=` in the address); one of two or three short choices is a `Choice`; every menu of actions is an `ActionMenu`
+- Parts of a screen are `PageTabs` (the open one is `?tab=` in the address); one of two or three short choices is a `Choice`; every menu of actions is an `ActionMenu` (`DataTable` shows one or two row actions as buttons, and makes the menu from three on)
 - Each module has a colour (`--module-*` in `globals.css`) and an icon in `lib/nav.ts`; inside a `data-module` use `bg-module`, `text-module`, never the colour itself
 - The first page of a big module is `ModuleOverview`: its data comes from `OverviewService` (`GET /api/overview/{module}`), its texts and links from `components/overview/modules.ts`
 - While its data loads, a page shows a skeleton of its own shape made of the parts in `components/ui/skeletons.tsx`; when you change a page, change its skeleton. `AppLoader` is only for the first opening, and `PageMotion` moves every new page in

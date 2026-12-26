@@ -3,6 +3,7 @@
 import { Toaster as Primitive } from 'sonner';
 
 import { t } from '@/lib/i18n';
+import { useIsPhone } from '@/lib/hooks/usePreference';
 import { cn } from '@/lib/utils';
 import { Icon, type IconName } from './icon';
 
@@ -10,11 +11,12 @@ const look = (icon: IconName, tone: string) => (
   <span className={cn('flex size-8 items-center justify-center rounded-lg [&>svg]:size-5', tone)}><Icon name={icon} /></span>
 );
 
-/** The short messages after an action: `toast.success(…)` and `toast.error(…)` from `sonner`. At the top, where no sheet or keyboard covers them. */
+/** The short messages after an action: `toast.success(…)` and `toast.error(…)` from `sonner`. On the left at the bottom; on a phone at the top, where no sheet or keyboard covers them. */
 export function Toaster() {
+  const phone = useIsPhone();
   return (
     <Primitive
-      position="top-center" duration={5000} closeButton containerAriaLabel={t('Notifications')}
+      position={phone ? 'top-center' : 'bottom-left'} duration={5000} closeButton containerAriaLabel={t('Notifications')}
       icons={{
         success: look('check_circle', 'bg-success/10 text-success'),
         error: look('error', 'bg-destructive/10 text-destructive'),
