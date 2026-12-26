@@ -11,6 +11,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { msg, t } from '@/lib/i18n';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { DateField } from '@/components/ui/date-field';
+import { FileInput } from '@/components/ui/file-input';
 import { MoneyInput } from '@/components/CurrencyFields';
 import { cn } from '@/lib/utils';
 
@@ -93,7 +94,7 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
   return (
     <FormDialog wide title={t('Import statement')} onSubmit={handleSubmit} onCancel={onCancel} submitLabel={t('Import')} pending={importFile.isPending || !preview}>
       <Field label={t('Statement file')} required className="sm:col-span-2" hint={t('Excel (.xlsx) or CSV, as downloaded from the bank')}>
-        <input type="file" accept=".csv,.txt,.xlsx" aria-label={t('Statement file')} className="block text-sm" onChange={(e) => choose(e.target.files?.[0])} required />
+        <FileInput text={t('Choose a file')} accept=".csv,.txt,.xlsx" onChange={(e) => choose(e.target.files?.[0])} required />
       </Field>
 
       {previewFile.isPending && <p className="text-sm text-muted-foreground sm:col-span-2">{t('Reading the file…')}</p>}

@@ -37,7 +37,7 @@ export function CompanyFields({ form, onChange }: { form: CompanyPayload; onChan
       </Field>
       <Field name="tax_rate" label={t('VAT rate %')} required hint={t('Added on top of prices. 0 means no VAT. A product can have its own rate.')}>
         <Input type="number" min="0" max="100" step="0.01" value={Number.isNaN(form.tax_rate) ? '' : form.tax_rate}
-          onChange={(e) => set({ tax_rate: e.target.valueAsNumber })} required />
+          onChange={(e) => set({ tax_rate: e.target.value === '' ? NaN : Number(e.target.value) })} required />
       </Field>
       <Field name="fiscal_year_start_month" label={t('Financial year starts in')} required hint={t('The ledger and statements start from this month')}>
         <SelectField value={form.fiscal_year_start_month} onChange={(e) => set({ fiscal_year_start_month: Number(e.target.value) })}>

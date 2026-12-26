@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { apiError } from '@/components/forms';
 import { CompanyFields } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
+import { FileInput } from '@/components/ui/file-input';
 import { Icon } from '@/components/ui/icon';
 import { Card, cardStyles } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -70,7 +71,7 @@ function LogoPanel({ company }: { company: Company }) {
           : <span className="text-xs text-neutral-500">{t('No logo')}</span>}
       </div>
       <div className="space-y-2">
-        <input type="file" accept="image/png,image/jpeg,image/webp" aria-label={t('Upload logo')} className="block text-sm"
+        <FileInput text={company.logo ? t('Choose another logo') : t('Choose a logo')} accept="image/png,image/jpeg,image/webp"
           onChange={handleFile} disabled={upload.isPending} />
         <p className="text-xs text-muted-foreground">{t('Printed on vouchers, receipts and payslips. PNG, JPG or WebP, up to {size} KB.', { size: MAX_LOGO_KB })}</p>
         {company.logo && (

@@ -25,17 +25,12 @@ export function useFieldControl(id?: string) {
 /** Why the browser refuses a value, in the language of the app and not that of the browser. */
 function reasonOf(control: Control): string {
   const { validity, type } = control;
-  const limit = (value: string) => (type === 'number' ? formatNumber(Number(value)) : value);
 
-  if (validity.badInput) return type === 'number' ? t('Enter a number.') : t('Complete this field.');
+  if (validity.badInput) return t('Complete this field.');
   if (validity.valueMissing) return t('This field is required.');
   if (validity.typeMismatch && type === 'email') return t('Enter a valid email address.');
   if (validity.tooShort) return t('Write at least {count} characters.', { count: formatNumber(control.minLength) });
-  if (control instanceof HTMLInputElement) {
-    if (validity.rangeUnderflow) return t('It cannot be less than {min}.', { min: limit(control.min) });
-    if (validity.rangeOverflow) return t('It cannot be more than {max}.', { max: limit(control.max) });
-    if (validity.stepMismatch) return Number(control.step || 1) % 1 ? t('Too many digits after the point.') : t('Enter a whole number.');
-  }
+  // A number, a date or a time has already said why in the language of the app.
   return control.validationMessage;
 }
 
@@ -72,8 +67,9 @@ export function Field({ name, label, hint, required, className, children }: {
     if (errors[name] && form.contains(box.current)) setProblem(errors[name][0]);
   }) : undefined), [name]);
 
+  // After the control itself has heard of it, and it may have set its own problem. `onInput` would come before that.
   // From React and not from a listener of our own: drawing the field before React has read the typed letter would lose it.
-  const onInput = (e: FormEvent) => {
+  const onChange = (e: FormEvent) => {
     const control = e.target as Control;
     if (problem) setProblem(control.validity.valid ? '' : reasonOf(control));
   };
@@ -82,7 +78,7 @@ export function Field({ name, label, hint, required, className, children }: {
   const context = useMemo(() => ({ id, label, note, wrong: !!problem, accept: () => setProblem('') }), [id, label, note, problem]);
 
   return (
-    <div ref={box} data-slot="field" className={className} onInput={onInput}>
+    <div ref={box} data-slot="field" className={className} onChange={onChange}>
       <label htmlFor={id} className="mb-1 block text-sm font-medium">
         {label}
         {required && <span className="text-destructive"> *</span>}

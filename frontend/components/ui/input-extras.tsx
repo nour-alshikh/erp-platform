@@ -58,8 +58,7 @@ export const SearchInput = forwardRef<HTMLInputElement, Omit<InputProps, 'type' 
 export const UnitInput = forwardRef<HTMLInputElement, InputProps & { unit?: string | null }>(function UnitInput({ unit, className, style, ...props }, ref) {
   return (
     <div className={cn('relative w-full min-w-0', className)}>
-      <Input ref={ref} type="number" style={unit ? { paddingInlineEnd: `calc(${unit.length}ch + 1.75rem)`, ...style } : style}
-        className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none" {...props} />
+      <Input ref={ref} type="number" style={unit ? { paddingInlineEnd: `calc(${unit.length}ch + 1.75rem)`, ...style } : style} {...props} />
       {unit && <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-sm text-muted-foreground select-none">{unit}</span>}
     </div>
   );
