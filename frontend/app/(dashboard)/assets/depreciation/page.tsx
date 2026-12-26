@@ -13,9 +13,9 @@ import { DepreciationDue, monthOf } from '@/components/assets/DepreciationDue';
 import { apiError } from '@/components/forms';
 import { ListPager } from '@/components/lists';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function DepreciationPage() {
   const list = useListState();
@@ -72,7 +72,7 @@ export default function DepreciationPage() {
                     <TableCell className="text-end whitespace-nowrap">
                       {run.journal_entry_id && <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${run.journal_entry_id}`}>{t('Journal entry')}</Link>}
                       {run.id === summary?.last_run_id && hasPermission('manage-journals') && (
-                        <Button variant="ghost" size="sm" className="ms-2 text-destructive hover:text-destructive" disabled={undo.isPending} onClick={() => handleUndo(run)}>{t('Undo')}</Button>
+                        <IconButton icon="undo" label={t('Undo')} variant="danger" className="ms-2" pending={undo.isPending} onClick={() => handleUndo(run)} />
                       )}
                     </TableCell>
                   </TableRow>

@@ -6,7 +6,7 @@ import { formatCents } from '@/lib/utils/money';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { PdfButton } from '@/components/PdfButton';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -21,6 +21,8 @@ import {
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   draft:               'secondary',
@@ -56,7 +58,7 @@ export default function PurchaseOrdersPage() {
         <h1 className="text-2xl font-bold">{t('Purchase Orders')}</h1>
         <PermissionGate permission="create-purchasing">
           <Link href="/purchasing/purchase-orders/new" className={buttonVariants()}>
-            {t('New PO')}
+            <Icon name="add_shopping_cart" />{t('New PO')}
           </Link>
         </PermissionGate>
       </div>
@@ -94,29 +96,14 @@ export default function PurchaseOrdersPage() {
                     </TableCell>
                     <TableCell className="text-end">{formatCents(po.total, po.currency)}</TableCell>
                     <TableCell className="text-end space-x-2">
-                      <PdfButton size="sm" variant="ghost" document={{ type: 'purchase_order', source_id: po.id }} />
+                      <PdfButton iconOnly document={{ type: 'purchase_order', source_id: po.id }} />
                       {po.status === 'draft' && (
                         <>
                           <PermissionGate permission="edit-purchasing">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => handleSend(po.id)}
-                              disabled={sendMutation.isPending}
-                            >
-                              {t('Send')}
-                            </Button>
+                            <IconButton icon="send" label={t('Send')} onClick={() => handleSend(po.id)} pending={sendMutation.isPending} />
                           </PermissionGate>
                           <PermissionGate permission="delete-purchasing">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="text-destructive hover:text-destructive"
-                              onClick={() => handleDelete(po.id)}
-                              disabled={deleteMutation.isPending}
-                            >
-                              {t('Delete')}
-                            </Button>
+                            <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(po.id)} pending={deleteMutation.isPending} />
                           </PermissionGate>
                         </>
                       )}

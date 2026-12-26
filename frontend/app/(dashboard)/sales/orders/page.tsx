@@ -4,7 +4,6 @@ import { useOrders, useConvertOrder } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
-import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -15,6 +14,7 @@ import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'outline'> = {
   confirmed: 'default',
@@ -73,14 +73,7 @@ export default function SalesOrdersPage() {
                   <TableCell>
                     {!o.invoice_id && o.status !== 'invoiced' && (
                       <PermissionGate permission="manage-invoices">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => handleConvert(o.id)}
-                          disabled={convertMutation.isPending}
-                        >
-                          {t('→ Invoice')}
-                        </Button>
+                        <IconButton icon="receipt_long" label={t('Make an invoice')} onClick={() => handleConvert(o.id)} pending={convertMutation.isPending} />
                       </PermissionGate>
                     )}
                   </TableCell>

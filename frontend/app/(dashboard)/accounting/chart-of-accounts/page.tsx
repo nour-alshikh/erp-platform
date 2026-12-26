@@ -2,11 +2,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useAccounts, useSaveAccount } from '@/lib/hooks/useAccounting';
 import type { AccountPayload } from '@/lib/api/accounting';
 import { msg, t, term } from '@/lib/i18n';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
@@ -22,6 +21,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
@@ -97,7 +98,7 @@ export default function ChartOfAccountsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Chart of Accounts')}</h1>
         <PermissionGate permission="create-accounting">
-          <Button onClick={openCreate}>{t('+ New Account')}</Button>
+          <Button onClick={openCreate}><Icon name="add_card" />{t('New Account')}</Button>
         </PermissionGate>
       </div>
 
@@ -177,9 +178,9 @@ export default function ChartOfAccountsPage() {
                         </Badge>
                       </TableCell>
                       <TableCell className="text-end whitespace-nowrap">
-                        <Link href={`/accounting/ledger?account_id=${account.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>{t('Ledger')}</Link>
+                        <IconButton icon="menu_book" label={t('Ledger')} href={`/accounting/ledger?account_id=${account.id}`} />
                         <PermissionGate permission="edit-accounting">
-                          <Button size="sm" variant="ghost" onClick={() => openEdit(account)}>{t('Edit')}</Button>
+                          <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(account)} />
                         </PermissionGate>
                       </TableCell>
                     </TableRow>

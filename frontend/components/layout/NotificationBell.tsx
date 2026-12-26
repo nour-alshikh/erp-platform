@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Bell } from 'lucide-react';
 import type { AppNotification } from '@/lib/api/notifications';
 import { useMarkRead, useNotifications } from '@/lib/hooks/useNotifications';
 import { usePermissions } from '@/lib/hooks/usePermissions';
@@ -11,7 +10,8 @@ import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
 import { monthOf } from '@/components/assets/DepreciationDue';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 function describe(n: AppNotification): { title: string; detail: string } {
   switch (n.type) {
@@ -85,11 +85,11 @@ export function NotificationBell() {
     <div className="relative" onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false); }}>
       <button
         onClick={() => setOpen(!open)}
-        className="relative rounded-md p-1.5 hover:bg-muted"
+        className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'relative')}
         aria-expanded={open}
         aria-label={unread.length ? t('Notifications: {count} unread', { count: formatNumber(unread.length) }) : t('Notifications')}
       >
-        <Bell className="h-5 w-5" />
+        <Icon name="notifications" className="size-5" />
         {unread.length > 0 && (
           <span className="absolute -top-0.5 -end-0.5 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-4 text-white">
             {unread.length > 99 ? `${formatNumber(99)}+` : formatNumber(unread.length)}
@@ -104,7 +104,7 @@ export function NotificationBell() {
             <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
               <h2 className="text-sm font-semibold">{t('Notifications')}</h2>
               {unread.length > 0 && (
-                <Button size="sm" variant="ghost" onClick={() => markRead.mutate(unread.map((n) => n.key))}>{t('Mark all as read')}</Button>
+                <Button size="sm" variant="ghost" onClick={() => markRead.mutate(unread.map((n) => n.key))}><Icon name="done_all" />{t('Mark all as read')}</Button>
               )}
             </div>
             <ul className="max-h-96 divide-y overflow-y-auto">

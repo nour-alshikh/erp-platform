@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { Field, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Icon } from '@/components/ui/icon';
 
 const empty = { current_password: '', password: '', password_confirmation: '' };
 
@@ -44,7 +45,7 @@ export default function AccountPage() {
         <Field label={t('Current password')} required>{input('current_password', 'current-password')}</Field>
         <Field label={t('New password')} required hint={t('At least 8 characters')}>{input('password', 'new-password')}</Field>
         <Field label={t('New password again')} required>{input('password_confirmation', 'new-password')}</Field>
-        <Button type="submit" disabled={change.isPending}>{change.isPending ? t('Saving…') : t('Change password')}</Button>
+        <Button type="submit" loading={change.isPending}><Icon name="vpn_key" />{change.isPending ? t('Saving…') : t('Change password')}</Button>
       </form>
     </div>
   );

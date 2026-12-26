@@ -14,6 +14,7 @@ import { DocumentRows, StockRows, cents, stockValue, type DocumentRow, type Stoc
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 const typeLabel = { asset: msg('You own'), liability: msg('You owe'), equity: msg('Equity'), income: msg('Income this year'), expense: msg('Expenses this year') };
 
@@ -145,7 +146,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
           {other !== 0 && <div><dt className="text-muted-foreground">{t('Other equity and profit')}</dt><dd className="text-lg font-semibold">{formatCents(other)}</dd></div>}
           <div><dt className="text-muted-foreground">{t('Owner equity (calculated)')}</dt><dd className="text-lg font-semibold">{formatCents(ownerEquity)}</dd></div>
         </dl>
-        <Button type="submit" disabled={save.isPending}>{save.isPending ? t('Saving…') : t('Save opening balances')}</Button>
+        <Button type="submit" loading={save.isPending}><Icon name="save" />{save.isPending ? t('Saving…') : t('Save opening balances')}</Button>
       </div>
     </form>
   );

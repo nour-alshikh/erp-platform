@@ -11,6 +11,8 @@ import { PermissionTable } from '@/components/settings/PermissionTable';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function RolesPage() {
   const { data: roles, isLoading, isError } = useRoles();
@@ -57,7 +59,7 @@ export default function RolesPage() {
           <h1 className="text-2xl font-bold">{t('Roles')}</h1>
           <p className="text-sm text-muted-foreground">{t('A role is a set of permissions. Give each user one or more roles on the Users page.')}</p>
         </div>
-        <Button onClick={() => open('new')}>{t('+ New Role')}</Button>
+        <Button onClick={() => open('new')}><Icon name="admin_panel_settings" />{t('New Role')}</Button>
       </div>
 
       {editing && modules && (
@@ -101,9 +103,8 @@ export default function RolesPage() {
                       <span className="text-xs text-muted-foreground">{t('Cannot be changed')}</span>
                     ) : (
                       <>
-                        <Button variant="outline" size="sm" onClick={() => open(role)}>{t('Edit')}</Button>
-                        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive"
-                          disabled={remove.isPending} onClick={() => handleDelete(role)}>{t('Delete')}</Button>
+                        <IconButton icon="edit" label={t('Edit')} onClick={() => open(role)} />
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(role)} />
                       </>
                     )}
                   </TableCell>

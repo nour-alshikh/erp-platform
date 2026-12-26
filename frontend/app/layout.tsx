@@ -4,6 +4,7 @@ import './globals.css';
 import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { LocaleProvider } from '@/providers/LocaleProvider';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans', adjustFontFallback: false });
@@ -23,7 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <LocaleProvider>
             <QueryProvider>
               <AuthProvider>
+                <TooltipProvider>
                 {children}
+                </TooltipProvider>
               </AuthProvider>
             </QueryProvider>
           </LocaleProvider>

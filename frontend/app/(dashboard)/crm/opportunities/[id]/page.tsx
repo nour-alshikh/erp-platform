@@ -17,6 +17,7 @@ import { Field, FormPanel, apiError } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Icon } from '@/components/ui/icon';
 
 export default function OpportunityPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -80,10 +81,10 @@ export default function OpportunityPage() {
         {!form && (
           <div className="flex flex-wrap gap-2">
             {hasPermission('delete-sales') && !o.quotations?.length && (
-              <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending} onClick={handleRemove}>{t('Delete')}</Button>
+              <Button variant="danger" pending={remove.isPending} onClick={handleRemove}><Icon name="delete" />{t('Delete')}</Button>
             )}
-            {canEdit && <Button variant="outline" onClick={() => setForm('edit')}>{t('Edit')}</Button>}
-            {open && hasPermission('create-sales') && (!!o.customer || canEdit) && <Button disabled={convert.isPending} onClick={quote}>{t('Make a quotation')}</Button>}
+            {canEdit && <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>}
+            {open && hasPermission('create-sales') && (!!o.customer || canEdit) && <Button pending={convert.isPending} onClick={quote}><Icon name="request_quote" />{t('Make a quotation')}</Button>}
           </div>
         )}
       </div>
@@ -96,14 +97,14 @@ export default function OpportunityPage() {
           {open ? (
             <>
               {OPEN_STAGES.map((s) => (
-                <Button key={s} size="sm" variant={s === o.stage ? 'default' : 'outline'} aria-pressed={s === o.stage} className="aria-pressed:opacity-100" disabled={stage.isPending || s === o.stage} onClick={() => move(s)}>{term(s)}</Button>
+                <Button key={s} size="sm" variant="outline" aria-pressed={s === o.stage} disabled={s === o.stage} pending={stage.isPending} onClick={() => move(s)}><Icon name={s === o.stage ? 'check_circle' : 'radio_button_unchecked'} />{term(s)}</Button>
               ))}
               <span className="mx-1 h-6 border-s" />
-              <Button size="sm" variant="outline" className="border-success text-success" disabled={stage.isPending} onClick={() => move('won')}>{t('We won it')}</Button>
-              <Button size="sm" variant="outline" className="border-destructive text-destructive" onClick={() => setForm('lost')}>{t('We lost it')}</Button>
+              <Button size="sm" variant="outline" className="border-success text-success" pending={stage.isPending} onClick={() => move('won')}><Icon name="emoji_events" />{t('We won it')}</Button>
+              <Button size="sm" variant="danger" className="border-destructive" onClick={() => setForm('lost')}><Icon name="sentiment_dissatisfied" />{t('We lost it')}</Button>
             </>
           ) : (
-            <Button size="sm" variant="outline" disabled={stage.isPending} onClick={() => move('negotiation')}>{t('Open it again')}</Button>
+            <Button size="sm" variant="outline" pending={stage.isPending} onClick={() => move('negotiation')}><Icon name="replay" />{t('Open it again')}</Button>
           )}
         </div>
       )}

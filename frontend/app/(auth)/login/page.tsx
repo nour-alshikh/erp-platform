@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { Icon } from '@/components/ui/icon';
 
 export default function LoginPage() {
   const { login, switchCompany } = useAuth();
@@ -54,9 +55,9 @@ export default function LoginPage() {
           </CardHeader>
           <CardContent className="space-y-2 max-h-96 overflow-y-auto">
             {choices.companies.map((company) => (
-              <Button key={company.id} variant="outline" className="w-full h-auto py-3 justify-between whitespace-normal text-start" disabled={loading}
-                autoFocus={company.id === choices.company_id} onClick={() => openCompany(company.id)}>
-                {company.name}
+              <Button key={company.id} variant="outline" className="w-full h-auto py-3 justify-between whitespace-normal text-start" pending={loading} autoFocus={company.id === choices.company_id} onClick={() => openCompany(company.id)}>
+                <Icon name="business" />
+                <span className="me-auto">{company.name}</span>
                 {company.id === choices.company_id && <span className="text-xs font-normal text-muted-foreground">{t('Last used')}</span>}
               </Button>
             ))}
@@ -97,8 +98,8 @@ export default function LoginPage() {
               />
             </div>
             {error && <p className="text-sm text-destructive">{error}</p>}
-            <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? t('Signing in…') : t('Sign In')}
+            <Button type="submit" className="w-full" loading={loading}>
+              <Icon name="login" />{loading ? t('Signing in…') : t('Sign In')}
             </Button>
           </form>
         </CardContent>

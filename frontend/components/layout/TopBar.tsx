@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, CircleHelp, Languages, LogOut, Menu, Moon, Sun, UserRound } from 'lucide-react';
+import { ChevronDown, CircleHelp, Languages, LogOut, Moon, Sun, UserRound } from 'lucide-react';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useTheme } from '@/providers/ThemeProvider';
 import { useLocale } from '@/providers/LocaleProvider';
@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { NotificationBell } from './NotificationBell';
 import { ScreenSearch } from './ScreenSearch';
+import { Icon } from '@/components/ui/icon';
 
 /** On a phone the theme, the language and the help move into the menu of the user. */
 export function TopBar({ onMenu }: { onMenu: () => void }) {
@@ -25,12 +26,12 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
 
   const help = guideUrl(pathname, locale);
   const otherLanguage = locale === 'en' ? 'العربية' : t('English');
-  const tool = cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'hidden h-8 sm:inline-flex');
+  const tool = cn(buttonVariants({ variant: 'ghost', size: 'sm' }), 'hidden sm:inline-flex');
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-2 border-b bg-sidebar px-4 md:px-6 print:hidden">
-      <button onClick={onMenu} className="rounded-md p-1 hover:bg-muted md:hidden" aria-label={t('Open menu')}>
-        <Menu className="h-5 w-5" />
+      <button onClick={onMenu} className={cn(buttonVariants({ variant: 'ghost', size: 'icon' }), 'md:hidden')} aria-label={t('Open menu')}>
+        <Icon name="menu" className="size-5" />
       </button>
 
       <ScreenSearch className="min-w-0 flex-1 sm:max-w-xs" />
@@ -44,8 +45,8 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
             </span>
           ))}
         </button>
-        <button onClick={toggleLocale} className={tool}><Languages />{otherLanguage}</button>
-        <a href={help} target="_blank" rel="noopener" title={t('Explains this screen')} className={tool}><CircleHelp />{t('Help')}</a>
+        <button onClick={toggleLocale} className={tool}><Icon name="translate" />{otherLanguage}</button>
+        <a href={help} target="_blank" rel="noopener" title={t('Explains this screen')} className={tool}><Icon name="help" />{t('Help')}</a>
         <NotificationBell />
 
         <DropdownMenu>

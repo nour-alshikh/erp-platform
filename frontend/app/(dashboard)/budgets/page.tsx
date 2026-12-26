@@ -8,9 +8,11 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t } from '@/lib/i18n';
 import { formatCents } from '@/lib/utils/money';
 import { apiError } from '@/components/forms';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function BudgetsPage() {
   const { data: budgets, isLoading } = useBudgets();
@@ -26,7 +28,7 @@ export default function BudgetsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Budgets')}</h1>
-        {hasPermission('create-accounting') && <Link href="/budgets/new" className={buttonVariants()}>{t('+ New Budget')}</Link>}
+        {hasPermission('create-accounting') && <Link href="/budgets/new" className={buttonVariants()}><Icon name="post_add" />{t('New Budget')}</Link>}
       </div>
       <p className="text-sm text-muted-foreground max-w-3xl">
         {t('Write what you expect to earn and spend in a year, then compare it with what really happens every month.')}
@@ -56,10 +58,10 @@ export default function BudgetsPage() {
                   <TableCell className="text-end">{formatCents(b.expenses)}</TableCell>
                   <TableCell className={`text-end font-medium ${b.profit < 0 ? 'text-destructive' : ''}`}>{formatCents(b.profit)}</TableCell>
                   <TableCell className="text-end whitespace-nowrap">
-                    {hasPermission('view-reports') && <Link href={`/reports/budget?budget_id=${b.id}`} className={buttonVariants({ variant: 'outline', size: 'sm' })}>{t('Compare')}</Link>}
-                    {hasPermission('edit-accounting') && <Link href={`/budgets/${b.id}`} className={buttonVariants({ variant: 'ghost', size: 'sm' })}>{t('Edit')}</Link>}
+                    {hasPermission('view-reports') && <IconButton icon="compare_arrows" label={t('Compare')} href={`/reports/budget?budget_id=${b.id}`} />}
+                    {hasPermission('edit-accounting') && <IconButton icon="edit" label={t('Edit')} href={`/budgets/${b.id}`} />}
                     {hasPermission('delete-accounting') && (
-                      <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" disabled={remove.isPending} onClick={() => handleDelete(b)}>{t('Delete')}</Button>
+                      <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(b)} />
                     )}
                   </TableCell>
                 </TableRow>

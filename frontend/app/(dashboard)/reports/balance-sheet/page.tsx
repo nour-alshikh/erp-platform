@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 
 function Section({ title, totalLabel, rows, total, color }: {
@@ -80,7 +81,7 @@ export default function BalanceSheetPage() {
         <h1 className="text-2xl font-bold">{t('Balance Sheet')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="balance-sheet" filters={{ as_of: query }} />
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('Balance Sheet')}</h1>
@@ -91,8 +92,8 @@ export default function BalanceSheetPage() {
           <label className="text-sm font-medium mb-1 block">{t('As of Date')}</label>
           <Input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className="w-40" />
         </div>
-        <Button onClick={() => setQuery(asOf)} disabled={isFetching}>
-          {isFetching ? t('Loading…') : t('Run Report')}
+        <Button onClick={() => setQuery(asOf)} loading={isFetching}>
+          <Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}
         </Button>
       </div>
 

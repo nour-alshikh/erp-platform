@@ -11,6 +11,7 @@ import { AmountRow, PaperHeader } from '@/components/layout/PaperHeader';
 import { PdfButton } from '@/components/PdfButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 export default function PayslipPage() {
   const { id, employeeId } = useParams<{ id: string; employeeId: string }>();
@@ -30,7 +31,7 @@ export default function PayslipPage() {
         <Link href={`/hr/payroll?run=${id}`} className="text-sm text-muted-foreground hover:underline">{t('Back to payroll')}</Link>
         <div className="flex gap-1">
           <PdfButton document={{ type: 'payslip', source_id: Number(id), employee_id: Number(employeeId) }} />
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
 

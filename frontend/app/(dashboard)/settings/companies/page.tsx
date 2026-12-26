@@ -11,6 +11,8 @@ import { CompanyFields } from '@/components/settings/CompanyFields';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const emptyForm: CompanyPayload = { name: '', address: '', tax_number: '', currency: 'EGP', tax_rate: 0, fiscal_year_start_month: 1 };
 
@@ -41,7 +43,7 @@ export default function CompaniesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Companies')}</h1>
-        <Button onClick={() => setForm(emptyForm)}>{t('+ New Company')}</Button>
+        <Button onClick={() => setForm(emptyForm)}><Icon name="domain_add" />{t('New Company')}</Button>
       </div>
       <p className="text-sm text-muted-foreground max-w-3xl">
         {t('Each company has its own accounts, products, customers, employees and users. For shops of the same company, use branches instead.')}
@@ -81,11 +83,10 @@ export default function CompaniesPage() {
                   <TableCell><Badge variant={company.is_active ? 'default' : 'secondary'}>{company.is_active ? t('Active') : t('Closed')}</Badge></TableCell>
                   <TableCell className="text-end space-x-2 whitespace-nowrap">
                     {!company.is_current && company.is_active && (
-                      <Button variant="outline" size="sm" onClick={() => switchCompany(company.id).catch((err) => toast.error(apiError(err)))}>{t('Open company')}</Button>
+                      <IconButton icon="business" label={t('Open company')} onClick={() => switchCompany(company.id).catch((err) => toast.error(apiError(err)))} />
                     )}
                     {!company.is_current && (
-                      <Button variant="ghost" size="sm" className={company.is_active ? 'text-destructive hover:text-destructive' : ''} disabled={setStatus.isPending}
-                        onClick={() => handleStatus(company)}>{company.is_active ? t('Close company') : t('Open company again')}</Button>
+                      <IconButton icon={company.is_active ? 'lock' : 'lock_open'} label={company.is_active ? t('Close company') : t('Open company again')} variant={company.is_active ? 'danger' : 'ghost'} pending={setStatus.isPending} onClick={() => handleStatus(company)} />
                     )}
                   </TableCell>
                 </TableRow>

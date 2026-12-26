@@ -15,6 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 /** ?run= opens a month: the payslip links back with it. */
 export default function PayrollPage() {
@@ -51,7 +52,7 @@ export default function PayrollPage() {
             {t('Step 1: calculate the month. Step 2: review it and add bonuses, overtime or penalties. Step 3: approve — the salaries are then recorded as paid.')}
           </p>
         </div>
-        {settings && <Button variant="outline" onClick={() => setShowSettings(!showSettings)}>{t('Settings')}</Button>}
+        {settings && <Button variant="outline" onClick={() => setShowSettings(!showSettings)}><Icon name="settings" />{t('Settings')}</Button>}
       </div>
 
       {showSettings && settings && <PayrollSettingsForm settings={settings} onClose={() => setShowSettings(false)} />}
@@ -65,7 +66,7 @@ export default function PayrollPage() {
         <Field label={t('Year')}>
           <Input type="number" min="2000" className="w-28" value={year} onChange={(e) => setYear(e.target.value)} />
         </Field>
-        <Button type="submit" disabled={runPayroll.isPending}>{runPayroll.isPending ? t('Calculating…') : t('Run Payroll')}</Button>
+        <Button type="submit" loading={runPayroll.isPending}><Icon name="calculate" />{runPayroll.isPending ? t('Calculating…') : t('Run Payroll')}</Button>
         <p className="text-xs text-muted-foreground basis-full">
           {t('Includes every employee whose status is “active”. Insurance, tax, absence and advances are calculated for you. Each month can be run once.')}
         </p>

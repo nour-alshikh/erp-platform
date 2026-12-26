@@ -8,6 +8,8 @@ import { NativeSelect } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { IconButton } from '@/components/ui/icon-button';
+import { Icon } from '@/components/ui/icon';
 
 export interface DocumentRow { key: number; party: string; number: string; date: string; due: string; amount: string }
 export interface StockRow { key: number; product: string; warehouse: string; qty: string; cost: string }
@@ -39,13 +41,13 @@ function Rows({ title, hint, total, headings, addLabel, onAdd, children }: {
           </Table>
         </div>
       )}
-      <Button type="button" variant="outline" size="sm" onClick={onAdd}>{addLabel}</Button>
+      <Button type="button" variant="outline" size="sm" onClick={onAdd}><Icon name="playlist_add" />{addLabel}</Button>
     </section>
   );
 }
 
 const RemoveCell = ({ onClick }: { onClick: () => void }) => (
-  <TableCell><Button type="button" variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={onClick}>{t('Remove')}</Button></TableCell>
+  <TableCell><IconButton icon="delete" label={t('Remove')} variant="danger" onClick={onClick} /></TableCell>
 );
 
 /** Unpaid customer invoices or vendor bills from before the opening date. */
@@ -66,7 +68,7 @@ export function DocumentRows({ kind, parties, openingDate, rows, onChange }: {
         : t('One line for each old bill you have not fully paid. Enter only what is still unpaid.')}
       total={rows.reduce((sum, r) => sum + cents(r.amount), 0)}
       headings={[t(isCustomer ? 'Customer' : 'Vendor'), t('Number'), t('Date'), t('Due date'), t('Unpaid amount')]}
-      addLabel={isCustomer ? t('+ Add invoice') : t('+ Add bill')}
+      addLabel={isCustomer ? t('Add invoice') : t('Add bill')}
       onAdd={() => onChange([...rows, newDocument()])}
     >
       {rows.map((row) => (
@@ -107,7 +109,7 @@ export function StockRows({ products, warehouses, rows, onChange }: {
       hint={t('The quantity of each product in each warehouse, and what one unit cost you. Use two lines if the same product was bought at two costs.')}
       total={rows.reduce((sum, r) => sum + stockValue(r), 0)}
       headings={[t('Product'), t('Warehouse'), t('Quantity'), t('Unit cost'), t('Value')]}
-      addLabel={t('+ Add product')}
+      addLabel={t('Add product')}
       onAdd={() => onChange([...rows, newStock(rows.at(-1)?.warehouse ?? String(warehouses[0]?.id ?? ''))])}
     >
       {rows.map((row) => (

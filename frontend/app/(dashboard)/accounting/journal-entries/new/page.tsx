@@ -11,8 +11,9 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { NativeSelect, apiError, today } from '@/components/forms';
+import { NativeSelect, apiError, today, RemoveButton } from '@/components/forms';
 import { BranchField } from '@/components/BranchField';
+import { Icon } from '@/components/ui/icon';
 
 interface LineItem {
   account_id: number | null;
@@ -175,19 +176,12 @@ export default function NewJournalEntryPage() {
                   }}
                 />
 
-                <button
-                  type="button"
-                  onClick={() => removeLine(idx)}
-                  disabled={lines.length <= 2}
-                  className="text-muted-foreground hover:text-destructive disabled:opacity-30 text-lg leading-none"
-                >
-                  ×
-                </button>
+                <RemoveButton label={t('Remove line {number}', { number: idx + 1 })} onClick={() => removeLine(idx)} disabled={lines.length <= 2} />
               </div>
             ))}
 
             <Button type="button" variant="ghost" size="sm" onClick={addLine}>
-              {t('+ Add Line')}
+              <Icon name="playlist_add" />{t('Add Line')}
             </Button>
 
             {/* Totals */}
@@ -221,15 +215,11 @@ export default function NewJournalEntryPage() {
         </Card>
 
         <div className="flex gap-3">
-          <Button type="submit" disabled={!balanced || createMutation.isPending}>
-            {createMutation.isPending ? t('Saving…') : t('Save Draft')}
+          <Button type="submit" disabled={!balanced} loading={createMutation.isPending}>
+            <Icon name="save" />{createMutation.isPending ? t('Saving…') : t('Save Draft')}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push('/accounting/journal-entries')}
-          >
-            {t('Cancel')}
+          <Button type="button" variant="outline" onClick={() => router.push('/accounting/journal-entries')}>
+            <Icon name="close" />{t('Cancel')}
           </Button>
         </div>
       </form>

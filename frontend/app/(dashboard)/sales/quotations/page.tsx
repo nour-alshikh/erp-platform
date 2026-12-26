@@ -6,7 +6,7 @@ import { formatCents } from '@/lib/utils/money';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { PdfButton } from '@/components/PdfButton';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -17,6 +17,8 @@ import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'outline'> = {
   draft:    'secondary',
@@ -43,7 +45,7 @@ export default function QuotationsPage() {
         <h1 className="text-2xl font-bold">{t('Quotations')}</h1>
         <PermissionGate permission="create-sales">
           <Link href="/sales/quotations/new" className={buttonVariants()}>
-            {t('+ New Quotation')}
+            <Icon name="post_add" />{t('New Quotation')}
           </Link>
         </PermissionGate>
       </div>
@@ -81,17 +83,10 @@ export default function QuotationsPage() {
                   <TableCell className="text-end font-semibold">{formatCents(q.total, q.currency)}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                      <PdfButton size="sm" variant="ghost" document={{ type: 'quotation', source_id: q.id }} />
+                      <PdfButton iconOnly document={{ type: 'quotation', source_id: q.id }} />
                       {q.status === 'draft' && (
                         <PermissionGate permission="manage-invoices">
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => handleConvert(q.id)}
-                            disabled={convertMutation.isPending}
-                          >
-                            {t('→ Order')}
-                          </Button>
+                          <IconButton icon="shopping_cart_checkout" label={t('Make an order')} onClick={() => handleConvert(q.id)} pending={convertMutation.isPending} />
                         </PermissionGate>
                       )}
                     </div>

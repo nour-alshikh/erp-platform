@@ -15,6 +15,7 @@ import { OpportunityForm } from '@/components/crm/CrmForms';
 import { OpportunityTable } from '@/components/crm/OpportunityTable';
 import { ListFilters, ListPager } from '@/components/lists';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 const OPEN = OPEN_STAGES.join();
 
@@ -37,7 +38,7 @@ export default function OpportunitiesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Opportunities')}</h1>
-        {hasPermission('create-sales') && !adding && <Button onClick={() => setAdding(true)}>{t('+ New Opportunity')}</Button>}
+        {hasPermission('create-sales') && !adding && <Button onClick={() => setAdding(true)}><Icon name="add_circle" />{t('New Opportunity')}</Button>}
       </div>
       {adding && <OpportunityForm onClose={() => setAdding(false)} onSaved={(o) => router.push(`/crm/opportunities/${o.id}`)} />}
 

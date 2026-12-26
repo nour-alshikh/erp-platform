@@ -13,6 +13,7 @@ import { PaperHeader } from '@/components/layout/PaperHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 const GROUPS: Record<SalesGroup, string> = {
   customer: msg('Customer'),
@@ -51,7 +52,7 @@ export default function SalesReportPage() {
         <h1 className="text-2xl font-bold">{t('Sales Report')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="sales-report" filters={{ ...query, group }} />
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
 
@@ -63,9 +64,9 @@ export default function SalesReportPage() {
         </Field>
         <Field label={t('From')}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
         <Field label={t('To')}><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
-        <Button type="submit" disabled={isFetching}>{isFetching ? t('Loading…') : t('Run Report')}</Button>
+        <Button type="submit" loading={isFetching}><Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}</Button>
         {company && (
-          <Button type="button" variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}>{t('This financial year')}</Button>
+          <Button type="button" variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}><Icon name="date_range" />{t('This financial year')}</Button>
         )}
       </form>
 

@@ -26,6 +26,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-outline: var(--outline);
   --color-brand: var(--brand);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -61,7 +63,92 @@
   --shadow-lg: 0 1px 3px rgb(0 0 0 / 0.12), 0 4px 8px 3px rgb(0 0 0 / 0.08);
   --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --font-sans: var(--font-sans);
-  --font-heading: var(--font-sans);
+}
+
+/* The state layer of Material 3: a veil in the colour of the text, 8% under the mouse and 12% when pressed or focused. */
+@property --state {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
+@utility state-layer {
+  background-image: linear-gradient(color-mix(in srgb, currentColor var(--state), transparent) 0 100%);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      --state: 8%;
+    }
+  }
+  &:focus-visible,
+  &:active,
+  &[aria-expanded="true"] {
+    --state: 12%;
+  }
+}
+
+/* Pressed, a button gives way; let go, it springs a little past its size and settles. */
+@utility button-motion {
+  transition:
+    color 200ms ease-in-out, background-color 200ms ease-in-out, border-color 200ms ease-in-out,
+    box-shadow 200ms ease-in-out, --state 200ms ease-in-out,
+    scale 360ms linear(0, 0.62 18%, 1.25 38%, 1.5 52%, 1.32 68%, 1.08 84%, 1);
+  &:active:not(:disabled) {
+    scale: 0.93;
+    transition-duration: 200ms, 200ms, 200ms, 200ms, 200ms, 110ms;
+    transition-timing-function: ease-in-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:active:not(:disabled) {
+      scale: none;
+    }
+  }
+}
+
+[data-slot="icon"] {
+  --toward: 1;
+  transition: rotate 300ms ease-in-out, translate 300ms ease-in-out, transform 300ms ease-in-out;
+  & [opacity] {
+    transition: opacity 300ms ease-in-out;
+  }
+  [dir="rtl"] & {
+    --toward: -1;
+  }
+  [aria-expanded="true"] > &[data-move="down"] {
+    rotate: 180deg;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(button:not(:disabled), a):hover > [data-slot="icon"] {
+    & [opacity] {
+      opacity: 0.6;
+    }
+    &[data-move="grow"] { transform: scale(1.14); }
+    &[data-move="turn"] { rotate: 90deg; }
+    &[data-move="spin"] { rotate: 180deg; }
+    &[data-move="spin-back"] { rotate: calc(-45deg * var(--toward)); }
+    &[data-move="tilt"] { rotate: -12deg; }
+    &[data-move="forward"] { translate: calc(2.5px * var(--toward)); }
+    &[data-move="back"] { translate: calc(-2.5px * var(--toward)); }
+    &[data-move="up"] { translate: 0 -2px; }
+    &[data-move="down"] { translate: 0 2px; }
+  }
+}
+
+.spinner {
+  animation: spinner-turn 1.4s linear infinite;
+  & circle {
+    stroke-dasharray: 12 100;
+    animation: spinner-arc 1.4s ease-in-out infinite;
+  }
+}
+@keyframes spinner-turn {
+  to { rotate: 360deg; }
+}
+@keyframes spinner-arc {
+  50% { stroke-dasharray: 70 100; stroke-dashoffset: -15; }
+  to { stroke-dasharray: 12 100; stroke-dashoffset: -100; }
 }
 
 @utility text-balance {
@@ -92,6 +179,8 @@
     --accent-foreground: #4f378b;
     --brand: #0c736c;
     --destructive: #b02525;
+    --destructive-foreground: #ffffff;
+    --outline: #aeb6c0;
     --success: #047857;
     --warning: #9f4a08;
     --info: #2563a8;
@@ -137,6 +226,8 @@
       --accent-foreground: #eaddff;
       --brand: #4fc4b5;
       --destructive: #f79c97;
+      --destructive-foreground: #601410;
+      --outline: #79747e;
       --success: #5cc99a;
       --warning: #f0a94b;
       --info: #82b4ee;

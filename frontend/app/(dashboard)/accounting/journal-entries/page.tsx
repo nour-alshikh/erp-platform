@@ -7,7 +7,6 @@ import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
@@ -22,6 +21,8 @@ import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary'> = {
   draft:  'secondary',
@@ -55,7 +56,7 @@ export default function JournalEntriesPage() {
         <h1 className="text-2xl font-bold">{t('Journal Entries')}</h1>
         <PermissionGate permission="create-accounting">
           <Link href="/accounting/journal-entries/new" className={buttonVariants()}>
-            {t('New Entry')}
+            <Icon name="post_add" />{t('New Entry')}
           </Link>
         </PermissionGate>
       </div>
@@ -109,25 +110,10 @@ export default function JournalEntriesPage() {
                       {entry.status === 'draft' && (
                         <div className="flex justify-end gap-2">
                           <PermissionGate permission="manage-journals">
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handlePost(entry.id)}
-                              disabled={postMutation.isPending}
-                            >
-                              {t('Post')}
-                            </Button>
+                            <IconButton icon="publish" label={t('Post')} variant="secondary" onClick={() => handlePost(entry.id)} pending={postMutation.isPending} />
                           </PermissionGate>
                           <PermissionGate permission="delete-accounting">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive hover:text-destructive"
-                              onClick={() => handleDelete(entry.id)}
-                              disabled={deleteMutation.isPending}
-                            >
-                              {t('Delete')}
-                            </Button>
+                            <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(entry.id)} pending={deleteMutation.isPending} />
                           </PermissionGate>
                         </div>
                       )}

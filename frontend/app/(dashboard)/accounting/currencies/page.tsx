@@ -14,6 +14,8 @@ import { CURRENCIES } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const emptyForm = { code: '', name: '', rate: '' };
 
@@ -56,7 +58,7 @@ export default function CurrenciesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Currencies')}</h1>
-        {canEdit && <Button onClick={() => open('new')}>{t('+ New Currency')}</Button>}
+        {canEdit && <Button onClick={() => open('new')}><Icon name="currency_exchange" />{t('New Currency')}</Button>}
       </div>
       <p className="text-sm text-muted-foreground max-w-3xl">
         {t('Add the currencies you sell or buy in besides {currency}. New documents start with the rate written here, and each one keeps its own. When money moves at another rate, the difference is recorded as an exchange gain or loss.', { currency: own })}
@@ -108,9 +110,8 @@ export default function CurrenciesPage() {
                   <TableCell className="text-end space-x-2 whitespace-nowrap">
                     {canEdit && (
                       <>
-                        <Button variant="outline" size="sm" onClick={() => open(c)}>{t('Edit')}</Button>
-                        <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" disabled={remove.isPending}
-                          onClick={() => handleDelete(c)}>{t('Delete')}</Button>
+                        <IconButton icon="edit" label={t('Edit')} onClick={() => open(c)} />
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(c)} />
                       </>
                     )}
                   </TableCell>

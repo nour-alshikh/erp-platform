@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { toast } from 'sonner';
 import type { Bom } from '@/lib/api/manufacturing';
 import { useListState } from '@/lib/hooks/useList';
@@ -12,9 +11,11 @@ import { formatCents, formatNumber } from '@/lib/utils/money';
 import { BomForm } from '@/components/manufacturing/BomForm';
 import { apiError } from '@/components/forms';
 import { ListFilters, ListPager } from '@/components/lists';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function BomsPage() {
   const list = useListState();
@@ -33,7 +34,7 @@ export default function BomsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Bills of Materials')}</h1>
-        {hasPermission('create-inventory') && !form && <Button onClick={() => setForm('new')}>{t('+ New Bill of Materials')}</Button>}
+        {hasPermission('create-inventory') && !form && <Button onClick={() => setForm('new')}><Icon name="post_add" />{t('New Bill of Materials')}</Button>}
       </div>
       {form && <BomForm key={form === 'new' ? 'new' : form.id} bom={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}
 
@@ -67,9 +68,9 @@ export default function BomsPage() {
                   <TableCell className={`align-top text-end ${b.can_make ? '' : 'text-destructive'}`}>{formatNumber(b.can_make)}</TableCell>
                   <TableCell className="align-top">
                     <div className="flex justify-end gap-1">
-                      {hasPermission('delete-inventory') && <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending} onClick={() => handleRemove(b)}>{t('Delete')}</Button>}
-                      {hasPermission('edit-inventory') && <Button size="sm" variant="ghost" onClick={() => { setForm(b); window.scrollTo({ top: 0 }); }}>{t('Edit')}</Button>}
-                      {hasPermission('create-inventory') && <Link href={`/manufacturing/orders?make=${b.product.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>{t('Make it')}</Link>}
+                      {hasPermission('delete-inventory') && <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleRemove(b)} />}
+                      {hasPermission('edit-inventory') && <IconButton icon="edit" label={t('Edit')} onClick={() => { setForm(b); window.scrollTo({ top: 0 }); }} />}
+                      {hasPermission('create-inventory') && <IconButton icon="precision_manufacturing" label={t('Make it')} href={`/manufacturing/orders?make=${b.product.id}`} />}
                     </div>
                   </TableCell>
                 </TableRow>

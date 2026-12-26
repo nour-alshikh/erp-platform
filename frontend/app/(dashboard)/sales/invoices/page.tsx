@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useInvoices, useCancelInvoice, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useWarehouses } from '@/lib/hooks/useInventory';
@@ -12,7 +11,7 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { DocumentAmount, RateField } from '@/components/CurrencyFields';
 import { PdfButton } from '@/components/PdfButton';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
@@ -26,6 +25,8 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   draft:   'outline',
@@ -139,10 +140,10 @@ export default function InvoicesPage() {
               />
             </div>
             <RateField currency={confirming.currency} value={rate} onChange={setRate} cents={confirming.total} className="w-52" />
-            <Button type="submit" className="mt-6" disabled={!warehouseId || confirmMutation.isPending}>
-              {confirmMutation.isPending ? t('Confirming…') : t('Confirm')}
+            <Button type="submit" className="mt-6" disabled={!warehouseId} loading={confirmMutation.isPending}>
+              <Icon name="task_alt" />{confirmMutation.isPending ? t('Confirming…') : t('Confirm')}
             </Button>
-            <Button type="button" variant="ghost" className="mt-6" onClick={() => setConfirming(null)}>{t('Cancel')}</Button>
+            <Button type="button" variant="ghost" className="mt-6" onClick={() => setConfirming(null)}><Icon name="close" />{t('Cancel')}</Button>
           </form>
         </div>
       )}
@@ -201,10 +202,10 @@ export default function InvoicesPage() {
                 <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder={t('Cheque or transfer no.')} className="w-48" />
               </div>
             )}
-            <Button type="submit" className="mt-6" disabled={paymentMutation.isPending}>
-              {paymentMutation.isPending ? t('Saving…') : t('Record Payment')}
+            <Button type="submit" className="mt-6" loading={paymentMutation.isPending}>
+              <Icon name="payments" />{paymentMutation.isPending ? t('Saving…') : t('Record Payment')}
             </Button>
-            <Button type="button" variant="ghost" className="mt-6" onClick={() => setPayingInvoice(null)}>{t('Cancel')}</Button>
+            <Button type="button" variant="ghost" className="mt-6" onClick={() => setPayingInvoice(null)}><Icon name="close" />{t('Cancel')}</Button>
           </form>
         </div>
       )}
@@ -254,39 +255,22 @@ export default function InvoicesPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1">
-                      <PdfButton size="sm" variant="ghost" document={{ type: 'invoice', source_id: inv.id }} />
+                      <PdfButton iconOnly document={{ type: 'invoice', source_id: inv.id }} />
                       {inv.status === 'draft' && (
                         <PermissionGate permission="manage-invoices">
-                          <Button size="sm" variant="outline" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); setPayingInvoice(null); setRate(String(inv.exchange_rate)); }}>
-                            {t('Confirm')}
-                          </Button>
+                          <IconButton icon="task_alt" label={t('Confirm')} variant="secondary" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); setPayingInvoice(null); setRate(String(inv.exchange_rate)); }} />
                         </PermissionGate>
                       )}
                       {['unpaid', 'partial'].includes(inv.status) && (
                         <PermissionGate permission="manage-invoices">
-                          <Button
-                            size="sm"
-                            variant="default"
-                            onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); setConfirming(null); setRate(rateOf(inv.currency)); }}
-                          >
-                            {t('Pay')}
-                          </Button>
+                          <IconButton icon="payments" label={t('Pay')} variant="secondary" onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); setConfirming(null); setRate(rateOf(inv.currency)); }} />
                         </PermissionGate>
                       )}
                       {['unpaid', 'partial', 'paid'].includes(inv.status) && !inv.is_opening && (
                         <PermissionGate permission="manage-invoices">
-                          <Link href={`/sales/returns/new?invoice_id=${inv.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-                            {t('Return')}
-                          </Link>
+                          <IconButton icon="assignment_return" label={t('Return')} href={`/sales/returns/new?invoice_id=${inv.id}`} />
                           {!inv.paid_amount && !inv.credited_amount && (
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="text-destructive hover:text-destructive"
-                              onClick={() => { setCancelling(inv); setReturnTo(String(inv.warehouse?.id ?? '')); }}
-                            >
-                              {t('Cancel')}
-                            </Button>
+                            <IconButton icon="block" label={t('Cancel')} variant="danger" onClick={() => { setCancelling(inv); setReturnTo(String(inv.warehouse?.id ?? '')); }} />
                           )}
                         </PermissionGate>
                       )}

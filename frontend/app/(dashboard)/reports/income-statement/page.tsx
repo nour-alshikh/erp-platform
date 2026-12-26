@@ -14,6 +14,7 @@ import { useBranches } from '@/lib/hooks/useBranches';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 function monthStart() { return today().slice(0, 8) + '01'; }
 
@@ -40,7 +41,7 @@ export default function IncomeStatementPage() {
         <h1 className="text-2xl font-bold">{t('Income Statement')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="income-statement" filters={{ ...query, branch_id: branch }} />
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('Income Statement')}</h1>
@@ -65,11 +66,11 @@ export default function IncomeStatementPage() {
             </NativeSelect>
           </div>
         )}
-        <Button onClick={() => setQuery({ from, to })} disabled={isFetching}>
-          {isFetching ? t('Loading…') : t('Run Report')}
+        <Button onClick={() => setQuery({ from, to })} loading={isFetching}>
+          <Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}
         </Button>
         {company && (
-          <Button variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}>{t('This financial year')}</Button>
+          <Button variant="outline" onClick={() => showFinancialYear(company.fiscal_year_start)}><Icon name="date_range" />{t('This financial year')}</Button>
         )}
       </div>
 

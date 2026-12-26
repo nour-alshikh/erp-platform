@@ -12,8 +12,9 @@ import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { apiError, today } from '@/components/forms';
+import { apiError, today, RemoveButton } from '@/components/forms';
 import { toast } from 'sonner';
+import { Icon } from '@/components/ui/icon';
 
 interface LineItem {
   product_id: number;
@@ -163,7 +164,7 @@ export default function NewQuotationPage() {
               ))}
             </select>
             <Button type="button" variant="outline" onClick={addLine} disabled={!productSel}>
-              {t('Add')}
+              <Icon name="add_circle" />{t('Add')}
             </Button>
           </div>
 
@@ -221,13 +222,7 @@ export default function NewQuotationPage() {
                         {formatCents(lineTotal(l))}
                       </td>
                       <td className="px-2 py-2 text-center">
-                        <button
-                          type="button"
-                          onClick={() => removeLine(i)}
-                          className="text-muted-foreground hover:text-destructive text-lg leading-none"
-                        >
-                          ×
-                        </button>
+                        <RemoveButton label={t('Remove line {number}', { number: i + 1 })} onClick={() => removeLine(i)} />
                       </td>
                     </tr>
                   ))}
@@ -255,11 +250,12 @@ export default function NewQuotationPage() {
         </div>
 
         <div className="flex gap-2">
-          <Button type="submit" disabled={createMutation.isPending}>
+          <Button type="submit" loading={createMutation.isPending}>
+            <Icon name="task_alt" />
             {createMutation.isPending ? t('Creating…') : t('Create Quotation')}
           </Button>
           <Button type="button" variant="ghost" onClick={() => router.back()}>
-            {t('Cancel')}
+            <Icon name="close" />{t('Cancel')}
           </Button>
         </div>
       </form>

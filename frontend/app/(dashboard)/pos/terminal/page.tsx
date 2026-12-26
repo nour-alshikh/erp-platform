@@ -8,11 +8,13 @@ import { useProductOptions } from '@/lib/hooks/useInventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { percentOf, priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
-import { NativeSelect, apiError } from '@/components/forms';
+import { NativeSelect, apiError, RemoveButton } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface CartLine {
   product_id: number;
@@ -162,7 +164,7 @@ export default function PosTerminalPage() {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-4">
         <p className="text-lg text-muted-foreground">{t('No active POS session.')}</p>
-        <Button onClick={() => router.push('/pos/sessions')}>{t('Open a Session')}</Button>
+        <Button onClick={() => router.push('/pos/sessions')}><Icon name="lock_open" />{t('Open a Session')}</Button>
       </div>
     );
   }
@@ -220,7 +222,7 @@ export default function PosTerminalPage() {
         {lastSale && cart.length === 0 && (
           <div className="px-4 py-3 border-b text-sm flex items-center justify-between gap-2">
             <span className="font-mono text-xs">{lastSale.transaction_number}</span>
-            <Link href={`/pos/receipts/${lastSale.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>{t('Print receipt')}</Link>
+            <Link href={`/pos/receipts/${lastSale.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Icon name="print" />{t('Print receipt')}</Link>
           </div>
         )}
 
@@ -245,29 +247,14 @@ export default function PosTerminalPage() {
                     />
                   </div>
                   <div className="flex items-center gap-1">
-                    <button
-                      onClick={() => updateQty(line.product_id, -1)}
-                      className="w-7 h-7 rounded-full border flex items-center justify-center text-lg hover:bg-muted"
-                    >
-                      −
-                    </button>
+                    <IconButton icon="remove" variant="outline" label={t('One less of {name}', { name: line.name })} onClick={() => updateQty(line.product_id, -1)} />
                     <span className="w-6 text-center text-sm font-semibold">{formatNumber(line.qty)}</span>
-                    <button
-                      onClick={() => updateQty(line.product_id, 1)}
-                      className="w-7 h-7 rounded-full border flex items-center justify-center text-lg hover:bg-muted"
-                    >
-                      +
-                    </button>
+                    <IconButton icon="add" variant="outline" label={t('One more of {name}', { name: line.name })} onClick={() => updateQty(line.product_id, 1)} />
                   </div>
                   <span className="w-20 text-end text-sm font-semibold">
                     {formatCents(line.qty * line.unit_price - cents(line.discount))}
                   </span>
-                  <button
-                    onClick={() => removeFromCart(line.product_id)}
-                    className="text-muted-foreground hover:text-destructive text-lg ms-1"
-                  >
-                    ×
-                  </button>
+                  <RemoveButton label={t('Remove {name}', { name: line.name })} onClick={() => removeFromCart(line.product_id)} />
                 </div>
               ))}
             </div>
@@ -341,20 +328,12 @@ export default function PosTerminalPage() {
 
           {/* Action buttons */}
           <div className="space-y-2">
-            <Button
-              className="w-full h-14 text-lg"
-              disabled={!canComplete || createMutation.isPending}
-              onClick={handleComplete}
-            >
+            <Button className="w-full h-14 text-lg" disabled={!canComplete} loading={createMutation.isPending} onClick={handleComplete}>
+              <Icon name="shopping_cart_checkout" />
               {createMutation.isPending ? t('Processing…') : t('Complete Sale ↵')}
             </Button>
-            <Button
-              variant="ghost"
-              className="w-full"
-              onClick={clearCart}
-              disabled={cart.length === 0}
-            >
-              {t('Clear Cart')}
+            <Button variant="ghost" className="w-full" onClick={clearCart} disabled={cart.length === 0}>
+              <Icon name="remove_shopping_cart" />{t('Clear Cart')}
             </Button>
           </div>
         </div>

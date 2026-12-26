@@ -12,6 +12,7 @@ import { ImportStatement } from '@/components/accounting/ImportStatement';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 export default function BankAccountPage() {
   const { id } = useParams<{ id: string }>();
@@ -36,8 +37,8 @@ export default function BankAccountPage() {
           <p className="mt-1">{t('Balance in the books')}: <span className="font-semibold">{formatCents(account.balance)}</span></p>
         </div>
         <div className="flex gap-2">
-          <Link href={`/accounting/ledger?account_id=${account.account_id}`} className={buttonVariants({ variant: 'outline' })}>{t('Ledger')}</Link>
-          {hasPermission('manage-journals') && !importing && <Button onClick={() => setImporting(true)}>{t('Import statement')}</Button>}
+          <Link href={`/accounting/ledger?account_id=${account.account_id}`} className={buttonVariants({ variant: 'outline' })}><Icon name="menu_book" />{t('Ledger')}</Link>
+          {hasPermission('manage-journals') && !importing && <Button onClick={() => setImporting(true)}><Icon name="upload_file" />{t('Import statement')}</Button>}
         </div>
       </div>
 

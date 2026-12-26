@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ReturnLines, chosenLines, type QtyInputs } from './ReturnLines';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 /** Returns paid from the open session, on a receipt of any session. */
 export function PosReturns({ sessionId }: { sessionId: number }) {
@@ -61,9 +63,7 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
                   <TableCell className="text-end">
                     {r.cancelled_on ? <Badge variant="destructive">{t('Cancelled')}</Badge> : (
                       <PermissionGate permission="manage-pos-sessions">
-                        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => handleCancel(r)}>
-                          {t('Cancel return')}
-                        </Button>
+                        <IconButton icon="block" label={t('Cancel return')} variant="danger" pending={cancel.isPending} onClick={() => handleCancel(r)} />
                       </PermissionGate>
                     )}
                   </TableCell>
@@ -100,7 +100,7 @@ function NewReturn() {
         <Field label={t('Receipt number')} className="w-64">
           <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="TXN-20261224-0001" required />
         </Field>
-        <Button type="submit" variant="outline" disabled={find.isPending}>{find.isPending ? t('Searching…') : t('Find receipt')}</Button>
+        <Button type="submit" variant="outline" loading={find.isPending}><Icon name="search" />{find.isPending ? t('Searching…') : t('Find receipt')}</Button>
       </form>
       {receipt?.status === 'voided' && <p className="text-sm text-destructive">{t('This sale was voided, so there is nothing to return.')}</p>}
       {receipt?.status === 'completed' && <ReturnReceipt key={receipt.id} receipt={receipt} onDone={handleDone} />}
@@ -147,8 +147,8 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
             {paidByCard && <option value="card">{t('Card')}</option>}
           </NativeSelect>
         </Field>
-        <Button type="submit" disabled={create.isPending}>{create.isPending ? t('Saving…') : t('Save return')}</Button>
-        <Button type="button" variant="ghost" onClick={onDone}>{t('Cancel')}</Button>
+        <Button type="submit" loading={create.isPending}><Icon name="save" />{create.isPending ? t('Saving…') : t('Save return')}</Button>
+        <Button type="button" variant="ghost" onClick={onDone}><Icon name="close" />{t('Cancel')}</Button>
       </div>
       <p className="text-xs text-muted-foreground">{t('The goods go back to this session’s warehouse. A cash refund comes out of this session’s drawer.')}</p>
     </form>

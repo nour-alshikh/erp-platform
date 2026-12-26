@@ -13,6 +13,7 @@ import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 const SOURCES: Record<VatSource, string> = {
   invoice: msg('Invoices'),
@@ -43,14 +44,14 @@ export default function VatReturnPage() {
         <h1 className="text-2xl font-bold">{t('VAT Return')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="vat-return" filters={query} />
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
 
       <form onSubmit={handleSubmit} className="flex items-end gap-3 print:hidden">
         <Field label={t('From')}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
         <Field label={t('To')}><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
-        <Button type="submit" disabled={isFetching}>{isFetching ? t('Loading…') : t('Run Report')}</Button>
+        <Button type="submit" loading={isFetching}><Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}</Button>
       </form>
 
       {report && (

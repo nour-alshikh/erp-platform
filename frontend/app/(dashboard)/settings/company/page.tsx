@@ -8,6 +8,7 @@ import { t } from '@/lib/i18n';
 import { apiError } from '@/components/forms';
 import { CompanyFields } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 const MAX_LOGO_KB = 512;
 
@@ -54,9 +55,8 @@ function LogoPanel({ company }: { company: Company }) {
           onChange={handleFile} disabled={upload.isPending} />
         <p className="text-xs text-muted-foreground">{t('Printed on vouchers, receipts and payslips. PNG, JPG or WebP, up to {size} KB.', { size: MAX_LOGO_KB })}</p>
         {company.logo && (
-          <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending}
-            onClick={() => remove.mutate(undefined, { onSuccess: () => toast.success(t('Logo removed')), onError: (err) => toast.error(apiError(err)) })}>
-            {t('Remove logo')}
+          <Button size="sm" variant="danger" pending={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: () => toast.success(t('Logo removed')), onError: (err) => toast.error(apiError(err)) })}>
+            <Icon name="hide_image" />{t('Remove logo')}
           </Button>
         )}
       </div>
@@ -87,7 +87,7 @@ function DetailsForm({ company }: { company: Company }) {
     <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
       <CompanyFields form={form} onChange={setForm} />
       <div className="sm:col-span-2">
-        <Button type="submit" disabled={update.isPending}>{update.isPending ? t('Saving…') : t('Save')}</Button>
+        <Button type="submit" loading={update.isPending}><Icon name="save" />{update.isPending ? t('Saving…') : t('Save')}</Button>
       </div>
     </form>
   );

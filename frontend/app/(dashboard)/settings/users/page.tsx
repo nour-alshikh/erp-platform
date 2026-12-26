@@ -13,6 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const emptyForm: UserPayload = { name: '', email: '', password: '', is_active: true, roles: [] };
 
@@ -74,8 +76,8 @@ export default function UsersPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Users')}</h1>
         <div className="flex flex-wrap justify-end gap-2">
-          {!!available?.length && <Button variant="outline" onClick={() => open('join')}>{t('+ From another company')}</Button>}
-          <Button onClick={() => open('new')}>{t('+ New User')}</Button>
+          {!!available?.length && <Button variant="outline" onClick={() => open('join')}><Icon name="how_to_reg" />{t('From another company')}</Button>}
+          <Button onClick={() => open('new')}><Icon name="person_add" />{t('New User')}</Button>
         </div>
       </div>
 
@@ -156,10 +158,9 @@ export default function UsersPage() {
                   <TableCell>{user.roles.join(', ') || '—'}</TableCell>
                   <TableCell><Badge variant={user.is_active ? 'default' : 'secondary'}>{user.is_active ? t('Active') : t('Inactive')}</Badge></TableCell>
                   <TableCell className="text-end space-x-2 whitespace-nowrap">
-                    <Button variant="outline" size="sm" onClick={() => open(user)}>{t('Edit')}</Button>
+                    <IconButton icon="edit" label={t('Edit')} onClick={() => open(user)} />
                     {user.id !== me?.id && (
-                      <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive"
-                        disabled={remove.isPending} onClick={() => handleDelete(user)}>{(user.companies_count ?? 1) > 1 ? t('Remove') : t('Delete')}</Button>
+                      <IconButton icon="delete" label={(user.companies_count ?? 1) > 1 ? t('Remove') : t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(user)} />
                     )}
                   </TableCell>
                 </TableRow>

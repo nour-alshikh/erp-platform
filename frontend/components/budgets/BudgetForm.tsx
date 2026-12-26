@@ -2,7 +2,6 @@
 
 import { Fragment, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ChevronDown } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Budget, BudgetLine } from '@/lib/api/budgets';
 import { useLastYear, useSaveBudget } from '@/lib/hooks/useBudgets';
@@ -16,6 +15,8 @@ import { Field, NativeSelect, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 /** As typed. The year follows the months, and the months follow the year when it is typed. */
 interface Row { year: string; months: string[] }
@@ -118,8 +119,8 @@ export function BudgetForm({ budget, accounts, thisYear }: {
         <Field label={t('Start from what happened last year')} hint={t('Add a percentage, such as 10, or -5 to lower it')} className="grow max-w-sm">
           <Input type="number" min="-100" max="1000" step="0.1" value={change} placeholder="0%" onChange={(e) => setChange(e.target.value)} />
         </Field>
-        <Button type="button" variant="outline" className="sm:mb-5" disabled={lastYear.isPending} onClick={fillFromLastYear}>
-          {lastYear.isPending ? t('Loading…') : t('Fill the amounts')}
+        <Button type="button" variant="outline" className="sm:mb-5" pending={lastYear.isPending} onClick={fillFromLastYear}>
+          <Icon name="auto_fix_high" />{lastYear.isPending ? t('Loading…') : t('Fill the amounts')}
         </Button>
       </div>
 
@@ -151,9 +152,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
                             onChange={(e) => setRow(a.id, spread(e.target.value))} />
                         </TableCell>
                         <TableCell>
-                          <Button type="button" variant="ghost" size="sm" aria-expanded={open === a.id} onClick={() => setOpen(open === a.id ? null : a.id)}>
-                            {t('Months')}<ChevronDown className={cn('transition-transform', open === a.id && 'rotate-180')} />
-                          </Button>
+                          <IconButton icon="expand_more" label={t('Months')} aria-expanded={open === a.id} onClick={() => setOpen(open === a.id ? null : a.id)} />
                         </TableCell>
                       </TableRow>
                       {open === a.id && (
@@ -186,8 +185,8 @@ export function BudgetForm({ budget, accounts, thisYear }: {
           ))}
         </dl>
         <div className="flex gap-2">
-          <Button type="submit" disabled={save.isPending}>{save.isPending ? t('Saving…') : t('Save budget')}</Button>
-          <Button type="button" variant="ghost" onClick={() => router.push('/budgets')}>{t('Cancel')}</Button>
+          <Button type="submit" loading={save.isPending}><Icon name="save" />{save.isPending ? t('Saving…') : t('Save budget')}</Button>
+          <Button type="button" variant="ghost" onClick={() => router.push('/budgets')}><Icon name="close" />{t('Cancel')}</Button>
         </div>
       </div>
     </form>

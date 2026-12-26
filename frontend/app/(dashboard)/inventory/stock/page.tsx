@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager, SearchBox, Toolbar, matches } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { ExportButtons } from '@/components/ExportButtons';
+import { Icon } from '@/components/ui/icon';
 
 type Mode = 'in' | 'out' | 'transfer' | null;
 
@@ -95,13 +96,13 @@ export default function StockPage() {
         <h1 className="text-2xl font-bold">{t('Stock Movements')}</h1>
         <div className="flex gap-2 flex-wrap">
           <PermissionGate permission="manage-stock">
-            <Button onClick={() => open('in')}>{t('+ Stock In')}</Button>
+            <Button onClick={() => open('in')}><Icon name="move_to_inbox" />{t('Stock In')}</Button>
           </PermissionGate>
           <PermissionGate permission="manage-stock">
-            <Button variant="outline" onClick={() => open('out')}>{t('− Stock Out')}</Button>
+            <Button variant="outline" onClick={() => open('out')}><Icon name="outbox" />{t('Stock Out')}</Button>
           </PermissionGate>
           <PermissionGate permission="manage-stock">
-            <Button variant="outline" onClick={() => open('transfer')}>{t('⇄ Transfer')}</Button>
+            <Button variant="outline" onClick={() => open('transfer')}><Icon name="swap_horiz" />{t('Transfer')}</Button>
           </PermissionGate>
         </div>
       </div>

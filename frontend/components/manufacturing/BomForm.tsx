@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Bom } from '@/lib/api/manufacturing';
 import { useProductOptions } from '@/lib/hooks/useInventory';
@@ -11,6 +10,8 @@ import { toCents } from '@/lib/utils/money';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface Product { id: number; name: string; unit_of_measure: string }
 interface Row { key: number; product: string; qty: string }
@@ -63,10 +64,10 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
                 .map((p) => <option key={p.id} value={p.id}>{p.name} ({p.unit_of_measure})</option>)}
             </NativeSelect>
             <Input type="number" min="1" step="1" className="w-24" aria-label={t('Quantity of material {number}', { number: i + 1 })} value={r.qty} onChange={(e) => change(r.key, { qty: e.target.value })} required />
-            <Button type="button" size="icon" variant="ghost" aria-label={t('Remove material {number}', { number: i + 1 })} disabled={rows.length === 1} onClick={() => setRows(rows.filter((x) => x.key !== r.key))}><Trash2 /></Button>
+            <IconButton icon="delete" label={t('Remove material {number}', { number: i + 1 })} disabled={rows.length === 1} onClick={() => setRows(rows.filter((x) => x.key !== r.key))} />
           </div>
         ))}
-        <Button type="button" size="sm" variant="outline" onClick={() => setRows([...rows, { key: Math.max(...rows.map((r) => r.key)) + 1, product: '', qty: '1' }])}>{t('+ Add a material')}</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => setRows([...rows, { key: Math.max(...rows.map((r) => r.key)) + 1, product: '', qty: '1' }])}><Icon name="playlist_add" />{t('Add a material')}</Button>
       </fieldset>
 
       <Field label={t('Work and running costs')} hint={t('Wages, power and so on for this quantity. They become part of the cost of the product.')}>

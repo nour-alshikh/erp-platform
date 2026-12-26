@@ -19,6 +19,7 @@ import {
   TableHeader,
   TableRow, TableEmpty,
 } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 export default function AttendancePage() {
   const [employeeId, setEmployeeId] = useState<number | null>(null);
@@ -83,13 +84,13 @@ export default function AttendancePage() {
         {employeeId && (
           <div className="flex gap-2 ms-auto flex-wrap">
             <PermissionGate permission="create-hr">
-              <Button onClick={() => punch('in')} disabled={clockIn.isPending}>{t('Clock In')}</Button>
+              <Button onClick={() => punch('in')} pending={clockIn.isPending}><Icon name="login" />{t('Clock In')}</Button>
             </PermissionGate>
             <PermissionGate permission="create-hr">
-              <Button variant="outline" onClick={() => punch('out')} disabled={clockOut.isPending}>{t('Clock Out')}</Button>
+              <Button variant="outline" onClick={() => punch('out')} pending={clockOut.isPending}><Icon name="logout" />{t('Clock Out')}</Button>
             </PermissionGate>
             <PermissionGate permission="manage-employees">
-              <Button variant="ghost" onClick={() => setShowManual((v) => !v)}>{t('+ Manual Entry')}</Button>
+              <Button variant="ghost" onClick={() => setShowManual((v) => !v)}><Icon name="edit_note" />{t('Manual Entry')}</Button>
             </PermissionGate>
           </div>
         )}

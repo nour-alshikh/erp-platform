@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
+import { Search } from 'lucide-react';
 import type { PageMeta } from '@/lib/api/list';
 import type { ListState } from '@/lib/hooks/useList';
 import { t, term } from '@/lib/i18n';
@@ -11,6 +11,7 @@ import { ExportButtons } from '@/components/ExportButtons';
 import { NativeSelect } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Icon } from '@/components/ui/icon';
 
 /** Reports what was typed after a short pause, so that each letter is not a request. */
 export function SearchBox({ value, onChange, placeholder = t('Search…'), className }: {
@@ -97,7 +98,7 @@ export function ListFilters({ list, placeholder, dates, exportName, exportFilter
         </label>
       ))}
       {children}
-      {list.filtered && <Button variant="ghost" size="sm" onClick={list.clear}><X />{t('Clear filters')}</Button>}
+      {list.filtered && <Button variant="ghost" size="sm" onClick={list.clear}><Icon name="filter_alt_off" />{t('Clear filters')}</Button>}
       {exportName && <ExportButtons className="ms-auto" name={exportName} filters={{ ...filters, ...exportFilters }} />}
     </Toolbar>
   );
@@ -128,8 +129,8 @@ export function ListPager({ list, query }: {
           <span className="text-muted-foreground">
             {t('Page {page} of {last}', { page: formatNumber(meta.current_page), last: formatNumber(meta.last_page) })}
           </span>
-          <Button size="sm" variant="outline" disabled={meta.current_page <= 1} onClick={() => setPage(meta.current_page - 1)}><ChevronLeft className="rtl:rotate-180" />{t('Previous')}</Button>
-          <Button size="sm" variant="outline" disabled={meta.current_page >= meta.last_page} onClick={() => setPage(meta.current_page + 1)}>{t('Next')}<ChevronRight className="rtl:rotate-180" /></Button>
+          <Button size="sm" variant="outline" disabled={meta.current_page <= 1} onClick={() => setPage(meta.current_page - 1)}><Icon name="chevron_left" />{t('Previous')}</Button>
+          <Button size="sm" variant="outline" disabled={meta.current_page >= meta.last_page} onClick={() => setPage(meta.current_page + 1)}>{t('Next')}<Icon name="chevron_right" /></Button>
         </>
       )}
     </div>

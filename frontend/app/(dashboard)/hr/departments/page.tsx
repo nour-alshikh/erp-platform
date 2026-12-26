@@ -15,6 +15,8 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function DepartmentsPage() {
@@ -82,7 +84,7 @@ export default function DepartmentsPage() {
                 onChange={(e) => setDeptName(e.target.value)}
                 required
               />
-              <Button type="submit" disabled={createDept.isPending}>{t('Add')}</Button>
+              <Button type="submit" loading={createDept.isPending}><Icon name="add_circle" />{t('Add')}</Button>
             </form>
           </PermissionGate>
           <div className="rounded-xl border bg-card overflow-hidden">
@@ -103,8 +105,7 @@ export default function DepartmentsPage() {
                     <TableCell className="text-end">{formatNumber(d.employees_count ?? 0)}</TableCell>
                     <TableCell className="text-end">
                       <PermissionGate permission="delete-hr">
-                        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
-                          onClick={() => removeDept(d.id, d.name)}>{t('Delete')}</Button>
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => removeDept(d.id, d.name)} />
                       </PermissionGate>
                     </TableCell>
                   </TableRow>
@@ -131,7 +132,7 @@ export default function DepartmentsPage() {
                 onChange={(e) => setPosName(e.target.value)}
                 required
               />
-              <Button type="submit" disabled={createPos.isPending}>{t('Add')}</Button>
+              <Button type="submit" loading={createPos.isPending}><Icon name="add_circle" />{t('Add')}</Button>
             </form>
           </PermissionGate>
           <div className="rounded-xl border bg-card overflow-hidden">
@@ -150,8 +151,7 @@ export default function DepartmentsPage() {
                     <TableCell>{p.department?.name ?? '—'}</TableCell>
                     <TableCell className="text-end">
                       <PermissionGate permission="delete-hr">
-                        <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive"
-                          onClick={() => removePos(p.id, p.name)}>{t('Delete')}</Button>
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => removePos(p.id, p.name)} />
                       </PermissionGate>
                     </TableCell>
                   </TableRow>

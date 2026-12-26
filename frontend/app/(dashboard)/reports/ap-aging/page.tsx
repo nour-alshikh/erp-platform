@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 const bucketLabels: Record<string, string> = {
   current: msg('Current'),
@@ -52,8 +53,8 @@ export default function ApAgingPage() {
         <h1 className="text-2xl font-bold">{t('AP Aging Report')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="ap-aging" />
-          <Button variant="outline" onClick={() => refetch()}>{t('Refresh')}</Button>
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => refetch()}><Icon name="sync" />{t('Refresh')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('AP Aging Report')}</h1>

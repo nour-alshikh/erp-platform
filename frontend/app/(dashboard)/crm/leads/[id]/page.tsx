@@ -16,6 +16,7 @@ import { OpportunityTable } from '@/components/crm/OpportunityTable';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 export default function LeadPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -66,12 +67,12 @@ export default function LeadPage() {
         {!form && (
           <div className="flex flex-wrap gap-2">
             {hasPermission('delete-sales') && lead.status !== 'converted' && !lead.opportunities?.length && (
-              <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending} onClick={handleRemove}>{t('Delete')}</Button>
+              <Button variant="danger" pending={remove.isPending} onClick={handleRemove}><Icon name="delete" />{t('Delete')}</Button>
             )}
-            {canEdit && open && <Button variant="ghost" disabled={status.isPending} onClick={() => setStatus('lost')}>{t('Not interested')}</Button>}
-            {canEdit && lead.status === 'lost' && <Button variant="outline" disabled={status.isPending} onClick={() => setStatus('contacted')}>{t('Interested again')}</Button>}
-            {canEdit && <Button variant="outline" onClick={() => setForm('edit')}>{t('Edit')}</Button>}
-            {canEdit && open && <Button onClick={() => setForm('convert')}>{t('Make a customer')}</Button>}
+            {canEdit && open && <Button variant="ghost" pending={status.isPending} onClick={() => setStatus('lost')}><Icon name="thumb_down" />{t('Not interested')}</Button>}
+            {canEdit && lead.status === 'lost' && <Button variant="outline" pending={status.isPending} onClick={() => setStatus('contacted')}><Icon name="thumb_up" />{t('Interested again')}</Button>}
+            {canEdit && <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>}
+            {canEdit && open && <Button onClick={() => setForm('convert')}><Icon name="how_to_reg" />{t('Make a customer')}</Button>}
           </div>
         )}
       </div>
@@ -90,7 +91,7 @@ export default function LeadPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">{t('Opportunities')}</h2>
-          {hasPermission('create-sales') && lead.status !== 'lost' && !form && <Button size="sm" onClick={() => setForm('opportunity')}>{t('+ New Opportunity')}</Button>}
+          {hasPermission('create-sales') && lead.status !== 'lost' && !form && <Button size="sm" variant="secondary" onClick={() => setForm('opportunity')}><Icon name="add_circle" />{t('New Opportunity')}</Button>}
         </div>
         {form === 'opportunity' && <OpportunityForm lead={lead} onClose={close} />}
         <OpportunityTable opportunities={lead.opportunities} empty={t('No opportunities yet. Add one when you know what they want to buy.')} />

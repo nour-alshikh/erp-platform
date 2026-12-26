@@ -11,6 +11,7 @@ import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 /** Empty dates: the API uses the current financial year up to today, and the inputs show what it used. */
 export const thisYear = (): Period => ({ from: '', to: '' });
@@ -82,7 +83,7 @@ export function StatementView({
         </div>
         <div className="flex gap-1 print:hidden">
           <ExportButtons name={exportName} filters={{ ...exportFilters, from, to }} disabled={!data} />
-          <Button variant="outline" onClick={() => window.print()} disabled={!data}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()} disabled={!data}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
 

@@ -9,6 +9,8 @@ import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const emptyForm: BranchPayload = { name: '', address: '', phone: '' };
 
@@ -46,7 +48,7 @@ export default function BranchesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Branches')}</h1>
-        <Button onClick={() => open('new')}>{t('+ New Branch')}</Button>
+        <Button onClick={() => open('new')}><Icon name="add_business" />{t('New Branch')}</Button>
       </div>
       <p className="text-sm text-muted-foreground max-w-3xl">
         {t('Choose the branch of each warehouse and employee. Sales, purchases and salaries are then recorded for that branch, and the income statement shows the profit of each one. Entries saved before the choice do not change.')}
@@ -92,9 +94,8 @@ export default function BranchesPage() {
                   <TableCell className="text-end">{branch.warehouses_count}</TableCell>
                   <TableCell className="text-end">{branch.employees_count}</TableCell>
                   <TableCell className="text-end space-x-2 whitespace-nowrap">
-                    <Button variant="outline" size="sm" onClick={() => open(branch)}>{t('Edit')}</Button>
-                    <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" disabled={remove.isPending}
-                      onClick={() => handleDelete(branch)}>{t('Delete')}</Button>
+                    <IconButton icon="edit" label={t('Edit')} onClick={() => open(branch)} />
+                    <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(branch)} />
                   </TableCell>
                 </TableRow>
               )) : (

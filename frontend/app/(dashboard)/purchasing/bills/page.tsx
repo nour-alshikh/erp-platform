@@ -26,6 +26,8 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState, type ListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   unpaid:  'destructive',
@@ -152,11 +154,11 @@ export default function BillsPage() {
               </div>
             )}
             <div className="flex gap-3">
-              <Button type="submit" disabled={payMutation.isPending}>
-                {payMutation.isPending ? t('Processing…') : t('Record Payment')}
+              <Button type="submit" loading={payMutation.isPending}>
+                <Icon name="payments" />{payMutation.isPending ? t('Processing…') : t('Record Payment')}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setPayForm(null)}>
-                {t('Cancel')}
+                <Icon name="close" />{t('Cancel')}
               </Button>
             </div>
           </form>
@@ -211,13 +213,7 @@ export default function BillsPage() {
                     <TableCell className="text-end">
                       {b.status !== 'paid' && (
                         <PermissionGate permission="manage-vendors">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => openPayForm(b)}
-                          >
-                            {t('Pay')}
-                          </Button>
+                          <IconButton icon="payments" label={t('Pay')} onClick={() => openPayForm(b)} />
                         </PermissionGate>
                       )}
                     </TableCell>

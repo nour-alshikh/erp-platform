@@ -4,6 +4,8 @@ import type { ReactNode, SelectHTMLAttributes } from 'react';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 /** Pulls a readable message out of an axios/Laravel error response. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -57,6 +59,12 @@ export function NativeSelect({ className, children, ...props }: SelectHTMLAttrib
   );
 }
 
+/** Takes one line out of a form. `label` says which, for those who cannot see it. */
+export const RemoveButton = ({ label, ...props }: { label: string; onClick: () => void; disabled?: boolean; className?: string }) => (
+  <IconButton icon="close" label={label} {...props}
+    className={cn('text-muted-foreground hover:text-destructive', props.className)} />
+);
+
 /** The bordered panel that holds an inline create/edit form. */
 export function FormPanel({
   title,
@@ -79,11 +87,11 @@ export function FormPanel({
       <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {children}
         <div className="sm:col-span-2 flex gap-2">
-          <Button type="submit" disabled={pending}>
-            {pending ? t('Saving…') : submitLabel}
+          <Button type="submit" loading={pending}>
+            <Icon name="save" />{pending ? t('Saving…') : submitLabel}
           </Button>
           <Button type="button" variant="ghost" onClick={onCancel}>
-            {t('Cancel')}
+            <Icon name="close" />{t('Cancel')}
           </Button>
         </div>
       </form>

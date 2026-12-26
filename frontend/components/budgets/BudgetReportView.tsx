@@ -13,6 +13,7 @@ import { ExportButtons } from '@/components/ExportButtons';
 import { Field, NativeSelect } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 const tone = (c: Compared) => (c.difference === 0 ? '' : c.is_good ? 'text-success' : 'text-destructive');
 const signed = (amount: number) => (amount > 0 ? `+${formatCents(amount)}` : formatCents(amount));
@@ -32,7 +33,7 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
       <div className="space-y-6">
         <h1 className="text-2xl font-bold">{t('Budget vs Actual')}</h1>
         <p className="text-muted-foreground">{t('Write a budget first, then compare it here with what really happens.')}</p>
-        {hasPermission('create-accounting') && <Link href="/budgets/new" className={buttonVariants()}>{t('+ New Budget')}</Link>}
+        {hasPermission('create-accounting') && <Link href="/budgets/new" className={buttonVariants()}><Icon name="post_add" />{t('New Budget')}</Link>}
       </div>
     );
   }
@@ -48,7 +49,7 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
         <h1 className="text-2xl font-bold">{t('Budget vs Actual')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="budget" filters={{ budget_id: String(budget.id), from_month: from, to_month: to }} />
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
       <h1 className="hidden print:block text-xl font-bold text-center">{t('Budget vs Actual')} · {nameOf(budget)} · {formatMonth(from)} – {formatMonth(to)}</h1>

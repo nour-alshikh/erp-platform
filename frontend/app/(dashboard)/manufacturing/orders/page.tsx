@@ -15,6 +15,7 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 export default function ManufacturingOrdersPage() {
   const list = useListState('status', 'warehouse_id', 'date_from', 'date_to');
@@ -31,7 +32,7 @@ export default function ManufacturingOrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Manufacturing Orders')}</h1>
-        {hasPermission('create-inventory') && !adding && <Button onClick={() => setAdding(true)}>{t('+ New Manufacturing Order')}</Button>}
+        {hasPermission('create-inventory') && !adding && <Button onClick={() => setAdding(true)}><Icon name="add_task" />{t('New Manufacturing Order')}</Button>}
       </div>
       {adding && hasPermission('create-inventory') && (
         <OrderForm productId={make} onClose={() => setAdding(false)} onSaved={(order) => router.push(`/manufacturing/orders/${order.id}`)} />

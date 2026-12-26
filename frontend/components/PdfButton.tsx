@@ -6,6 +6,8 @@ import { filesApi, type DocumentPayload } from '@/lib/api/files';
 import { t } from '@/lib/i18n';
 import { apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const TRIES = 20;
 const wait = () => new Promise((resolve) => setTimeout(resolve, 1500));
@@ -24,19 +26,21 @@ async function makePdf(payload: DocumentPayload) {
   await filesApi.downloadDocument(file);
 }
 
-export function PdfButton({ document, size, variant = 'outline' }: {
+export function PdfButton({ document, iconOnly }: {
   document: DocumentPayload;
-  size?: 'sm' | 'default';
-  variant?: 'outline' | 'ghost';
+  /** For the rows of a table. */
+  iconOnly?: boolean;
 }) {
   const make = useMutation({
     mutationFn: () => makePdf(document),
     onError: (e: Error) => toast.error(apiError(e, 'response' in e ? undefined : e.message)),
   });
 
+  if (iconOnly) return <IconButton icon="picture_as_pdf" label={t('Download as PDF')} loading={make.isPending} onClick={() => make.mutate()} />;
+
   return (
-    <Button type="button" size={size} variant={variant} className="print:hidden" title={t('Download as PDF')} disabled={make.isPending} onClick={() => make.mutate()}>
-      {make.isPending ? t('Preparing…') : t('PDF')}
+    <Button type="button" variant="outline" className="print:hidden" title={t('Download as PDF')} loading={make.isPending} onClick={() => make.mutate()}>
+      <Icon name="picture_as_pdf" />{make.isPending ? t('Preparing…') : t('PDF')}
     </Button>
   );
 }

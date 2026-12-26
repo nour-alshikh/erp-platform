@@ -15,6 +15,7 @@ import { Field, FormPanel, apiError, today } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 export default function ManufacturingOrderPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -59,13 +60,13 @@ export default function ManufacturingOrderPage() {
           <div className="flex flex-wrap gap-2">
             {planned && hasPermission('edit-inventory') && (
               <>
-                <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => act(cancel, t('Cancel {number}?', { number: order.number }))}>{t('Cancel the order')}</Button>
-                <Button variant="outline" onClick={() => setForm('edit')}>{t('Edit')}</Button>
+                <Button variant="danger" pending={cancel.isPending} onClick={() => act(cancel, t('Cancel {number}?', { number: order.number }))}><Icon name="block" />{t('Cancel the order')}</Button>
+                <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>
               </>
             )}
-            {planned && hasPermission('manage-stock') && <Button onClick={() => setForm('finish')}>{t('It is made')}</Button>}
+            {planned && hasPermission('manage-stock') && <Button onClick={() => setForm('finish')}><Icon name="inventory" />{t('It is made')}</Button>}
             {order.status === 'done' && hasPermission('manage-stock') && (
-              <Button variant="outline" disabled={undo.isPending} onClick={() => act(undo, t('Undo {number}? The product leaves stock and the materials return.', { number: order.number }))}>{t('Undo')}</Button>
+              <Button variant="outline" pending={undo.isPending} onClick={() => act(undo, t('Undo {number}? The product leaves stock and the materials return.', { number: order.number }))}><Icon name="undo" />{t('Undo')}</Button>
             )}
           </div>
         )}

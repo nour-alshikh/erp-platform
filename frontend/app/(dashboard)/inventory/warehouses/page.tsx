@@ -20,6 +20,8 @@ import {
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { SearchBox, Toolbar, matches } from '@/components/lists';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function WarehousesPage() {
   const { data: warehouses, isLoading } = useWarehouses();
@@ -69,7 +71,7 @@ export default function WarehousesPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Warehouses')}</h1>
         <PermissionGate permission="create-inventory">
-          <Button onClick={openCreate}>{t('+ New Warehouse')}</Button>
+          <Button onClick={openCreate}><Icon name="add_business" />{t('New Warehouse')}</Button>
         </PermissionGate>
       </div>
 
@@ -113,18 +115,10 @@ export default function WarehousesPage() {
                     <TableCell className="text-end">{totalQty(w.id)}</TableCell>
                     <TableCell className="text-end space-x-2 whitespace-nowrap">
                       <PermissionGate permission="edit-inventory">
-                        <Button variant="outline" size="sm" onClick={() => openEdit(w)}>{t('Edit')}</Button>
+                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(w)} />
                       </PermissionGate>
                       <PermissionGate permission="delete-inventory">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => handleDelete(w.id, w.name)}
-                          disabled={deleteMutation.isPending}
-                        >
-                          {t('Delete')}
-                        </Button>
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(w.id, w.name)} pending={deleteMutation.isPending} />
                       </PermissionGate>
                     </TableCell>
                   </TableRow>

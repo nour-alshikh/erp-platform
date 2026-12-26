@@ -16,6 +16,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const emptyForm = { account_id: '', name: '', bank_name: '', account_number: '', iban: '' };
 
@@ -57,7 +59,7 @@ export default function BankAccountsPage() {
           <p className="text-sm text-muted-foreground">{t('Import the statement of the bank and check that it agrees with your books.')}</p>
         </div>
         <PermissionGate permission="create-accounting">
-          <Button onClick={() => open(null)}>{t('+ New Bank Account')}</Button>
+          <Button onClick={() => open(null)}><Icon name="add_card" />{t('New Bank Account')}</Button>
         </PermissionGate>
       </div>
 
@@ -122,7 +124,7 @@ export default function BankAccountsPage() {
                   </TableCell>
                   <TableCell className="text-end">
                     <PermissionGate permission="edit-accounting">
-                      <Button size="sm" variant="ghost" onClick={() => open(bank)}>{t('Edit')}</Button>
+                      <IconButton icon="edit" label={t('Edit')} onClick={() => open(bank)} />
                     </PermissionGate>
                   </TableCell>
                 </TableRow>

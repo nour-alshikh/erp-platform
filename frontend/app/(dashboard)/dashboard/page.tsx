@@ -33,6 +33,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
+import { Icon } from '@/components/ui/icon';
 
 /** Short, for the axis of a chart: 12.5K */
 const chartMoney = (cents: number) =>
@@ -109,7 +110,7 @@ function Panel({ title, href, permission, children }: { title: string; href?: st
         <h2 className="font-semibold">{title}</h2>
         {href && (!permission || hasPermission(permission)) && (
           <Link href={href} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}>
-            {t('View all')}<ChevronRight className="rtl:rotate-180" />
+            {t('View all')}<Icon name="arrow_forward" />
           </Link>
         )}
       </div>

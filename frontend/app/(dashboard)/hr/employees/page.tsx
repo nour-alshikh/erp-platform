@@ -26,6 +26,8 @@ import { BranchField } from '@/components/BranchField';
 import { useBranches } from '@/lib/hooks/useBranches';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   active:     'default',
@@ -125,10 +127,10 @@ export default function EmployeesPage() {
         <h1 className="text-2xl font-bold">{t('Employees')}</h1>
         <div className="flex gap-2">
           <Link href="/hr/departments" className={buttonVariants({ variant: 'outline' })}>
-            {t('Departments & Positions')}
+            <Icon name="account_tree" />{t('Departments & Positions')}
           </Link>
           <PermissionGate permission="create-hr">
-            <Button onClick={openCreate}>{t('+ New Employee')}</Button>
+            <Button onClick={openCreate}><Icon name="person_add" />{t('New Employee')}</Button>
           </PermissionGate>
         </div>
       </div>
@@ -236,27 +238,12 @@ export default function EmployeesPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-end space-x-2 whitespace-nowrap">
-                      <Link
-                        href={`/hr/employees/${emp.id}`}
-                        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                      >
-                        {t('View')}
-                      </Link>
+                      <IconButton icon="visibility" label={t('View')} href={`/hr/employees/${emp.id}`} />
                       <PermissionGate permission="edit-hr">
-                        <Button variant="outline" size="sm" onClick={() => openEdit(emp)}>
-                          {t('Edit')}
-                        </Button>
+                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(emp)} />
                       </PermissionGate>
                       <PermissionGate permission="delete-hr">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => handleDelete(emp.id, emp.name)}
-                          disabled={deleteMutation.isPending}
-                        >
-                          {t('Delete')}
-                        </Button>
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(emp.id, emp.name)} pending={deleteMutation.isPending} />
                       </PermissionGate>
                     </TableCell>
                   </TableRow>

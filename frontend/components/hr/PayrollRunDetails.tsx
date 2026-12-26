@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { toast } from 'sonner';
 import type { PayrollAddition, PayrollItem, PayrollRun } from '@/lib/api/hr';
 import { useAddPayrollItem, useApprovePayroll, useCancelPayroll, useRecalculatePayroll, useRemovePayrollItem } from '@/lib/hooks/useHR';
@@ -9,11 +8,13 @@ import { monthName } from '@/lib/utils/dates';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t, term } from '@/lib/i18n';
 import { payrollItemLabel } from '@/components/hr/labels';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, NativeSelect, apiError, RemoveButton } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const ADDITIONS: Record<PayrollAddition, string> = {
   bonus: msg('Bonus (+)'),
@@ -51,12 +52,11 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
           {monthName(run)} <Badge variant={isDraft ? 'secondary' : 'default'}>{term(run.status)}</Badge>
         </h2>
         {!isDraft && (
-          <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={handleCancel}>{t('Cancel approval')}</Button>
+          <Button variant="danger" pending={cancel.isPending} onClick={handleCancel}><Icon name="block" />{t('Cancel approval')}</Button>
         )}
         {isDraft && (
-          <Button variant="outline" disabled={recalculate.isPending}
-            onClick={() => recalculate.mutate(run.id, { onSuccess: () => toast.success(t('Payroll recalculated')), onError })}>
-            {recalculate.isPending ? t('Calculating…') : t('Recalculate')}
+          <Button variant="outline" pending={recalculate.isPending} onClick={() => recalculate.mutate(run.id, { onSuccess: () => toast.success(t('Payroll recalculated')), onError })}>
+            <Icon name="calculate" />{recalculate.isPending ? t('Calculating…') : t('Recalculate')}
           </Button>
         )}
       </div>
@@ -85,17 +85,16 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
                         {i.type === 'deduction' ? '−' : ''}{formatCents(i.amount)}
                       </span>
                       {isDraft && !i.is_auto && (
-                        <button type="button" aria-label={t('Remove {name}', { name: payrollItemLabel(i) })} disabled={removeItem.isPending}
-                          className="text-muted-foreground hover:text-destructive text-lg leading-none"
-                          onClick={() => removeItem.mutate({ id: run.id, itemId: i.id }, { onError })}>×</button>
+                        <RemoveButton label={t('Remove {name}', { name: payrollItemLabel(i) })} disabled={removeItem.isPending}
+                          onClick={() => removeItem.mutate({ id: run.id, itemId: i.id }, { onError })} />
                       )}
                     </div>
                   ))}
                 </TableCell>
                 <TableCell className="text-end font-semibold">{formatCents(netOf(employee.items))}</TableCell>
                 <TableCell className="text-end space-x-1">
-                  {isDraft && <Button size="sm" variant="outline" onClick={() => setAdding(employee)}>{t('Add / deduct')}</Button>}
-                  <Link href={`/hr/payroll/${run.id}/payslips/${employee.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>{t('Payslip')}</Link>
+                  {isDraft && <IconButton icon="calculate" label={t('Add / deduct')} onClick={() => setAdding(employee)} />}
+                  <IconButton icon="receipt_long" label={t('Payslip')} href={`/hr/payroll/${run.id}/payslips/${employee.id}`} />
                 </TableCell>
               </TableRow>
             ))}
@@ -172,7 +171,7 @@ function ApproveForm({ run, net }: { run: PayrollRun; net: number }) {
           <option value="bank">{t('1015 Bank')}</option>
         </NativeSelect>
       </Field>
-      <Button type="submit" disabled={approve.isPending}>{t('Approve & Pay')}</Button>
+      <Button type="submit" loading={approve.isPending}><Icon name="verified" />{t('Approve & Pay')}</Button>
     </form>
   );
 }

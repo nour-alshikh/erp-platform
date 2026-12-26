@@ -14,6 +14,7 @@ import { useListState } from '@/lib/hooks/useList';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { methodLabel, voucherLabel } from './labels';
+import { Icon } from '@/components/ui/icon';
 
 export function VoucherList({ type }: { type: VoucherType }) {
   const { add, many, path } = voucherLabel[type];
@@ -30,7 +31,7 @@ export function VoucherList({ type }: { type: VoucherType }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t(many)}</h1>
         {hasPermission('manage-journals') && (
-          <Link href={`${path}/new`} className={buttonVariants()}>+ {t(add)}</Link>
+          <Link href={`${path}/new`} className={buttonVariants()}><Icon name="post_add" />{t(add)}</Link>
         )}
       </div>
 

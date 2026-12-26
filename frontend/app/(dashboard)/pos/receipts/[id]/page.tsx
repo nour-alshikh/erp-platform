@@ -9,6 +9,7 @@ import { t } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/utils/dates';
 import { AmountRow } from '@/components/layout/PaperHeader';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 export default function ReceiptPage() {
   const { id } = useParams<{ id: string }>();
@@ -21,9 +22,9 @@ export default function ReceiptPage() {
   return (
     <div className="space-y-6">
       <div className="flex gap-2 print:hidden">
-        <Button onClick={() => window.print()}>{t('Print receipt')}</Button>
-        <Link href="/pos/terminal" className={buttonVariants({ variant: 'outline' })}>{t('Terminal')}</Link>
-        <Link href="/pos/sessions" className={buttonVariants({ variant: 'ghost' })}>{t('Sessions')}</Link>
+        <Button onClick={() => window.print()}><Icon name="print" />{t('Print receipt')}</Button>
+        <Link href="/pos/terminal" className={buttonVariants({ variant: 'outline' })}><Icon name="point_of_sale" />{t('Terminal')}</Link>
+        <Link href="/pos/sessions" className={buttonVariants({ variant: 'ghost' })}><Icon name="history" />{t('Sessions')}</Link>
       </div>
 
       {/* As wide as an 80 mm roll */}

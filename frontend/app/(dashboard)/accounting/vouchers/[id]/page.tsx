@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { PdfButton } from '@/components/PdfButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Icon } from '@/components/ui/icon';
 
 export default function VoucherPage() {
   const { id } = useParams<{ id: string }>();
@@ -45,12 +46,12 @@ export default function VoucherPage() {
         <Link href={path} className="text-sm text-muted-foreground hover:underline">{t(back)}</Link>
         <div className="flex gap-2">
           {canEdit && (
-            <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => handleCancel(voucher)}>
-              {t('Cancel voucher')}
+            <Button variant="danger" pending={cancel.isPending} onClick={() => handleCancel(voucher)}>
+              <Icon name="block" />{t('Cancel voucher')}
             </Button>
           )}
           <PdfButton document={{ type: 'voucher', source_id: voucher.id }} />
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
 
@@ -172,7 +173,7 @@ function ApplyAdvance({ voucher }: { voucher: Voucher }) {
   if (!documents?.length) return null;
   const title = t('Apply the {amount} advance', { amount: formatCents(voucher.unallocated, voucher.currency) });
 
-  if (!open) return <Button className="print:hidden" onClick={() => setOpen(true)}>{title}</Button>;
+  if (!open) return <Button className="print:hidden" onClick={() => setOpen(true)}><Icon name="link" />{title}</Button>;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();

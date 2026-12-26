@@ -15,6 +15,8 @@ import { BankVoucherForm } from '@/components/accounting/BankVoucherForm';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const total = (lines: { amount: number }[]) => lines.reduce((sum, line) => sum + line.amount, 0);
 const onError = (err: unknown) => { toast.error(apiError(err)); };
@@ -82,19 +84,18 @@ function Reconcile({ data }: { data: Reconciliation }) {
         {canManage && (
           <div className="flex flex-wrap gap-2 print:hidden">
             {canEdit && data.is_last && (
-              <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending} onClick={handleDelete}>{t('Delete')}</Button>
+              <Button variant="danger" pending={remove.isPending} onClick={handleDelete}><Icon name="delete" />{t('Delete')}</Button>
             )}
-            <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+            <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
             {canEdit ? (
               <>
-                <Button variant="outline" disabled={autoMatch.isPending} onClick={handleAuto}>{t('Match automatically')}</Button>
-                <Button disabled={openBank.length > 0 || setStatus.isPending} title={openBank.length ? t('Every line of the bank needs a match first') : undefined}
-                  onClick={() => setStatus.mutate({ id: data.id, action: 'close' }, { onSuccess: () => { toast.success(t('Statement closed')); }, onError })}>
-                  {t('Close statement')}
+                <Button variant="outline" pending={autoMatch.isPending} onClick={handleAuto}><Icon name="auto_fix_high" />{t('Match automatically')}</Button>
+                <Button disabled={openBank.length > 0} pending={setStatus.isPending} title={openBank.length ? t('Every line of the bank needs a match first') : undefined} onClick={() => setStatus.mutate({ id: data.id, action: 'close' }, { onSuccess: () => { toast.success(t('Statement closed')); }, onError })}>
+                  <Icon name="lock" />{t('Close statement')}
                 </Button>
               </>
             ) : (
-              <Button variant="outline" disabled={setStatus.isPending} onClick={() => setStatus.mutate({ id: data.id, action: 'reopen' }, { onError })}>{t('Open again')}</Button>
+              <Button variant="outline" pending={setStatus.isPending} onClick={() => setStatus.mutate({ id: data.id, action: 'reopen' }, { onError })}><Icon name="lock_open" />{t('Open again')}</Button>
             )}
           </div>
         )}
@@ -115,9 +116,9 @@ function Reconcile({ data }: { data: Reconciliation }) {
             <span>{t('Books')}: <b>{formatCents(total(chosenBooks))}</b></span>
             <span className={cn(difference !== 0 && 'text-destructive')}>{t('Difference')}: <b>{formatCents(difference)}</b></span>
             <div className="ms-auto flex gap-2">
-              <Button variant="ghost" onClick={clear}>{t('Clear')}</Button>
-              {single && !recording && <Button variant="outline" onClick={() => setRecording(true)}>{t('Not in the books? Record it')}</Button>}
-              <Button disabled={difference !== 0 || match.isPending} onClick={handleMatch}>{t('Match')}</Button>
+              <Button variant="ghost" onClick={clear}><Icon name="backspace" />{t('Clear')}</Button>
+              {single && !recording && <Button variant="outline" onClick={() => setRecording(true)}><Icon name="edit_note" />{t('Not in the books? Record it')}</Button>}
+              <Button disabled={difference !== 0} pending={match.isPending} onClick={handleMatch}><Icon name="link" />{t('Match')}</Button>
             </div>
           </div>
           {single && recording && <BankVoucherForm key={single.id} statementId={data.id} line={single} onDone={clear} onCancel={() => setRecording(false)} />}
@@ -218,7 +219,7 @@ function MatchedList({ data, canEdit }: { data: Reconciliation; canEdit: boolean
                   ))}
                 </div>
                 {canEdit && (
-                  <Button size="sm" variant="ghost" className="print:hidden" disabled={unmatch.isPending} onClick={() => unmatch.mutate(id, { onError })}>{t('Undo')}</Button>
+                  <IconButton icon="undo" label={t('Undo')} className="print:hidden" pending={unmatch.isPending} onClick={() => unmatch.mutate(id, { onError })} />
                 )}
               </div>
             ))}

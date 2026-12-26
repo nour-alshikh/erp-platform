@@ -7,6 +7,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 /** Amounts typed per document id. */
 export type AmountInputs = Record<number, string>;
@@ -47,7 +48,7 @@ export function AllocationTable({
     <div className="space-y-2">
       <div className="flex justify-end">
         <Button type="button" size="sm" variant="outline" onClick={applyOldestFirst} disabled={!(available > 0)}>
-          {t('Apply to oldest first')}
+          <Icon name="sort" />{t('Apply to oldest first')}
         </Button>
       </div>
       <div className="rounded-xl border bg-card overflow-hidden">

@@ -244,6 +244,7 @@ footer a{color:var(--lime)}
           <li>القائمة مقسّمة إلى صفحات. انتقل بـ<span class="ui" data-en="Next">التالي</span> و<span class="ui" data-en="Previous">السابق</span> أسفلها.</li>
           <li><span class="ui" data-en="Clear filters">مسح الفلاتر</span> يعيد القائمة كاملة.</li>
           <li><span class="ui same">Excel</span> أو <span class="ui same">CSV</span> ينزّل كل النتائج المطابقة، وليس الصفحة الظاهرة فقط. والزران موجودان في التقارير وكشوف الحساب أيضًا.</li>
+          <li>أزرار كل سطر أيقونات فقط. قف بالماوس على الأيقونة ليظهر اسم الزر.</li>
         </ol>
         <p class="tip">الملف الواحد يتسع لعشرة آلاف سطر. إذا كانت النتائج أكثر، سيطلب منك النظام اختيار فترة أقصر.</p>
         <h3 id="pdf">تنزيل PDF</h3>
@@ -325,7 +326,7 @@ footer a{color:var(--lime)}
       <div>
         <p>هو قائمة «الأدراج» التي تُصنَّف فيها كل الفلوس، مقسّمة إلى الأنواع الخمسة: أصول، التزامات، حقوق ملكية، إيرادات، مصروفات. النظام يأتي بقائمة جاهزة تكفي للبداية.</p>
         <ol class="how">
-          <li>لإضافة حساب جديد، مثل «مصروف الكهرباء»، اضغط <span class="ui" data-en="+ New Account">+ حساب جديد</span>.</li>
+          <li>لإضافة حساب جديد، مثل «مصروف الكهرباء»، اضغط <span class="ui" data-en="New Account">حساب جديد</span>.</li>
           <li>اختر <span class="ui" data-en="Type">النوع</span><span class="gloss"> (النوع)</span>. تحت الاختيار جملة تشرح كل نوع؛ الكهرباء مثلًا <span class="ui" data-en="Expenses">المصروفات</span>.</li>
           <li><span class="ui" data-en="Parent account">الحساب الأب</span> اختياري، يضع الحساب تحت حساب أكبر لتنظيم القائمة.</li>
           <li><span class="ui" data-en="Code">الكود</span> رقم فريد. ابدأه بـ 1 للأصول، 2 للالتزامات، 3 لحقوق الملكية، 4 للإيرادات، 5 أو 6 للمصروفات.</li>
@@ -345,9 +346,9 @@ footer a{color:var(--lime)}
         <ol class="how">
           <li>اختر <span class="ui" data-en="Opening date">تاريخ الافتتاح</span>، واكتب كل الأرصدة كما كانت في نهاية هذا اليوم.</li>
           <li><b>الحسابات:</b> اكتب رصيد الخزنة (1010) والبنك (1015) والقروض وغيرها. اترك الحساب الذي ليس له رصيد فارغًا.</li>
-          <li><b>فواتير العملاء غير المدفوعة:</b> <span class="ui" data-en="+ Add invoice">+ إضافة فاتورة عميل</span> لكل فاتورة قديمة، واكتب <b>المتبقي منها فقط</b>. بعدها تحصّلها بزر <span class="ui" data-en="Pay">دفع</span> كأي فاتورة.</li>
-          <li><b>فواتير الموردين غير المدفوعة:</b> <span class="ui" data-en="+ Add bill">+ إضافة فاتورة مورد</span> بنفس الطريقة.</li>
-          <li><b>البضاعة:</b> <span class="ui" data-en="+ Add product">+ إضافة صنف</span>، ثم المنتج والمخزن والكمية وتكلفة القطعة.</li>
+          <li><b>فواتير العملاء غير المدفوعة:</b> <span class="ui" data-en="Add invoice">إضافة فاتورة عميل</span> لكل فاتورة قديمة، واكتب <b>المتبقي منها فقط</b>. بعدها تحصّلها بزر <span class="ui" data-en="Pay">دفع</span> كأي فاتورة.</li>
+          <li><b>فواتير الموردين غير المدفوعة:</b> <span class="ui" data-en="Add bill">إضافة فاتورة مورد</span> بنفس الطريقة.</li>
+          <li><b>البضاعة:</b> <span class="ui" data-en="Add product">إضافة صنف</span>، ثم المنتج والمخزن والكمية وتكلفة القطعة.</li>
           <li>راجع الملخص في الأسفل: ما تملكه <span class="ui" data-en="You own">لك</span>، وما عليك <span class="ui" data-en="You owe">عليك</span>، ورأس المال <span class="ui" data-en="Owner equity">رأس المال</span>. ثم <span class="ui" data-en="Save opening balances">حفظ الأرصدة الافتتاحية</span>.</li>
         </ol>
         <div class="warn"><b>انتبه:</b> تُحفظ مرة واحدة ولا يمكن تعديلها أو إلغاؤها بعد الحفظ، فراجع الأرقام جيدًا. ولو سجّلت رأس المال أو البضاعة من قبل بطريقة أخرى، فلا تكتبها هنا مرة ثانية.</div>
@@ -363,7 +364,7 @@ footer a{color:var(--lime)}
       <div>
         <p>كل فلوس تدخل لها <b>سند قبض</b> (رقمه يبدأ بـ RV)، وكل فلوس تخرج لها <b>سند صرف</b> (رقمه يبدأ بـ PV). النظام يكتب القيد وحده؛ أنت تختار من دفع ولماذا.</p>
         <ol class="how">
-          <li>افتح <span class="ui" data-en="Receipts">سندات القبض</span> أو <span class="ui" data-en="Payments">سندات الصرف</span> واضغط <span class="ui" data-en="+ New Receipt Voucher">+ سند قبض جديد</span> أو <span class="ui" data-en="+ New Payment Voucher">+ سند صرف جديد</span>.</li>
+          <li>افتح <span class="ui" data-en="Receipts">سندات القبض</span> أو <span class="ui" data-en="Payments">سندات الصرف</span> واضغط <span class="ui" data-en="New Receipt Voucher">سند قبض جديد</span> أو <span class="ui" data-en="New Payment Voucher">سند صرف جديد</span>.</li>
           <li>اختر الطرف: عميل، مورد، موظف (سلفة)، أو <span class="ui" data-en="Other">أخرى</span> / <span class="ui" data-en="Expense">مصروفات</span> لرأس المال والقروض والإيجار والكهرباء، ثم اختر الحساب.</li>
           <li>اكتب المبلغ والتاريخ والطريقة. <span class="ui" data-en="Money goes into">يدخل المبلغ إلى</span> أو <span class="ui" data-en="Money comes from">يخرج المبلغ من</span> يحدد الخزنة (1010) أو البنك (1015).</li>
           <li>للعميل أو المورد تظهر فواتيره غير المدفوعة: اكتب المبلغ أمام كل فاتورة، أو اضغط <span class="ui" data-en="Apply to oldest first">التوزيع على الأقدم أولًا</span> ليوزّعه النظام على الأقدم.</li>
@@ -395,7 +396,7 @@ footer a{color:var(--lime)}
     <h3 id="bank">الحسابات البنكية وتسوية البنك <span class="en" data-en="Accounting → Bank Accounts">الحسابات ← الحسابات البنكية</span></h3>
     <div class="grid2">
       <div>
-        <p>مرة كل شهر قارن كشف البنك بدفاترك، لتكتشف مصاريف لم تسجلها، أو شيكًا لم يُصرف، أو مبلغًا مكتوبًا خطأ. عندك أكثر من بنك؟ أضف كل واحد بـ <span class="ui" data-en="+ New Bank Account">+ حساب بنكي جديد</span>، وسيظهر للاختيار في السندات.</p>
+        <p>مرة كل شهر قارن كشف البنك بدفاترك، لتكتشف مصاريف لم تسجلها، أو شيكًا لم يُصرف، أو مبلغًا مكتوبًا خطأ. عندك أكثر من بنك؟ أضف كل واحد بـ <span class="ui" data-en="New Bank Account">حساب بنكي جديد</span>، وسيظهر للاختيار في السندات.</p>
         <ol class="how">
           <li>نزّل كشف الحساب من موقع البنك بصيغة Excel (.xlsx) أو CSV.</li>
           <li>افتح الحساب البنكي واضغط <span class="ui" data-en="Import statement">استيراد كشف حساب</span> واختر الملف. راجع ما اختاره النظام فوق كل عمود: التاريخ، البيان، <span class="ui" data-en="Money in">وارد</span>، <span class="ui" data-en="Money out">منصرف</span>.</li>
@@ -417,7 +418,7 @@ footer a{color:var(--lime)}
       <div>
         <p>لو عميل يدفع بالدولار أو مورد يحاسبك باليورو، اكتب المستند بعملته. دفاترك وتقاريرك وأرصدة العملاء والموردين تبقى بعملة شركتك. لا تتعامل بعملة أخرى؟ اترك هذه الصفحة فارغة ولن يظهر شيء في الشاشات.</p>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Currency">+ عملة جديدة</span>، اختر العملة واكتب <span class="ui" data-en="Exchange rate">سعر الصرف</span>: قيمة الوحدة الواحدة منها بعملتك، مثل 50 للدولار. حدّث السعر كلما تغيّر؛ المستندات المحفوظة لا تتأثر.</li>
+          <li>اضغط <span class="ui" data-en="New Currency">عملة جديدة</span>، اختر العملة واكتب <span class="ui" data-en="Exchange rate">سعر الصرف</span>: قيمة الوحدة الواحدة منها بعملتك، مثل 50 للدولار. حدّث السعر كلما تغيّر؛ المستندات المحفوظة لا تتأثر.</li>
           <li><b>في البيع:</b> اختر <span class="ui" data-en="Currency">العملة</span> في عرض السعر، فتنتقل إلى أمر البيع والفاتورة. راجع السعر عند تأكيد الفاتورة، فبه تُسجَّل في الدفاتر.</li>
           <li><b>في الشراء:</b> اختر العملة في أمر الشراء، واكتب سعر اليوم عند استلام البضاعة. تدخل البضاعة المخزن بتكلفتها بعملتك.</li>
           <li><b>عند التحصيل أو السداد:</b> اكتب سعر يوم الدفع. لو اختلف عن سعر الفاتورة يسجّل النظام الفرق وحده في «أرباح فروق العملة» (4040) أو «خسائر فروق العملة» (5040).</li>
@@ -437,7 +438,7 @@ footer a{color:var(--lime)}
       <div>
         <p>الأصل الثابت شيء تشتريه لتستخدمه سنوات، لا لتبيعه: سيارة، أجهزة، أثاث، مبنى. ثمنه لا يُحسب مصروفًا مرة واحدة، بل يتوزع على شهور استخدامه. هذا الجزء الشهري اسمه «الإهلاك».</p>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Asset">+ أصل جديد</span> واكتب اسمه وفئته.</li>
+          <li>اضغط <span class="ui" data-en="New Asset">أصل جديد</span> واكتب اسمه وفئته.</li>
           <li>اختر <span class="ui" data-en="How it was bought">طريقة الشراء</span>:
             <ul>
               <li><span class="ui" data-en="Paid from cash or bank">دُفع من الخزنة أو البنك</span>: يخرج المبلغ فورًا.</li>
@@ -465,7 +466,7 @@ footer a{color:var(--lime)}
           <li>اضغط <span class="ui" data-en="New Entry">قيد جديد</span>.</li>
           <li>اكتب التاريخ، ومرجعًا يساعدك تتذكره (<span class="ui" data-en="Reference">المرجع</span>)، ووصفًا.</li>
           <li>في كل سطر اختر الحساب واكتب المبلغ في خانة <span class="ui" data-en="Debit">مدين</span><span class="gloss"> (مدين)</span> <b>أو</b> <span class="ui" data-en="Credit">دائن</span><span class="gloss"> (دائن)</span>، وليس الاثنين.</li>
-          <li>أسفل الجدول يظهر المجموعان. <b>لن يُحفظ القيد إلا إذا تساويا</b>؛ هذا يحميك من الأخطاء. تحتاج أسطرًا أكثر؟ <span class="ui" data-en="+ Add Line">+ إضافة بند</span>.</li>
+          <li>أسفل الجدول يظهر المجموعان. <b>لن يُحفظ القيد إلا إذا تساويا</b>؛ هذا يحميك من الأخطاء. تحتاج أسطرًا أكثر؟ <span class="ui" data-en="Add Line">إضافة بند</span>.</li>
           <li>احفظ. القيد يُحفظ «مسودة» ولا يظهر في التقارير بعد.</li>
           <li>من قائمة القيود اضغط <span class="ui" data-en="Post">ترحيل</span> لترحيله. بعد الترحيل لا يمكن حذفه أو تعديله، والمسودة فقط يمكن حذفها بـ <span class="ui" data-en="Delete">حذف</span>.</li>
         </ol>
@@ -505,14 +506,14 @@ footer a{color:var(--lime)}
       <div>
         <h3 id="warehouses" style="margin-top:0">المخازن <span class="en" data-en="Inventory → Warehouses">المخزون ← المخازن</span></h3>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Warehouse">+ مخزن جديد</span>.</li>
+          <li>اضغط <span class="ui" data-en="New Warehouse">مخزن جديد</span>.</li>
           <li>اكتب الاسم (مثل «مخزن وسط البلد») والعنوان، و<a href="#branches">الفرع</a> لو عندك فروع، ثم <span class="ui" data-en="Add Warehouse">إضافة مخزن</span>.</li>
           <li>عمود <span class="ui" data-en="Total Units">إجمالي الوحدات</span> يوضح إجمالي القطع الموجودة في كل مخزن.</li>
         </ol>
 
         <h3 id="products">المنتجات <span class="en" data-en="Inventory → Products">المخزون ← الأصناف</span></h3>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Product">+ صنف جديد</span>.</li>
+          <li>اضغط <span class="ui" data-en="New Product">صنف جديد</span>.</li>
           <li><span class="ui" data-en="Cost price">سعر التكلفة</span>: ما تدفعه للمورد عادةً في القطعة. يُستخدم كقيمة مقترحة عند الشراء.</li>
           <li><span class="ui" data-en="Selling price">سعر البيع</span>: سعر البيع للعميل، ويظهر تلقائيًا في عروض الأسعار وعلى الكاشير. اكتبه قبل الضريبة.</li>
           <li><span class="ui" data-en="VAT %">نسبة الضريبة</span>: اتركها فارغة ليأخذ المنتج نسبة الشركة. اكتب نسبة أخرى لو كانت له نسبة خاصة، أو 0 لو كان معفى.</li>
@@ -534,7 +535,7 @@ footer a{color:var(--lime)}
           <table class="stack">
             <thead><tr><th>الزر</th><th>متى تستخدمه</th><th>لا تستخدمه في</th></tr></thead>
             <tbody>
-              <tr><td><span class="ui" data-en="+ Stock In">+ إضافة مخزون</span></td><td>زيادة اكتشفتها في الجرد</td><td>بضاعة أول يوم ← <a href="#opening">الأرصدة الافتتاحية</a>. البضاعة المشتراة من مورد ← استخدم «استلام البضاعة»</td></tr>
+              <tr><td><span class="ui" data-en="Stock In">إضافة مخزون</span></td><td>زيادة اكتشفتها في الجرد</td><td>بضاعة أول يوم ← <a href="#opening">الأرصدة الافتتاحية</a>. البضاعة المشتراة من مورد ← استخدم «استلام البضاعة»</td></tr>
               <tr><td><span class="ui" data-en="− Stock Out">− صرف مخزون</span></td><td>بضاعة تالفة أو منتهية أو مفقودة أو استُخدمت داخليًا</td><td>البيع ← البيع يخصم وحده</td></tr>
               <tr><td><span class="ui" data-en="⇄ Transfer">⇄ تحويل</span></td><td>نقل بضاعة من مخزن لآخر</td><td>—</td></tr>
             </tbody>
@@ -566,7 +567,7 @@ footer a{color:var(--lime)}
         <p>لو تشتري خامات وتصنع منها منتجًا تبيعه، يخصم النظام الخامات ويضيف المنتج ويحسب تكلفته الفعلية.</p>
         <ol class="how">
           <li>أضف المنتج والخامات كلها إلى <a href="#products">الأصناف</a>، واستلم الخامات في المخزن كالمعتاد.</li>
-          <li>من <span class="ui" data-en="Bills of Materials">قوائم المواد</span> اضغط <span class="ui" data-en="+ New Bill of Materials">+ قائمة مواد جديدة</span>، واكتب الكمية الناتجة والخامات التي تحتاجها.</li>
+          <li>من <span class="ui" data-en="Bills of Materials">قوائم المواد</span> اضغط <span class="ui" data-en="New Bill of Materials">قائمة مواد جديدة</span>، واكتب الكمية الناتجة والخامات التي تحتاجها.</li>
           <li>في <span class="ui" data-en="Work and running costs">العمالة والتشغيل</span> اكتب الأجور والكهرباء لهذه الكمية، أو اتركها فارغة.</li>
           <li>اضغط <span class="ui" data-en="Make it">تصنيع</span>، واكتب الكمية والمخزن. يحسب النظام الخامات المطلوبة ويحجزها، ويوضح ما ينقص منها بالأحمر.</li>
           <li>عندما ينتهي العمل اضغط <span class="ui" data-en="It is made">تم التصنيع</span>، واكتب الكمية السليمة وما استُخدم فعلًا من كل خامة.</li>
@@ -597,7 +598,7 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 id="vendors" style="margin-top:0">1. الموردون <span class="en" data-en="Purchasing → Vendors">المشتريات ← الموردين</span></h3>
-        <p><span class="ui" data-en="+ New Vendor">+ مورد جديد</span> ثم الاسم والبريد والهاتف و<span class="ui" data-en="Payment terms (days)">مدة السداد (أيام)</span> (مدة السداد بالأيام) ← <span class="ui" data-en="Add Vendor">إضافة مورد</span>. فاتورة المورد تستحق بعد هذه المدة من تاريخ الاستلام؛ الافتراضي 30 يومًا، و0 يعني في نفس اليوم. عمود <span class="ui" data-en="AP Balance">رصيد المورد</span> يوضح كم عليك لكل مورد الآن.</p>
+        <p><span class="ui" data-en="New Vendor">مورد جديد</span> ثم الاسم والبريد والهاتف و<span class="ui" data-en="Payment terms (days)">مدة السداد (أيام)</span> (مدة السداد بالأيام) ← <span class="ui" data-en="Add Vendor">إضافة مورد</span>. فاتورة المورد تستحق بعد هذه المدة من تاريخ الاستلام؛ الافتراضي 30 يومًا، و0 يعني في نفس اليوم. عمود <span class="ui" data-en="AP Balance">رصيد المورد</span> يوضح كم عليك لكل مورد الآن.</p>
 
         <h3 id="purchase-orders">2. أمر الشراء <span class="en" data-en="Purchasing → Purchase Orders">المشتريات ← أوامر الشراء</span></h3>
         <ol class="how">
@@ -617,7 +618,7 @@ footer a{color:var(--lime)}
       <div>
         <h3 id="grn" style="margin-top:0">3. استلام البضاعة <span class="en" data-en="Purchasing → Goods Received">المشتريات ← استلام البضاعة</span></h3>
         <ol class="how">
-          <li>عندما تصل البضاعة اضغط <span class="ui" data-en="+ Receive Goods">+ استلام بضاعة</span>.</li>
+          <li>عندما تصل البضاعة اضغط <span class="ui" data-en="Receive Goods">استلام بضاعة</span>.</li>
           <li>اختر أمر الشراء (تظهر فقط الأوامر المرسلة) والمخزن الذي ستدخله البضاعة.</li>
           <li>تظهر أسطر الأمر تلقائيًا. عدّل <span class="ui" data-en="Received">مستلم</span> للكمية التي وصلت فعلًا، واكتب 0 لما لم يصل. راجع السعر ونسبة الضريبة على فاتورة المورد الورقية.</li>
           <li><span class="ui" data-en="Bill due date">تاريخ استحقاق الفاتورة</span> اختياري: اتركه فارغًا ليُحسب من مدة سداد المورد، أو اكتب تاريخًا إذا اتفقت على موعد مختلف لهذه الفاتورة.</li>
@@ -682,13 +683,13 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 id="customers" style="margin-top:0">العملاء <span class="en" data-en="Sales → Customers">المبيعات ← العملاء</span></h3>
-        <p><span class="ui" data-en="+ New Customer">+ عميل جديد</span> ثم الاسم والبريد والهاتف و<span class="ui" data-en="Credit Limit">حد الائتمان</span> (الحد الائتماني) و<span class="ui" data-en="Payment terms (days)">مدة السداد (أيام)</span> (مدة السداد بالأيام، والافتراضي 30). عمود <span class="ui" data-en="Balance (AR)">الرصيد المستحق</span> يوضح كم لك عند كل عميل.</p>
+        <p><span class="ui" data-en="New Customer">عميل جديد</span> ثم الاسم والبريد والهاتف و<span class="ui" data-en="Credit Limit">حد الائتمان</span> (الحد الائتماني) و<span class="ui" data-en="Payment terms (days)">مدة السداد (أيام)</span> (مدة السداد بالأيام، والافتراضي 30). عمود <span class="ui" data-en="Balance (AR)">الرصيد المستحق</span> يوضح كم لك عند كل عميل.</p>
         <p class="tip"><b>الحد الائتماني</b> أقصى مبلغ تسمح أن يكون لك عند العميل. لو تجاوزه رصيده مع الفاتورة الجديدة، يرفض النظام تأكيدها. 0 يعني بلا حد.</p>
         <p class="tip">تغيير مدة السداد لعميل أو مورد يسري على الفواتير الجديدة فقط، ولا يغيّر الفواتير السابقة.</p>
 
         <h3 id="quotations">عرض السعر <span class="en" data-en="Sales → Quotations">المبيعات ← عروض الأسعار</span></h3>
         <ol class="how">
-          <li><span class="ui" data-en="+ New Quotation">+ عرض سعر جديد</span>، ثم اختر العميل والتاريخ وتاريخ انتهاء العرض.</li>
+          <li><span class="ui" data-en="New Quotation">عرض سعر جديد</span>، ثم اختر العميل والتاريخ وتاريخ انتهاء العرض.</li>
           <li>اختر منتجًا واضغط <span class="ui" data-en="Add">إضافة</span>. السعر يأتي من سعر البيع ويمكن تعديله، و<span class="ui" data-en="Discount">الخصم</span> خصم بالمبلغ على السطر كله.</li>
           <li>الضريبة والإجمالي يُحسبان أمامك، وينتقلان كما هما إلى أمر البيع والفاتورة. احفظ.</li>
           <li>عندما يوافق العميل اضغط <span class="ui" data-en="→ Order">← أمر بيع</span> لتحويله إلى أمر بيع.</li>
@@ -767,9 +768,9 @@ footer a{color:var(--lime)}
       <div>
         <p>سجّل كل من سأل ولم يشترِ بعد، وما يريده، وموعد الاتصال القادم به. هكذا لا تضيع منك بيعة لأنك نسيت.</p>
         <ol class="how">
-          <li>من <span class="ui" data-en="Leads">العملاء المحتملون</span> اضغط <span class="ui" data-en="+ New Lead">+ عميل محتمل جديد</span>، واكتب اسمه وهاتفه و<span class="ui" data-en="Responsible">المسؤول</span> عنه.</li>
+          <li>من <span class="ui" data-en="Leads">العملاء المحتملون</span> اضغط <span class="ui" data-en="New Lead">عميل محتمل جديد</span>، واكتب اسمه وهاتفه و<span class="ui" data-en="Responsible">المسؤول</span> عنه.</li>
           <li>في صفحته اضغط <span class="ui" data-en="Plan a follow-up">تخطيط متابعة</span> وحدد اليوم والمطلوب. يصل <a href="#alerts">تنبيه</a> للمسؤول في يومها. ولو حدثت المكالمة بالفعل استخدم <span class="ui" data-en="Write down what happened">تسجيل ما حدث</span>.</li>
-          <li>عندما تعرف ما يريد شراءه اضغط <span class="ui" data-en="+ New Opportunity">+ فرصة جديدة</span>، واكتب القيمة المتوقعة وموعد الإغلاق المتوقع.</li>
+          <li>عندما تعرف ما يريد شراءه اضغط <span class="ui" data-en="New Opportunity">فرصة جديدة</span>، واكتب القيمة المتوقعة وموعد الإغلاق المتوقع.</li>
           <li>انقل الفرصة بين المراحل كلما تقدمت: <span class="ui" data-en="New">جديد</span>، <span class="ui" data-en="Serious">جادّ</span>، <span class="ui" data-en="Offer sent">أُرسل عرض</span>، <span class="ui" data-en="Negotiating">تفاوض</span>.</li>
           <li>اضغط <span class="ui" data-en="Make a quotation">عمل عرض سعر</span> داخل الفرصة. لو لم يكن عميلًا بعد، يضيفه النظام إلى العملاء أولًا.</li>
           <li>عندما تحوّل عرض السعر إلى أمر بيع، تُسجَّل الفرصة <span class="ui" data-en="Won">تم البيع</span> وحدها. ولو ضاعت اضغط <span class="ui" data-en="We lost it">خسرناها</span> واكتب السبب.</li>
@@ -871,7 +872,7 @@ footer a{color:var(--lime)}
 
         <h3 id="employees">الموظفون <span class="en" data-en="HR → Employees">الموارد البشرية ← الموظفين</span></h3>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Employee">+ موظف جديد</span>.</li>
+          <li>اضغط <span class="ui" data-en="New Employee">موظف جديد</span>.</li>
           <li>اكتب الاسم والرقم القومي، واختر القسم أولًا ثم الوظيفة (تظهر وظائف القسم المختار فقط).</li>
           <li><span class="ui" data-en="Monthly base salary">الراتب الأساسي الشهري</span>: الراتب الأساسي الشهري، وهو ما ستحسبه الرواتب.</li>
           <li><span class="ui" data-en="Status">الحالة</span>: الموظف <span class="ui" data-en="Active">نشط</span> فقط يدخل في الرواتب. عند ترك العمل اختر <span class="ui" data-en="Terminated">منتهي الخدمة</span> بدل الحذف للاحتفاظ بتاريخه.</li>
@@ -889,13 +890,13 @@ footer a{color:var(--lime)}
         <ol class="how">
           <li>اختر الموظف والشهر لرؤية سجله.</li>
           <li><span class="ui" data-en="Clock In">تسجيل حضور</span> عند الحضور و<span class="ui" data-en="Clock Out">تسجيل انصراف</span> عند الانصراف؛ يسجلان الوقت الحالي. لا يمكن تسجيل الحضور مرتين في نفس اليوم.</li>
-          <li>نسي الموظف التسجيل أو كان غائبًا؟ <span class="ui" data-en="+ Manual Entry">+ تسجيل يدوي</span>: اختر اليوم والنوع (حاضر، غائب، إجازة) والوقت.</li>
+          <li>نسي الموظف التسجيل أو كان غائبًا؟ <span class="ui" data-en="Manual Entry">تسجيل يدوي</span>: اختر اليوم والنوع (حاضر، غائب، إجازة) والوقت.</li>
         </ol>
 
         <h3 id="leaves">الإجازات <span class="en" data-en="HR → Leaves">الموارد البشرية ← الإجازات</span></h3>
         <ol class="how">
           <li>مرة واحدة: <span class="ui" data-en="Leave Types">أنواع الإجازات</span> ← اكتب نوع الإجازة وعدد أيامها في السنة ← <span class="ui" data-en="Add Type">إضافة النوع</span>.</li>
-          <li>لطلب إجازة: <span class="ui" data-en="+ Request Leave">+ طلب إجازة</span> ← الموظف، النوع، من وإلى، وسبب اختياري ← <span class="ui" data-en="Submit Request">إرسال الطلب</span>.</li>
+          <li>لطلب إجازة: <span class="ui" data-en="Request Leave">طلب إجازة</span> ← الموظف، النوع، من وإلى، وسبب اختياري ← <span class="ui" data-en="Submit Request">إرسال الطلب</span>.</li>
           <li>الطلب يظهر <span class="ui" data-en="pending">منتظر</span>. المدير يضغط <span class="ui" data-en="Approve">موافقة</span> للموافقة أو <span class="ui" data-en="Reject">رفض</span> للرفض.</li>
         </ol>
       </div>
@@ -990,7 +991,7 @@ footer a{color:var(--lime)}
       <div>
         <p>اكتب ما تتوقع أن تكسبه وتصرفه في السنة، ثم قارنه كل شهر بما حدث فعلًا. هكذا تعرف مبكرًا أين زاد الصرف.</p>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Budget">+ موازنة جديدة</span> واختر <span class="ui" data-en="Financial year">السنة المالية</span>. لو عندك فروع يمكنك عمل موازنة لكل فرع أيضًا.</li>
+          <li>اضغط <span class="ui" data-en="New Budget">موازنة جديدة</span> واختر <span class="ui" data-en="Financial year">السنة المالية</span>. لو عندك فروع يمكنك عمل موازنة لكل فرع أيضًا.</li>
           <li>الأسهل أن تبدأ من السنة السابقة: اكتب نسبة الزيادة، مثل 10، واضغط <span class="ui" data-en="Fill the amounts">املأ المبالغ</span>، ثم راجع الأرقام.</li>
           <li>أو اكتب مبلغ <span class="ui" data-en="Whole year">السنة كلها</span> أمام كل حساب فيتوزع بالتساوي. لو المبلغ يختلف من شهر لآخر، اضغط <span class="ui" data-en="Months">الشهور</span> واكتب كل شهر.</li>
           <li>أسفل الصفحة ترى الربح المتوقع. اضغط <span class="ui" data-en="Save budget">حفظ الموازنة</span>.</li>
@@ -1052,7 +1053,7 @@ footer a{color:var(--lime)}
       <div>
         <p>لو للشركة أكثر من محل أو مكان، الفروع تخبرك كم كسب كل واحد منها. الحسابات والمنتجات والعملاء تبقى مشتركة. شركة تعمل من مكان واحد لا تحتاج إليها.</p>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Branch">+ فرع جديد</span> واكتب اسم الفرع.</li>
+          <li>اضغط <span class="ui" data-en="New Branch">فرع جديد</span> واكتب اسم الفرع.</li>
           <li>من <a href="#warehouses">المخازن</a> اختر <span class="ui" data-en="Branch">الفرع</span> لكل مخزن. كل بيع أو شراء من المخزن يُسجَّل على فرعه.</li>
           <li>من <a href="#employees">الموظفين</a> اختر فرع كل موظف، فيُحمَّل راتبه على فرعه.</li>
           <li>في <a href="#vouchers">السندات</a> و<a href="#je">القيود اليدوية</a> اختر الفرع بنفسك، مثل إيجار فرع معيّن. اتركه <span class="ui" data-en="— Whole company —">— الشركة كلها —</span> لو المبلغ لا يخص فرعًا.</li>
@@ -1068,9 +1069,9 @@ footer a{color:var(--lime)}
       <div>
         <p>لكل شركة حساباتها ومنتجاتها وعملاؤها وموظفوها، ولا يظهر في شركة شيء من الأخرى. استخدمها لشركات منفصلة فعلًا، أما محلات الشركة الواحدة فلها <a href="#branches">الفروع</a>.</p>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New Company">+ شركة جديدة</span> واكتب بياناتها، ثم <span class="ui" data-en="Add Company">إضافة الشركة</span>. تبدأ بالحسابات الأساسية فقط، وتكون أنت مدير النظام فيها.</li>
+          <li>اضغط <span class="ui" data-en="New Company">شركة جديدة</span> واكتب بياناتها، ثم <span class="ui" data-en="Add Company">إضافة الشركة</span>. تبدأ بالحسابات الأساسية فقط، وتكون أنت مدير النظام فيها.</li>
           <li>اضغط <span class="ui" data-en="Open company">فتح الشركة</span> لتعمل فيها. وللتنقّل بعد ذلك اختر الشركة من اسمها أعلى القائمة الجانبية.</li>
-          <li>لإضافة شخص يعمل في شركة أخرى: افتح الشركة الجديدة، ثم من <a href="#users">المستخدمين</a> اضغط <span class="ui" data-en="+ From another company">+ من شركة أخرى</span> واختر دوره فيها. يدخل بنفس البريد وكلمة السر.</li>
+          <li>لإضافة شخص يعمل في شركة أخرى: افتح الشركة الجديدة، ثم من <a href="#users">المستخدمين</a> اضغط <span class="ui" data-en="From another company">من شركة أخرى</span> واختر دوره فيها. يدخل بنفس البريد وكلمة السر.</li>
           <li><span class="ui" data-en="Close company">إيقاف الشركة</span> يمنع الدخول إليها ويُبقي بياناتها. يمكنك إعادة فتحها في أي وقت.</li>
         </ol>
         <p class="tip">الدور يُعطى في كل شركة وحدها: قد يكون الشخص محاسبًا في شركة ومديرًا في أخرى. أما الاسم والبريد وكلمة السر فواحدة في كل الشركات.</p>
@@ -1082,7 +1083,7 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <ol class="how">
-          <li>اضغط <span class="ui" data-en="+ New User">+ مستخدم جديد</span>، واكتب الاسم والبريد وكلمة سر من 8 أحرف على الأقل.</li>
+          <li>اضغط <span class="ui" data-en="New User">مستخدم جديد</span>، واكتب الاسم والبريد وكلمة سر من 8 أحرف على الأقل.</li>
           <li>اختر دورًا أو أكثر (<span class="ui" data-en="Roles">الأدوار</span>)، ثم <span class="ui" data-en="Create User">إنشاء المستخدم</span>.</li>
           <li>أعطه البريد وكلمة السر، واطلب منه تغييرها من <span class="ui" data-en="My Account">حسابي</span>.</li>
         </ol>
@@ -1096,7 +1097,7 @@ footer a{color:var(--lime)}
       <div>
         <p>الدور مجموعة صلاحيات لها اسم، مثل «محاسب». تعطي الدور للمستخدم بدلًا من اختيار الصلاحيات واحدة واحدة.</p>
         <ol class="how">
-          <li>النظام يأتي بأدوار جاهزة. لدور جديد اضغط <span class="ui" data-en="+ New Role">+ دور جديد</span> واكتب اسمه.</li>
+          <li>النظام يأتي بأدوار جاهزة. لدور جديد اضغط <span class="ui" data-en="New Role">دور جديد</span> واكتب اسمه.</li>
           <li>أمام كل قسم اختر المسموح: عرض<span class="gloss"> <span class="ui" data-en="View">عرض</span></span>، إضافة <span class="ui" data-en="Create">إنشاء</span>، تعديل <span class="ui" data-en="Edit">تعديل</span>، حذف <span class="ui" data-en="Delete">حذف</span>.</li>
           <li>خانة <span class="ui" data-en="Also allow">صلاحيات إضافية</span> للخطوات التي تؤثر على الحسابات، مثل تأكيد الفواتير وتجاوز الحد الائتماني وصرف الرواتب. أعطها لمن تثق في مراجعته.</li>
           <li><span class="ui" data-en="Create Role">إنشاء الدور</span>. تعديل الدور يسري على كل من يحمله عندما يفتح النظام في المرة التالية.</li>

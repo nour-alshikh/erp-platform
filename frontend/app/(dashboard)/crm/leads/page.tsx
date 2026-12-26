@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 const variant: Record<LeadStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   new: 'outline', contacted: 'secondary', converted: 'default', lost: 'destructive',
@@ -33,7 +34,7 @@ export default function LeadsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Leads')}</h1>
-        {hasPermission('create-sales') && !adding && <Button onClick={() => setAdding(true)}>{t('+ New Lead')}</Button>}
+        {hasPermission('create-sales') && !adding && <Button onClick={() => setAdding(true)}><Icon name="person_add" />{t('New Lead')}</Button>}
       </div>
       {adding && <LeadForm onClose={() => setAdding(false)} onSaved={(lead) => router.push(`/crm/leads/${lead.id}`)} />}
 

@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 export default function FixedAssetsPage() {
   const list = useListState('status', 'category', 'branch_id', 'date_from', 'date_to');
@@ -30,8 +31,8 @@ export default function FixedAssetsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Fixed Assets')}</h1>
         <div className="flex gap-2">
-          <Link href="/assets/depreciation" className={buttonVariants({ variant: 'outline' })}>{t('Depreciation')}</Link>
-          {hasPermission('manage-journals') && <Link href="/assets/fixed-assets/new" className={buttonVariants()}>{t('+ New Asset')}</Link>}
+          <Link href="/assets/depreciation" className={buttonVariants({ variant: 'outline' })}><Icon name="trending_down" />{t('Depreciation')}</Link>
+          {hasPermission('manage-journals') && <Link href="/assets/fixed-assets/new" className={buttonVariants()}><Icon name="add_circle" />{t('New Asset')}</Link>}
         </div>
       </div>
 

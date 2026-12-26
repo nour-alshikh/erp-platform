@@ -2,12 +2,11 @@
 
 import { useVendors, useDeleteVendor, useCreateVendor, useUpdateVendor } from '@/lib/hooks/usePurchasing';
 import { useState } from 'react';
-import Link from 'next/link';
 import { t } from '@/lib/i18n';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { formatCents, formatNumber } from '@/lib/utils/money';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
@@ -21,6 +20,8 @@ import {
 import { toast } from 'sonner';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function VendorsPage() {
   const list = useListState();
@@ -60,7 +61,7 @@ export default function VendorsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Vendors')}</h1>
         <PermissionGate permission="create-purchasing">
-          <Button onClick={openCreate}>{t('+ New Vendor')}</Button>
+          <Button onClick={openCreate}><Icon name="add_business" />{t('New Vendor')}</Button>
         </PermissionGate>
       </div>
 
@@ -112,20 +113,12 @@ export default function VendorsPage() {
                     <TableCell className="text-end">{formatNumber(v.payment_terms_days)}</TableCell>
                     <TableCell className="text-end">{formatCents(v.balance)}</TableCell>
                     <TableCell className="text-end space-x-2 whitespace-nowrap">
-                      <Link href={`/purchasing/vendors/${v.id}/statement`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>{t('Statement')}</Link>
+                      <IconButton icon="summarize" label={t('Statement')} href={`/purchasing/vendors/${v.id}/statement`} />
                       <PermissionGate permission="edit-purchasing">
-                        <Button variant="outline" size="sm" onClick={() => openEdit(v)}>{t('Edit')}</Button>
+                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(v)} />
                       </PermissionGate>
                       <PermissionGate permission="delete-purchasing">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => handleDelete(v.id, v.name)}
-                          disabled={deleteMutation.isPending}
-                        >
-                          {t('Delete')}
-                        </Button>
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(v.id, v.name)} pending={deleteMutation.isPending} />
                       </PermissionGate>
                     </TableCell>
                   </TableRow>

@@ -25,6 +25,8 @@ import {
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
   pending:  'secondary',
@@ -89,10 +91,10 @@ export default function LeavesPage() {
         <h1 className="text-2xl font-bold">{t('Leave Requests')}</h1>
         <div className="flex gap-2">
           <PermissionGate permission="manage-employees">
-            <Button variant="outline" onClick={() => setShowTypes((v) => !v)}>{t('Leave Types')}</Button>
+            <Button variant="outline" onClick={() => setShowTypes((v) => !v)}><Icon name="category" />{t('Leave Types')}</Button>
           </PermissionGate>
           <PermissionGate permission="create-hr">
-            <Button onClick={() => setShowForm(true)}>{t('+ Request Leave')}</Button>
+            <Button onClick={() => setShowForm(true)}><Icon name="event" />{t('Request Leave')}</Button>
           </PermissionGate>
         </div>
       </div>
@@ -114,7 +116,7 @@ export default function LeavesPage() {
             <Field label={t('Days per year')} required>
               <Input type="number" min="0" className="w-28" value={typeForm.days} onChange={(e) => setTypeForm({ ...typeForm, days: e.target.value })} required />
             </Field>
-            <Button type="submit" disabled={createType.isPending}>{t('Add Type')}</Button>
+            <Button type="submit" loading={createType.isPending}><Icon name="add_circle" />{t('Add Type')}</Button>
           </form>
         </div>
       )}
@@ -189,23 +191,10 @@ export default function LeavesPage() {
                       {leave.status === 'pending' && (
                         <div className="flex gap-2">
                           <PermissionGate permission="manage-employees">
-                            <Button
-                              size="sm"
-                              onClick={() => handleApprove(leave.id)}
-                              disabled={approveMutation.isPending}
-                            >
-                              {t('Approve')}
-                            </Button>
+                            <IconButton icon="check_circle" label={t('Approve')} variant="secondary" onClick={() => handleApprove(leave.id)} pending={approveMutation.isPending} />
                           </PermissionGate>
                           <PermissionGate permission="manage-employees">
-                            <Button
-                              size="sm"
-                              variant="destructive"
-                              onClick={() => handleReject(leave.id)}
-                              disabled={rejectMutation.isPending}
-                            >
-                              {t('Reject')}
-                            </Button>
+                            <IconButton icon="block" label={t('Reject')} variant="danger" onClick={() => handleReject(leave.id)} pending={rejectMutation.isPending} />
                           </PermissionGate>
                         </div>
                       )}

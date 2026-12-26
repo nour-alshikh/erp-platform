@@ -24,6 +24,8 @@ import {
 import { toast } from 'sonner';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function ProductsPage() {
   const list = useListState();
@@ -86,9 +88,9 @@ export default function ProductsPage() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-2xl font-bold">{t('Products')}</h1>
         <div className="flex gap-2">
-          <Link href="/inventory/stock" className={buttonVariants({ variant: 'outline' })}>{t('Stock Movements')}</Link>
+          <Link href="/inventory/stock" className={buttonVariants({ variant: 'outline' })}><Icon name="swap_horiz" />{t('Stock Movements')}</Link>
           <PermissionGate permission="create-inventory">
-            <Button onClick={openCreate}>{t('+ New Product')}</Button>
+            <Button onClick={openCreate}><Icon name="add_box" />{t('New Product')}</Button>
           </PermissionGate>
         </div>
       </div>
@@ -158,27 +160,12 @@ export default function ProductsPage() {
                     <TableCell>{formatNumber(p.effective_tax_rate)}%</TableCell>
                     <TableCell>{formatNumber(p.reorder_point)}</TableCell>
                     <TableCell className="text-end space-x-2">
-                      <Link
-                        href={`/inventory/products/${p.id}`}
-                        className={buttonVariants({ variant: 'ghost', size: 'sm' })}
-                      >
-                        {t('View')}
-                      </Link>
+                      <IconButton icon="visibility" label={t('View')} href={`/inventory/products/${p.id}`} />
                       <PermissionGate permission="edit-inventory">
-                        <Button variant="outline" size="sm" onClick={() => openEdit(p)}>
-                          {t('Edit')}
-                        </Button>
+                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(p)} />
                       </PermissionGate>
                       <PermissionGate permission="delete-inventory">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => handleDelete(p.id, p.name)}
-                          disabled={deleteMutation.isPending}
-                        >
-                          {t('Delete')}
-                        </Button>
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(p.id, p.name)} pending={deleteMutation.isPending} />
                       </PermissionGate>
                     </TableCell>
                   </TableRow>

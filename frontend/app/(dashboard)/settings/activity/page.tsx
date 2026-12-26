@@ -11,9 +11,9 @@ import { formatDate, formatDateTime } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
+import { IconButton } from '@/components/ui/icon-button';
 
 const EVENTS = ['created', 'updated', 'confirmed', 'cancelled', 'deleted'];
 
@@ -119,9 +119,7 @@ export default function ActivityPage() {
                         : <Link href={PAGES[entry.subject_type](entry)} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{entry.label}</bdi></Link>}
                     </TableCell>
                     <TableCell className="text-end">
-                      <Button size="sm" variant="outline" aria-expanded={openId === entry.id} onClick={() => setOpenId(openId === entry.id ? 0 : entry.id)}>
-                        {openId === entry.id ? t('Hide') : t('Details')}
-                      </Button>
+                      <IconButton icon="expand_more" label={openId === entry.id ? t('Hide') : t('Details')} aria-expanded={openId === entry.id} onClick={() => setOpenId(openId === entry.id ? 0 : entry.id)} />
                     </TableCell>
                   </TableRow>
                   {openId === entry.id && (

@@ -28,6 +28,8 @@ import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 export default function PosSessionsPage() {
   const router = useRouter();
@@ -82,7 +84,7 @@ export default function PosSessionsPage() {
         <h1 className="text-2xl font-bold">{t('POS Sessions')}</h1>
         {currentSession && (
           <Link href="/pos/terminal" className={buttonVariants()}>
-            {t('Open Terminal')}
+            <Icon name="point_of_sale" />{t('Open Terminal')}
           </Link>
         )}
       </div>
@@ -113,9 +115,9 @@ export default function PosSessionsPage() {
           {!showCloseForm ? (
             <div className="flex gap-2">
               <Button variant="destructive" size="sm" onClick={() => setShowCloseForm(true)}>
-                {t('Close Session')}
+                <Icon name="lock" />{t('Close Session')}
               </Button>
-              <Link href={`/pos/sessions/${currentSession.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>{t('Report so far')}</Link>
+              <Link href={`/pos/sessions/${currentSession.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Icon name="bar_chart" />{t('Report so far')}</Link>
             </div>
           ) : (
             <form onSubmit={handleClose} className="flex items-end gap-3 mt-2">
@@ -132,11 +134,11 @@ export default function PosSessionsPage() {
                   required
                 />
               </div>
-              <Button type="submit" variant="destructive" disabled={closeMutation.isPending}>
-                {closeMutation.isPending ? t('Closing…') : t('Confirm Close')}
+              <Button type="submit" variant="destructive" loading={closeMutation.isPending}>
+                <Icon name="lock" />{closeMutation.isPending ? t('Closing…') : t('Confirm Close')}
               </Button>
               <Button type="button" variant="ghost" onClick={() => setShowCloseForm(false)}>
-                {t('Cancel')}
+                <Icon name="close" />{t('Cancel')}
               </Button>
             </form>
           )}
@@ -172,8 +174,8 @@ export default function PosSessionsPage() {
                 required
               />
             </div>
-            <Button type="submit" disabled={openMutation.isPending}>
-              {openMutation.isPending ? t('Opening…') : t('Open Session')}
+            <Button type="submit" loading={openMutation.isPending}>
+              <Icon name="lock_open" />{openMutation.isPending ? t('Opening…') : t('Open Session')}
             </Button>
           </form>
         </div>
@@ -211,17 +213,9 @@ export default function PosSessionsPage() {
                       {tx.returned_total > 0 && <Badge variant="outline" className="ms-1">{t('returned {returnedTotal}', { returnedTotal: formatCents(tx.returned_total) })}</Badge>}
                     </TableCell>
                     <TableCell className="text-end">
-                      <Link href={`/pos/receipts/${tx.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>{t('Receipt')}</Link>
+                      <IconButton icon="receipt_long" label={t('Receipt')} href={`/pos/receipts/${tx.id}`} />
                       {tx.status !== 'voided' && !tx.returned_total && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => handleVoid(tx)}
-                          disabled={voidMutation.isPending}
-                        >
-                          {t('Void')}
-                        </Button>
+                        <IconButton icon="block" label={t('Void')} variant="danger" onClick={() => handleVoid(tx)} pending={voidMutation.isPending} />
                       )}
                     </TableCell>
                   </TableRow>
@@ -287,7 +281,7 @@ export default function PosSessionsPage() {
                           : '—'}
                       </TableCell>
                       <TableCell className="text-end">
-                        <Link href={`/pos/sessions/${s.id}`} className={buttonVariants({ size: 'sm', variant: 'ghost' })}>{t('Report')}</Link>
+                        <IconButton icon="bar_chart" label={t('Report')} href={`/pos/sessions/${s.id}`} />
                       </TableCell>
                     </TableRow>
                   ))

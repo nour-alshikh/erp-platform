@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AssigneeField, useAssignee } from './CrmForms';
+import { Icon } from '@/components/ui/icon';
 
 function TypeField({ value, onChange }: { value: FollowUpType; onChange: (value: FollowUpType) => void }) {
   return (
@@ -133,11 +134,11 @@ export function FollowUpItem({ followUp: f, about }: { followUp: FollowUp; about
       </div>
       {!f.done_on && (
         <div className="flex gap-1">
-          {hasPermission('delete-sales') && <Button size="sm" variant="ghost" className="text-destructive hover:text-destructive" disabled={remove.isPending} onClick={handleRemove}>{t('Delete')}</Button>}
+          {hasPermission('delete-sales') && <Button size="sm" variant="danger" pending={remove.isPending} onClick={handleRemove}><Icon name="delete" />{t('Delete')}</Button>}
           {hasPermission('edit-sales') && (
             <>
-              <Button size="sm" variant="ghost" onClick={() => setForm('edit')}>{t('Edit')}</Button>
-              <Button size="sm" variant="outline" onClick={() => setForm('finish')}>{t('Done')}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>
+              <Button size="sm" variant="outline" onClick={() => setForm('finish')}><Icon name="done_all" />{t('Done')}</Button>
             </>
           )}
         </div>
@@ -157,8 +158,8 @@ export function FollowUpHistory({ followUps, subject, canPlan }: { followUps: Fo
         <h2 className="font-semibold">{t('Follow-ups')}</h2>
         {hasPermission('create-sales') && !form && (
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => setForm('past')}>{t('Write down what happened')}</Button>
-            {canPlan && <Button size="sm" onClick={() => setForm('plan')}>{t('Plan a follow-up')}</Button>}
+            <Button size="sm" variant="outline" onClick={() => setForm('past')}><Icon name="history_edu" />{t('Write down what happened')}</Button>
+            {canPlan && <Button size="sm" variant="secondary" onClick={() => setForm('plan')}><Icon name="event" />{t('Plan a follow-up')}</Button>}
           </div>
         )}
       </div>

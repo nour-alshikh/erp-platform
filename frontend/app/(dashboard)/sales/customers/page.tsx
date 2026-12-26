@@ -1,11 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useCustomers, useCreateCustomer, useUpdateCustomer, useDeleteCustomer } from '@/lib/hooks/useSales';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -16,6 +15,8 @@ import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface CustomerForm {
   name: string;
@@ -94,7 +95,7 @@ export default function CustomersPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Customers')}</h1>
         <PermissionGate permission="create-sales">
-          <Button onClick={openCreate}>{t('+ New Customer')}</Button>
+          <Button onClick={openCreate}><Icon name="person_add" />{t('New Customer')}</Button>
         </PermissionGate>
       </div>
 
@@ -141,10 +142,10 @@ export default function CustomersPage() {
               </p>
             </div>
             <div className="col-span-2 flex gap-2">
-              <Button type="submit" disabled={createMutation.isPending || updateMutation.isPending}>
-                {editing ? t('Update') : t('Create')}
+              <Button type="submit" loading={createMutation.isPending || updateMutation.isPending}>
+                <Icon name="task_alt" />{editing ? t('Update') : t('Create')}
               </Button>
-              <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>{t('Cancel')}</Button>
+              <Button type="button" variant="ghost" onClick={() => setShowForm(false)}><Icon name="close" />{t('Cancel')}</Button>
             </div>
           </form>
         </div>
@@ -183,15 +184,12 @@ export default function CustomersPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
-                      <Link href={`/sales/customers/${c.id}/statement`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>{t('Statement')}</Link>
+                      <IconButton icon="summarize" label={t('Statement')} href={`/sales/customers/${c.id}/statement`} />
                       <PermissionGate permission="edit-sales">
-                        <Button size="sm" variant="outline" onClick={() => openEdit(c)}>{t('Edit')}</Button>
+                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(c)} />
                       </PermissionGate>
                       <PermissionGate permission="delete-sales">
-                        <Button size="sm" variant="ghost" onClick={() => handleDelete(c.id)}
-                          className="text-destructive hover:text-destructive">
-                          {t('Delete')}
-                        </Button>
+                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(c.id)} />
                       </PermissionGate>
                     </div>
                   </TableCell>

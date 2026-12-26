@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { returnLabel } from './labels';
+import { Icon } from '@/components/ui/icon';
 
 export function ReturnDetails({ module }: { module: ReturnModule }) {
   const { id } = useParams<{ id: string }>();
@@ -45,11 +46,11 @@ export function ReturnDetails({ module }: { module: ReturnModule }) {
         <Link href={label.path} className="text-sm text-muted-foreground hover:underline">{t(label.back)}</Link>
         <div className="flex gap-2">
           {!note.cancelled_on && hasPermission(label.permission) && (
-            <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => handleCancel(note.number)}>
-              {t('Cancel return')}
+            <Button variant="danger" pending={cancel.isPending} onClick={() => handleCancel(note.number)}>
+              <Icon name="block" />{t('Cancel return')}
             </Button>
           )}
-          <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+          <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
       </div>
 
@@ -160,8 +161,8 @@ function UseCredit({ module, note }: { module: ReturnModule; note: ReturnNote })
     <div className="print:hidden space-y-4">
       {!action && (
         <div className="flex flex-wrap gap-2">
-          {!!documents?.length && <Button onClick={() => setAction('apply')}>{t(label.useCredit, { amount: formatCents(note.remaining, note.currency) })}</Button>}
-          <Button variant="outline" onClick={() => setAction('refund')}>{t(label.refund)}</Button>
+          {!!documents?.length && <Button onClick={() => setAction('apply')}><Icon name="account_balance_wallet" />{t(label.useCredit, { amount: formatCents(note.remaining, note.currency) })}</Button>}
+          <Button variant="outline" onClick={() => setAction('refund')}><Icon name="payments" />{t(label.refund)}</Button>
         </div>
       )}
       {action === 'apply' && documents && <ApplyForm module={module} note={note} documents={documents} onClose={close} />}

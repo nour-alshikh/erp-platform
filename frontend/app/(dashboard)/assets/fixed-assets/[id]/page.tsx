@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Icon } from '@/components/ui/icon';
 
 export default function AssetPage() {
   const { id } = useParams<{ id: string }>();
@@ -71,12 +72,12 @@ export default function AssetPage() {
         </div>
         {canEdit && asset.status === 'active' && !form && (
           <div className="flex flex-wrap gap-2">
-            {!asset.has_depreciated && <Button variant="ghost" className="text-destructive hover:text-destructive" disabled={cancel.isPending} onClick={() => handleCancel(asset)}>{t('Entered by mistake')}</Button>}
-            <Button variant="outline" onClick={() => setForm('edit')}>{t('Edit')}</Button>
-            <Button onClick={() => setForm('dispose')}>{t('Sell or scrap')}</Button>
+            {!asset.has_depreciated && <Button variant="danger" pending={cancel.isPending} onClick={() => handleCancel(asset)}><Icon name="block" />{t('Entered by mistake')}</Button>}
+            <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>
+            <Button onClick={() => setForm('dispose')}><Icon name="sell" />{t('Sell or scrap')}</Button>
           </div>
         )}
-        {canEdit && gone && <Button variant="outline" disabled={undo.isPending} onClick={() => handleUndo(asset)}>{t('Undo')}</Button>}
+        {canEdit && gone && <Button variant="outline" pending={undo.isPending} onClick={() => handleUndo(asset)}><Icon name="undo" />{t('Undo')}</Button>}
       </div>
 
       {form === 'edit' && <EditForm asset={asset} onClose={() => setForm(null)} />}

@@ -9,6 +9,7 @@ import { monthName } from '@/lib/utils/dates';
 import { formatCents } from '@/lib/utils/money';
 import { apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 export const monthOf = (date: string) => monthName({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) });
 
@@ -40,11 +41,12 @@ export function DepreciationDue() {
       </ul>
       <div className="flex flex-wrap gap-2">
         {hasPermission('manage-journals') && (
-          <Button onClick={handleRecord} disabled={depreciate.isPending}>
+          <Button onClick={handleRecord} pending={depreciate.isPending}>
+            <Icon name="trending_down" />
             {depreciate.isPending ? t('Saving…') : t('Record depreciation up to {month}', { month: monthOf(last) })}
           </Button>
         )}
-        {due.length > shown.length && <Button variant="ghost" onClick={() => setAll(true)}>{t('Show all months')}</Button>}
+        {due.length > shown.length && <Button variant="ghost" onClick={() => setAll(true)}><Icon name="date_range" />{t('Show all months')}</Button>}
       </div>
     </section>
   );

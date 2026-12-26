@@ -10,6 +10,7 @@ import { formatDateTime } from '@/lib/utils/dates';
 import { AmountRow, PaperHeader } from '@/components/layout/PaperHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
 
 const minus = (amount: number) => (amount ? `−${formatCents(amount)}` : formatCents(0));
 
@@ -28,7 +29,7 @@ export default function SessionReportPage() {
     <div className="max-w-2xl space-y-6">
       <div className="flex items-center justify-between gap-2 print:hidden">
         <Link href="/pos/sessions" className="text-sm text-muted-foreground hover:underline">{t('Back to sessions')}</Link>
-        <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
+        <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
       </div>
 
       <div className="border rounded-xl p-6 space-y-6 text-sm bg-card">

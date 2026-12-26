@@ -2,7 +2,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   useGrns, useConfirmGrn, useCreateGrn, usePurchaseOrderOptions, usePurchaseOrder,
@@ -14,7 +13,7 @@ import { RateField } from '@/components/CurrencyFields';
 import { priceLines } from '@/lib/utils/pricing';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -31,6 +30,8 @@ import {
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
 interface LineInput {
   product_id: number;
@@ -132,7 +133,7 @@ export default function GrnPage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Goods Received Notes')}</h1>
         <PermissionGate permission="create-purchasing">
-          <Button onClick={openCreate}>{t('+ Receive Goods')}</Button>
+          <Button onClick={openCreate}><Icon name="move_to_inbox" />{t('Receive Goods')}</Button>
         </PermissionGate>
       </div>
 
@@ -257,20 +258,12 @@ export default function GrnPage() {
                     <TableCell className="text-end">
                       {g.status === 'confirmed' && (
                         <PermissionGate permission="manage-vendors">
-                          <Link href={`/purchasing/returns/new?grn_id=${g.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}>
-                            {t('Return')}
-                          </Link>
+                          <IconButton icon="assignment_return" label={t('Return')} href={`/purchasing/returns/new?grn_id=${g.id}`} />
                         </PermissionGate>
                       )}
                       {g.status === 'draft' && (
                         <PermissionGate permission="manage-vendors">
-                          <Button
-                            size="sm"
-                            onClick={() => handleConfirm(g.id)}
-                            disabled={confirmMutation.isPending}
-                          >
-                            {t('Confirm')}
-                          </Button>
+                          <IconButton icon="task_alt" label={t('Confirm')} variant="secondary" onClick={() => handleConfirm(g.id)} pending={confirmMutation.isPending} />
                         </PermissionGate>
                       )}
                     </TableCell>

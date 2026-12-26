@@ -8,12 +8,13 @@ import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { CurrencyField, convertPrice } from '@/components/CurrencyFields';
-import { apiError, today } from '@/components/forms';
+import { apiError, today, RemoveButton } from '@/components/forms';
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
+import { Icon } from '@/components/ui/icon';
 
 interface LineItem {
   product_id: string;
@@ -145,7 +146,7 @@ export default function NewPurchaseOrderPage() {
           <div className="flex items-center justify-between mb-2">
             <span className="text-sm font-medium">{t('Lines')}</span>
             <Button type="button" variant="ghost" size="sm" onClick={addLine}>
-              {t('+ Add Line')}
+              <Icon name="playlist_add" />{t('Add Line')}
             </Button>
           </div>
 
@@ -209,13 +210,7 @@ export default function NewPurchaseOrderPage() {
                     </td>
                     <td className="px-3 py-2">
                       {lines.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() => removeLine(i)}
-                          className="text-muted-foreground hover:text-destructive text-lg leading-none"
-                        >
-                          ×
-                        </button>
+                        <RemoveButton label={t('Remove line {number}', { number: i + 1 })} onClick={() => removeLine(i)} />
                       )}
                     </td>
                   </tr>
@@ -243,15 +238,12 @@ export default function NewPurchaseOrderPage() {
         </div>
 
         <div className="flex gap-3">
-          <Button type="submit" disabled={createMutation.isPending}>
+          <Button type="submit" loading={createMutation.isPending}>
+            <Icon name="task_alt" />
             {createMutation.isPending ? t('Creating…') : t('Create Purchase Order')}
           </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => router.push('/purchasing/purchase-orders')}
-          >
-            {t('Cancel')}
+          <Button type="button" variant="ghost" onClick={() => router.push('/purchasing/purchase-orders')}>
+            <Icon name="close" />{t('Cancel')}
           </Button>
         </div>
       </form>
