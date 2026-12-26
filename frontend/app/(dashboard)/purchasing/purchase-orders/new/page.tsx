@@ -8,7 +8,7 @@ import { useCreatePurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { CurrencyField, convertPrice } from '@/components/CurrencyFields';
-import { apiError, today, RemoveButton } from '@/components/forms';
+import { SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
@@ -109,8 +109,7 @@ export default function NewPurchaseOrderPage() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium mb-1 block">{t('Vendor')}</label>
-            <select
-              className="w-full h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
+            <SelectField
               value={vendorId}
               onChange={(e) => setVendorId(e.target.value)}
               required
@@ -119,7 +118,7 @@ export default function NewPurchaseOrderPage() {
               {vendors?.map((v: any) => (
                 <option key={v.id} value={v.id}>{v.name}</option>
               ))}
-            </select>
+            </SelectField>
           </div>
           <div>
             <label className="text-sm font-medium mb-1 block">{t('Date')}</label>
@@ -150,8 +149,8 @@ export default function NewPurchaseOrderPage() {
             </Button>
           </div>
 
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <table className="w-full text-sm">
+          <div className="rounded-xl border bg-card overflow-x-auto">
+            <table className="w-full min-w-176 text-sm">
               <thead className="border-b bg-muted/40">
                 <tr>
                   <th className="px-3 py-2 text-start font-medium">{t('Product')}</th>
@@ -166,8 +165,7 @@ export default function NewPurchaseOrderPage() {
                 {lines.map((line, i) => (
                   <tr key={i} className="border-b last:border-0">
                     <td className="px-3 py-2">
-                      <select
-                        className="w-full h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
+                      <SelectField
                         value={line.product_id}
                         onChange={(e) => updateLine(i, 'product_id', e.target.value)}
                       >
@@ -175,7 +173,7 @@ export default function NewPurchaseOrderPage() {
                         {products?.map((p: any) => (
                           <option key={p.id} value={p.id}>{p.name}</option>
                         ))}
-                      </select>
+                      </SelectField>
                     </td>
                     <td className="px-3 py-2">
                       <Input

@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { NativeSelect, apiError, today, RemoveButton } from '@/components/forms';
+import { SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { BranchField } from '@/components/BranchField';
 import { Icon } from '@/components/ui/icon';
 
@@ -121,89 +121,92 @@ export default function NewJournalEntryPage() {
         <Card>
           <CardHeader><CardTitle>{t('Lines')}</CardTitle></CardHeader>
           <CardContent className="space-y-2">
-            {/* Header row */}
-            <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 text-xs font-medium text-muted-foreground px-1">
-              <span>{t('Account')}</span>
-              <span>{t('Description')}</span>
-              <span className="text-end">{t('Debit')}</span>
-              <span className="text-end">{t('Credit')}</span>
-              <span />
-            </div>
+            {/* On a phone the lines scroll sideways instead of shrinking. The padding leaves room for the focus ring. */}
+            <div className="-m-1 overflow-x-auto p-1">
+              <div className="min-w-160 space-y-2">
+                {/* Header row */}
+                <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 text-xs font-medium text-muted-foreground px-1">
+                  <span>{t('Account')}</span>
+                  <span>{t('Description')}</span>
+                  <span className="text-end">{t('Debit')}</span>
+                  <span className="text-end">{t('Credit')}</span>
+                  <span />
+                </div>
 
-            {lines.map((line, idx) => (
-              <div key={idx} className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 items-center">
-                <NativeSelect
-                  className="h-8"
-                  value={line.account_id ? String(line.account_id) : ''}
-                  onChange={(e) => updateLine(idx, 'account_id', e.target.value ? Number(e.target.value) : null)}
-                >
-                  <option value="">{t('Select account')}</option>
-                  {accounts?.map((a: any) => (
-                    <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
-                  ))}
-                </NativeSelect>
+                {lines.map((line, idx) => (
+                  <div key={idx} className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 items-center">
+                    <SelectField
+                      value={line.account_id ? String(line.account_id) : ''}
+                      onChange={(e) => updateLine(idx, 'account_id', e.target.value ? Number(e.target.value) : null)}
+                    >
+                      <option value="">{t('Select account')}</option>
+                      {accounts?.map((a: any) => (
+                        <option key={a.id} value={a.id}>{a.code} — {a.name}</option>
+                      ))}
+                    </SelectField>
 
-                <Input
-                  className="h-8 text-sm"
-                  placeholder={t('Description')}
-                  value={line.description}
-                  onChange={(e) => updateLine(idx, 'description', e.target.value)}
-                />
+                    <Input
+                      placeholder={t('Description')}
+                      value={line.description}
+                      onChange={(e) => updateLine(idx, 'description', e.target.value)}
+                    />
 
-                <Input
-                  className="h-8 text-sm text-end"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={line.debit}
-                  onChange={(e) => {
-                    updateLine(idx, 'debit', e.target.value);
-                    if (e.target.value) updateLine(idx, 'credit', '');
-                  }}
-                />
+                    <Input
+                      className="text-end"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={line.debit}
+                      onChange={(e) => {
+                        updateLine(idx, 'debit', e.target.value);
+                        if (e.target.value) updateLine(idx, 'credit', '');
+                      }}
+                    />
 
-                <Input
-                  className="h-8 text-sm text-end"
-                  type="number"
-                  min="0"
-                  step="0.01"
-                  placeholder="0.00"
-                  value={line.credit}
-                  onChange={(e) => {
-                    updateLine(idx, 'credit', e.target.value);
-                    if (e.target.value) updateLine(idx, 'debit', '');
-                  }}
-                />
+                    <Input
+                      className="text-end"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="0.00"
+                      value={line.credit}
+                      onChange={(e) => {
+                        updateLine(idx, 'credit', e.target.value);
+                        if (e.target.value) updateLine(idx, 'debit', '');
+                      }}
+                    />
 
-                <RemoveButton label={t('Remove line {number}', { number: idx + 1 })} onClick={() => removeLine(idx)} disabled={lines.length <= 2} />
+                    <RemoveButton label={t('Remove line {number}', { number: idx + 1 })} onClick={() => removeLine(idx)} disabled={lines.length <= 2} />
+                  </div>
+                ))}
+
+                <Button type="button" variant="ghost" size="sm" onClick={addLine}>
+                  <Icon name="playlist_add" />{t('Add Line')}
+                </Button>
+
+                {/* Totals */}
+                <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 border-t pt-2 mt-2">
+                  <span className="col-span-2 text-sm font-medium text-end pe-2">{t('Totals')}</span>
+                  <span
+                    className={cn(
+                      'text-end font-mono text-sm font-semibold',
+                      balanced ? 'text-success' : 'text-destructive'
+                    )}
+                  >
+                    {formatCents(totalDebit)}
+                  </span>
+                  <span
+                    className={cn(
+                      'text-end font-mono text-sm font-semibold',
+                      balanced ? 'text-success' : 'text-destructive'
+                    )}
+                  >
+                    {formatCents(totalCredit)}
+                  </span>
+                  <span />
+                </div>
               </div>
-            ))}
-
-            <Button type="button" variant="ghost" size="sm" onClick={addLine}>
-              <Icon name="playlist_add" />{t('Add Line')}
-            </Button>
-
-            {/* Totals */}
-            <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 border-t pt-2 mt-2">
-              <span className="col-span-2 text-sm font-medium text-end pe-2">{t('Totals')}</span>
-              <span
-                className={cn(
-                  'text-end font-mono text-sm font-semibold',
-                  balanced ? 'text-success' : 'text-destructive'
-                )}
-              >
-                {formatCents(totalDebit)}
-              </span>
-              <span
-                className={cn(
-                  'text-end font-mono text-sm font-semibold',
-                  balanced ? 'text-success' : 'text-destructive'
-                )}
-              >
-                {formatCents(totalCredit)}
-              </span>
-              <span />
             </div>
 
             {!balanced && totalDebit + totalCredit > 0 && (

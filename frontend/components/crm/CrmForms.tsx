@@ -8,7 +8,7 @@ import { useCrmUsers, useLeadOptions, useSaveLead, useSaveOpportunity } from '@/
 import { useCustomerOptions } from '@/lib/hooks/useSales';
 import { t, term } from '@/lib/i18n';
 import { toCents } from '@/lib/utils/money';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 
 /** Who takes care of it. Someone who left the company stays shown on what they had. */
@@ -18,10 +18,10 @@ export function AssigneeField({ value, onChange, current }: { value: string; onC
 
   return (
     <Field label={t('Responsible')} hint={t('Follow-ups are reminded to this person')}>
-      <NativeSelect value={value} onChange={(e) => onChange(e.target.value)}>
+      <SelectField value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{t('Nobody yet')}</option>
         {all.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-      </NativeSelect>
+      </SelectField>
     </Field>
   );
 }
@@ -64,10 +64,10 @@ export function LeadForm({ lead, onClose, onSaved }: { lead?: Lead; onClose: () 
       <Field label={t('Phone')}><Input type="tel" dir="ltr" {...input('phone')} maxLength={50} /></Field>
       <Field label={t('Email')}><Input type="email" dir="ltr" {...input('email')} /></Field>
       <Field label={t('How they found us')}>
-        <NativeSelect {...input('source')}>
+        <SelectField {...input('source')}>
           <option value="">{t('Not known')}</option>
           {LEAD_SOURCES.map((s) => <option key={s} value={s}>{sourceName(s)}</option>)}
-        </NativeSelect>
+        </SelectField>
       </Field>
       <AssigneeField value={assignee} onChange={setAssignee} current={lead?.assigned_to} />
       <Field label={t('Notes')} className="sm:col-span-2"><Input {...input('notes')} maxLength={2000} placeholder={t('What they asked about…')} /></Field>
@@ -130,7 +130,7 @@ function PartyField({ value, onChange }: { value: string; onChange: (value: stri
 
   return (
     <Field label={t('Customer or lead')} required>
-      <NativeSelect value={value} onChange={(e) => onChange(e.target.value)} required>
+      <SelectField value={value} onChange={(e) => onChange(e.target.value)} required>
         <option value="">{t('Choose…')}</option>
         {!!open?.length && (
           <optgroup label={t('Leads')}>
@@ -142,7 +142,7 @@ function PartyField({ value, onChange }: { value: string; onChange: (value: stri
             {customers.map((c) => <option key={c.id} value={`customer:${c.id}`}>{c.name}</option>)}
           </optgroup>
         )}
-      </NativeSelect>
+      </SelectField>
     </Field>
   );
 }

@@ -8,7 +8,7 @@ import { useAddFollowUp, useFinishFollowUp, useRemoveFollowUp, useUpdateFollowUp
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,9 +18,9 @@ import { Icon } from '@/components/ui/icon';
 function TypeField({ value, onChange }: { value: FollowUpType; onChange: (value: FollowUpType) => void }) {
   return (
     <Field label={t('Type')} required>
-      <NativeSelect value={value} onChange={(e) => onChange(e.target.value as FollowUpType)}>
+      <SelectField value={value} onChange={(e) => onChange(e.target.value as FollowUpType)}>
         {FOLLOW_UP_TYPES.map((type) => <option key={type} value={type}>{term(type)}</option>)}
-      </NativeSelect>
+      </SelectField>
     </Field>
   );
 }

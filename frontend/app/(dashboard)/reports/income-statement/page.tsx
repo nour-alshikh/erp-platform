@@ -9,7 +9,7 @@ import { formatDate, today } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/forms';
+import { SelectField } from '@/components/forms';
 import { useBranches } from '@/lib/hooks/useBranches';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -59,11 +59,11 @@ export default function IncomeStatementPage() {
         {!!branches?.length && (
           <div>
             <label className="text-sm font-medium mb-1 block">{t('Branch')}</label>
-            <NativeSelect className="w-44" value={branch} onChange={(e) => setBranch(e.target.value)}>
+            <SelectField className="w-44" value={branch} onChange={(e) => setBranch(e.target.value)}>
               <option value="">{t('All branches')}</option>
               {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               <option value="none">{t('No branch')}</option>
-            </NativeSelect>
+            </SelectField>
           </div>
         )}
         <Button onClick={() => setQuery({ from, to })} loading={isFetching}>

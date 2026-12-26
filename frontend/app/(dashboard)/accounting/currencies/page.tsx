@@ -9,7 +9,7 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatRate } from '@/lib/utils/money';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { CURRENCIES } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,11 +68,11 @@ export default function CurrenciesPage() {
         <FormPanel title={current ? t('Edit {name}', { name: current.code }) : t('New Currency')} onSubmit={handleSubmit} onCancel={() => setEditing(null)} pending={save.isPending}>
           {!current && (
             <Field label={t('Currency')} required>
-              <NativeSelect value={form.code} required autoFocus
+              <SelectField value={form.code} required autoFocus
                 onChange={(e) => setForm({ ...form, code: e.target.value, name: e.target.value ? t(CURRENCIES[e.target.value]) : '' })}>
                 <option value="">{t('Select currency…')}</option>
                 {choices.map((code) => <option key={code} value={code}>{code} · {t(CURRENCIES[code])}</option>)}
-              </NativeSelect>
+              </SelectField>
             </Field>
           )}
           <Field label={t('Name')} required>

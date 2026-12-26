@@ -2,7 +2,7 @@
 
 import { useBranches } from '@/lib/hooks/useBranches';
 import { t } from '@/lib/i18n';
-import { Field, NativeSelect } from '@/components/forms';
+import { Field, SelectField } from '@/components/forms';
 
 /** Chooses a branch. Not shown in a company that has none. */
 export function BranchField({ value, onChange, hint, className }: {
@@ -17,10 +17,10 @@ export function BranchField({ value, onChange, hint, className }: {
 
   return (
     <Field label={t('Branch')} hint={hint} className={className}>
-      <NativeSelect value={value} onChange={(e) => onChange(e.target.value)}>
+      <SelectField value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{t('— Whole company —')}</option>
         {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-      </NativeSelect>
+      </SelectField>
     </Field>
   );
 }

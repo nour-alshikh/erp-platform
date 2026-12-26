@@ -12,7 +12,7 @@ import type { Account } from '@/lib/types/accounting';
 import { msg, t } from '@/lib/i18n';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { DescriptionFields, LifeFields, emptyAsset, toDetails } from '@/components/assets/AssetFields';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 
 const sources: Record<AssetSource, { label: string; hint: string }> = {
@@ -79,27 +79,27 @@ export default function NewAssetPage() {
 
         <h3 className="sm:col-span-2 font-medium border-t pt-4">{t('Purchase details')}</h3>
         <Field label={t('How it was bought')} required hint={t(sources[source].hint)}>
-          <NativeSelect value={source} onChange={(e) => setSource(e.target.value as AssetSource)}>
+          <SelectField value={source} onChange={(e) => setSource(e.target.value as AssetSource)}>
             {(Object.keys(sources) as AssetSource[]).map((s) => <option key={s} value={s}>{t(sources[s].label)}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Field label={t('Purchase date')} required>
           <Input type="date" max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         {source === 'cash' && (
           <Field label={t('Money comes from')} required>
-            <NativeSelect value={cashId} onChange={(e) => setCash(e.target.value)} required>
+            <SelectField value={cashId} onChange={(e) => setCash(e.target.value)} required>
               <option value="">{t('Select account…')}</option>
               {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
         )}
         {source === 'vendor' && (
           <Field label={t('Vendor')} required>
-            <NativeSelect value={vendorId} onChange={(e) => setVendorId(e.target.value)} required>
+            <SelectField value={vendorId} onChange={(e) => setVendorId(e.target.value)} required>
               <option value="">{t('Select vendor…')}</option>
               {vendors?.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
         )}
         <Field label={owned ? t('Original cost') : t('Cost before VAT')} required hint={owned ? undefined : t('With delivery and installation')}>
@@ -119,10 +119,10 @@ export default function NewAssetPage() {
               <Input type="date" min={date} max={today()} value={recordedOn} onChange={(e) => setRecordedOn(e.target.value)} required />
             </Field>
             <Field label={t('Where its value is in the books now')} hint={t('Choose another account only if you had recorded the asset there')}>
-              <NativeSelect value={holderId} onChange={(e) => setHolderId(e.target.value)}>
+              <SelectField value={holderId} onChange={(e) => setHolderId(e.target.value)}>
                 <option value="">{t('Not in the books yet')}</option>
                 {holders.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-              </NativeSelect>
+              </SelectField>
             </Field>
           </>
         )}

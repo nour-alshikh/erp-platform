@@ -10,7 +10,7 @@ import { formatNumber } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
-import { NativeSelect, apiError } from '@/components/forms';
+import { SelectField, apiError } from '@/components/forms';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -122,10 +122,10 @@ export default function DepartmentsPage() {
           <h2 className="font-semibold">{t('Positions')}</h2>
           <PermissionGate permission="create-hr">
             <form onSubmit={addPosition} className="flex gap-2">
-              <NativeSelect value={posDept} onChange={(e) => setPosDept(e.target.value)} required className="max-w-[45%]">
+              <SelectField value={posDept} onChange={(e) => setPosDept(e.target.value)} required className="max-w-[45%]">
                 <option value="">{t('Department…')}</option>
                 {departments?.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
-              </NativeSelect>
+              </SelectField>
               <Input
                 placeholder={t('Job title')}
                 value={posName}

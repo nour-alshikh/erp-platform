@@ -12,7 +12,7 @@ import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { DocumentAmount, RateField } from '@/components/CurrencyFields';
 import { PdfButton } from '@/components/PdfButton';
 import { Button } from '@/components/ui/button';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -117,8 +117,7 @@ export default function InvoicesPage() {
           <form onSubmit={handleConfirm} className="flex flex-wrap items-start gap-3">
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Warehouse *')}</label>
-              <select
-                className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
+              <SelectField
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
                 required
@@ -127,7 +126,7 @@ export default function InvoicesPage() {
                 {warehouses?.map((w: any) => (
                   <option key={w.id} value={w.id}>{w.name}</option>
                 ))}
-              </select>
+              </SelectField>
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Due date')}</label>
@@ -152,10 +151,10 @@ export default function InvoicesPage() {
         <FormPanel title={t('Cancel {invoiceNumber}', { invoiceNumber: cancelling.invoice_number })} onSubmit={handleCancel} onCancel={() => setCancelling(null)}
           submitLabel={t('Yes, cancel invoice')} pending={cancelMutation.isPending}>
           <Field label={t('Goods go back to')} required>
-            <NativeSelect value={returnTo} onChange={(e) => setReturnTo(e.target.value)} required>
+            <SelectField value={returnTo} onChange={(e) => setReturnTo(e.target.value)} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouseChoices(warehouses, cancelling.warehouse).map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <p className="text-sm text-muted-foreground self-center">
             {t('The invoice and its cost are reversed, and the customer no longer owes {total}. Its sales order can be invoiced again.', { total: formatCents(cancelling.total, cancelling.currency) })}
@@ -188,13 +187,12 @@ export default function InvoicesPage() {
             <RateField currency={payingInvoice.currency} value={rate} onChange={setRate} cents={toCents(payAmount || '0')} className="w-52" />
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
-              <select
-                className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
+              <SelectField
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value as VoucherMethod)}
               >
                 {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
-              </select>
+              </SelectField>
             </div>
             {payMethod !== 'cash' && (
               <div>

@@ -7,6 +7,7 @@ import { formatCents } from '@/lib/utils/money';
 import { t, term } from '@/lib/i18n';
 import { formatDate, formatTime, today } from '@/lib/utils/dates';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function EmployeeProfilePage() {
@@ -55,11 +56,11 @@ export default function EmployeeProfilePage() {
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle>{t('Attendance')}</CardTitle>
-              <input
+              <Input
                 type="month"
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
-                className="text-sm border rounded px-2 py-1"
+                className="w-44"
               />
             </div>
           </CardHeader>

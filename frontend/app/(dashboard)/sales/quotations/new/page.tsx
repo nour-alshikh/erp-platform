@@ -12,7 +12,7 @@ import { priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { apiError, today, RemoveButton } from '@/components/forms';
+import { SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
 
@@ -119,8 +119,7 @@ export default function NewQuotationPage() {
         <div className="grid grid-cols-2 gap-4">
           <div className="col-span-2 sm:col-span-1">
             <label className="text-sm font-medium mb-1 block">{t('Customer *')}</label>
-            <select
-              className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30 w-full"
+            <SelectField
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
               disabled={!!opportunityId}
@@ -130,7 +129,7 @@ export default function NewQuotationPage() {
               {customers?.map((c: any) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
-            </select>
+            </SelectField>
           </div>
           <div>
             <label className="text-sm font-medium mb-1 block">{t('Date *')}</label>
@@ -153,8 +152,7 @@ export default function NewQuotationPage() {
 
           {/* Add product */}
           <div className="flex gap-2">
-            <select
-              className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30 flex-1"
+            <SelectField className="flex-1"
               value={productSel}
               onChange={(e) => setProductSel(e.target.value)}
             >
@@ -162,7 +160,7 @@ export default function NewQuotationPage() {
               {products?.map((p: any) => (
                 <option key={p.id} value={p.id}>{p.name} — {formatCents(p.selling_price)}</option>
               ))}
-            </select>
+            </SelectField>
             <Button type="button" variant="outline" onClick={addLine} disabled={!productSel}>
               <Icon name="add_circle" />{t('Add')}
             </Button>
@@ -193,7 +191,7 @@ export default function NewQuotationPage() {
                           min="1"
                           value={l.qty}
                           onChange={(e) => updateLine(i, 'qty', parseInt(e.target.value) || 1)}
-                          className="w-20 text-end h-8"
+                          className="w-20 text-end"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -203,7 +201,7 @@ export default function NewQuotationPage() {
                           step="0.01"
                           value={l.unit_price}
                           onChange={(e) => updateLine(i, 'unit_price', e.target.value)}
-                          className="w-28 text-end h-8"
+                          className="w-28 text-end"
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -214,7 +212,7 @@ export default function NewQuotationPage() {
                           value={l.discount}
                           placeholder="0.00"
                           onChange={(e) => updateLine(i, 'discount', e.target.value)}
-                          className="w-24 text-end h-8"
+                          className="w-24 text-end"
                         />
                       </td>
                       <td className="px-4 py-2 text-end text-muted-foreground">{l.tax_rate}%</td>

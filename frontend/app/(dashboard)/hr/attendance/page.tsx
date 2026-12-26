@@ -7,7 +7,7 @@ import { formatDate, formatTime } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -63,22 +63,22 @@ export default function AttendancePage() {
       <h1 className="text-2xl font-bold">{t('Attendance')}</h1>
 
       <div className="flex gap-3 items-center">
-        <NativeSelect
+        <SelectField
           className="w-56"
-          defaultValue=""
+          value={employeeId ?? ''}
           onChange={(e) => setEmployeeId(e.target.value ? Number(e.target.value) : null)}
         >
           <option value="">{t('Select employee')}</option>
           {employees?.map((emp: any) => (
             <option key={emp.id} value={emp.id}>{emp.name}</option>
           ))}
-        </NativeSelect>
+        </SelectField>
 
-        <input
+        <Input
           type="month"
           value={month}
           onChange={(e) => setMonth(e.target.value)}
-          className="border rounded px-3 py-2 text-sm"
+          className="w-44"
         />
 
         {employeeId && (
@@ -102,11 +102,11 @@ export default function AttendancePage() {
             <Input type="date" value={manualForm.date} onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })} required />
           </Field>
           <Field label={t('Type')} required>
-            <NativeSelect value={manualForm.type} onChange={(e) => setManualForm({ ...manualForm, type: e.target.value })}>
+            <SelectField value={manualForm.type} onChange={(e) => setManualForm({ ...manualForm, type: e.target.value })}>
               <option value="present">{t('Present')}</option>
               <option value="absent">{t('Absent')}</option>
               <option value="leave">{t('On leave')}</option>
-            </NativeSelect>
+            </SelectField>
           </Field>
           {manualForm.type === 'present' && (
             <>

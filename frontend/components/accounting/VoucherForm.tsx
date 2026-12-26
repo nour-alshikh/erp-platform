@@ -10,7 +10,7 @@ import { useCreateVoucher, useOpenDocuments, useParties } from '@/lib/hooks/useV
 import { useCompany } from '@/lib/hooks/useSettings';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t } from '@/lib/i18n';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { CurrencyField, RateField } from '@/components/CurrencyFields';
 import { BranchField } from '@/components/BranchField';
@@ -121,24 +121,24 @@ export function VoucherForm({ type }: { type: VoucherType }) {
       <FormPanel title={t('Voucher details')} onSubmit={handleSubmit} onCancel={() => router.push(path)}
         submitLabel={t('Save voucher')} pending={create.isPending}>
         <Field label={type === 'receipt' ? t('Received from') : t('Paid to')} required hint={t(kinds[type].find((k) => k.value === kind)!.hint)}>
-          <NativeSelect value={kind} onChange={(e) => changeKind(e.target.value as Kind)}>
+          <SelectField value={kind} onChange={(e) => changeKind(e.target.value as Kind)}>
             {kinds[type].map((k) => <option key={k.value} value={k.value}>{t(k.label)}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
 
         {partyType ? (
           <Field label={t('Name')} required>
-            <NativeSelect value={partyId} onChange={(e) => { setPartyId(e.target.value); setAmounts({}); }} required>
+            <SelectField value={partyId} onChange={(e) => { setPartyId(e.target.value); setAmounts({}); }} required>
               <option value="">{partyType === 'customer' ? t('Select customer…') : partyType === 'vendor' ? t('Select vendor…') : t('Select employee…')}</option>
               {parties?.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
         ) : (
           <Field label={t('Account')} required hint={t('Add missing accounts in Chart of Accounts')}>
-            <NativeSelect value={counterId} onChange={(e) => setCounterId(e.target.value)} required>
+            <SelectField value={counterId} onChange={(e) => setCounterId(e.target.value)} required>
               <option value="">{t('Select account…')}</option>
               {counterAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
         )}
 
@@ -151,15 +151,15 @@ export function VoucherForm({ type }: { type: VoucherType }) {
           <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <Field label={t('Method')} required>
-          <NativeSelect value={method} onChange={(e) => { setMethod(e.target.value as VoucherMethod); setChosenCashId(''); }}>
+          <SelectField value={method} onChange={(e) => { setMethod(e.target.value as VoucherMethod); setChosenCashId(''); }}>
             {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Field label={type === 'receipt' ? t('Money goes into') : t('Money comes from')} required>
-          <NativeSelect value={cashId} onChange={(e) => setChosenCashId(e.target.value)} required>
+          <SelectField value={cashId} onChange={(e) => setChosenCashId(e.target.value)} required>
             <option value="">{t('Select account…')}</option>
             {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Field label={t('Reference')} hint={t('Cheque or transfer number')}>
           <Input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />

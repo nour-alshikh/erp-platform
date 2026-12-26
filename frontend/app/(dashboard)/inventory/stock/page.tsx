@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
@@ -112,25 +112,25 @@ export default function StockPage() {
           submitLabel={t(modeInfo[mode].button)} pending={pending}>
           <p className="sm:col-span-2 text-sm text-muted-foreground -mt-2">{t(modeInfo[mode].help)}</p>
           <Field label={t('Product')} required>
-            <NativeSelect value={form.product_id} onChange={(e) => onProduct(e.target.value)} required>
+            <SelectField value={form.product_id} onChange={(e) => onProduct(e.target.value)} required>
               <option value="">{t('Select product…')}</option>
               {products?.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={mode === 'transfer' ? t('From warehouse') : t('Warehouse')} required
             hint={mode !== 'in' && form.product_id && form.warehouse_id ? availableHint : undefined}>
-            <NativeSelect value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })} required>
+            <SelectField value={form.warehouse_id} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouses?.map((w: any) => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           {mode === 'transfer' && (
             <Field label={t('To warehouse')} required>
-              <NativeSelect value={form.to_warehouse_id} onChange={(e) => setForm({ ...form, to_warehouse_id: e.target.value })} required>
+              <SelectField value={form.to_warehouse_id} onChange={(e) => setForm({ ...form, to_warehouse_id: e.target.value })} required>
                 <option value="">{t('Select warehouse…')}</option>
                 {warehouses?.filter((w: any) => String(w.id) !== form.warehouse_id)
                   .map((w: any) => <option key={w.id} value={w.id}>{w.name}</option>)}
-              </NativeSelect>
+              </SelectField>
             </Field>
           )}
           <Field label={t('Quantity')} required>

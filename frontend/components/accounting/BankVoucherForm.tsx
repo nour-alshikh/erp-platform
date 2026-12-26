@@ -8,7 +8,7 @@ import { useAccounts } from '@/lib/hooks/useAccounting';
 import { useCreateBankVoucher } from '@/lib/hooks/useBank';
 import { useParties } from '@/lib/hooks/useVouchers';
 import { t } from '@/lib/i18n';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { counterAccountsOf, kinds, type Kind } from './VoucherForm';
 
@@ -50,15 +50,15 @@ export function BankVoucherForm({ statementId, line, onDone, onCancel }: {
       submitLabel={t('Save and match')} pending={create.isPending}>
       <Field label={type === 'receipt' ? t('Received from') : t('Paid to')} required
         hint={kind === 'customer' || kind === 'vendor' ? t('Saved as an advance. Open the voucher afterwards to apply it to invoices or bills.') : undefined}>
-        <NativeSelect value={kind} onChange={(e) => { setKind(e.target.value as Kind); setChosen(''); }}>
+        <SelectField value={kind} onChange={(e) => { setKind(e.target.value as Kind); setChosen(''); }}>
           {kinds[type].map((k) => <option key={k.value} value={k.value}>{t(k.label)}</option>)}
-        </NativeSelect>
+        </SelectField>
       </Field>
       <Field label={partyType ? t('Name') : t('Account')} required>
-        <NativeSelect value={chosen} onChange={(e) => setChosen(e.target.value)} required>
+        <SelectField value={chosen} onChange={(e) => setChosen(e.target.value)} required>
           <option value="">{t('Choose…')}</option>
           {choices.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-        </NativeSelect>
+        </SelectField>
       </Field>
       <Field label={t('Notes')} className="sm:col-span-2">
         <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />

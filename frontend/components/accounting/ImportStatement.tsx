@@ -8,7 +8,7 @@ import { useImportStatement, usePreviewStatement } from '@/lib/hooks/useBank';
 import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
 import { msg, t } from '@/lib/i18n';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -109,11 +109,11 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
                   <tr className="border-b">
                     {Array.from({ length: width }, (_, index) => (
                       <th key={index} className="p-2 font-normal">
-                        <NativeSelect className={cn('min-w-36', roles[index] && 'border-primary')} aria-label={t('Column {number}', { number: index + 1 })}
+                        <SelectField className={cn('min-w-36', roles[index] && '[&>button]:border-ring')} aria-label={t('Column {number}', { number: index + 1 })}
                           value={roles[index] ?? ''} onChange={(e) => setRole(index, e.target.value as ColumnRole | '')}>
                           <option value="">{t('Not used')}</option>
                           {(Object.keys(roleLabel) as ColumnRole[]).map((role) => <option key={role} value={role}>{t(roleLabel[role])}</option>)}
-                        </NativeSelect>
+                        </SelectField>
                       </th>
                     ))}
                   </tr>
@@ -130,16 +130,16 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
           </div>
 
           <Field label={t('Row of the titles')} hint={t('The movements start after it')}>
-            <NativeSelect value={headerRow} onChange={(e) => setHeaderRow(Number(e.target.value))}>
+            <SelectField value={headerRow} onChange={(e) => setHeaderRow(Number(e.target.value))}>
               {preview.rows.map((row, r) => (
                 <option key={r} value={r}>{formatNumber(r + 1)} · {row.filter(Boolean).slice(0, 4).join(' | ').slice(0, 60)}</option>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Date format')}>
-            <NativeSelect value={dateOrder} onChange={(e) => setDateOrder(e.target.value as DateOrder)}>
+            <SelectField value={dateOrder} onChange={(e) => setDateOrder(e.target.value as DateOrder)}>
               {(Object.keys(dateOrderLabel) as DateOrder[]).map((order) => <option key={order} value={order}>{t(dateOrderLabel[order])}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
 
           {last ? (

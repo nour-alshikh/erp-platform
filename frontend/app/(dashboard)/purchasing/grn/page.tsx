@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
@@ -152,20 +152,20 @@ export default function GrnPage() {
               ? t('Only orders that were sent to the vendor appear here')
               : t('No sent purchase orders — create one and click Send first')}
           >
-            <NativeSelect value={poId} onChange={(e) => { setPoId(e.target.value); setRate(null); }} required>
+            <SelectField value={poId} onChange={(e) => { setPoId(e.target.value); setRate(null); }} required>
               <option value="">{t('Select purchase order…')}</option>
               {openPos.map((p: any) => (
                 <option key={p.id} value={p.id}>
                   PO-{p.id} · {p.vendor?.name} · {formatCents(p.total, p.currency)}
                 </option>
               ))}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Receive into warehouse')} required>
-            <NativeSelect value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
+            <SelectField value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouses?.map((w: any) => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Date received')} required>
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />

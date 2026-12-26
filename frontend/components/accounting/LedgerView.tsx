@@ -6,7 +6,7 @@ import { useAccounts } from '@/lib/hooks/useAccounting';
 import { useLedger } from '@/lib/hooks/useVouchers';
 import { formatCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
-import { NativeSelect } from '@/components/forms';
+import { SelectField } from '@/components/forms';
 import { StatementView, thisYear } from './StatementView';
 
 /** Same as the trial balance: credit balances are marked Cr. */
@@ -34,10 +34,10 @@ export function LedgerView({ initialAccountId }: { initialAccountId: string }) {
       filters={(
         <label className="text-sm font-medium space-y-1">
           <span className="block">{t('Account')}</span>
-          <NativeSelect className="w-64" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+          <SelectField className="w-64" value={accountId} onChange={(e) => setAccountId(e.target.value)}>
             <option value="">{t('Select account…')}</option>
             {accounts?.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-          </NativeSelect>
+          </SelectField>
         </label>
       )}
     />

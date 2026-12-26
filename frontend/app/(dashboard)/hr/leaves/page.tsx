@@ -9,7 +9,7 @@ import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatNumber } from '@/lib/utils/money';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
@@ -124,18 +124,18 @@ export default function LeavesPage() {
       {showForm && (
         <FormPanel title={t('New leave request')} onSubmit={submitLeave} onCancel={() => setShowForm(false)} submitLabel={t('Submit Request')} pending={createLeave.isPending}>
           <Field label={t('Employee')} required>
-            <NativeSelect value={form.employee_id} onChange={(e) => setForm({ ...form, employee_id: e.target.value })} required>
+            <SelectField value={form.employee_id} onChange={(e) => setForm({ ...form, employee_id: e.target.value })} required>
               <option value="">{t('Select employee…')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {employees?.map((emp: any) => <option key={emp.id} value={emp.id}>{emp.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Leave type')} required>
-            <NativeSelect value={form.leave_type_id} onChange={(e) => setForm({ ...form, leave_type_id: e.target.value })} required>
+            <SelectField value={form.leave_type_id} onChange={(e) => setForm({ ...form, leave_type_id: e.target.value })} required>
               <option value="">{t('Select type…')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {leaveTypes?.map((type: any) => <option key={type.id} value={type.id}>{type.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('From')} required>
             <Input type="date" value={form.from_date} onChange={(e) => setForm({ ...form, from_date: e.target.value })} required />

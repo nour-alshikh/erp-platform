@@ -24,7 +24,7 @@ import {
   TableHeader,
   TableRow, TableEmpty,
 } from '@/components/ui/table';
-import { apiError } from '@/components/forms';
+import { SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
@@ -149,8 +149,7 @@ export default function PosSessionsPage() {
           <form onSubmit={handleOpen} className="flex items-end gap-3">
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Warehouse')}</label>
-              <select
-                className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
+              <SelectField
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
                 required
@@ -159,7 +158,7 @@ export default function PosSessionsPage() {
                 {warehouses?.map((w: any) => (
                   <option key={w.id} value={w.id}>{w.name}</option>
                 ))}
-              </select>
+              </SelectField>
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Opening Float (cash in drawer)')}</label>

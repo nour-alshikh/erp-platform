@@ -9,7 +9,7 @@ import { t } from '@/lib/i18n';
 import { isUnder, useNav } from '@/lib/nav';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { NativeSelect, apiError } from '@/components/forms';
+import { SelectField, apiError } from '@/components/forms';
 import { ChevronDown, X } from 'lucide-react';
 
 const row = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors';
@@ -36,10 +36,10 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
     <aside className="w-60 h-full bg-sidebar text-sidebar-foreground border-e flex flex-col">
       <div className="h-14 shrink-0 px-4 border-b flex items-center justify-between gap-2">
         {user && user.companies.length > 1 ? (
-          <NativeSelect className="min-w-0 bg-card font-semibold px-2 truncate" aria-label={t('Company')} value={user.company_id}
+          <SelectField className="font-semibold" aria-label={t('Company')} value={user.company_id}
             onChange={(e) => switchCompany(Number(e.target.value)).catch((err) => toast.error(apiError(err)))}>
             {user.companies.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </NativeSelect>
+          </SelectField>
         ) : (
           <h2 className="min-w-0 font-bold text-lg truncate">{company?.name ?? user?.companies[0]?.name ?? t('ERP System')}</h2>
         )}

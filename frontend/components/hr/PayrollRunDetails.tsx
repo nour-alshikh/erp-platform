@@ -8,7 +8,7 @@ import { monthName } from '@/lib/utils/dates';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t, term } from '@/lib/i18n';
 import { payrollItemLabel } from '@/components/hr/labels';
-import { Field, FormPanel, NativeSelect, apiError, RemoveButton } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, RemoveButton } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -133,9 +133,9 @@ function AddItemForm({ runId, employee, onClose }: { runId: number; employee: { 
   return (
     <FormPanel title={t('Add or deduct — {name}', { name: employee.name })} onSubmit={handleSubmit} onCancel={onClose} pending={add.isPending}>
       <Field label={t('Type')} required hint={isAdvance ? t('Replaces the calculated repayment. Enter 0 to skip it this month.') : undefined}>
-        <NativeSelect value={category} onChange={(e) => setCategory(e.target.value as PayrollAddition)}>
+        <SelectField value={category} onChange={(e) => setCategory(e.target.value as PayrollAddition)}>
           {(Object.keys(ADDITIONS) as PayrollAddition[]).map((key) => <option key={key} value={key}>{t(ADDITIONS[key])}</option>)}
-        </NativeSelect>
+        </SelectField>
       </Field>
       <Field label={t('Amount')} required>
         <Input type="number" min={isAdvance ? '0' : '0.01'} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
@@ -166,10 +166,10 @@ function ApproveForm({ run, net }: { run: PayrollRun; net: number }) {
   return (
     <form onSubmit={handleSubmit} className="flex items-end gap-3">
       <Field label={t('Pay from')} className="w-44">
-        <NativeSelect value={paidFrom} onChange={(e) => setPaidFrom(e.target.value as 'cash' | 'bank')}>
+        <SelectField value={paidFrom} onChange={(e) => setPaidFrom(e.target.value as 'cash' | 'bank')}>
           <option value="cash">{t('1010 Cash')}</option>
           <option value="bank">{t('1015 Bank')}</option>
-        </NativeSelect>
+        </SelectField>
       </Field>
       <Button type="submit" loading={approve.isPending}><Icon name="verified" />{t('Approve & Pay')}</Button>
     </form>

@@ -11,7 +11,7 @@ import { formatMonth } from '@/lib/utils/dates';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
 import { BranchField } from '@/components/BranchField';
-import { Field, NativeSelect, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -107,9 +107,9 @@ export function BudgetForm({ budget, accounts, thisYear }: {
       {!budget && (
         <div className="grid gap-4 sm:grid-cols-2 max-w-2xl">
           <Field label={t('Financial year')} required>
-            <NativeSelect value={yearStart} onChange={(e) => setYearStart(e.target.value)}>
+            <SelectField value={yearStart} onChange={(e) => setYearStart(e.target.value)}>
               {years.map((y) => <option key={y} value={y}>{yearName(y)}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <BranchField value={branchId} onChange={setBranchId} hint={t('A branch is compared with its own income and expenses only')} />
         </div>

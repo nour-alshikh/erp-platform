@@ -37,7 +37,7 @@ export function PayrollSettingsForm({ settings, onClose }: { settings: PayrollSe
         <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} required />
       </Field>
       <Field label={t('Absence')} hint={t('Counts the days marked “absent” in Attendance')}>
-        <label className="flex items-center gap-2 h-9 text-sm">
+        <label className="flex items-center gap-2 h-10 text-sm">
           <input type="checkbox" checked={absences} onChange={(e) => setAbsences(e.target.checked)} /> {t('Deduct absent days from the salary')}
         </label>
       </Field>

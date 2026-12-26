@@ -11,7 +11,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
@@ -150,17 +150,17 @@ export default function EmployeesPage() {
             <Input value={form.national_id} onChange={(e) => setForm({ ...form, national_id: e.target.value })} />
           </Field>
           <Field label={t('Department')}>
-            <NativeSelect
+            <SelectField
               value={form.department_id}
               onChange={(e) => setForm({ ...form, department_id: e.target.value, position_id: '' })}
             >
               <option value="">{t('— None —')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {departments?.map((d: any) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Position')} hint={form.department_id ? undefined : t('Choose a department first')}>
-            <NativeSelect
+            <SelectField
               value={form.position_id}
               onChange={(e) => setForm({ ...form, position_id: e.target.value })}
               disabled={!form.department_id}
@@ -168,7 +168,7 @@ export default function EmployeesPage() {
               <option value="">{t('— None —')}</option>
               {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
               {deptPositions.map((p: any) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <BranchField value={form.branch_id} onChange={(branch_id) => setForm({ ...form, branch_id })} hint={t('The salary is recorded for this branch')} />
           <Field label={t('Hire date')}>
@@ -183,14 +183,14 @@ export default function EmployeesPage() {
             />
           </Field>
           <Field label={t('Status')} hint={t('Only active employees are included in payroll')}>
-            <NativeSelect
+            <SelectField
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value as EmployeeForm['status'] })}
             >
               <option value="active">{t('Active')}</option>
               <option value="inactive">{t('Inactive')}</option>
               <option value="terminated">{t('Terminated')}</option>
-            </NativeSelect>
+            </SelectField>
           </Field>
         </FormPanel>
       )}

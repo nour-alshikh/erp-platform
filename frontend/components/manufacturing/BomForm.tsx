@@ -7,7 +7,7 @@ import { useProductOptions } from '@/lib/hooks/useInventory';
 import { useSaveBom } from '@/lib/hooks/useManufacturing';
 import { t } from '@/lib/i18n';
 import { toCents } from '@/lib/utils/money';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
@@ -44,10 +44,10 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
     <FormPanel title={bom ? t('Edit {name}', { name: bom.product.name }) : t('New Bill of Materials')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
       {!bom && (
         <Field label={t('Product you make')} required hint={t('Add it to the products first')}>
-          <NativeSelect value={product} onChange={(e) => setProduct(e.target.value)} required>
+          <SelectField value={product} onChange={(e) => setProduct(e.target.value)} required>
             <option value="">{t('Choose…')}</option>
             {products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
       )}
       <Field label={t('Quantity it makes')} required hint={t('If one unit takes part of a material, write the recipe for 10 or 100 units')}>
@@ -58,11 +58,11 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
         <legend className="mb-1 text-sm font-medium">{t('Materials for this quantity')}</legend>
         {rows.map((r, i) => (
           <div key={r.key} className="flex items-center gap-2">
-            <NativeSelect className="min-w-0 flex-1" aria-label={t('Material {number}', { number: i + 1 })} value={r.product} onChange={(e) => change(r.key, { product: e.target.value })} required>
+            <SelectField className="min-w-0 flex-1" aria-label={t('Material {number}', { number: i + 1 })} value={r.product} onChange={(e) => change(r.key, { product: e.target.value })} required>
               <option value="">{t('Choose…')}</option>
               {products.filter((p) => String(p.id) !== product && (String(p.id) === r.product || !rows.some((x) => x.product === String(p.id))))
                 .map((p) => <option key={p.id} value={p.id}>{p.name} ({p.unit_of_measure})</option>)}
-            </NativeSelect>
+            </SelectField>
             <Input type="number" min="1" step="1" className="w-24" aria-label={t('Quantity of material {number}', { number: i + 1 })} value={r.qty} onChange={(e) => change(r.key, { qty: e.target.value })} required />
             <IconButton icon="delete" label={t('Remove material {number}', { number: i + 1 })} disabled={rows.length === 1} onClick={() => setRows(rows.filter((x) => x.key !== r.key))} />
           </div>

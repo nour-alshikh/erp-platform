@@ -4,7 +4,7 @@ import { useCurrencies } from '@/lib/hooks/useCurrencies';
 import { useCompany } from '@/lib/hooks/useSettings';
 import { t } from '@/lib/i18n';
 import { formatCents, toCents } from '@/lib/utils/money';
-import { Field, NativeSelect } from '@/components/forms';
+import { Field, SelectField } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 
 /** Chooses the currency of a document. Not shown in a company that only uses its own. */
@@ -21,10 +21,10 @@ export function CurrencyField({ value, onChange, hint, className }: {
 
   return (
     <Field label={t('Currency')} hint={hint} className={className}>
-      <NativeSelect value={value} onChange={(e) => onChange(e.target.value)}>
+      <SelectField value={value} onChange={(e) => onChange(e.target.value)}>
         <option value="">{t('{code} (company currency)', { code: company?.currency })}</option>
         {currencies.map((c) => <option key={c.id} value={c.code}>{c.code} · {c.name}</option>)}
-      </NativeSelect>
+      </SelectField>
     </Field>
   );
 }

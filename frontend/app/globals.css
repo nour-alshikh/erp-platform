@@ -10,6 +10,9 @@
   }
 }
 
+/* A field whose value was refused: by the form (InvalidMarks), or by the page with `aria-invalid`. A dropdown is followed by its hidden input. */
+@custom-variant wrong (&:is([aria-invalid="true"], [data-refused]:invalid, :has(+ input[data-refused]:invalid)));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -251,6 +254,11 @@
       --sidebar-border: #222428;
       --sidebar-ring: #9ecaf7;
     }
+  }
+  /* A field filled in by the browser keeps the colours of the app. */
+  input:autofill {
+    -webkit-text-fill-color: var(--foreground);
+    box-shadow: inset 0 0 0 100px var(--accent);
   }
   * {
     border-color: var(--border);

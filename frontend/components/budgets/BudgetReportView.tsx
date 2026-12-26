@@ -10,7 +10,7 @@ import { formatMonth, today } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
 import { ExportButtons } from '@/components/ExportButtons';
-import { Field, NativeSelect } from '@/components/forms';
+import { Field, SelectField } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
@@ -56,19 +56,19 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
 
       <div className="grid gap-4 sm:grid-cols-3 max-w-2xl print:hidden">
         <Field label={t('Budget')}>
-          <NativeSelect value={budget.id} onChange={(e) => setQuery({ budget_id: Number(e.target.value) })}>
+          <SelectField value={budget.id} onChange={(e) => setQuery({ budget_id: Number(e.target.value) })}>
             {budgets.map((b) => <option key={b.id} value={b.id}>{nameOf(b)}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Field label={t('From month')}>
-          <NativeSelect value={from} onChange={(e) => setPeriod(e.target.value, e.target.value > to ? e.target.value : to)}>
+          <SelectField value={from} onChange={(e) => setPeriod(e.target.value, e.target.value > to ? e.target.value : to)}>
             {budget.months.map((m) => <option key={m} value={m}>{formatMonth(m)}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Field label={t('To month')}>
-          <NativeSelect value={to} onChange={(e) => setPeriod(e.target.value < from ? e.target.value : from, e.target.value)}>
+          <SelectField value={to} onChange={(e) => setPeriod(e.target.value < from ? e.target.value : from, e.target.value)}>
             {budget.months.map((m) => <option key={m} value={m}>{formatMonth(m)}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
       </div>
 

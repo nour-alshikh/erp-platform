@@ -15,7 +15,7 @@ import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } fro
 import { methodLabel } from '@/components/accounting/labels';
 import { RateField } from '@/components/CurrencyFields';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -232,9 +232,9 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
         <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <Field label={t('Method')} required hint={t('Cash uses 1010 Cash; anything else uses 1015 Bank')}>
-        <NativeSelect value={method} onChange={(e) => setMethod(e.target.value as VoucherMethod)}>
+        <SelectField value={method} onChange={(e) => setMethod(e.target.value as VoucherMethod)}>
           {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
-        </NativeSelect>
+        </SelectField>
       </Field>
       {method !== 'cash' && (
         <Field label={t('Reference')} hint={t('Cheque or transfer number')}>

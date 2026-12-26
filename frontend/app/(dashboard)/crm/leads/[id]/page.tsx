@@ -13,7 +13,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { LeadForm, OpportunityForm, sourceName } from '@/components/crm/CrmForms';
 import { FollowUpHistory } from '@/components/crm/FollowUps';
 import { OpportunityTable } from '@/components/crm/OpportunityTable';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -116,10 +116,10 @@ function ConvertForm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
   return (
     <FormPanel title={t('Make a customer')} onSubmit={handleSubmit} onCancel={onClose} pending={convert.isPending}>
       <Field label={t('Customer')} className="sm:col-span-2" hint={t('Their opportunities will belong to this customer. It cannot be undone.')}>
-        <NativeSelect value={customer} onChange={(e) => setCustomer(e.target.value)}>
+        <SelectField value={customer} onChange={(e) => setCustomer(e.target.value)}>
           <option value="">{t('Add {name} as a new customer', { name: lead.company_name ?? lead.name })}</option>
           {customers?.map((c) => <option key={c.id} value={c.id}>{t('Already a customer: {name}', { name: c.name })}</option>)}
-        </NativeSelect>
+        </SelectField>
       </Field>
     </FormPanel>
   );

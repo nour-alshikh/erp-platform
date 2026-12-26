@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import type { OpeningChoices } from '@/lib/api/opening';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
-import { NativeSelect } from '@/components/forms';
+import { SelectField } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -74,10 +74,10 @@ export function DocumentRows({ kind, parties, openingDate, rows, onChange }: {
       {rows.map((row) => (
         <TableRow key={row.key}>
           <TableCell className="min-w-44">
-            <NativeSelect aria-label={isCustomer ? t('Customer') : t('Vendor')} value={row.party} onChange={(e) => set(row.key, { party: e.target.value })} required>
+            <SelectField aria-label={isCustomer ? t('Customer') : t('Vendor')} value={row.party} onChange={(e) => set(row.key, { party: e.target.value })} required>
               <option value="">{isCustomer ? t('Select customer…') : t('Select vendor…')}</option>
               {parties.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </TableCell>
           <TableCell className="min-w-32"><Input aria-label={t('Number')} value={row.number} maxLength={50} placeholder={t('Automatic')} onChange={(e) => set(row.key, { number: e.target.value })} /></TableCell>
           <TableCell><Input type="date" aria-label={t('Date')} value={row.date} max={openingDate} onChange={(e) => set(row.key, { date: e.target.value })} required /></TableCell>
@@ -115,16 +115,16 @@ export function StockRows({ products, warehouses, rows, onChange }: {
       {rows.map((row) => (
         <TableRow key={row.key}>
           <TableCell className="min-w-52">
-            <NativeSelect aria-label={t('Select product')} value={row.product} onChange={(e) => chooseProduct(row.key, e.target.value)} required>
+            <SelectField aria-label={t('Select product')} value={row.product} onChange={(e) => chooseProduct(row.key, e.target.value)} required>
               <option value="">{t('Select product…')}</option>
               {products.map((p) => <option key={p.id} value={p.id}>{p.name} ({p.sku})</option>)}
-            </NativeSelect>
+            </SelectField>
           </TableCell>
           <TableCell className="min-w-40">
-            <NativeSelect aria-label={t('Select warehouse')} value={row.warehouse} onChange={(e) => set(row.key, { warehouse: e.target.value })} required>
+            <SelectField aria-label={t('Select warehouse')} value={row.warehouse} onChange={(e) => set(row.key, { warehouse: e.target.value })} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </TableCell>
           <TableCell className="min-w-24"><Input type="number" aria-label={t('Quantity')} min="1" step="1" value={row.qty} onChange={(e) => set(row.key, { qty: e.target.value })} required /></TableCell>
           <TableCell className="min-w-28"><Input type="number" aria-label={t('Unit cost')} min="0" step="0.01" value={row.cost} onChange={(e) => set(row.key, { cost: e.target.value })} required /></TableCell>

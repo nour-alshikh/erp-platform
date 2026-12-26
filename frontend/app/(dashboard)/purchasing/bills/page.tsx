@@ -10,7 +10,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
-import { NativeSelect, apiError, today } from '@/components/forms';
+import { SelectField, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
@@ -40,13 +40,13 @@ function DueFilter({ list }: { list: ListState }) {
   const value = list.filters.overdue ? 'overdue' : list.filters.due_within ?? '';
 
   return (
-    <NativeSelect className="w-auto" aria-label={t('Any due date')} value={value}
+    <SelectField className="w-auto" aria-label={t('Any due date')} value={value}
       onChange={(e) => list.set({ overdue: e.target.value === 'overdue' ? '1' : '', due_within: e.target.value === 'overdue' ? '' : e.target.value })}>
       <option value="">{t('Any due date')}</option>
       <option value="overdue">{t('Overdue')}</option>
       <option value="7">{t('Due in 7 days or overdue')}</option>
       <option value="30">{t('Due in 30 days or overdue')}</option>
-    </NativeSelect>
+    </SelectField>
   );
 }
 
@@ -139,13 +139,12 @@ export default function BillsPage() {
             </div>
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
-              <select
-                className="w-full h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
+              <SelectField
                 value={payForm.method}
                 onChange={(e) => setPayForm({ ...payForm, method: e.target.value as PayForm['method'] })}
               >
                 {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
-              </select>
+              </SelectField>
             </div>
             {payForm.method !== 'cash' && (
               <div>

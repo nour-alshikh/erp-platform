@@ -7,7 +7,7 @@ import { useCancelPosReturn, useCreatePosReturn, useFindReceipt, usePosReturns }
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { isolate, t, term } from '@/lib/i18n';
 import { formatDateTime, formatTime } from '@/lib/utils/dates';
-import { Field, NativeSelect, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -142,10 +142,10 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
       />
       <div className="flex items-end gap-3">
         <Field label={t('Refund by')} className="w-40">
-          <NativeSelect value={method} onChange={(e) => setMethod(e.target.value as 'cash' | 'card')}>
+          <SelectField value={method} onChange={(e) => setMethod(e.target.value as 'cash' | 'card')}>
             <option value="cash">{t('Cash')}</option>
             {paidByCard && <option value="card">{t('Card')}</option>}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Button type="submit" loading={create.isPending}><Icon name="save" />{create.isPending ? t('Saving…') : t('Save return')}</Button>
         <Button type="button" variant="ghost" onClick={onDone}><Icon name="close" />{t('Cancel')}</Button>

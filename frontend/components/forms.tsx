@@ -1,11 +1,12 @@
 'use client';
 
-import type { ReactNode, SelectHTMLAttributes } from 'react';
+import { Children, isValidElement, useId, type OptionHTMLAttributes, type ReactNode } from 'react';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 /** Pulls a readable message out of an axios/Laravel error response. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -43,19 +44,69 @@ export function Field({
   );
 }
 
-/** Native <select> styled like the shadcn Input. */
-export function NativeSelect({ className, children, ...props }: SelectHTMLAttributes<HTMLSelectElement>) {
+type Choice = { value: string; label: string; disabled?: boolean };
+
+/** What an element shows as plain text: `{code} · {name}` arrives as several children. */
+const textOf = (node: ReactNode): string => Children.toArray(node).filter((part) => typeof part !== 'object').join('');
+
+/** The choices inside `<option>` and `<optgroup>` elements. A group has a title. */
+function readChoices(children: ReactNode): { title?: string; choices: Choice[] }[] {
+  const groups: { title?: string; choices: Choice[] }[] = [{ choices: [] }];
+  const read = (nodes: ReactNode, into: Choice[]) => Children.forEach(nodes, (node) => {
+    if (!isValidElement<OptionHTMLAttributes<HTMLOptionElement>>(node)) return;
+    const { value, label, disabled, children: inside } = node.props;
+    if (node.type === 'option') into.push({ value: String(value ?? ''), label: textOf(inside), disabled });
+    else if (node.type === 'optgroup') { const group = { title: label, choices: [] }; groups.push(group); read(inside, group.choices); }
+    else read(inside, into);
+  });
+  read(children, groups[0].choices);
+  return groups.filter((group) => group.choices.length);
+}
+
+/**
+ * The dropdown. Written like a `<select>`, with `<option>`s inside; `className` places it, as with any box.
+ * When it is required, the choice with an empty value is what shows until something is chosen, and is not in the list.
+ */
+export function SelectField({ value, onChange, required, disabled, autoFocus, className, children, 'aria-label': label }: {
+  value: string | number;
+  onChange: (e: { target: { value: string } }) => void;
+  required?: boolean;
+  disabled?: boolean;
+  autoFocus?: boolean;
+  className?: string;
+  children: ReactNode;
+  'aria-label'?: string;
+}) {
+  const name = useId();
+  const chosen = String(value);
+  const groups = readChoices(children);
+  const all = groups.flatMap((group) => group.choices);
+  const longest = all.reduce((text, choice) => (choice.label.length > text.length ? choice.label : text), '');
+
   return (
-    <select
-      {...props}
-      className={cn(
-        'h-9 w-full rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30',
-        'focus-visible:outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
-        className,
-      )}
-    >
-      {children}
-    </select>
+    <div className={cn('relative w-full min-w-0 [&>input]:start-1/2 [&>input]:bottom-0', className)}>
+      {/* The name puts the hidden input under this box, and with it the message of the browser about a missing value. */}
+      <Select name={name} items={all} value={chosen} required={required} disabled={disabled}
+        onValueChange={(next) => { if (next !== null && next !== chosen) onChange({ target: { value: next } }); }}>
+        <SelectTrigger aria-label={label} autoFocus={autoFocus}>
+          <span className="grid min-w-0 flex-1">
+            <SelectValue>{all.find((choice) => choice.value === chosen)?.label ?? ' '}</SelectValue>
+            {/* Keeps the width of the longest choice, so that choosing does not move what is beside it. */}
+            <span aria-hidden className="invisible h-0 truncate">{longest}</span>
+          </span>
+        </SelectTrigger>
+        <SelectContent>
+          {all.some((choice) => choice.value) ? groups.map((group, i) => (
+            <SelectGroup key={i}>
+              {group.title && <SelectLabel>{group.title}</SelectLabel>}
+              {group.choices.filter((choice) => choice.value || !required).map((choice) => (
+                <SelectItem key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</SelectItem>
+              ))}
+            </SelectGroup>
+          )) : <p className="px-2.5 py-2 text-sm text-muted-foreground">{t('Nothing to choose from yet')}</p>}
+        </SelectContent>
+      </Select>
+    </div>
   );
 }
 

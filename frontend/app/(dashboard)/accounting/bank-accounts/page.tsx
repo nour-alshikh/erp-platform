@@ -10,7 +10,7 @@ import { useBankAccounts, useSaveBankAccount } from '@/lib/hooks/useBank';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
 import { t, term } from '@/lib/i18n';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -68,10 +68,10 @@ export default function BankAccountsPage() {
           onCancel={() => setShowForm(false)} pending={save.isPending}>
           {!editing && free.length > 0 && (
             <Field label={t('Account')} className="sm:col-span-2" hint={t('Choose an account if you already use one for this bank')}>
-              <NativeSelect value={form.account_id} onChange={(e) => set({ account_id: e.target.value })}>
+              <SelectField value={form.account_id} onChange={(e) => set({ account_id: e.target.value })}>
                 <option value="">{t('Add a new account to the chart of accounts')}</option>
                 {free.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-              </NativeSelect>
+              </SelectField>
             </Field>
           )}
           {!form.account_id && (

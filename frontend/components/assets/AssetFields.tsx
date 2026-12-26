@@ -4,7 +4,7 @@ import type { AssetCategory, AssetDetails, FixedAsset } from '@/lib/api/assets';
 import { msg, t } from '@/lib/i18n';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { BranchField } from '@/components/BranchField';
-import { Field, NativeSelect } from '@/components/forms';
+import { Field, SelectField } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 
 export const categoryLabel: Record<AssetCategory, string> = {
@@ -70,9 +70,9 @@ export function DescriptionFields({ value, onChange }: { value: AssetInputs; onC
         <Input value={value.name} maxLength={255} onChange={(e) => set({ name: e.target.value })} placeholder={t('e.g. Delivery van')} required autoFocus />
       </Field>
       <Field label={t('Category')} required>
-        <NativeSelect value={value.category} onChange={(e) => set({ category: e.target.value as AssetCategory })}>
+        <SelectField value={value.category} onChange={(e) => set({ category: e.target.value as AssetCategory })}>
           {(Object.keys(categoryLabel) as AssetCategory[]).map((c) => <option key={c} value={c}>{t(categoryLabel[c])}</option>)}
-        </NativeSelect>
+        </SelectField>
       </Field>
       <Field label={t('Serial number')} hint={t('Plate, chassis or device number')}>
         <Input value={value.serial} maxLength={100} onChange={(e) => set({ serial: e.target.value })} />

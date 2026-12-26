@@ -4,198 +4,113 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 
 import { cn } from "@/lib/utils"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { fieldStyles } from "@/components/ui/field-styles"
+import { Icon } from "@/components/ui/icon"
 
-const Select = SelectPrimitive.Root
+/** Between the field and its list. */
+const GAP = 4
 
-function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
+/** Where the field was pressed, measured from its edges. Null when it was opened from the keyboard. */
+type Press = { left: number; right: number; top: number; bottom: number; rtl: boolean } | null
+
+const PressContext = React.createContext<{ press: Press; setPress: (press: Press) => void }>({ press: null, setPress: () => {} })
+
+/** The rest of the page stays usable while the list is open, so that opening it never moves the page. */
+function Select<Value, Multiple extends boolean | undefined = false>({ modal = false, ...props }: SelectPrimitive.Root.Props<Value, Multiple>) {
+  const [press, setPress] = React.useState<Press>(null)
+  const context = React.useMemo(() => ({ press, setPress }), [press])
+
   return (
-    <SelectPrimitive.Group
-      data-slot="select-group"
-      className={cn("scroll-my-1 p-1", className)}
-      {...props}
-    />
+    <PressContext.Provider value={context}>
+      <SelectPrimitive.Root modal={modal} {...props} />
+    </PressContext.Provider>
   )
 }
 
 function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-  return (
-    <SelectPrimitive.Value
-      data-slot="select-value"
-      className={cn("flex flex-1 text-start", className)}
-      {...props}
-    />
-  )
+  return <SelectPrimitive.Value data-slot="select-value" className={cn("min-w-0 flex-1 truncate text-start", className)} {...props} />
 }
 
-function SelectTrigger({
-  className,
-  size = "default",
-  children,
-  ...props
-}: SelectPrimitive.Trigger.Props & {
-  size?: "sm" | "default"
-}) {
+function SelectTrigger({ className, children, ...props }: SelectPrimitive.Trigger.Props) {
+  const { setPress } = React.useContext(PressContext)
+
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
-      data-size={size}
+      onPointerDown={(e) => {
+        const box = e.currentTarget.getBoundingClientRect()
+        setPress({
+          left: e.clientX - box.left, right: box.right - e.clientX, top: e.clientY - box.top, bottom: box.bottom - e.clientY,
+          rtl: getComputedStyle(e.currentTarget).direction === "rtl",
+        })
+      }}
+      onKeyDown={() => setPress(null)}
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-8 data-[size=sm]:h-7 data-[size=sm]:rounded-[min(var(--radius-md),10px)] *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        fieldStyles,
+        "flex h-10 cursor-pointer items-center justify-between gap-1.5 ps-3 pe-2 whitespace-nowrap select-none data-placeholder:text-muted-foreground",
+        "data-popup-open:border-ring data-popup-open:ring-3 data-popup-open:ring-ring/25 data-readonly:cursor-default data-readonly:border-transparent data-readonly:bg-muted",
+        "[&>svg]:size-5 [&>svg]:shrink-0 [&>svg]:text-muted-foreground disabled:[&>svg]:text-foreground/30",
         className
       )}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={
-          <ChevronDownIcon className="pointer-events-none size-4 text-muted-foreground" />
-        }
-      />
+      <Icon name="expand_more" />
     </SelectPrimitive.Trigger>
   )
 }
 
-function SelectContent({
-  className,
-  children,
-  side = "bottom",
-  sideOffset = 4,
-  align = "center",
-  alignOffset = 0,
-  alignItemWithTrigger = true,
-  ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<
-    SelectPrimitive.Positioner.Props,
-    "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger"
-  >) {
+/** The list. It grows out of the point that was pressed and shrinks back into it. */
+function SelectContent({ className, children, ...props }: SelectPrimitive.Popup.Props) {
+  const { press } = React.useContext(PressContext)
+
   return (
     <SelectPrimitive.Portal>
-      <SelectPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
-      >
+      <SelectPrimitive.Positioner sideOffset={GAP} align="start" alignItemWithTrigger={false} className="z-50 print:hidden">
         <SelectPrimitive.Popup
           data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
-          className={cn("relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+          style={({ side }) => ({
+            transformOrigin: press
+              ? `${press.rtl ? `calc(100% - ${press.right}px)` : `${press.left}px`} ${side === "top" ? `calc(100% + ${press.top + GAP}px)` : `${-press.bottom - GAP}px`}`
+              : "var(--transform-origin)",
+          })}
+          className={cn(
+            "max-h-[min(var(--available-height),20rem)] w-max max-w-[min(var(--available-width),28rem)] min-w-(--anchor-width) overflow-y-auto overscroll-contain rounded-xl border bg-popover p-1 text-popover-foreground shadow-lg outline-none",
+            "transition-[opacity,scale] duration-150 data-starting-style:scale-50 data-starting-style:opacity-0 data-ending-style:scale-75 data-ending-style:opacity-0 data-ending-style:duration-100 motion-reduce:transition-none",
+            className
+          )}
           {...props}
         >
-          <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
-          <SelectScrollDownButton />
+          {children}
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
   )
 }
 
-function SelectLabel({
-  className,
-  ...props
-}: SelectPrimitive.GroupLabel.Props) {
-  return (
-    <SelectPrimitive.GroupLabel
-      data-slot="select-label"
-      className={cn("px-1.5 py-1 text-xs text-muted-foreground", className)}
-      {...props}
-    />
-  )
+const SelectGroup = SelectPrimitive.Group
+
+function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) {
+  return <SelectPrimitive.GroupLabel data-slot="select-label" className={cn("px-2.5 pt-2 pb-1 text-xs font-medium text-muted-foreground", className)} {...props} />
 }
 
-function SelectItem({
-  className,
-  children,
-  ...props
-}: SelectPrimitive.Item.Props) {
+function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "relative flex w-full cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        "flex min-h-9 cursor-pointer scroll-my-1 items-center gap-3 rounded-md px-2.5 py-1.5 text-sm outline-none select-none",
+        "data-highlighted:bg-accent data-highlighted:text-accent-foreground data-selected:bg-tertiary-container data-selected:font-medium data-selected:text-tertiary-container-foreground data-disabled:cursor-not-allowed data-disabled:text-foreground/40",
         className
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-        {children}
-      </SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator
-        render={
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center" />
-        }
-      >
-        <CheckIcon className="pointer-events-none" />
+      <SelectPrimitive.ItemText className="min-w-0 flex-1 text-start break-words">{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemIndicator className="[&>svg]:size-4.5">
+        <Icon name="check" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
 }
 
-function SelectSeparator({
-  className,
-  ...props
-}: SelectPrimitive.Separator.Props) {
-  return (
-    <SelectPrimitive.Separator
-      data-slot="select-separator"
-      className={cn("pointer-events-none -mx-1 my-1 h-px bg-border", className)}
-      {...props}
-    />
-  )
-}
-
-function SelectScrollUpButton({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
-  return (
-    <SelectPrimitive.ScrollUpArrow
-      data-slot="select-scroll-up-button"
-      className={cn(
-        "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
-      {...props}
-    >
-      <ChevronUpIcon
-      />
-    </SelectPrimitive.ScrollUpArrow>
-  )
-}
-
-function SelectScrollDownButton({
-  className,
-  ...props
-}: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
-  return (
-    <SelectPrimitive.ScrollDownArrow
-      data-slot="select-scroll-down-button"
-      className={cn(
-        "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-4",
-        className
-      )}
-      {...props}
-    >
-      <ChevronDownIcon
-      />
-    </SelectPrimitive.ScrollDownArrow>
-  )
-}
-
-export {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectLabel,
-  SelectScrollDownButton,
-  SelectScrollUpButton,
-  SelectSeparator,
-  SelectTrigger,
-  SelectValue,
-}
+export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue }

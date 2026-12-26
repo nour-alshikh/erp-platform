@@ -8,7 +8,7 @@ import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatDate, formatMonth, today } from '@/lib/utils/dates';
 import { msg, t } from '@/lib/i18n';
 import { ExportButtons } from '@/components/ExportButtons';
-import { Field, NativeSelect } from '@/components/forms';
+import { Field, SelectField } from '@/components/forms';
 import { PaperHeader } from '@/components/layout/PaperHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -58,9 +58,9 @@ export default function SalesReportPage() {
 
       <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3 print:hidden">
         <Field label={t('Show by')}>
-          <NativeSelect value={group} onChange={(e) => setGroup(e.target.value as SalesGroup)} className="w-40">
+          <SelectField value={group} onChange={(e) => setGroup(e.target.value as SalesGroup)} className="w-40">
             {(Object.keys(GROUPS) as SalesGroup[]).map((key) => <option key={key} value={key}>{t(GROUPS[key])}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Field label={t('From')}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
         <Field label={t('To')}><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>

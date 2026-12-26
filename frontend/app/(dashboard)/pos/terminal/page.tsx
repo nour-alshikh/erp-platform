@@ -8,7 +8,7 @@ import { useProductOptions } from '@/lib/hooks/useInventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { percentOf, priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
-import { NativeSelect, apiError, RemoveButton } from '@/components/forms';
+import { SelectField, apiError, RemoveButton } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -243,7 +243,7 @@ export default function PosTerminalPage() {
                       type="number" min="0" step="0.01" placeholder={t('Discount')} aria-label={t('Discount on {name}', { name: line.name })}
                       value={line.discount}
                       onChange={(e) => setLineDiscount(line.product_id, e.target.value)}
-                      className="h-7 w-24 mt-1 text-xs"
+                      className="mt-1 w-28"
                     />
                   </div>
                   <div className="flex items-center gap-1">
@@ -266,12 +266,12 @@ export default function PosTerminalPage() {
           <div className="flex items-center gap-2">
             <label htmlFor="sale-discount" className="text-sm flex-1">{t('Discount on the sale')}</label>
             <Input id="sale-discount" type="number" min="0" step="0.01" placeholder="0" value={saleDiscount}
-              onChange={(e) => setSaleDiscount(e.target.value)} className="w-24 text-end" />
-            <NativeSelect value={discountType} aria-label={t('Discount type')} className="w-24"
+              onChange={(e) => setSaleDiscount(e.target.value)} className="w-20 text-end" />
+            <SelectField value={discountType} aria-label={t('Discount type')} className="w-28"
               onChange={(e) => setDiscountType(e.target.value as 'amount' | 'percent')}>
               <option value="amount">{t('Amount')}</option>
               <option value="percent">%</option>
-            </NativeSelect>
+            </SelectField>
           </div>
           {badDiscount && <p className="text-sm text-destructive">{t('A discount is more than the price.')}</p>}
 

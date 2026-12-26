@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import { usePayroll, usePayrolls, usePayrollSettings, useRunPayroll } from '@/lib/hooks/useHR';
 import { monthName, monthNames } from '@/lib/utils/dates';
 import { t, term } from '@/lib/i18n';
-import { Field, NativeSelect, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { PayrollRunDetails } from '@/components/hr/PayrollRunDetails';
 import { PayrollSettingsForm } from '@/components/hr/PayrollSettingsForm';
 import { FilterSelect, ListPager } from '@/components/lists';
@@ -59,9 +59,9 @@ export default function PayrollPage() {
 
       <form onSubmit={handleRun} className="rounded-xl border bg-card p-6 flex flex-wrap items-end gap-3">
         <Field label={t('Month')}>
-          <NativeSelect value={month} onChange={(e) => setMonth(e.target.value)} className="w-40">
+          <SelectField value={month} onChange={(e) => setMonth(e.target.value)} className="w-40">
             {monthNames().map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-          </NativeSelect>
+          </SelectField>
         </Field>
         <Field label={t('Year')}>
           <Input type="number" min="2000" className="w-28" value={year} onChange={(e) => setYear(e.target.value)} />

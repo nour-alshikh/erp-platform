@@ -75,7 +75,7 @@ export function ScreenSearch({ className }: { className?: string }) {
   return (
     <div className={cn('relative', className)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       <Search className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-      <Input ref={box} className="h-9 bg-card ps-8 sm:pe-16" placeholder={t('Search')} aria-label={t('Search')} autoComplete="off"
+      <Input ref={box} className="ps-8 sm:pe-16" placeholder={t('Search')} aria-label={t('Search')} autoComplete="off"
         role="combobox" aria-expanded={shown} aria-controls="screen-search" aria-autocomplete="list"
         aria-activedescendant={shown ? `screen-search-${index}` : undefined}
         value={text} onFocus={() => setOpen(true)} onKeyDown={onKeyDown}

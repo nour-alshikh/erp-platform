@@ -7,7 +7,7 @@ import { useCrmUsers, useFollowUps } from '@/lib/hooks/useCrm';
 import { useListState } from '@/lib/hooks/useList';
 import { t } from '@/lib/i18n';
 import { FollowUpItem } from '@/components/crm/FollowUps';
-import { NativeSelect } from '@/components/forms';
+import { SelectField } from '@/components/forms';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 
 export default function FollowUpsPage() {
@@ -29,12 +29,12 @@ export default function FollowUpsPage() {
           { value: 'upcoming', label: t('After today') }, { value: 'done', label: t('Done') },
         ]} />
         <FilterSelect list={list} name="type" all={t('All types')} values={[...FOLLOW_UP_TYPES]} />
-        <NativeSelect className="w-auto max-w-52" aria-label={t('Responsible')} value={who}
+        <SelectField className="w-auto max-w-52" aria-label={t('Responsible')} value={who}
           onChange={(e) => list.set({ assigned_to: e.target.value === String(user?.id) ? '' : e.target.value })}>
           {user && <option value={user.id}>{t('Mine')}</option>}
           <option value="all">{t('Everyone')}</option>
           {users.filter((u) => u.id !== user?.id).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
-        </NativeSelect>
+        </SelectField>
       </ListFilters>
 
       {followUps.isLoading ? (

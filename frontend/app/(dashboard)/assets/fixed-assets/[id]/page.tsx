@@ -15,7 +15,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
 import { DescriptionFields, LifeFields, categoryLabel, inputsOf, toDetails, yearsOf } from '@/components/assets/AssetFields';
 import { monthOf } from '@/components/assets/DepreciationDue';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -209,10 +209,10 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
   return (
     <FormPanel title={t('Sell or scrap {number}', { number: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={dispose.isPending}>
       <Field label={t('What happened')} required hint={type === 'sold' ? t('The difference between the price and its value is a gain or a loss') : t('Whatever is left of its value is a loss')}>
-        <NativeSelect value={type} onChange={(e) => setType(e.target.value as 'sold' | 'scrapped')}>
+        <SelectField value={type} onChange={(e) => setType(e.target.value as 'sold' | 'scrapped')}>
           <option value="sold">{t('It was sold')}</option>
           <option value="scrapped">{t('Scrapped, lost or given away')}</option>
-        </NativeSelect>
+        </SelectField>
       </Field>
       <Field label={t('Date')} required hint={t('Its depreciation ends with the month before')}>
         <Input type="date" min={asset.recorded_on} max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />
@@ -226,9 +226,9 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
             <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} />
           </Field>
           <Field label={t('Money goes into')} required>
-            <NativeSelect value={cashId} onChange={(e) => setCash(e.target.value)} required>
+            <SelectField value={cashId} onChange={(e) => setCash(e.target.value)} required>
               {cashAccounts.map((a) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
         </>
       )}

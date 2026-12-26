@@ -8,7 +8,7 @@ import { t, term } from '@/lib/i18n';
 import { formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
 import { ExportButtons } from '@/components/ExportButtons';
-import { NativeSelect } from '@/components/forms';
+import { SelectField } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
@@ -63,10 +63,10 @@ export function FilterSelect({ list, name, all, values = [], options, className 
   className?: string;
 }) {
   return (
-    <NativeSelect className={cn('w-auto max-w-52', className)} aria-label={all} value={list.filters[name] ?? ''} onChange={(e) => list.set({ [name]: e.target.value })}>
+    <SelectField className={cn('w-auto max-w-52', className)} aria-label={all} value={list.filters[name] ?? ''} onChange={(e) => list.set({ [name]: e.target.value })}>
       <option value="">{all}</option>
       {(options ?? values.map((value) => ({ value, label: term(value) }))).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </NativeSelect>
+    </SelectField>
   );
 }
 

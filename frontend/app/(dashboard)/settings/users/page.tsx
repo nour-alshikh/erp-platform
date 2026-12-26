@@ -8,7 +8,7 @@ import type { UserPayload } from '@/lib/api/settings';
 import type { AuthUser } from '@/lib/types/auth';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useAvailableUsers, useDeleteUser, useJoinUser, useRoles, useSaveUser, useUsers } from '@/lib/hooks/useSettings';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -86,10 +86,10 @@ export default function UsersPage() {
           submitLabel={current ? t('Update') : editing === 'join' ? t('Add User') : t('Create User')} pending={save.isPending || join.isPending}>
           {editing === 'join' ? (
             <Field label={t('User')} required className="sm:col-span-2" hint={t('They sign in with the same email and password, and choose the company.')}>
-              <NativeSelect value={joinId} onChange={(e) => setJoinId(e.target.value)} required>
+              <SelectField value={joinId} onChange={(e) => setJoinId(e.target.value)} required>
                 <option value="">{t('Select user…')}</option>
                 {available?.map((u) => <option key={u.id} value={u.id}>{u.name} · {u.email}</option>)}
-              </NativeSelect>
+              </SelectField>
             </Field>
           ) : (<>
           <Field label={t('Name')} required>

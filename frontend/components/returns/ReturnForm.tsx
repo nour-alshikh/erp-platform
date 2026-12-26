@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import type { PurchaseReturnPayload, ReturnModule, SalesReturnPayload } from '@/lib/api/returns';
 import { useCreateReturn } from '@/lib/hooks/useReturns';
 import { t } from '@/lib/i18n';
-import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { ReturnLines, chosenLines, type QtyInputs, type ReturnableLine } from './ReturnLines';
 import { returnLabel } from './labels';
@@ -57,10 +57,10 @@ export function ReturnForm({ module, title, note, lines, minDate, warehouses, in
         submitLabel={t('Save return')} pending={create.isPending}>
         {warehouses && (
           <Field label={t('Goods go back to')} required>
-            <NativeSelect value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
+            <SelectField value={warehouseId} onChange={(e) => setWarehouseId(e.target.value)} required>
               <option value="">{t('Select warehouse…')}</option>
               {warehouses.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
         )}
         <Field label={t('Date')} required>

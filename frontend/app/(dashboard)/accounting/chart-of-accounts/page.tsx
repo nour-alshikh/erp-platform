@@ -8,7 +8,7 @@ import { msg, t, term } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
+import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { SearchBox, Toolbar, matches } from '@/components/lists';
 import { ExportButtons } from '@/components/ExportButtons';
@@ -106,16 +106,16 @@ export default function ChartOfAccountsPage() {
         <FormPanel title={editing ? t('Edit Account') : t('New Account')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editing ? t('Update') : t('Create')} pending={save.isPending}>
           <Field label={t('Type')} required hint={t(typeHelp[form.type])}>
-            <NativeSelect value={form.type} disabled={!!lockedCode}
+            <SelectField value={form.type} disabled={!!lockedCode}
               onChange={(e) => setForm({ ...form, type: e.target.value as AccountPayload['type'], parent_id: null })}>
               {TYPE_ORDER.map((type) => <option key={type} value={type}>{t(typeLabel[type])}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Parent account')} hint={t('Optional — groups this account under another one')}>
-            <NativeSelect value={form.parent_id ?? ''} onChange={(e) => setForm({ ...form, parent_id: e.target.value ? Number(e.target.value) : null })}>
+            <SelectField value={form.parent_id ?? ''} onChange={(e) => setForm({ ...form, parent_id: e.target.value ? Number(e.target.value) : null })}>
               <option value="">{t('— None (top level) —')}</option>
               {parentOptions.map((a: any) => <option key={a.id} value={a.id}>{a.code} · {a.name}</option>)}
-            </NativeSelect>
+            </SelectField>
           </Field>
           <Field label={t('Code')} required hint={lockedCode ? t('System account — the code cannot change because automatic entries use it') : t('A unique number, e.g. 5050. Start with 1 assets, 2 liabilities, 3 equity, 4 income, 5–6 expenses')}>
             <Input value={form.code} disabled={!!lockedCode} onChange={(e) => setForm({ ...form, code: e.target.value })} required />
