@@ -19,7 +19,7 @@ import { Icon } from '@/components/ui/icon';
 import { Checkbox } from '@/components/ui/checkbox';
 import { LocalTable } from '@/components/DataTable';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { TableSkeleton, TextSkeleton, Waiting } from '@/components/ui/skeletons';
 
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
@@ -89,7 +89,6 @@ export default function ChartOfAccountsPage() {
     return result;
   };
 
-  if (isLoading) return <PageSkeleton />;
 
   return (
     <div className="space-y-6">
@@ -139,6 +138,11 @@ export default function ChartOfAccountsPage() {
         <ExportButtons className="ms-auto" name="accounts" />
       </Toolbar>
 
+      {isLoading && (
+        <Waiting className="space-y-6">
+          {[4, 3, 2].map((count) => <div key={count}><TextSkeleton line="mb-2 h-5" className="h-3 w-20" /><TableSkeleton cols="ctba" rows={count} /></div>)}
+        </Waiting>
+      )}
       {TYPE_ORDER.map((type) => {
         const items = rows(type);
         if (!items.length) return null;

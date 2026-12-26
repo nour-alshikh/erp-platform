@@ -14,6 +14,7 @@ import { cardStyles } from '@/components/ui/card';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TextSkeleton, Waiting } from '@/components/ui/skeletons';
 import { SwipeCard } from '@/components/ui/swipe-card';
 import { Empty, Table, TableBody, TableCell, TableEmpty, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
@@ -88,7 +89,7 @@ export function DataTable<T extends { id: number | string }>({
       <div aria-busy={waiting || query.isLoading} className={cn('transition-opacity duration-200', waiting && 'pointer-events-none opacity-50')}>
         {query.isError && !query.data ? null
           : asCards
-            ? query.isLoading ? <CardsSkeleton columns={columns} /> : rows.length ? <CardRows {...parts} /> : <div className={cardStyles}><Empty>{nothing}</Empty></div>
+            ? query.isLoading ? <CardsSkeleton columns={columns} extra={!!(actions || details)} /> : rows.length ? <CardRows {...parts} /> : <div className={cardStyles}><Empty>{nothing}</Empty></div>
             : (
               <div className={cn(cardStyles, 'overflow-hidden')}>
                 <Table>
@@ -238,13 +239,17 @@ function Rows<T extends { id: number | string }>({ rows, columns, actions, detai
 
 const grid = 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3';
 
+/** Where each column stands on a card. */
+function placesOf<T>(columns: Column<T>[]) {
+  const title = columns.find((column) => column.card === 'title') ?? columns[0];
+  const place = (name: Column<T>['card']) => columns.filter((column) => column !== title && column.card === name);
+  return { title, subtitles: place('subtitle'), badges: place('badge'), listed: columns.filter((column) => column !== title && (!column.card || column.card === 'wide')) };
+}
+
 function CardRows<T extends { id: number | string }>({ rows, columns, actions, details, rowClassName, openId, toggle }: RowsProps<T>) {
   const phone = useIsPhone();
   const [hint, setHint] = usePreference('swipe-hint', 'show');
-  const title = columns.find((column) => column.card === 'title') ?? columns[0];
-  const place = (name: Column<T>['card']) => columns.filter((column) => column !== title && column.card === name);
-  const [subtitles, badges] = [place('subtitle'), place('badge')];
-  const listed = columns.filter((column) => column !== title && (!column.card || column.card === 'wide'));
+  const { title, subtitles, badges, listed } = placesOf(columns);
   const canSwipe = phone && !!actions && rows.some((row) => actions(row).some(isAction));
 
   return (
@@ -312,27 +317,36 @@ function SkeletonRows<T>({ columns, extra }: { columns: Column<T>[]; extra: bool
   return Array.from({ length: 8 }, (_, i) => (
     <TableRow key={i} className="hover:bg-transparent">
       {columns.map((column, j) => (
-        <TableCell key={column.label} className="h-13"><Skeleton className={cn('h-4', WIDTHS[(i + j) % WIDTHS.length], column.end && 'ms-auto')} /></TableCell>
+        <TableCell key={column.label} className="h-11 py-0"><Skeleton className={cn('h-4', WIDTHS[(i + j) % WIDTHS.length], column.end && 'ms-auto')} /></TableCell>
       ))}
       {extra && <TableCell><Skeleton className="ms-auto size-5" /></TableCell>}
     </TableRow>
   ));
 }
 
-function CardsSkeleton<T>({ columns }: { columns: Column<T>[] }) {
-  const lines = columns.filter((column, i) => i && (!column.card || column.card === 'wide')).length;
+function CardsSkeleton<T>({ columns, extra }: { columns: Column<T>[]; extra: boolean }) {
+  const { subtitles, badges, listed } = placesOf(columns);
   return (
-    <div role="status" className={grid}>
-      <span className="sr-only">{t('Loading…')}</span>
+    <Waiting className={grid}>
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className={cn(cardStyles, 'space-y-3 p-4')}>
-          <div className="flex items-center justify-between gap-4"><Skeleton className="h-5 w-2/5" /><Skeleton className="h-5 w-16" /></div>
-          <Skeleton className="h-4 w-3/5" />
-          <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3">
-            {Array.from({ length: Math.min(lines, 6) }, (_, j) => <div key={j} className="space-y-1.5"><Skeleton className="h-3 w-1/2" /><Skeleton className="h-4 w-4/5" /></div>)}
+        <div key={i} className={cn(cardStyles, 'flex flex-col gap-3 p-4')}>
+          <div className="flex items-start gap-2">
+            <div className="flex-1 space-y-0.5">
+              <TextSkeleton line="h-6" className={cn('h-4', WIDTHS[i % WIDTHS.length])} />
+              {subtitles.map((column) => <TextSkeleton key={column.label} className="w-1/2" />)}
+            </div>
+            {badges.map((column) => <Skeleton key={column.label} className="mt-0.5 h-6 w-16" />)}
+            {extra && <Skeleton className="mt-0.5 size-5" />}
           </div>
+          {listed.length > 0 && (
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 border-t pt-3">
+              {listed.map((column, j) => (
+                <div key={column.label} className={cn(column.card === 'wide' && 'col-span-2')}><TextSkeleton line="h-4" className="h-3 w-16" /><TextSkeleton className={WIDTHS[(i + j) % WIDTHS.length]} /></div>
+              ))}
+            </div>
+          )}
         </div>
       ))}
-    </div>
+    </Waiting>
   );
 }

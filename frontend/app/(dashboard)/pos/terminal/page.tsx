@@ -18,8 +18,8 @@ import { Choice } from '@/components/ui/choice';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IconButton } from '@/components/ui/icon-button';
-import { cardButtonStyles } from '@/components/ui/card';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { cardButtonStyles, cardStyles } from '@/components/ui/card';
+import { ButtonSkeleton, TextSkeleton, Waiting } from '@/components/ui/skeletons';
 
 interface CartLine {
   product_id: number;
@@ -31,6 +31,17 @@ interface CartLine {
 }
 
 const cents = (v: string) => (v ? toCents(v) : 0);
+
+/** The products until they arrive, each as big as a real one. */
+const ProductsSkeleton = () => (
+  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+    {Array.from({ length: 12 }, (_, i) => (
+      <div key={i} className={cn(cardStyles, 'p-4')}>
+        <TextSkeleton line="h-4.5" className={i % 2 ? 'w-3/4' : 'w-full'} /><TextSkeleton line="mt-1 h-4" className="h-2.5 w-1/2" /><TextSkeleton line="mt-2 h-6" className="w-2/3" />
+      </div>
+    ))}
+  </div>
+);
 
 export default function PosTerminalPage() {
   const router   = useRouter();
@@ -164,7 +175,19 @@ export default function PosTerminalPage() {
   };
 
   if (sessionLoading) {
-    return <PageSkeleton />;
+    return (
+      <Waiting className="-m-4 flex min-h-[calc(100dvh-3.5rem)] flex-col md:-m-6 md:h-[calc(100vh-3.5rem)] md:flex-row">
+        <div className="border-b p-3 md:hidden"><ButtonSkeleton className="w-full" /></div>
+        <div className="flex min-w-0 flex-1 flex-col bg-muted/10 md:border-e">
+          <div className="border-b p-4"><ButtonSkeleton className="w-full" /></div>
+          <div className="p-4"><ProductsSkeleton /></div>
+        </div>
+        <div className="flex w-96 flex-col bg-card max-md:hidden">
+          <div className="flex justify-between border-b px-4 py-2"><TextSkeleton line="h-6" className="h-3 w-24" /><Skeleton className="h-6 w-20" /></div>
+          <div className="mt-auto space-y-4 border-t p-4"><ButtonSkeleton className="w-full" /><TextSkeleton line="h-7" className="h-5 w-full" /><ButtonSkeleton className="w-full" /><ButtonSkeleton className="w-full" /></div>
+        </div>
+      </Waiting>
+    );
   }
 
   if (!session) {
@@ -202,10 +225,7 @@ export default function PosTerminalPage() {
         {/* Product grid */}
         <div className="flex-1 overflow-y-auto p-4">
           {productsLoading ? (
-            <div role="status" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              <span className="sr-only">{t('Loading products…')}</span>
-              {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
-            </div>
+            <Waiting><ProductsSkeleton /></Waiting>
           ) : filtered.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t('No products match.')}</p>
           ) : (

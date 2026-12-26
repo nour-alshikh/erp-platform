@@ -16,7 +16,6 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatMonth } from '@/lib/utils/dates';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import {
   AreaChart,
   Area,
@@ -34,6 +33,7 @@ import { StatCard, type StatTone } from '@/components/ui/stat-card';
 import { chartMoney, chartTooltip } from '@/components/ui/chart';
 import { Panel } from '@/components/overview/Panel';
 import { ModuleCards } from '@/components/overview/ModuleCards';
+import { BarsSkeleton, ChartSkeleton, RankSkeleton, RowsSkeleton } from '@/components/ui/skeletons';
 
 /** The colour of the small chart in each card. */
 const lines: Partial<Record<StatTone, string>> = {
@@ -134,7 +134,7 @@ function DashboardFigures() {
       {/* ── Revenue Trend ─────────────────────────────────────────────── */}
       <Panel title={t('Revenue and Expenses — Last 12 Months')} href="/reports/income-statement">
         {trendLoading ? (
-          <Skeleton className="h-52 w-full" />
+          <ChartSkeleton />
         ) : (
           <div dir="ltr"><ResponsiveContainer width="100%" height={260}>
             <AreaChart data={months.map((m) => ({ ...m, month: formatMonth(m.month) }))} margin={{ top: 4, right: 28, left: 0, bottom: 0 }}>
@@ -155,7 +155,7 @@ function DashboardFigures() {
         {/* Top Products */}
         <Panel title={t('Top 5 Products by Revenue')} href="/reports/sales">
           {productsLoading ? (
-            <Skeleton className="h-44 w-full" />
+            <BarsSkeleton />
           ) : products?.length ? (
             <div dir="ltr"><ResponsiveContainer width="100%" height={180}>
               <BarChart
@@ -187,7 +187,7 @@ function DashboardFigures() {
         {/* Top Customers */}
         <Panel title={t('Top 5 Customers by Revenue')} href="/sales/customers" permission="view-sales">
           {customersLoading ? (
-            <Skeleton className="h-44 w-full" />
+            <RankSkeleton numbered />
           ) : customers?.length ? (
             <div className="space-y-4 pt-1">
               {customers.map((c: any, i: number) => (
@@ -223,7 +223,7 @@ function DashboardFigures() {
         {/* Low Stock Alerts */}
         <Panel title={t('Low Stock Alerts')} href="/inventory/products" permission="view-inventory">
           {lowStockLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <RowsSkeleton className="py-2" />
           ) : lowStock?.length ? (
             <div className="divide-y">
               {lowStock.map((item: any, i: number) => (
@@ -249,7 +249,7 @@ function DashboardFigures() {
         {/* Recent Transactions */}
         <Panel title={t('Recent Transactions')} href="/sales/invoices" permission="view-sales">
           {activityLoading ? (
-            <Skeleton className="h-40 w-full" />
+            <RowsSkeleton badge className="py-2" />
           ) : activity?.length ? (
             <div className="divide-y">
               {activity.map((item: any, i: number) => (

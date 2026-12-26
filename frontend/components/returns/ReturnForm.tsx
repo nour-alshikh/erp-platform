@@ -10,6 +10,19 @@ import { Field, FormPanel, SelectField, apiError, today } from '@/components/for
 import { Input } from '@/components/ui/input';
 import { ReturnLines, chosenLines, type QtyInputs, type ReturnableLine } from './ReturnLines';
 import { returnLabel } from './labels';
+import { Card } from '@/components/ui/card';
+import { ButtonSkeleton, FieldSkeleton, PageSkeleton, TableSkeleton, TextSkeleton } from '@/components/ui/skeletons';
+
+/** The page until the document arrives. */
+export const ReturnFormSkeleton = ({ warehouse }: { warehouse?: boolean }) => (
+  <PageSkeleton className="max-w-4xl" note={<TextSkeleton className="h-3 w-96" />}>
+    <Card title={<TextSkeleton line="h-6" />} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      {warehouse && <FieldSkeleton />}<FieldSkeleton /><FieldSkeleton />
+      <div className="sm:col-span-2"><TableSkeleton cols="tnnin" rows={3} foot /></div>
+      <div className="flex gap-2 sm:col-span-2"><ButtonSkeleton className="w-32" /><ButtonSkeleton className="w-24" /></div>
+    </Card>
+  </PageSkeleton>
+);
 
 export function ReturnForm({ module, title, note, lines, minDate, warehouses, initialWarehouseId, backTo, toPayload }: {
   module: ReturnModule;

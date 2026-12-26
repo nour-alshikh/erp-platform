@@ -15,7 +15,8 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { StatCard } from '@/components/ui/stat-card';
 import { Notice } from '@/components/ui/notice';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Card } from '@/components/ui/card';
+import { PeriodSkeleton, SectionSkeleton, StatsSkeleton, TextSkeleton, Waiting } from '@/components/ui/skeletons';
 
 function Section({ title, totalLabel, rows, total }: {
   title: string;
@@ -94,7 +95,12 @@ export default function BalanceSheetPage() {
       </div>
 
       {isLoading ? (
-        <TableSkeleton />
+        <Waiting className="space-y-6">
+          <PeriodSkeleton />
+          <StatsSkeleton count={3} className="sm:grid-cols-3" />
+          <Card className="space-y-1 p-4"><TextSkeleton className="w-24" /><TextSkeleton className="w-4/5" /></Card>
+          {[t('Assets'), t('Liabilities'), t('Equity')].map((title) => <SectionSkeleton key={title} title={title} cols="ctn" rows={3} foot />)}
+        </Waiting>
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground print:text-center">{t('As of: {asOfDate}', { asOfDate: formatDate(data.as_of_date) })}</p>

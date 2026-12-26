@@ -10,7 +10,8 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { Skeleton } from '@/components/ui/skeleton';
+import { AmountsSkeleton, ButtonSkeleton, DetailsSkeleton, PageSkeleton } from '@/components/ui/skeletons';
 
 export default function EmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -19,7 +20,14 @@ export default function EmployeeProfilePage() {
   const { data: employee, isLoading } = useEmployee(Number(id));
   const { data: attendance } = useAttendance(Number(id), month);
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton>
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <Card title={t('Details')} action={<Skeleton className="h-6 w-16" />}><DetailsSkeleton count={6} columns={2} /></Card>
+        <Card title={t('Attendance')} action={<ButtonSkeleton className="w-44" />}><AmountsSkeleton rows={5} /></Card>
+      </div>
+    </PageSkeleton>
+  );
   if (!employee)  return <p>{t('Employee not found.')}</p>;
 
   return (

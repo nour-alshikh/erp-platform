@@ -24,7 +24,7 @@ import { PageTabs } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icon';
 import { Card, cardStyles } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { ButtonSkeleton, DetailsSkeleton, PageSkeleton, TabsSkeleton } from '@/components/ui/skeletons';
 
 export default function OpportunityPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -36,7 +36,12 @@ export default function OpportunityPage() {
   const remove = useRemoveOpportunity();
   const [form, setForm] = useState<'edit' | 'lost' | null>(null);
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back badge actions={['w-20', 'w-40']} className="max-w-4xl">
+      <div className="flex flex-wrap gap-2">{['w-28', 'w-28', 'w-28', 'w-32', 'w-28', 'w-28'].map((width, i) => <ButtonSkeleton key={i} className={cn('h-9', width)} />)}</div>
+      <TabsSkeleton count={2}><Card><DetailsSkeleton count={5} /></Card></TabsSkeleton>
+    </PageSkeleton>
+  );
   if (!opportunity) return <p className="text-destructive">{t('Opportunity not found.')}</p>;
 
   const o = opportunity;

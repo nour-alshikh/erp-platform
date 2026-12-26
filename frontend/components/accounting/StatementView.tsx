@@ -12,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { PeriodSkeleton, TableSkeleton, Waiting } from '@/components/ui/skeletons';
 
 /** Empty dates: the API uses the current financial year up to today, and the inputs show what it used. */
 export const thisYear = (): Period => ({ from: '', to: '' });
@@ -101,7 +101,7 @@ export function StatementView({
       </div>
 
       {loading ? (
-        <TableSkeleton />
+        <Waiting className="space-y-6"><PeriodSkeleton /><TableSkeleton cols="tttnnn" rows={6} foot /></Waiting>
       ) : error ? (
         <p className="text-destructive">{t('Could not load the statement. Check the dates and try again.')}</p>
       ) : data ? (

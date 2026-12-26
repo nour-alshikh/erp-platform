@@ -26,7 +26,7 @@ import { returnLabel } from './labels';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { AmountsSkeleton, DetailsSkeleton, PageSkeleton, PaperSkeleton } from '@/components/ui/skeletons';
 
 export function ReturnDetails({ module }: { module: ReturnModule }) {
   const { id } = useParams<{ id: string }>();
@@ -35,7 +35,14 @@ export function ReturnDetails({ module }: { module: ReturnModule }) {
   const { hasPermission } = usePermissions();
   const cancel = useCancelReturn(module, Number(id));
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back title={null} actions={['w-36', 'w-24']} className="max-w-3xl">
+      <PaperSkeleton>
+        <DetailsSkeleton count={4} columns={2} />
+        <AmountsSkeleton rows={4} title />
+      </PaperSkeleton>
+    </PageSkeleton>
+  );
   if (!note) return <p className="text-destructive">{t('Return not found.')}</p>;
 
   async function handleCancel(number: string) {
@@ -48,7 +55,7 @@ export function ReturnDetails({ module }: { module: ReturnModule }) {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="flex items-center justify-between gap-2 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href={label.path} className="text-sm text-muted-foreground hover:underline">{t(label.back)}</Link>
         <div className="flex gap-2">
           {!note.cancelled_on && hasPermission(label.permission) && (

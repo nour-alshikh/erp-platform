@@ -19,6 +19,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Card, cardStyles } from '@/components/ui/card';
+import { ButtonSkeleton, FieldSkeleton, SectionSkeleton, TextSkeleton } from '@/components/ui/skeletons';
 
 /** As typed. The year follows the months, and the months follow the year when it is typed. */
 interface Row { year: string; months: string[] }
@@ -50,6 +51,17 @@ function monthsFrom(start: string): string[] {
 const yearName = (start: string) => Array.from(new Set([start.slice(0, 4), monthsFrom(start)[11].slice(0, 4)])).join('/');
 
 /** Writes a new budget, or changes the amounts of one. */
+/** The form until its accounts arrive. `fresh` is a new budget, which starts with its year and branch. */
+export const BudgetFormSkeleton = ({ fresh }: { fresh?: boolean }) => (
+  <div className="space-y-6">
+    {fresh && <div className="grid max-w-2xl gap-4 sm:grid-cols-2"><FieldSkeleton /><FieldSkeleton hint /></div>}
+    <Card className="flex flex-wrap items-end gap-3"><FieldSkeleton hint className="max-w-sm grow basis-60" /><ButtonSkeleton className="w-36 sm:mb-5" /></Card>
+    <div><TextSkeleton className="w-full max-w-3xl" /><TextSkeleton className="w-2/3 max-w-xl" /></div>
+    <SectionSkeleton title={t('Revenue')} cols="tia" rows={3} />
+    <SectionSkeleton title={t('Expenses')} cols="tia" />
+  </div>
+);
+
 export function BudgetForm({ budget, accounts, thisYear }: {
   budget?: Budget;
   accounts: Account[];

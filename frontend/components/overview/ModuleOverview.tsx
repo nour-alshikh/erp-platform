@@ -22,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { StatCard } from '@/components/ui/stat-card';
 import { moduleViews, type FigureView, type ListView, type ModuleView } from './modules';
 import { Panel } from './Panel';
+import { ChartSkeleton, RankSkeleton, RowsSkeleton, TextSkeleton } from '@/components/ui/skeletons';
 
 /** The first page of a module: its figures, what waits for someone, the last months, and two short lists. */
 export function ModuleOverview({ module }: { module: OverviewModule }) {
@@ -69,15 +70,17 @@ export function ModuleOverview({ module }: { module: OverviewModule }) {
 function Figure({ view, figures }: { view: FigureView; figures?: Overview['figures'] }) {
   const { hasPermission } = usePermissions();
   const value = figures?.[view.name];
-  const before = figures?.[`${view.name}_before`];
+  const before = view.compared && figures?.[`${view.name}_before`];
   const show = (amount: unknown) => typeof amount !== 'number' ? '—'
     : view.as === 'percent' ? `${formatNumber(amount)}%` : view.as === 'count' ? formatNumber(amount) : formatCents(amount);
   const bad = typeof value === 'number' && (view.bad === 'late' ? value > 0 : view.bad === 'loss' && value < 0);
+  // As long as the sentence it stands for, which takes two lines in a narrow card.
+  const waiting = !figures && (view.note || view.compared) && <div><TextSkeleton className="h-3 w-4/5" />{view.compared && <TextSkeleton line="h-5 @[17rem]:hidden" className="h-3 w-1/2" />}</div>;
   const note = figures && view.note ? view.note(figures) : typeof before === 'number' ? t('Same days last month: {amount}', { amount: show(before) }) : null;
 
   return (
     <StatCard label={t(view.label)} value={show(value)} icon={view.icon} tone={bad ? 'red' : 'module'} loading={!figures}
-      note={note && <span className="text-muted-foreground">{note}</span>}
+      note={waiting || note && <span className="text-muted-foreground">{note}</span>}
       href={!view.permission || hasPermission(view.permission) ? view.href : undefined} />
   );
 }
@@ -88,7 +91,9 @@ function Tasks({ view, tasks }: { view: ModuleView['tasks']; tasks?: Overview['t
 
   return (
     <Card title={t('Waiting for You')} className="p-2">
-      {!tasks ? <Skeleton className="m-3 h-40" /> : waiting.length ? (
+      {!tasks ? (
+        <div>{['w-3/5', 'w-4/5', 'w-1/2'].map((width) => <div key={width} className="flex items-center gap-3 px-3 py-2.5"><Skeleton className="size-7 rounded-lg" /><div className="flex-1"><Skeleton className={cn('h-3.5', width)} /></div><Skeleton className="h-6 w-8" /></div>)}</div>
+      ) : waiting.length ? (
         <ul>
           {waiting.map(([name, task]) => {
             const content = (
@@ -125,7 +130,7 @@ function Trend({ view, rows }: { view: ModuleView['trend']; rows?: Overview['tre
 
   return (
     <Card title={t(view.title)}>
-      {!rows ? <Skeleton className="h-64 w-full" /> : rows.every((row) => view.series.every(({ key }) => !row[key])) ? (
+      {!rows ? <ChartSkeleton /> : rows.every((row) => view.series.every(({ key }) => !row[key])) ? (
         <p className="py-24 text-center text-sm text-muted-foreground">{t('Nothing recorded in this period yet.')}</p>
       ) : (
         <>
@@ -161,7 +166,7 @@ function ShortList({ view, rows }: { view: ListView; rows?: Overview['lists'][st
 
   return (
     <Panel title={t(view.title)} href={view.href} permission={view.permission}>
-      {!rows ? <Skeleton className="h-44 w-full" /> : rows.length ? (
+      {!rows ? (view.share ? <RankSkeleton /> : <div className="-my-2"><RowsSkeleton /></div>) : rows.length ? (
         <ul className={view.share ? 'space-y-4' : '-my-2 divide-y'}>
           {rows.map((row, i) => {
             const { title, note, value, href, late } = view.row(row);

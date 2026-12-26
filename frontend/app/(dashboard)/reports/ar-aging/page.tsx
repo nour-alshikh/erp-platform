@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { StatCard, TotalCard, type StatTone } from '@/components/ui/stat-card';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { StatsSkeleton, TableSkeleton, TotalSkeleton, Waiting } from '@/components/ui/skeletons';
 
 const bucketLabels: Record<string, string> = {
   current: msg('Current'),
@@ -46,7 +46,11 @@ export default function ArAgingPage() {
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('AR Aging Report')}</h1>
 
       {isLoading ? (
-        <TableSkeleton />
+        <Waiting className="space-y-6">
+          <StatsSkeleton count={5} className="grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5" />
+          <TotalSkeleton />
+          <TableSkeleton cols="tttbn" />
+        </Waiting>
       ) : data ? (
         <>
           {/* Bucket summary */}

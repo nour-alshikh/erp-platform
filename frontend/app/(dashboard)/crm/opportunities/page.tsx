@@ -15,8 +15,9 @@ import { OpportunityForm } from '@/components/crm/CrmForms';
 import { opportunityColumns } from '@/components/crm/OpportunityTable';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { cardButtonStyles } from '@/components/ui/card';
+import { cardButtonStyles, cardStyles } from '@/components/ui/card';
 import { DataTable } from '@/components/DataTable';
+import { TextSkeleton } from '@/components/ui/skeletons';
 
 const OPEN = OPEN_STAGES.join();
 
@@ -45,6 +46,7 @@ export default function OpportunitiesPage() {
 
       {/* Each card shows its opportunities, and again to show all. */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">
+        {!cards && Array.from({ length: 7 }, (_, i) => <div key={i} className={cn(cardStyles, 'p-3')}><TextSkeleton className="w-20" /><TextSkeleton line="h-7" className="h-5 w-24" /></div>)}
         {cards?.map((c) => {
           const chosen = list.filters.stage === c.stage;
           return (

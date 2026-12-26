@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { PeriodSkeleton, TableSkeleton, Waiting } from '@/components/ui/skeletons';
 
 const GROUPS: Record<SalesGroup, string> = {
   customer: msg('Customer'),
@@ -71,6 +72,7 @@ export default function SalesReportPage() {
       </form>
 
       {isError && <p className="text-destructive">{t('The report could not be loaded. Try again.')}</p>}
+      {!report && isFetching && <Waiting className="space-y-4"><PeriodSkeleton /><TableSkeleton cols="tnnnnnnnn" foot /></Waiting>}
       {report && (
         <div className="space-y-4">
           <div className="hidden print:block"><PaperHeader company={company} title={t('Sales Report')} /></div>

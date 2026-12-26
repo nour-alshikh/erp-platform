@@ -43,7 +43,9 @@ export function StatCard({ label, value, icon, tone, note, loading, href, classN
           <span className={cn('shrink-0 rounded-lg p-1.5 text-card', tile)}><Icon name={icon} className="size-5" /></span>
         </div>
         {/* A long amount in a narrow card gets smaller instead of being cut. */}
-        {loading ? <Skeleton className="mt-1 h-8 w-32" /> : <p className="mt-1 text-lg font-bold tabular-nums @[11rem]:text-xl @[13rem]:text-2xl">{value}</p>}
+        <div className="mt-1 text-lg font-bold tabular-nums @[11rem]:text-xl @[13rem]:text-2xl">
+          {loading ? <span className="flex h-lh items-center"><Skeleton className="h-3/4 w-32" /></span> : value}
+        </div>
         {note && <div className="mt-1 text-sm">{note}</div>}
       </div>
       {children}

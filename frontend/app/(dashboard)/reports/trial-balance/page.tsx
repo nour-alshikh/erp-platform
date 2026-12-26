@@ -14,7 +14,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { PeriodSkeleton, TableSkeleton, Waiting } from '@/components/ui/skeletons';
 
 function monthStart() { return today().slice(0, 8) + '01'; }
 
@@ -59,7 +59,7 @@ export default function TrialBalancePage() {
       </div>
 
       {isLoading ? (
-        <TableSkeleton />
+        <Waiting className="space-y-6"><PeriodSkeleton /><TableSkeleton cols="cttnnn" rows={8} foot /></Waiting>
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground print:text-center">

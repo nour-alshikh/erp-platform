@@ -12,7 +12,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { AmountsSkeleton, PageSkeleton, PaperSkeleton } from '@/components/ui/skeletons';
 
 const minus = (amount: number) => (amount ? `−${formatCents(amount)}` : formatCents(0));
 
@@ -21,7 +21,16 @@ export default function SessionReportPage() {
   const { data: report, isLoading } = usePosSessionReport(Number(id));
   const { data: company } = useCompany();
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back title={null} actions={['w-24']} className="max-w-2xl">
+      <PaperSkeleton signed>
+        <AmountsSkeleton rows={2} />
+        <AmountsSkeleton rows={6} title />
+        <AmountsSkeleton rows={3} title />
+        <AmountsSkeleton rows={5} title />
+      </PaperSkeleton>
+    </PageSkeleton>
+  );
   if (!report) return <p className="text-destructive">{t('This session does not exist, or it belongs to another cashier.')}</p>;
 
   const { session, sales, payments, voids, returns } = report;

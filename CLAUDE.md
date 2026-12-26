@@ -40,6 +40,7 @@ Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, F
 - Parts of a screen are `PageTabs` (the open one is `?tab=` in the address); one of two or three short choices is a `Choice`; every menu of actions is an `ActionMenu`
 - Each module has a colour (`--module-*` in `globals.css`) and an icon in `lib/nav.ts`; inside a `data-module` use `bg-module`, `text-module`, never the colour itself
 - The first page of a big module is `ModuleOverview`: its data comes from `OverviewService` (`GET /api/overview/{module}`), its texts and links from `components/overview/modules.ts`
+- While its data loads, a page shows a skeleton of its own shape made of the parts in `components/ui/skeletons.tsx`; when you change a page, change its skeleton. `AppLoader` is only for the first opening, and `PageMotion` moves every new page in
 - Dates follow `APP_TIMEZONE` (Egypt by default): use `now()` and never SQL `CURDATE()`; in the frontend use `today()` from `lib/utils/dates`
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)

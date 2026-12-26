@@ -1,6 +1,7 @@
 'use client';
 
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ButtonSkeleton, TextSkeleton, Waiting } from '@/components/ui/skeletons';
 import { FOLLOW_UP_TYPES } from '@/lib/api/crm';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useCrmUsers, useFollowUps } from '@/lib/hooks/useCrm';
@@ -40,7 +41,14 @@ export default function FollowUpsPage() {
       </ListFilters>
 
       {followUps.isLoading ? (
-        <TableSkeleton />
+        <Waiting className={cn(cardStyles, 'divide-y')}>
+          {['w-40', 'w-56', 'w-48', 'w-60'].map((width) => (
+            <div key={width} className="flex flex-wrap items-start justify-between gap-3 p-4">
+              <div className="space-y-1"><div className="flex gap-2"><Skeleton className="h-6 w-16" /><TextSkeleton line="h-6" className="w-24" /></div><TextSkeleton className={width} /><TextSkeleton className="w-32" /></div>
+              <div className="flex gap-1"><ButtonSkeleton className="h-9 w-20" /><ButtonSkeleton className="h-9 w-20" /></div>
+            </div>
+          ))}
+        </Waiting>
       ) : rows?.length ? (
         <ul className={cn(cardStyles, 'divide-y')}>{rows.map((f) => <FollowUpItem key={f.id} followUp={f} about />)}</ul>
       ) : (

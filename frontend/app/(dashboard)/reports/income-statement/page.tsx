@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { StatCard, TotalCard } from '@/components/ui/stat-card';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { PeriodSkeleton, SectionSkeleton, StatsSkeleton, Waiting } from '@/components/ui/skeletons';
 
 function monthStart() { return today().slice(0, 8) + '01'; }
 
@@ -76,7 +76,12 @@ export default function IncomeStatementPage() {
       </div>
 
       {isLoading ? (
-        <TableSkeleton />
+        <Waiting className="space-y-6">
+          <PeriodSkeleton />
+          <StatsSkeleton count={3} className="sm:grid-cols-3" />
+          <SectionSkeleton title={t('Revenue')} cols="ctn" rows={3} foot />
+          <SectionSkeleton title={t('Expenses')} cols="ctn" foot />
+        </Waiting>
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground print:text-center">

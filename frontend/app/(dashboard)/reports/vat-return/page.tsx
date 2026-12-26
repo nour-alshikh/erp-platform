@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { TotalCard } from '@/components/ui/stat-card';
+import { PeriodSkeleton, SectionSkeleton, TotalSkeleton, Waiting } from '@/components/ui/skeletons';
 
 const SOURCES: Record<VatSource, string> = {
   invoice: msg('Invoices'),
@@ -56,6 +57,14 @@ export default function VatReturnPage() {
         <Button type="submit" loading={isFetching}><Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}</Button>
       </form>
 
+      {!report && isFetching && (
+        <Waiting className="space-y-6">
+          <PeriodSkeleton />
+          <SectionSkeleton title={t('Sales — VAT collected (2050)')} cols="tnn" rows={3} foot />
+          <SectionSkeleton title={t('Purchases — VAT paid (1060)')} cols="tnn" rows={2} foot />
+          <TotalSkeleton />
+        </Waiting>
+      )}
       {report && (
         <div className="space-y-6">
           <div className="hidden print:block"><PaperHeader company={company} title={t('VAT Return · الإقرار الضريبي')} /></div>

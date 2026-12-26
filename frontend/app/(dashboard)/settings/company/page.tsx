@@ -12,14 +12,25 @@ import { CompanyFields } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Card, cardStyles } from '@/components/ui/card';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ButtonSkeleton, FieldSkeleton, PageSkeleton, TextSkeleton } from '@/components/ui/skeletons';
 
 const MAX_LOGO_KB = 512;
 
 export default function CompanyPage() {
   const { data: company, isLoading } = useCompany();
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton title={t('Company Settings')} className="max-w-3xl">
+      <Card title={t('Logo')} className="flex flex-wrap items-center gap-6"><Skeleton className="size-24 rounded-lg" /><div className="space-y-2"><TextSkeleton line="h-7" className="w-56" /><TextSkeleton line="h-4" className="h-3 w-72" /></div></Card>
+      <Card className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <FieldSkeleton /><FieldSkeleton />
+        <FieldSkeleton tall hint className="sm:col-span-2" />
+        <FieldSkeleton hint /><FieldSkeleton hint /><FieldSkeleton hint />
+        <ButtonSkeleton className="w-24 sm:col-span-2" />
+      </Card>
+    </PageSkeleton>
+  );
   if (!company) return <p className="text-destructive">{t('Could not load the company settings.')}</p>;
 
   return (

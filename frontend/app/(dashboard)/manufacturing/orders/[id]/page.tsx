@@ -24,7 +24,7 @@ import { Card } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
 import { DetailList } from '@/components/ui/detail-list';
 import { Notice } from '@/components/ui/notice';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { DetailsSkeleton, PageSkeleton, TableSkeleton } from '@/components/ui/skeletons';
 
 export default function ManufacturingOrderPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -34,7 +34,12 @@ export default function ManufacturingOrderPage() {
   const undo = useUndoOrder();
   const [form, setForm] = useState<'edit' | 'finish' | null>(null);
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back badge actions={['w-32', 'w-20', 'w-28']} className="max-w-4xl">
+      <Card><DetailsSkeleton count={7} /></Card>
+      <TableSkeleton cols="tnn" rows={4} />
+    </PageSkeleton>
+  );
   if (!order) return <p className="text-destructive">{t('Manufacturing order not found.')}</p>;
 
   const planned = order.status === 'planned';

@@ -10,19 +10,29 @@ import { formatDateTime } from '@/lib/utils/dates';
 import { AmountRow } from '@/components/layout/PaperHeader';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { AmountsSkeleton, PageSkeleton, TextSkeleton } from '@/components/ui/skeletons';
 
 export default function ReceiptPage() {
   const { id } = useParams<{ id: string }>();
   const { data: sale, isLoading } = usePosSale(Number(id));
   const { data: company } = useCompany();
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton title={null} actions={['w-36', 'w-28', 'w-28']}>
+      <div className="w-[72mm] space-y-3 rounded-lg border p-3">
+        <div className="flex flex-col items-center"><TextSkeleton className="w-28" /><TextSkeleton line="h-4" className="h-2.5 w-40" /></div>
+        <div className="border-y border-dashed py-2"><TextSkeleton line="h-4" className="h-2.5 w-24" /><TextSkeleton line="h-4" className="h-2.5 w-36" /></div>
+        <AmountsSkeleton rows={4} />
+        <div className="border-t border-dashed pt-2"><AmountsSkeleton rows={3} /></div>
+        <TextSkeleton line="h-4" className="mx-auto h-2.5" />
+      </div>
+    </PageSkeleton>
+  );
   if (!sale) return <p className="text-destructive">{t('Receipt not found.')}</p>;
 
   return (
     <div className="space-y-6">
-      <div className="flex gap-2 print:hidden">
+      <div className="flex flex-wrap gap-2 print:hidden">
         <Button onClick={() => window.print()}><Icon name="print" />{t('Print receipt')}</Button>
         <Link href="/pos/terminal" className={buttonVariants({ variant: 'outline' })}><Icon name="point_of_sale" />{t('Terminal')}</Link>
         <Link href="/pos/sessions" className={buttonVariants({ variant: 'ghost' })}><Icon name="history" />{t('Sessions')}</Link>

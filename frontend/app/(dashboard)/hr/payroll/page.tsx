@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { cardStyles } from '@/components/ui/card';
 import { DataTable } from '@/components/DataTable';
+import { ButtonSkeleton, TableSkeleton, TextSkeleton, Waiting } from '@/components/ui/skeletons';
 
 /** ?run= opens a month: the payslip links back with it. */
 export default function PayrollPage() {
@@ -31,7 +32,7 @@ export default function PayrollPage() {
 
   const list = useListState('status');
   const runs = usePayrolls(list.filters);
-  const { data: run } = usePayroll(selected);
+  const { data: run, isLoading: opening } = usePayroll(selected);
   const { data: settings } = usePayrollSettings();
   const runPayroll = useRunPayroll();
 
@@ -88,7 +89,12 @@ export default function PayrollPage() {
         </div>
 
         {run ? <PayrollRunDetails key={run.id} run={run} />
-          : <p className="text-sm text-muted-foreground">{t('Select a payroll run to see its details.')}</p>}
+          : opening ? (
+            <Waiting className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2"><TextSkeleton line="h-7" className="h-5 w-44" /><ButtonSkeleton className="w-32" /></div>
+              <TableSkeleton cols="ttna" foot />
+            </Waiting>
+          ) : <p className="text-sm text-muted-foreground">{t('Select a payroll run to see its details.')}</p>}
       </div>
     </div>
   );

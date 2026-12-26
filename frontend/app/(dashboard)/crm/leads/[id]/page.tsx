@@ -23,7 +23,7 @@ import { PageTabs } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { DetailsSkeleton, PageSkeleton, TabsSkeleton } from '@/components/ui/skeletons';
 
 export default function LeadPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -34,7 +34,11 @@ export default function LeadPage() {
   const remove = useRemoveLead();
   const [form, setForm] = useState<'edit' | 'convert' | 'opportunity' | null>(null);
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back badge actions={['w-32', 'w-20', 'w-40']} className="max-w-4xl">
+      <TabsSkeleton count={3}><Card><DetailsSkeleton count={7} /></Card></TabsSkeleton>
+    </PageSkeleton>
+  );
   if (!lead) return <p className="text-destructive">{t('Lead not found.')}</p>;
 
   const canEdit = hasPermission('edit-sales');

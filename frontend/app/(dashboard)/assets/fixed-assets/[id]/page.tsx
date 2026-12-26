@@ -30,7 +30,7 @@ import { Card } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
 import { DetailList } from '@/components/ui/detail-list';
 import { Notice } from '@/components/ui/notice';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { DetailsSkeleton, PageSkeleton, StatsSkeleton, TabsSkeleton } from '@/components/ui/skeletons';
 
 export default function AssetPage() {
   const { id } = useParams<{ id: string }>();
@@ -40,7 +40,12 @@ export default function AssetPage() {
   const undo = useUndoDisposal();
   const [form, setForm] = useState<'edit' | 'dispose' | null>(null);
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back badge actions={['w-20', 'w-32']} className="max-w-4xl">
+      <StatsSkeleton count={3} className="sm:grid-cols-3" />
+      <TabsSkeleton count={2}><Card><DetailsSkeleton count={8} /></Card></TabsSkeleton>
+    </PageSkeleton>
+  );
   if (!asset) return <p className="text-destructive">{t('Asset not found.')}</p>;
 
   const canEdit = hasPermission('manage-journals');

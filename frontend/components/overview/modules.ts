@@ -15,6 +15,8 @@ export type FigureView = Link & {
   as?: 'count' | 'percent';
   /** Red when it is more than nothing (`late`) or less than nothing (`loss`). */
   bad?: 'late' | 'loss';
+  /** Comes with the same days of last month, as `x_before`. */
+  compared?: true;
   note?: (figures: Overview['figures']) => string | null;
 };
 export type TaskView = Link & { label: string; icon: IconName };
@@ -53,8 +55,8 @@ export const moduleViews: Record<OverviewModule, () => ModuleView> = {
   sales: () => ({
     actions: [{ label: msg('New Quotation'), icon: 'request_quote', href: '/sales/quotations/new', permission: 'create-sales' }],
     figures: [
-      { name: 'sales', label: msg('Sales This Month'), icon: 'trending_up', href: `/sales/invoices?date_from=${monthStart()}` },
-      { name: 'collected', label: msg('Collected From Customers This Month'), icon: 'payments', href: '/accounting/receipts', permission: 'view-accounting' },
+      { name: 'sales', label: msg('Sales This Month'), icon: 'trending_up', compared: true, href: `/sales/invoices?date_from=${monthStart()}` },
+      { name: 'collected', label: msg('Collected From Customers This Month'), icon: 'payments', compared: true, href: '/accounting/receipts', permission: 'view-accounting' },
       { name: 'receivable', label: msg('Customers Owe You'), icon: 'account_balance_wallet', href: '/sales/invoices?status=unpaid,partial' },
       { name: 'overdue', label: msg('Overdue'), icon: 'event_busy', bad: 'late', href: '/sales/invoices?overdue=1' },
     ],
@@ -80,8 +82,8 @@ export const moduleViews: Record<OverviewModule, () => ModuleView> = {
   purchasing: () => ({
     actions: [{ label: msg('New Purchase Order'), icon: 'add_shopping_cart', href: '/purchasing/purchase-orders/new', permission: 'create-purchasing' }],
     figures: [
-      { name: 'purchases', label: msg('Purchases This Month'), icon: 'shopping_cart', href: `/purchasing/bills?date_from=${monthStart()}` },
-      { name: 'paid', label: msg('Paid to Vendors This Month'), icon: 'payments', href: '/accounting/payments', permission: 'view-accounting' },
+      { name: 'purchases', label: msg('Purchases This Month'), icon: 'shopping_cart', compared: true, href: `/purchasing/bills?date_from=${monthStart()}` },
+      { name: 'paid', label: msg('Paid to Vendors This Month'), icon: 'payments', compared: true, href: '/accounting/payments', permission: 'view-accounting' },
       { name: 'payable', label: msg('You Owe Vendors'), icon: 'account_balance_wallet', href: '/purchasing/bills?status=unpaid,partial' },
       { name: 'overdue', label: msg('Overdue'), icon: 'event_busy', bad: 'late', href: '/purchasing/bills?overdue=1' },
     ],
@@ -220,9 +222,9 @@ export const moduleViews: Record<OverviewModule, () => ModuleView> = {
     actions: [{ label: msg('Follow-ups'), icon: 'call', href: '/crm/follow-ups', permission: 'view-sales' }],
     figures: [
       { name: 'open', label: msg('Open Opportunities'), icon: 'handshake', href: `/crm/opportunities?stage=${open}` },
-      { name: 'won', label: msg('Won This Month'), icon: 'emoji_events', href: '/crm/opportunities?stage=won' },
+      { name: 'won', label: msg('Won This Month'), icon: 'emoji_events', compared: true, href: '/crm/opportunities?stage=won' },
       { name: 'win_rate', label: msg('Win Rate'), icon: 'percent', as: 'percent', note: () => t('Of those closed in the last 12 months') },
-      { name: 'leads', label: msg('New Leads This Month'), icon: 'person_add', as: 'count', href: '/crm/leads' },
+      { name: 'leads', label: msg('New Leads This Month'), icon: 'person_add', compared: true, as: 'count', href: '/crm/leads' },
     ],
     tasks: {
       follow_ups_due: { label: msg('Follow-ups for today, and late ones'), icon: 'call', href: '/crm/follow-ups?when=due&assigned_to=all' },

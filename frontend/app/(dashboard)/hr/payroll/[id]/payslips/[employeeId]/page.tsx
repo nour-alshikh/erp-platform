@@ -15,13 +15,21 @@ import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { TotalCard } from '@/components/ui/stat-card';
 import { DetailList } from '@/components/ui/detail-list';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { AmountsSkeleton, DetailsSkeleton, PageSkeleton, PaperSkeleton, TotalSkeleton } from '@/components/ui/skeletons';
 
 export default function PayslipPage() {
   const { id, employeeId } = useParams<{ id: string; employeeId: string }>();
   const { data: slip, isLoading } = usePayslip(Number(id), Number(employeeId));
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back title={null} actions={['w-20', 'w-24']} className="max-w-3xl">
+      <PaperSkeleton signed>
+        <DetailsSkeleton count={4} columns={2} />
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2"><AmountsSkeleton rows={4} title /><AmountsSkeleton rows={4} title /></div>
+        <TotalSkeleton />
+      </PaperSkeleton>
+    </PageSkeleton>
+  );
   if (!slip) return <p className="text-destructive">{t('Payslip not found.')}</p>;
 
   const { employee, company } = slip;

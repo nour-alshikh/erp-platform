@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-const columnClasses = { 2: '', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' };
+export const columnClasses = { 2: '', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-4' };
 
 /** What is known about a record: pairs of a label and a value. An empty value is left out; pass '—' to keep its label. */
 export function DetailList({ items, columns = 3, className }: { items: readonly (readonly [string, ReactNode])[]; columns?: 2 | 3 | 4; className?: string }) {

@@ -22,7 +22,8 @@ import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cardStyles } from '@/components/ui/card';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { Card } from '@/components/ui/card';
+import { AmountsSkeleton, PageSkeleton, RowsSkeleton, TextSkeleton } from '@/components/ui/skeletons';
 
 const total = (lines: { amount: number }[]) => lines.reduce((sum, line) => sum + line.amount, 0);
 const onError = (err: unknown) => { toast.error(apiError(err)); };
@@ -31,7 +32,19 @@ export default function BankStatementPage() {
   const { id } = useParams<{ id: string }>();
   const { data, isLoading } = useReconciliation(Number(id));
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back actions={['w-24', 'w-44', 'w-36']} note={<TextSkeleton line="h-6" className="w-72" />}>
+      <Card className="max-w-xl"><AmountsSkeleton rows={5} /></Card>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        {['bank', 'books'].map((side) => (
+          <div key={side} className={cn('space-y-2', side === 'books' && 'max-lg:hidden')}>
+            <TextSkeleton line="h-6" className="w-40" />
+            <div className={cn(cardStyles, 'px-3')}><RowsSkeleton className="py-2" /></div>
+          </div>
+        ))}
+      </div>
+    </PageSkeleton>
+  );
   if (!data) return <p className="text-destructive">{t('Statement not found.')}</p>;
 
   return <Reconcile data={data} />;

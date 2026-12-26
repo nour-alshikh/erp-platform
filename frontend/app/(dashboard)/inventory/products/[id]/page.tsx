@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { DetailsSkeleton, PageSkeleton, SectionSkeleton, TableSkeleton, Waiting } from '@/components/ui/skeletons';
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -26,7 +26,12 @@ export default function ProductDetailPage() {
 
   const productLevels = levels?.filter((l: any) => l.product?.id === productId) ?? [];
 
-  if (loadingProduct) return <PageSkeleton />;
+  if (loadingProduct) return (
+    <PageSkeleton>
+      <Card><DetailsSkeleton count={7} /></Card>
+      <SectionSkeleton title={t('Stock by Warehouse')} cols="ttnnn" rows={3} />
+    </PageSkeleton>
+  );
   if (!product) return <p className="text-muted-foreground">{t('Product not found.')}</p>;
 
   return (
@@ -49,7 +54,7 @@ export default function ProductDetailPage() {
       <div>
         <h2 className="text-lg font-semibold mb-3">{t('Stock by Warehouse')}</h2>
         {loadingLevels ? (
-          <p className="text-muted-foreground">{t('Loading stock levels…')}</p>
+          <Waiting><TableSkeleton cols="ttnnn" rows={3} /></Waiting>
         ) : (
           <div className="rounded-xl border bg-card overflow-hidden">
             <Table>

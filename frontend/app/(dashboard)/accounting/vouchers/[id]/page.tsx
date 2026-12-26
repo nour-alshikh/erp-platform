@@ -24,7 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { AmountsSkeleton, DetailsSkeleton, PageSkeleton, PaperSkeleton, TextSkeleton } from '@/components/ui/skeletons';
 
 export default function VoucherPage() {
   const { id } = useParams<{ id: string }>();
@@ -32,7 +32,15 @@ export default function VoucherPage() {
   const { hasPermission } = usePermissions();
   const cancel = useCancelVoucher();
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton back title={null} actions={['w-20', 'w-24']} className="max-w-3xl">
+      <PaperSkeleton signed>
+        <Card className="space-y-1 bg-accent p-4"><TextSkeleton line="h-8" className="h-6 w-44" /><TextSkeleton className="w-64" /><TextSkeleton className="ms-auto w-56" /></Card>
+        <DetailsSkeleton count={6} columns={2} />
+        <AmountsSkeleton rows={2} title />
+      </PaperSkeleton>
+    </PageSkeleton>
+  );
   if (!voucher) return <p className="text-destructive">{t('Voucher not found.')}</p>;
 
   const { back, path } = voucherLabel[voucher.type];
@@ -48,7 +56,7 @@ export default function VoucherPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="flex items-center justify-between gap-2 print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link href={path} className="text-sm text-muted-foreground hover:underline">{t(back)}</Link>
         <div className="flex gap-2">
           {canEdit && (

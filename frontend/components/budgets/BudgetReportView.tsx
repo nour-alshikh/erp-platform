@@ -15,7 +15,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { StatCard } from '@/components/ui/stat-card';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { FieldSkeleton, PageSkeleton, SectionSkeleton, StatsSkeleton } from '@/components/ui/skeletons';
 
 const tone = (c: Compared) => (c.difference === 0 ? '' : c.is_good ? 'text-success' : 'text-destructive');
 const signed = (amount: number) => (amount > 0 ? `+${formatCents(amount)}` : formatCents(amount));
@@ -27,7 +27,15 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
   const { data, isLoading, isError } = useBudgetReport(query);
   const { hasPermission } = usePermissions();
 
-  if (isLoading) return <PageSkeleton />;
+  if (isLoading) return (
+    <PageSkeleton title={t('Budget vs Actual')} actions={['w-10', 'w-24']}>
+      <div className="grid max-w-2xl gap-4 sm:grid-cols-3"><FieldSkeleton /><FieldSkeleton /><FieldSkeleton /></div>
+      <StatsSkeleton count={3} notes={2} className="sm:grid-cols-3" />
+      <SectionSkeleton title={t('Revenue')} cols="tnnnnn" rows={3} foot />
+      <SectionSkeleton title={t('Expenses')} cols="tnnnnn" foot />
+      <SectionSkeleton title={t('Month by month')} cols="tnnnnnn" rows={12} />
+    </PageSkeleton>
+  );
   if (isError || !data) return <p className="text-destructive">{t('Budget not found.')}</p>;
 
   if (!data.budget) {

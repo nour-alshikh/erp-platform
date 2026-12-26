@@ -5,8 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { useInvoice } from '@/lib/hooks/useSales';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { warehouseChoices } from '@/components/returns/labels';
-import { ReturnForm } from '@/components/returns/ReturnForm';
-import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { ReturnForm, ReturnFormSkeleton } from '@/components/returns/ReturnForm';
 
 interface InvoiceLine { id: number; product: { name: string } | null; qty: number; returned_qty: number; total: number; tax: number }
 
@@ -15,7 +14,9 @@ export default function NewSalesReturnPage() {
   const { data: invoice, isLoading } = useInvoice(Number(searchParams.get('invoice_id')));
   const { data: warehouses, isLoading: warehousesLoading } = useWarehouses();
 
-  if (isLoading || warehousesLoading) return <PageSkeleton />;
+  if (isLoading || warehousesLoading) return (
+    <ReturnFormSkeleton warehouse />
+  );
   if (!invoice) return <p className="text-destructive">{t('Choose an invoice first: open Invoices and click Return.')}</p>;
 
   return (
