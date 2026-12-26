@@ -115,7 +115,7 @@ function Reconcile({ data }: { data: Reconciliation }) {
         { value: 'bank', label: `${t('Bank')} (${formatNumber(openBank.length)})`, icon: 'account_balance' },
         { value: 'books', label: `${t('Books')} (${formatNumber(openBooks.length)})`, icon: 'menu_book' },
       ]} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <LineList className={cn(side === 'books' && 'max-lg:hidden print:block')} title={t('On the bank statement')} empty={t('Every line of the bank has a match.')} lines={openBank} chosen={bankIds} onChange={canEdit ? setBankIds : undefined} />
         <LineList className={cn(side === 'bank' && 'max-lg:hidden print:block')} title={t('In your books only')} empty={t('Nothing in your books is waiting for the bank.')} lines={openBooks} chosen={bookIds}
           onChange={canEdit ? setBookIds : undefined} wanted={chosenBank.length ? total(chosenBank) : undefined} />

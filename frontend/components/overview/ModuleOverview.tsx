@@ -53,11 +53,11 @@ export function ModuleOverview({ module }: { module: OverviewModule }) {
           <div className={cn('grid grid-cols-2 gap-3 sm:gap-4', figures.length === 3 ? 'lg:grid-cols-3' : 'xl:grid-cols-4')}>
             {figures.map((figure) => <Figure key={figure.name} view={figure} figures={data?.figures} />)}
           </div>
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <div className="min-w-0 lg:col-span-2"><Trend view={view.trend} rows={data?.trend} /></div>
             <Tasks view={view.tasks} tasks={data?.tasks} />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {view.lists.map((list) => <ShortList key={list.name} view={list} rows={data?.lists[list.name]} />)}
           </div>
         </>
@@ -172,7 +172,7 @@ function ShortList({ view, rows }: { view: ListView; rows?: Overview['lists'][st
                     {href && (!view.open || hasPermission(view.open))
                       ? <Link href={href} className="block truncate rounded-sm font-medium outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"><bdi>{title}</bdi></Link>
                       : <p className="truncate font-medium"><bdi>{title}</bdi></p>}
-                    {note && <p className="truncate text-xs text-muted-foreground">{note}</p>}
+                    {note && <p className="text-xs break-words text-muted-foreground">{note}</p>}
                   </div>
                   <p className={cn('shrink-0 font-semibold tabular-nums', late && 'text-destructive')}>{value}</p>
                 </div>

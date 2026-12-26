@@ -10,7 +10,7 @@ function formatter(digits?: number): Intl.NumberFormat {
   ));
 }
 
-/** Format integer cents to a display string: 123456 → "1,234.56", or "١٬٢٣٤٫٥٦" in Arabic. */
+/** Format integer cents to a display string: 123456 → "1,234.56", in both languages. */
 export function formatCents(cents: number, currency?: string | null): string {
   const formatted = formatter(2).format(cents / 100);
   return currency ? `${currency} ${formatted}` : formatted;

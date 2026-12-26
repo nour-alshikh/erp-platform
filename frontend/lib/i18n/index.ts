@@ -13,8 +13,8 @@ let current: Locale = 'en';
 
 export const setLocale = (locale: Locale) => { current = locale; };
 export const getLocale = () => current;
-/** The one given to Intl: Arabic uses Arabic digits and month names. */
-export const intlLocale = () => (current === 'ar' ? 'ar-EG' : 'en-GB');
+/** The one given to Intl. Arabic has its own month names, but the digits and separators of 1,234.56: they are easier to read. */
+export const intlLocale = () => (current === 'ar' ? 'ar-EG-u-nu-latn' : 'en-GB');
 
 /** Marks a text that is translated later, where it is shown, so that `npm run i18n:check` knows it. */
 export const msg = <T extends string>(text: T): T => text;

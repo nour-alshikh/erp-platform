@@ -168,7 +168,7 @@ class DocumentContent
         return [
             'file'       => sprintf('payslip-%04d-%02d-%s', $run->year, $run->month, $employee->name),
             'title'      => __('Payslip'),
-            'number'     => Carbon::create($run->year, $run->month, 1)->locale(app()->getLocale())->translatedFormat('F').' '.$this->digits((string) $run->year),
+            'number'     => Carbon::create($run->year, $run->month, 1)->locale(app()->getLocale())->translatedFormat('F')." {$run->year}",
             'details'    => $this->details([
                 [__('Employee'), $employee->name],
                 [__('National ID'), self::code($employee->national_id)],
@@ -210,12 +210,12 @@ class DocumentContent
                 [__('Total before VAT'), 'end'],
             ])),
             'rows' => $lines->values()->map(fn (Model $line, int $i) => array_values(array_filter([
-                $this->digits((string) ($i + 1)),
+                (string) ($i + 1),
                 (string) $line->product?->name,
-                $this->digits(number_format($line->qty)),
+                number_format($line->qty),
                 $this->money($line->{$price}),
                 $discounts ? $this->money((int) $line->discount) : null,
-                $this->digits((string) (float) $line->tax_rate),
+                (string) (float) $line->tax_rate,
                 $this->money($line->total),
             ], fn ($cell) => $cell !== null)))->all(),
         ];
@@ -230,7 +230,7 @@ class DocumentContent
 
         return $days === null
             ? __(self::PAYROLL[$item->category])
-            : __('Absence (:days days)', ['days' => $this->digits($days)]);
+            : __('Absence (:days days)', ['days' => $days]);
     }
 
     private function party(string $label, ?Model $party): ?array
@@ -245,7 +245,7 @@ class DocumentContent
 
     private function money(int $cents, ?string $currency = null): string
     {
-        return $this->digits(MoneyHelper::format($cents)).($currency ? " {$currency}" : '');
+        return MoneyHelper::format($cents).($currency ? " {$currency}" : '');
     }
 
     private function words(int $cents, string $currency): ?string
@@ -257,27 +257,18 @@ class DocumentContent
     private function rate(Invoice|Voucher $document, Company $company): ?string
     {
         return $document->currency
-            ? self::code($this->digits("1 {$document->currency} = ".rtrim(rtrim(number_format((float) $document->exchange_rate, 6), '0'), '.')." {$company->currency}"))
+            ? self::code("1 {$document->currency} = ".rtrim(rtrim(number_format((float) $document->exchange_rate, 6), '0'), '.')." {$company->currency}")
             : null;
     }
 
     private function date(?CarbonInterface $date): ?string
     {
-        return $date ? $this->digits($date->format('d/m/Y')) : null;
+        return $date?->format('d/m/Y');
     }
 
     /** Keeps the parts of a number such as 123-456-789 in order inside Arabic text. */
     public static function code(?string $text): ?string
     {
         return filled($text) && app()->getLocale() === 'ar' ? "\u{202A}{$text}\u{202C}" : $text;
-    }
-
-    /** Arabic documents use Arabic digits and separators, as the screens do. */
-    private function digits(string $text): string
-    {
-        return app()->getLocale() !== 'ar' ? $text : strtr($text, [
-            '0' => '٠', '1' => '١', '2' => '٢', '3' => '٣', '4' => '٤', '5' => '٥', '6' => '٦', '7' => '٧', '8' => '٨', '9' => '٩',
-            ',' => '٬', '.' => '٫',
-        ]);
     }
 }

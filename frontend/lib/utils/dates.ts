@@ -1,10 +1,14 @@
-import { intlLocale } from '@/lib/i18n';
+import { getLocale, intlLocale } from '@/lib/i18n';
 
 const formatters: Record<string, Intl.DateTimeFormat> = {};
+/** Always shown alone: in a list to choose from, or on the axis of a chart, which cuts isolated text. */
+const alone = ['month', 'day', 'short'];
 
 function format(date: Date, name: string, options: Intl.DateTimeFormatOptions): string {
   const locale = intlLocale();
-  return (formatters[`${locale}:${name}`] ??= new Intl.DateTimeFormat(locale, options)).format(date);
+  const text = (formatters[`${locale}:${name}`] ??= new Intl.DateTimeFormat(locale, options)).format(date);
+  // Isolated, or the day of "CIB · 5 مارس" joins the Latin word before it and leaves its month.
+  return getLocale() === 'ar' && !alone.includes(name) ? `\u2067${text}\u2069` : text;
 }
 
 /** The user's own day, "2026-03-05". An ISO time would still say yesterday for the first hours after midnight. */
@@ -14,7 +18,7 @@ export function today(): string {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
 }
 
-/** "2026-03-05" → "5 Mar 2026", or "٥ مارس ٢٠٢٦" in Arabic. */
+/** "2026-03-05" → "5 Mar 2026", or "5 مارس 2026" in Arabic. */
 export function formatDate(value: string | null | undefined): string {
   if (!value) return '—';
   const [year, month, day] = value.slice(0, 10).split('-').map(Number);
