@@ -11,13 +11,10 @@ import {
   useRecentActivity,
 } from '@/lib/hooks/useDashboard';
 import { useAuth } from '@/lib/hooks/useAuth';
-import { usePermissions } from '@/lib/hooks/usePermissions';
-import { intlLocale, t } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatMonth } from '@/lib/utils/dates';
-import { cn } from '@/lib/utils';
-import { buttonVariants } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -34,18 +31,9 @@ import {
 } from 'recharts';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { StatCard, type StatTone } from '@/components/ui/stat-card';
-import { Card } from '@/components/ui/card';
-
-/** Short, for the axis of a chart: 12.5K */
-const chartMoney = (cents: number) =>
-  new Intl.NumberFormat(intlLocale(), { notation: 'compact', maximumFractionDigits: 1 }).format(cents / 100);
-
-const chartTooltip = {
-  contentStyle: { fontSize: 12, background: 'var(--popover)', borderColor: 'var(--border)', borderRadius: 8 },
-  labelStyle: { color: 'var(--popover-foreground)' },
-  itemStyle: { color: 'var(--popover-foreground)' },
-  cursor: { fill: 'var(--muted)', stroke: 'var(--border)' },
-};
+import { chartMoney, chartTooltip } from '@/components/ui/chart';
+import { Panel } from '@/components/overview/Panel';
+import { ModuleCards } from '@/components/overview/ModuleCards';
 
 /** The colour of the small chart in each card. */
 const lines: Partial<Record<StatTone, string>> = {
@@ -93,22 +81,7 @@ function KpiCard({ value, tone, history, link, ...card }: {
   );
 }
 
-/** A box of the dashboard. `href` is the screen with the whole list, for those who may open it. */
-function Panel({ title, href, permission, children }: { title: string; href?: string; permission?: string; children: React.ReactNode }) {
-  const { hasPermission } = usePermissions();
-
-  return (
-    <Card title={title} action={href && (!permission || hasPermission(permission)) && (
-      <Link href={href} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}>
-        {t('View all')}<Icon name="arrow_forward" />
-      </Link>
-    )}>
-      {children}
-    </Card>
-  );
-}
-
-/** The figures come from the reports module, so people without it get a plain welcome instead. */
+/** The figures come from the reports module, so people without it get the modules they work in instead. */
 export default function DashboardPage() {
   const { user } = useAuth();
   if (!user) return null;
@@ -117,9 +90,9 @@ export default function DashboardPage() {
     <PermissionGate
       permission="view-reports"
       fallback={
-        <div className="space-y-2">
+        <div className="space-y-6">
           <h1 className="text-2xl font-bold">{t('Welcome, {name}', { name: user.name })}</h1>
-          <p className="text-muted-foreground">{t('Choose a page from the menu to start.')}</p>
+          <ModuleCards />
         </div>
       }
     >

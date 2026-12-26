@@ -39,6 +39,7 @@
   --color-tertiary-foreground: var(--tertiary-foreground);
   --color-tertiary-container: var(--tertiary-container);
   --color-tertiary-container-foreground: var(--tertiary-container-foreground);
+  --color-module: var(--module);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -134,11 +135,6 @@
   80% { rotate: -4deg; }
 }
 
-/* As thin as the icons of the buttons. */
-.lucide {
-  stroke-width: 1.5;
-}
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(button:not(:disabled), a):hover > [data-slot="icon"] {
     &[data-move="grow"] { transform: scale(1.14); }
@@ -181,6 +177,13 @@
 @keyframes spinner-arc {
   50% { stroke-dasharray: 70 100; stroke-dashoffset: -15; }
   to { stroke-dasharray: 12 100; stroke-dashoffset: -100; }
+}
+
+/* The top of a page, washed with the colour of its module. It scrolls away with the page. */
+@utility module-wash {
+  @media screen {
+    background: linear-gradient(color-mix(in srgb, var(--module) 9%, transparent), transparent) 0 0 / 100% 11rem no-repeat local;
+  }
 }
 
 @utility text-balance {
@@ -229,6 +232,18 @@
     --chart-4: #5a67b0;
     --chart-5: #7b8794;
     --radius: 0.5rem;
+    /* One colour for each module: its icon, its place in the menu and the top of its pages. */
+    --module-dashboard: #33618d;
+    --module-hr: #2563a8;
+    --module-accounting: #0c736c;
+    --module-inventory: #a15c07;
+    --module-manufacturing: #7a5548;
+    --module-crm: #b4376a;
+    --module-sales: #3d7a28;
+    --module-purchasing: #bf4b16;
+    --module-pos: #0b7285;
+    --module-reports: #4a58a8;
+    --module-settings: #5b6572;
     --sidebar: #f8f9fb;
     --sidebar-foreground: #1e2939;
     --sidebar-primary: #1e2939;
@@ -275,6 +290,17 @@
       --chart-3: #6fa3e0;
       --chart-4: #98a5ea;
       --chart-5: #938f99;
+      --module-dashboard: #9ecaf7;
+      --module-hr: #82b4ee;
+      --module-accounting: #4fc4b5;
+      --module-inventory: #f0b75a;
+      --module-manufacturing: #d3a593;
+      --module-crm: #f28fb5;
+      --module-sales: #93cc74;
+      --module-purchasing: #f79a6c;
+      --module-pos: #5ec6dc;
+      --module-reports: #a5b0f0;
+      --module-settings: #a9adb6;
       --sidebar: #0b0c0d;
       --sidebar-foreground: #e6e7ea;
       --sidebar-primary: #0f766e;
@@ -285,6 +311,20 @@
       --sidebar-ring: #9ecaf7;
     }
   }
+  :root {
+    --module: var(--brand);
+  }
+  [data-module="dashboard"] { --module: var(--module-dashboard); }
+  [data-module="hr"] { --module: var(--module-hr); }
+  [data-module="accounting"] { --module: var(--module-accounting); }
+  [data-module="inventory"] { --module: var(--module-inventory); }
+  [data-module="manufacturing"] { --module: var(--module-manufacturing); }
+  [data-module="crm"] { --module: var(--module-crm); }
+  [data-module="sales"] { --module: var(--module-sales); }
+  [data-module="purchasing"] { --module: var(--module-purchasing); }
+  [data-module="pos"] { --module: var(--module-pos); }
+  [data-module="reports"] { --module: var(--module-reports); }
+  [data-module="settings"] { --module: var(--module-settings); }
   /* Paper shows every tab. In this layer, or the reset hides them. */
   @media print {
     [data-slot="tab-panel"][hidden] {

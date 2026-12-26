@@ -19,11 +19,12 @@ import { toast } from 'sonner';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { DataTable } from '@/components/DataTable';
+import { FilterSelect } from '@/components/lists';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 
 export default function ProductsPage() {
   const { hasPermission } = usePermissions();
-  const list = useListState();
+  const list = useListState('stock');
   const products = useProducts(list.filters);
   const { data: company } = useCompany();
   const deleteMutation = useDeleteProduct();
@@ -123,6 +124,7 @@ export default function ProductsPage() {
       <DataTable
         list={list} query={products} exportName="products" placeholder={t('Name, SKU or barcode')}
         empty={t('No products found.')}
+        filters={<FilterSelect list={list} name="stock" all={t('Any quantity')} options={[{ value: 'low', label: t('Low stock') }, { value: 'out', label: t('Nothing left') }]} />}
         columns={[
           { label: t('Name'), sort: 'name', cell: (p) => <Link href={`/inventory/products/${p.id}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{p.name}</bdi></Link> },
           { label: t('SKU'), sort: 'sku', card: 'subtitle', cell: (p) => p.sku },

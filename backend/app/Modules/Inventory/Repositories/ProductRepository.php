@@ -2,9 +2,11 @@
 
 namespace App\Modules\Inventory\Repositories;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use App\Base\BaseRepository;
 use App\Modules\Inventory\Models\Product;
+use App\Modules\Inventory\Models\StockLayer;
 use App\Modules\Inventory\Repositories\Interfaces\ProductRepositoryInterface;
 
 class ProductRepository extends BaseRepository implements ProductRepositoryInterface
@@ -18,6 +20,20 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
     public function __construct(Product $model)
     {
         parent::__construct($model);
+    }
+
+    /** stock=low: at or under the reorder point in a warehouse; stock=out: nothing left anywhere. */
+    protected function applyFilters(Builder $query, array $filters): void
+    {
+        match ($filters['stock'] ?? null) {
+            'low' => $query->whereIn('id', StockLayer::whereHas('warehouse')
+                ->join('products as p', 'p.id', '=', 'stock_layers.product_id')
+                ->groupBy('stock_layers.product_id', 'stock_layers.warehouse_id', 'p.reorder_point')
+                ->havingRaw('SUM(stock_layers.qty_remaining) <= p.reorder_point')
+                ->select('stock_layers.product_id')),
+            'out'   => $query->whereNotIn('id', StockLayer::where('qty_remaining', '>', 0)->select('product_id')),
+            default => null,
+        };
     }
 
     public function findOrFail(int $id): Product

@@ -41,6 +41,12 @@ export const monthNames = () => Array.from({ length: 12 }, (_, i) => format(new 
 export const monthName = ({ month, year }: { month: number; year: number }) =>
   format(new Date(year, month - 1, 1), 'period', { month: 'long', year: 'numeric' });
 
+/** "2026-03-05" → "5 Mar", for the axis of a chart. */
+export function formatDay(value: string): string {
+  const [year, month, day] = value.split('-').map(Number);
+  return format(new Date(year, month - 1, day), 'day', { day: 'numeric', month: 'short' });
+}
+
 /** "2026-03" → "Mar 26", for the axis of a chart. */
 export function formatMonth(value: string): string {
   const [year, month] = value.split('-').map(Number);
