@@ -13,6 +13,7 @@ import { useAvailableUsers, useDeleteUser, useJoinUser, useRoles, useSaveUser, u
 import { Field, SelectField, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
+import { PasswordInput } from '@/components/ui/input-extras';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -104,7 +105,7 @@ export default function UsersPage() {
           {!isMe && (
             <Field name="password" label={current ? t('New password') : t('Password')} required={!current}
               hint={current ? t('Leave empty to keep the current password. A new one signs the user out.') : t('At least 8 characters. The user can change it from My Account.')}>
-              <Input type="password" autoComplete="new-password" minLength={8} value={form.password}
+              <PasswordInput autoComplete="new-password" minLength={8} value={form.password}
                 onChange={(e) => setForm({ ...form, password: e.target.value })} required={!current} />
             </Field>
           )}

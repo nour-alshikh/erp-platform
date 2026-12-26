@@ -9,6 +9,7 @@ import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Field, apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -112,13 +113,10 @@ export default function CustomersPage() {
               <Input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
             </Field>
             <Field name="credit_limit" label={t('Credit Limit')}>
-              <Input
-                type="number"
+              <MoneyInput
                 min="0"
                 value={form.credit_limit}
                 onChange={(e) => setForm({ ...form, credit_limit: e.target.value })}
-                placeholder="e.g. 5000.00"
-                step="0.01"
               />
             </Field>
             <Field name="payment_terms_days" label={t('Payment terms (days)')} required hint={t('New invoices are due this many days after their date. Use 0 for due on the same day.')}>

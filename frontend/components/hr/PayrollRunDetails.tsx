@@ -14,6 +14,7 @@ import { payrollItemLabel } from '@/components/hr/labels';
 import { Field, SelectField, apiError, RemoveButton } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Choice } from '@/components/ui/choice';
@@ -147,7 +148,7 @@ function AddItemForm({ runId, employee, onClose }: { runId: number; employee: { 
         </SelectField>
       </Field>
       <Field name="amount" label={t('Amount')} required>
-        <Input type="number" min={isAdvance ? '0' : '0.01'} step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+        <MoneyInput min={isAdvance ? '0' : '0.01'} value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </Field>
       <Field name="description" label={t('Description')} className="sm:col-span-2" hint={t('Shown on the payslip')}>
         <Input value={description} maxLength={255} onChange={(e) => setDescription(e.target.value)} placeholder={t('e.g. 12 overtime hours')} />

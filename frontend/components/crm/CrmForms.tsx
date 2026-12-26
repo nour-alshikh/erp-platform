@@ -11,6 +11,7 @@ import { t, term } from '@/lib/i18n';
 import { toCents } from '@/lib/utils/money';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { DateField } from '@/components/ui/date-field';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 
 /** Who takes care of it. Someone who left the company stays shown on what they had. */
@@ -115,7 +116,7 @@ export function OpportunityForm({ opportunity, lead, onClose, onSaved }: {
       <Field name="title" label={t('What they want')} required><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} required placeholder={t('10 laptops for the new office')} /></Field>
       {!opportunity && !lead && <PartyField value={party} onChange={setParty} />}
       <Field name="amount" label={t('Expected value')} hint={t('Your estimate before VAT, in the currency of the company')}>
-        <Input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
+        <MoneyInput min="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
       </Field>
       <Field name="expected_on" label={t('Expected to close on')}><DateField value={expected} onChange={(e) => setExpected(e.target.value)} /></Field>
       <AssigneeField value={assignee} onChange={setAssignee} current={opportunity?.assigned_to} />

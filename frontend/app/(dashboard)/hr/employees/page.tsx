@@ -14,6 +14,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { DateField } from '@/components/ui/date-field';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -166,8 +167,7 @@ export default function EmployeesPage() {
             <DateField value={form.hire_date} onChange={(e) => setForm({ ...form, hire_date: e.target.value })} />
           </Field>
           <Field name="base_salary" label={t('Monthly base salary')} required hint={t('Used by payroll every month')}>
-            <Input
-              type="number" min="0" step="0.01" placeholder="e.g. 7000.00"
+            <MoneyInput min="0"
               value={form.base_salary}
               onChange={(e) => setForm({ ...form, base_salary: e.target.value })}
               required

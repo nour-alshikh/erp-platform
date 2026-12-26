@@ -7,6 +7,7 @@ import type { SessionUser } from '@/lib/types/auth';
 import { Field, apiError } from '@/components/forms';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
+import { PasswordInput } from '@/components/ui/input-extras';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
@@ -78,6 +79,7 @@ export default function LoginPage() {
             <Field name="email" label={t('Email')} required>
               <Input
                 type="email"
+                autoComplete="username"
                 placeholder={t('admin@erp.test')}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -86,8 +88,8 @@ export default function LoginPage() {
               />
             </Field>
             <Field name="password" label={t('Password')} required>
-              <Input
-                type="password"
+              <PasswordInput
+                autoComplete="current-password"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}

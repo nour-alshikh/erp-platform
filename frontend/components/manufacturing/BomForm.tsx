@@ -10,6 +10,7 @@ import { t } from '@/lib/i18n';
 import { toCents } from '@/lib/utils/money';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
@@ -72,7 +73,7 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
       </fieldset>
 
       <Field name="labour_cost" label={t('Work and running costs')} hint={t('Wages, power and so on for this quantity. They become part of the cost of the product.')}>
-        <Input type="number" min="0" step="0.01" value={labour} onChange={(e) => setLabour(e.target.value)} placeholder="0.00" />
+        <MoneyInput min="0" value={labour} onChange={(e) => setLabour(e.target.value)} />
       </Field>
       <Field name="notes" label={t('Notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
     </FormDialog>

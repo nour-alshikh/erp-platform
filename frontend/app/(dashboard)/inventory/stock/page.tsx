@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { DateField } from '@/components/ui/date-field';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
@@ -135,7 +136,7 @@ export default function StockPage() {
           </Field>
           {mode === 'in' && (
             <Field name="cost_per_unit" label={t('Cost per unit')} required hint={t('What one unit cost you — this sets the stock value')}>
-              <Input type="number" min="0" step="0.01" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} required />
+              <MoneyInput min="0" value={form.cost} onChange={(e) => setForm({ ...form, cost: e.target.value })} required />
             </Field>
           )}
           <Field name="date" label={t('Date')}>

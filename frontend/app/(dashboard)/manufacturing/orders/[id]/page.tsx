@@ -18,6 +18,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Field, apiError, today } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
@@ -178,7 +179,7 @@ function FinishForm({ order, onClose }: { order: ManufacturingOrder; onClose: ()
         ))}
       </fieldset>
       <Field name="labour_cost" label={t('Work and running costs')} className="sm:col-span-2" hint={t('Moved from the expenses, where wages and power are recorded, to the cost of the product')}>
-        <Input type="number" min="0" step="0.01" value={labour} onChange={(e) => setLabour(e.target.value)} placeholder="0.00" />
+        <MoneyInput min="0" value={labour} onChange={(e) => setLabour(e.target.value)} />
       </Field>
     </FormDialog>
   );

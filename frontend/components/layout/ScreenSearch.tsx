@@ -7,8 +7,7 @@ import { useNav } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import { plain } from '@/lib/utils/search';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { Icon } from '@/components/ui/icon';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/input-extras';
 import { Presence, usePresence } from '@/components/ui/presence';
 
 /** Lists that can be opened already searched. */
@@ -73,13 +72,12 @@ export function ScreenSearch({ className }: { className?: string }) {
 
   return (
     <div className={cn('relative', className)} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
-      <Icon name="search" className="pointer-events-none absolute start-2.5 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
-      <Input ref={box} className="ps-9 sm:pe-16" placeholder={t('Search')} aria-label={t('Search')} autoComplete="off"
+      <SearchInput ref={box} onClear={() => { setText(''); setIndex(0); }} placeholder={t('Search')} aria-label={t('Search')} autoComplete="off"
         role="combobox" aria-expanded={shown} aria-controls="screen-search" aria-autocomplete="list"
         aria-activedescendant={shown ? `screen-search-${index}` : undefined}
         value={text} onFocus={() => setOpen(true)} onKeyDown={onKeyDown}
         onChange={(e) => { setText(e.target.value); setIndex(0); setOpen(true); }} />
-      <kbd className="pointer-events-none absolute end-2.5 top-1/2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 font-sans text-[11px] text-muted-foreground sm:block">Ctrl K</kbd>
+      {!text && <kbd className="pointer-events-none absolute end-2.5 top-1/2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 font-sans text-[11px] text-muted-foreground sm:block">Ctrl K</kbd>}
 
       <Presence>{shown && (
         <Results>

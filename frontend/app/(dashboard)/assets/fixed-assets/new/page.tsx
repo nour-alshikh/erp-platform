@@ -14,6 +14,7 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { DescriptionFields, LifeFields, emptyAsset, toDetails } from '@/components/assets/AssetFields';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { DateField } from '@/components/ui/date-field';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 
 const sources: Record<AssetSource, { label: string; hint: string }> = {
@@ -104,7 +105,7 @@ export default function NewAssetPage() {
           </Field>
         )}
         <Field name="cost" label={owned ? t('Original cost') : t('Cost before VAT')} required hint={owned ? undefined : t('With delivery and installation')}>
-          <Input type="number" min="0.01" step="0.01" value={cost} onChange={(e) => setCost(e.target.value)} required />
+          <MoneyInput min="0.01" value={cost} onChange={(e) => setCost(e.target.value)} required />
         </Field>
         {!owned && (
           <Field name="tax_rate" label={t('VAT %')} hint={costCents && Number(tax) ? t('Total with VAT: {total}', { total: formatCents(total) }) : undefined}>
@@ -114,7 +115,7 @@ export default function NewAssetPage() {
         {owned && (
           <>
             <Field name="opening_depreciation" label={t('Depreciation already taken')} hint={t('Its value today: {amount}', { amount: formatCents(costCents - takenCents) })}>
-              <Input type="number" min="0" step="0.01" value={taken} placeholder="0.00" onChange={(e) => setTaken(e.target.value)} />
+              <MoneyInput min="0" value={taken} onChange={(e) => setTaken(e.target.value)} />
             </Field>
             <Field name="recorded_on" label={t('In the books from')} required hint={t('The day you started using the system, or today')}>
               <DateField min={date} max={today()} value={recordedOn} onChange={(e) => setRecordedOn(e.target.value)} required />

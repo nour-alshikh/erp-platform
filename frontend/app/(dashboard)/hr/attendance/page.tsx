@@ -9,7 +9,7 @@ import { formatDate, formatTime } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { DateField } from '@/components/ui/date-field';
-import { Input } from '@/components/ui/input';
+import { TimeField } from '@/components/ui/time-field';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -57,7 +57,7 @@ export default function AttendancePage() {
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t('Attendance')}</h1>
 
-      <div className="flex gap-3 items-center">
+      <div className="flex flex-wrap gap-3 items-center">
         <SelectField
           className="w-56"
           value={employeeId ?? ''}
@@ -106,10 +106,10 @@ export default function AttendancePage() {
           {manualForm.type === 'present' && (
             <>
               <Field name="clock_in" label={t('Clock in')}>
-                <Input type="time" value={manualForm.clock_in} onChange={(e) => setManualForm({ ...manualForm, clock_in: e.target.value })} />
+                <TimeField value={manualForm.clock_in} onChange={(e) => setManualForm({ ...manualForm, clock_in: e.target.value })} />
               </Field>
               <Field name="clock_out" label={t('Clock out')}>
-                <Input type="time" value={manualForm.clock_out} onChange={(e) => setManualForm({ ...manualForm, clock_out: e.target.value })} />
+                <TimeField value={manualForm.clock_out} onChange={(e) => setManualForm({ ...manualForm, clock_out: e.target.value })} />
               </Field>
             </>
           )}

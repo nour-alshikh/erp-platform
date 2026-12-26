@@ -12,7 +12,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
-import { DocumentAmount, RateField } from '@/components/CurrencyFields';
+import { DocumentAmount, MoneyInput, RateField } from '@/components/CurrencyFields';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
@@ -151,10 +151,8 @@ export default function InvoicesPage() {
             {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due, payingInvoice.currency)}</span>
           </p>
           <Field name="amount" label={t('Amount')} required>
-            <Input
-              type="number"
+            <MoneyInput currency={payingInvoice.currency}
               min="0.01"
-              step="0.01"
               max={payingInvoice.balance_due / 100}
               value={payAmount}
               onChange={(e) => setPayAmount(e.target.value)}

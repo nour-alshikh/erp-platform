@@ -12,7 +12,7 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t } from '@/lib/i18n';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
-import { CurrencyField, RateField } from '@/components/CurrencyFields';
+import { CurrencyField, MoneyInput, RateField } from '@/components/CurrencyFields';
 import { BranchField } from '@/components/BranchField';
 import { DateField } from '@/components/ui/date-field';
 import { Input } from '@/components/ui/input';
@@ -144,7 +144,7 @@ export function VoucherForm({ type }: { type: VoucherType }) {
         )}
 
         <Field name="amount" label={t('Amount')} required>
-          <Input type="number" min="0.01" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
+          <MoneyInput currency={currency} min="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} required />
         </Field>
         {kind !== 'employee' && <CurrencyField value={currency} onChange={changeCurrency} />}
         <RateField currency={currency} value={rate} onChange={setRate} cents={total} />

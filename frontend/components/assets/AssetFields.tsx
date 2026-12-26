@@ -6,6 +6,7 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { BranchField } from '@/components/BranchField';
 import { Field, SelectField } from '@/components/forms';
 import { DateField } from '@/components/ui/date-field';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 
 export const categoryLabel: Record<AssetCategory, string> = {
@@ -111,7 +112,7 @@ export function LifeFields({ value, onChange, worth, owned }: {
       {months > 0 && (
         <>
           <Field name="salvage_value" label={t('Value at the end')} hint={t('What you expect to sell it for after that. Usually 0.')}>
-            <Input type="number" min="0" step="0.01" value={value.salvage} placeholder="0.00" onChange={(e) => set({ salvage: e.target.value })} />
+            <MoneyInput min="0" value={value.salvage} onChange={(e) => set({ salvage: e.target.value })} />
           </Field>
           <Field name="depreciation_from" label={t('First month of depreciation')} hint={t('Leave empty to start from the month of the date above')}>
             <DateField month value={value.from} onChange={(e) => set({ from: e.target.value })} />

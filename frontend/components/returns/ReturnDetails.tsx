@@ -16,7 +16,7 @@ import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from '@/components/accounting/AllocationTable';
 import { methodLabel } from '@/components/accounting/labels';
-import { RateField } from '@/components/CurrencyFields';
+import { MoneyInput, RateField } from '@/components/CurrencyFields';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -237,7 +237,7 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
   return (
     <FormDialog title={t(label.refund)} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Save voucher')} pending={refund.isPending}>
       <Field name="amount" label={t('Amount')} required hint={t(label.refundHint)}>
-        <Input type="number" min="0.01" step="0.01" max={note.remaining / 100} value={amount} onChange={(e) => setAmount(e.target.value)} required />
+        <MoneyInput currency={note.currency} min="0.01" max={note.remaining / 100} value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </Field>
       <RateField currency={note.currency} value={rate} onChange={setRate} cents={toCents(amount || '0')} />
       <Field name="date" label={t('Date')} required>

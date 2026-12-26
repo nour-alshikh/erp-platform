@@ -14,7 +14,7 @@ import { ActionMenu } from '@/components/ui/action-menu';
 import { Button } from '@/components/ui/button';
 import { cardStyles } from '@/components/ui/card';
 import { DateField } from '@/components/ui/date-field';
-import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/input-extras';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Sheet } from '@/components/ui/sheet';
@@ -47,10 +47,8 @@ export function SearchBox({ value, onChange, placeholder = t('Search…'), class
   }, [text, onChange]);
 
   return (
-    <div className={cn('relative w-full sm:w-64', className)}>
-      <span className="pointer-events-none absolute start-2.5 top-1/2 -translate-y-1/2 text-muted-foreground [&>svg]:size-4.5"><Icon name="search" /></span>
-      <Input type="search" className="ps-9" aria-label={t('Search')} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
-    </div>
+    <SearchInput className={cn('sm:w-64', className)} aria-label={t('Search')} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)}
+      onClear={() => { reported.current = ''; setText(''); onChange(''); }} />
   );
 }
 

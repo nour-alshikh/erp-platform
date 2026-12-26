@@ -1,11 +1,13 @@
 'use client';
 
+import type { ComponentProps } from 'react';
+
 import { useCurrencies } from '@/lib/hooks/useCurrencies';
 import { useCompany } from '@/lib/hooks/useSettings';
 import { t } from '@/lib/i18n';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { Field, SelectField } from '@/components/forms';
-import { Input } from '@/components/ui/input';
+import { UnitInput } from '@/components/ui/input-extras';
 
 /** Chooses the currency of a document. Not shown in a company that only uses its own. */
 export function CurrencyField({ value, onChange, hint, className }: {
@@ -46,9 +48,15 @@ export function RateField({ currency, value, onChange, cents, className }: {
       hint={cents && Number(value) > 0
         ? t('Worth {amount}', { amount: formatCents(toBase(cents, value), company?.currency) })
         : t('The value of 1 {currency} in {company}', { currency, company: company?.currency })}>
-      <Input type="number" min="0.000001" step="0.000001" value={value} onChange={(e) => onChange(e.target.value)} required />
+      <UnitInput unit={company?.currency} min="0.000001" step="0.000001" value={value} onChange={(e) => onChange(e.target.value)} required />
     </Field>
   );
+}
+
+/** An amount of money, with its currency at the end. Without one it is in the currency of the company. */
+export function MoneyInput({ currency, ...props }: Omit<ComponentProps<typeof UnitInput>, 'unit' | 'ref'> & { currency?: string | null }) {
+  const { data: company } = useCompany();
+  return <UnitInput unit={currency || company?.currency} step="0.01" placeholder="0.00" {...props} />;
 }
 
 /** Rounded the way the API does. */

@@ -15,7 +15,7 @@ import { PosReturns } from '@/components/returns/PosReturns';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { confirm } from '@/components/ui/confirm';
@@ -108,7 +108,7 @@ export default function PosSessionsPage() {
               danger submitLabel={t('Close Session')} submitIcon="lock" pending={closeMutation.isPending}>
               <Field name="actual_cash" label={t('Actual Cash Count')} required className="sm:col-span-2"
                 hint={t('Count the money in the drawer. The difference from the expected cash is recorded.')}>
-                <Input type="number" min="0" step="0.01" value={actualCash} onChange={(e) => setActualCash(e.target.value)} placeholder="e.g. 1250.50" required />
+                <MoneyInput min="0" value={actualCash} onChange={(e) => setActualCash(e.target.value)} required />
               </Field>
             </FormDialog>
           )}</Presence>
@@ -129,13 +129,10 @@ export default function PosSessionsPage() {
               </SelectField>
             </Field>
             <Field name="opening_float" label={t('Opening Float (cash in drawer)')} required>
-              <Input
-                type="number"
+              <MoneyInput
                 min="0"
                 value={openFloat}
                 onChange={(e) => setOpenFloat(e.target.value)}
-                placeholder="e.g. 200.00"
-                step="0.01"
                 className="w-40"
                 required
               />

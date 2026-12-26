@@ -11,6 +11,7 @@ import { inventoryApi, type ProductPayload } from '@/lib/api/inventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Field, apiError } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -104,10 +105,10 @@ export default function ProductsPage() {
             <Input value={form.barcode} onChange={(e) => setForm({ ...form, barcode: e.target.value })} />
           </Field>
           <Field name="cost_price" label={t('Cost price')} required hint={t('What you usually pay the vendor per unit')}>
-            <Input type="number" min="0" step="0.01" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} required />
+            <MoneyInput min="0" value={form.cost_price} onChange={(e) => setForm({ ...form, cost_price: e.target.value })} required />
           </Field>
           <Field name="selling_price" label={t('Selling price')} required hint={t('Before VAT')}>
-            <Input type="number" min="0" step="0.01" value={form.selling_price} onChange={(e) => setForm({ ...form, selling_price: e.target.value })} required />
+            <MoneyInput min="0" value={form.selling_price} onChange={(e) => setForm({ ...form, selling_price: e.target.value })} required />
           </Field>
           <Field name="tax_rate" label={t('VAT %')} hint={t('Leave empty to use the company rate ({taxRate}%). 0 means exempt.', { taxRate: formatNumber(company?.tax_rate ?? 0) })}>
             <Input type="number" min="0" max="100" step="0.01" value={form.tax_rate} onChange={(e) => setForm({ ...form, tax_rate: e.target.value })} />

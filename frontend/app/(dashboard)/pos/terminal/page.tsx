@@ -11,7 +11,9 @@ import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { apiError, RemoveButton } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
+import { SearchInput } from '@/components/ui/input-extras';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from 'sonner';
 import { Choice } from '@/components/ui/choice';
@@ -213,9 +215,10 @@ export default function PosTerminalPage() {
       <div className={cn('flex min-w-0 flex-1 flex-col bg-muted/10 md:border-e', side === 'cart' && 'max-md:hidden')}>
         {/* Search */}
         <div className="p-4 border-b">
-          <Input
+          <SearchInput
             ref={searchRef}
             value={search}
+            onClear={() => setSearch('')}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('Search products… (press / to focus)')}
             autoFocus
@@ -326,26 +329,20 @@ export default function PosTerminalPage() {
           <div className="space-y-2">
             <label className="flex items-center gap-2">
               <span className="text-sm w-12">{t('Cash')}</span>
-              <Input
-                type="number"
+              <MoneyInput
                 min="0"
-                step="0.01"
                 value={cashInput}
                 onChange={(e) => setCashInput(e.target.value)}
-                placeholder="0"
-                className="flex-1 text-end"
+                className="flex-1 [&_input]:text-end"
               />
             </label>
             <label className="flex items-center gap-2">
               <span className="text-sm w-12">{t('Card')}</span>
-              <Input
-                type="number"
+              <MoneyInput
                 min="0"
-                step="0.01"
                 value={cardInput}
                 onChange={(e) => setCardInput(e.target.value)}
-                placeholder="0"
-                className="flex-1 text-end"
+                className="flex-1 [&_input]:text-end"
               />
             </label>
           </div>

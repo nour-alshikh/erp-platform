@@ -61,3 +61,13 @@ export const isWhole = (text: string) => /\d{4}$/.test(latin(text).trim()) && /[
 
 /** "2026-03-05" → "05/03/2026", and "2026-03" → "03/2026": the way it is written in a field. */
 export const writeDate = (value: string) => value.slice(0, 10).split('-').reverse().join('/');
+
+/** Reads 8, 830, 8:30, 8.30, 8:30 pm and ٨:٣٠ م. Gives "20:30", or null for what is no time. */
+export function readTime(text: string): string | null {
+  const found = /^(\d{1,2})(?:[:.\s]?(\d{2}))?\s*(am|pm|ص|م)?$/i.exec(latin(text).trim());
+  if (!found) return null;
+  const [, hour, minute = '00', half] = found;
+  if (half && (Number(hour) < 1 || Number(hour) > 12)) return null;
+  const hours = half ? (Number(hour) % 12) + (/pm|م/i.test(half) ? 12 : 0) : Number(hour);
+  return hours < 24 && Number(minute) < 60 ? `${two(hours)}:${minute}` : null;
+}

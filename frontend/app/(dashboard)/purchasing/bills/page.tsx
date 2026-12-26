@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { useVendorBills, usePayBill } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
-import { DocumentAmount, RateField } from '@/components/CurrencyFields';
+import { DocumentAmount, MoneyInput, RateField } from '@/components/CurrencyFields';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { PaymentStatus } from '@/components/PaymentStatus';
@@ -100,11 +100,9 @@ export default function BillsPage() {
       <Presence>{payForm && (
         <FormDialog title={t('Record Payment')} onSubmit={handlePay} onCancel={() => setPayForm(null)}
           submitLabel={t('Record Payment')} submitIcon="payments" pending={payMutation.isPending}>
-            <Field name="amount" label={`${t('Amount')}${payForm.currency ? ` (${payForm.currency})` : ''}`} required>
-              <Input
-                type="number"
+            <Field name="amount" label={t('Amount')} required>
+              <MoneyInput currency={payForm.currency}
                 min="0.01"
-                step="0.01"
                 value={payForm.amount}
                 onChange={(e) => setPayForm({ ...payForm, amount: e.target.value })}
                 required

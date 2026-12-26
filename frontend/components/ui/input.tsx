@@ -15,6 +15,8 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentPropsWithoutRef<
     <InputPrimitive
       ref={ref}
       type={type}
+      // Scrolling the page over a number that was just typed would change it.
+      onWheel={type === "number" ? (e) => e.currentTarget.blur() : undefined}
       {...control}
       data-slot="input"
       className={cn(

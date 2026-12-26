@@ -22,6 +22,7 @@ import { Field, SelectField, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
+import { MoneyInput } from '@/components/CurrencyFields';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PageTabs } from '@/components/ui/tabs';
@@ -236,7 +237,7 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
       {type === 'sold' && (
         <>
           <Field name="price" label={t('Price before VAT')} required>
-            <Input type="number" min="0.01" step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
+            <MoneyInput min="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
           </Field>
           <Field name="tax_rate" label={t('VAT %')} hint={cents && Number(tax) ? t('Total with VAT: {total}', { total: formatCents(cents + Math.round((cents * Number(tax)) / 100)) }) : undefined}>
             <Input type="number" min="0" max="100" step="0.01" value={tax} onChange={(e) => setTax(e.target.value)} />

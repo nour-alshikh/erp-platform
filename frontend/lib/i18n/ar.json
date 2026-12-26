@@ -1662,5 +1662,12 @@
   "Choose a date": "اختر تاريخًا",
   "mm/yyyy": "شهر/سنة",
   "dd/mm/yyyy": "يوم/شهر/سنة",
-  "Open the calendar": "افتح التقويم"
+  "Open the calendar": "افتح التقويم",
+  "Hide the password": "إخفاء كلمة السر",
+  "Show the password": "إظهار كلمة السر",
+  "Clear the search": "مسح البحث",
+  "Write the time like {time}.": "اكتب الوقت هكذا: {time}",
+  "Open the list of times": "افتح قائمة الأوقات",
+  "Choose a time": "اختر الوقت",
+  "hh:mm": "ساعة:دقيقة"
 }
