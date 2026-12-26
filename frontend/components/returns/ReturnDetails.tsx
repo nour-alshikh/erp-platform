@@ -1,8 +1,11 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { ReturnModule, ReturnNote } from '@/lib/api/returns';
 import type { VoucherMethod } from '@/lib/api/vouchers';
@@ -15,7 +18,7 @@ import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } fro
 import { methodLabel } from '@/components/accounting/labels';
 import { RateField } from '@/components/CurrencyFields';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,8 +38,8 @@ export function ReturnDetails({ module }: { module: ReturnModule }) {
   if (isLoading) return <PageSkeleton />;
   if (!note) return <p className="text-destructive">{t('Return not found.')}</p>;
 
-  function handleCancel(number: string) {
-    if (!confirm(t(label.cancelHint, { number }))) return;
+  async function handleCancel(number: string) {
+    if (!(await confirm({ title: t('Cancel {number}?', { number }), text: t(label.cancelHint), action: t('Cancel return'), icon: 'block', danger: true }))) return;
     cancel.mutate(undefined, {
       onSuccess: () => toast.success(t('{number} cancelled', { number })),
       onError: (err) => toast.error(apiError(err)),
@@ -162,14 +165,12 @@ function UseCredit({ module, note }: { module: ReturnModule; note: ReturnNote })
 
   return (
     <div className="print:hidden space-y-4">
-      {!action && (
-        <div className="flex flex-wrap gap-2">
-          {!!documents?.length && <Button onClick={() => setAction('apply')}><Icon name="account_balance_wallet" />{t(label.useCredit, { amount: formatCents(note.remaining, note.currency) })}</Button>}
-          <Button variant="outline" onClick={() => setAction('refund')}><Icon name="payments" />{t(label.refund)}</Button>
-        </div>
-      )}
-      {action === 'apply' && documents && <ApplyForm module={module} note={note} documents={documents} onClose={close} />}
-      {action === 'refund' && <RefundForm module={module} note={note} onClose={close} />}
+      <div className="flex flex-wrap gap-2">
+        {!!documents?.length && <Button onClick={() => setAction('apply')}><Icon name="account_balance_wallet" />{t(label.useCredit, { amount: formatCents(note.remaining, note.currency) })}</Button>}
+        <Button variant="outline" onClick={() => setAction('refund')}><Icon name="payments" />{t(label.refund)}</Button>
+      </div>
+      <Presence>{action === 'apply' && documents && <ApplyForm module={module} note={note} documents={documents} onClose={close} />}</Presence>
+      <Presence>{action === 'refund' && <RefundForm module={module} note={note} onClose={close} />}</Presence>
     </div>
   );
 }
@@ -195,14 +196,14 @@ function ApplyForm({ module, note, documents, onClose }: {
   }
 
   return (
-    <FormPanel title={t('Use the {remaining} credit', { remaining: formatCents(note.remaining, note.currency) })} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Apply')} pending={allocate.isPending}>
+    <FormDialog title={t('Use the {remaining} credit', { remaining: formatCents(note.remaining, note.currency) })} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Apply')} pending={allocate.isPending}>
       <Field name="date" label={t('Date')} required>
         <Input type="date" min={note.date} value={date} onChange={(e) => setDate(e.target.value)} required />
       </Field>
       <div className="sm:col-span-2">
         <AllocationTable documents={documents} available={note.remaining} value={amounts} onChange={setAmounts} />
       </div>
-    </FormPanel>
+    </FormDialog>
   );
 }
 
@@ -226,7 +227,7 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
   }
 
   return (
-    <FormPanel title={t(label.refund)} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Save voucher')} pending={refund.isPending}>
+    <FormDialog title={t(label.refund)} onSubmit={handleSubmit} onCancel={onClose} submitLabel={t('Save voucher')} pending={refund.isPending}>
       <Field name="amount" label={t('Amount')} required hint={t(label.refundHint)}>
         <Input type="number" min="0.01" step="0.01" max={note.remaining / 100} value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </Field>
@@ -244,6 +245,6 @@ function RefundForm({ module, note, onClose }: { module: ReturnModule; note: Ret
           <Input value={reference} maxLength={100} onChange={(e) => setReference(e.target.value)} />
         </Field>
       )}
-    </FormPanel>
+    </FormDialog>
   );
 }

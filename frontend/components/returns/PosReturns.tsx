@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { PosReceipt, PosReturn } from '@/lib/api/pos';
 import { useCancelPosReturn, useCreatePosReturn, useFindReceipt, usePosReturns } from '@/lib/hooks/usePOS';
@@ -23,11 +24,15 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
   const { data: returns } = usePosReturns(sessionId);
   const cancel = useCancelPosReturn();
 
-  function handleCancel(r: PosReturn) {
+  async function handleCancel(r: PosReturn) {
     const params = { number: r.return_number, total: formatCents(r.total) };
-    if (!confirm(r.method === 'cash'
-      ? t('Cancel {number}? Give the goods to the customer and take {total} back into the drawer.', params)
-      : t('Cancel {number}? Give the goods to the customer and charge {total} to the card again.', params))) return;
+    if (!(await confirm({
+      title: t('Cancel {number}?', params),
+      text: r.method === 'cash'
+        ? t('Give the goods to the customer and take {total} back into the drawer.', params)
+        : t('Give the goods to the customer and charge {total} to the card again.', params),
+      action: t('Cancel return'), icon: 'block', danger: true,
+    }))) return;
     cancel.mutate(r.id, {
       onSuccess: () => toast.success(t('{number} cancelled', { number: r.return_number })),
       onError: (err) => toast.error(apiError(err)),

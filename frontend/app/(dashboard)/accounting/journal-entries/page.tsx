@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useJournalEntries, useDeleteJournalEntry, usePostJournalEntry } from '@/lib/hooks/useAccounting';
 import { formatCents } from '@/lib/utils/money';
+import { confirm } from '@/components/ui/confirm';
 import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { buttonVariants } from '@/components/ui/button';
@@ -23,16 +24,16 @@ export default function JournalEntriesPage() {
   const deleteMutation = useDeleteJournalEntry();
   const postMutation   = usePostJournalEntry();
 
-  function handleDelete(id: number) {
-    if (!confirm(t('Delete this journal entry?'))) return;
+  async function handleDelete(id: number) {
+    if (!(await confirm({ title: t('Delete this journal entry?'), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => toast.success(t('Entry deleted')),
       onError:   (e: any) => toast.error(apiError(e, t('Delete failed'))),
     });
   }
 
-  function handlePost(id: number) {
-    if (!confirm(t('Post this journal entry? It cannot be edited or deleted afterwards.'))) return;
+  async function handlePost(id: number) {
+    if (!(await confirm({ title: t('Post this journal entry?'), text: t('It cannot be edited or deleted afterwards.'), action: t('Post'), icon: 'task_alt' }))) return;
     postMutation.mutate(id, {
       onSuccess: () => toast.success(t('Entry posted')),
       onError:   (e: any) => toast.error(apiError(e, t('Post failed'))),

@@ -1,13 +1,16 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import { t } from '@/lib/i18n';
 import type { UserPayload } from '@/lib/api/settings';
 import type { AuthUser } from '@/lib/types/auth';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useAvailableUsers, useDeleteUser, useJoinUser, useRoles, useSaveUser, useUsers } from '@/lib/hooks/useSettings';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,10 +62,12 @@ export default function UsersPage() {
     });
   }
 
-  function handleDelete(user: AuthUser) {
+  async function handleDelete(user: AuthUser) {
     const elsewhere = (user.companies_count ?? 1) > 1;
-    if (elsewhere ? !confirm(t('Remove {name} from this company? They keep their access to the others.', { name: user.name }))
-      : !confirm(t('Delete {name}? They will be signed out and cannot sign in again. To stop access for a while, edit the user and untick Active.', { name: user.name }))) return;
+    const sure = elsewhere
+      ? (await confirm({ title: t('Remove {name} from this company?', { name: user.name }), text: t('They keep their access to the others.'), action: t('Remove'), icon: 'delete', danger: true }))
+      : (await confirm({ title: t('Delete {name}?', { name: user.name }), text: t('They will be signed out and cannot sign in again. To stop access for a while, edit the user and untick Active.'), action: t('Delete'), icon: 'delete', danger: true }));
+    if (!sure) return;
     remove.mutate(user.id, {
       onSuccess: () => toast.success(elsewhere ? t('User removed from this company') : t('User deleted')),
       onError: (err) => toast.error(apiError(err)),
@@ -79,8 +84,8 @@ export default function UsersPage() {
         </div>
       </div>
 
-      {editing && (
-        <FormPanel title={current ? t('Edit {name}', { name: current.name }) : editing === 'join' ? t('Add a user from another company') : t('New User')} onSubmit={handleSubmit} onCancel={() => setEditing(null)}
+      <Presence>{editing && (
+        <FormDialog title={current ? t('Edit {name}', { name: current.name }) : editing === 'join' ? t('Add a user from another company') : t('New User')} onSubmit={handleSubmit} onCancel={() => setEditing(null)}
           submitLabel={current ? t('Update') : editing === 'join' ? t('Add User') : t('Create User')} pending={save.isPending || join.isPending}>
           {editing === 'join' ? (
             <Field label={t('User')} required className="sm:col-span-2" hint={t('They sign in with the same email and password, and choose the company.')}>
@@ -125,8 +130,8 @@ export default function UsersPage() {
             )}
             {isMe && <p className="text-xs text-muted-foreground">{t('You cannot change your own roles or deactivate yourself.')}</p>}
           </fieldset>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <LocalTable
         rows={users} failed={isError} placeholder={t('Name, email or role')} empty=""

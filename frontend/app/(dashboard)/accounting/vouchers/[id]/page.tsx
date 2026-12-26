@@ -1,8 +1,11 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Voucher } from '@/lib/api/vouchers';
 import { useAllocateVoucher, useCancelVoucher, useOpenDocuments, useVoucher } from '@/lib/hooks/useVouchers';
@@ -13,7 +16,7 @@ import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from '@/components/accounting/AllocationTable';
 import { methodLabel, voucherLabel } from '@/components/accounting/labels';
-import { Field, FormPanel, apiError, today } from '@/components/forms';
+import { Field, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { PdfButton } from '@/components/PdfButton';
 import { Button } from '@/components/ui/button';
@@ -35,8 +38,8 @@ export default function VoucherPage() {
   const { back, path } = voucherLabel[voucher.type];
   const canEdit = hasPermission('manage-journals') && voucher.status === 'posted';
 
-  function handleCancel(v: Voucher) {
-    if (!confirm(t('Cancel {number}? A reversing entry will be posted and any invoices or bills it paid will be unpaid again.', { number: v.number }))) return;
+  async function handleCancel(v: Voucher) {
+    if (!(await confirm({ title: t('Cancel {number}?', { number: v.number }), text: t('A reversing entry will be posted and any invoices or bills it paid will be unpaid again.'), action: t('Cancel voucher'), icon: 'block', danger: true }))) return;
     cancel.mutate(v.id, {
       onSuccess: () => toast.success(t('{number} cancelled', { number: v.number })),
       onError: (err) => toast.error(apiError(err)),
@@ -172,8 +175,6 @@ function ApplyAdvance({ voucher }: { voucher: Voucher }) {
   if (!documents?.length) return null;
   const title = t('Apply the {amount} advance', { amount: formatCents(voucher.unallocated, voucher.currency) });
 
-  if (!open) return <Button className="print:hidden" onClick={() => setOpen(true)}><Icon name="link" />{title}</Button>;
-
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const allocations = toAllocations(amounts);
@@ -188,15 +189,18 @@ function ApplyAdvance({ voucher }: { voucher: Voucher }) {
   }
 
   return (
-    <div className="print:hidden">
-      <FormPanel title={title} onSubmit={handleSubmit} onCancel={() => setOpen(false)} submitLabel={t('Apply')} pending={allocate.isPending}>
+    <>
+      <Button className="print:hidden" onClick={() => setOpen(true)}><Icon name="link" />{title}</Button>
+      <Presence>{open && (
+      <FormDialog wide title={title} onSubmit={handleSubmit} onCancel={() => setOpen(false)} submitLabel={t('Apply')} pending={allocate.isPending}>
         <Field name="date" label={t('Date')} required>
           <Input type="date" min={voucher.date} value={date} onChange={(e) => setDate(e.target.value)} required />
         </Field>
         <div className="sm:col-span-2">
           <AllocationTable documents={documents} available={voucher.unallocated} value={amounts} onChange={setAmounts} />
         </div>
-      </FormPanel>
-    </div>
+      </FormDialog>
+      )}</Presence>
+    </>
   );
 }

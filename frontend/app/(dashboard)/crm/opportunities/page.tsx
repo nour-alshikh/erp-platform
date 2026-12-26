@@ -1,5 +1,6 @@
 'use client';
 
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { OPEN_STAGES } from '@/lib/api/crm';
@@ -38,9 +39,9 @@ export default function OpportunitiesPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Opportunities')}</h1>
-        {hasPermission('create-sales') && !adding && <Button onClick={() => setAdding(true)}><Icon name="add_circle" />{t('New Opportunity')}</Button>}
+        {hasPermission('create-sales') && <Button onClick={() => setAdding(true)}><Icon name="add_circle" />{t('New Opportunity')}</Button>}
       </div>
-      {adding && <OpportunityForm onClose={() => setAdding(false)} onSaved={(o) => router.push(`/crm/opportunities/${o.id}`)} />}
+      <Presence>{adding && <OpportunityForm onClose={() => setAdding(false)} onSaved={(o) => router.push(`/crm/opportunities/${o.id}`)} />}</Presence>
 
       {/* Each card shows its opportunities, and again to show all. */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7">

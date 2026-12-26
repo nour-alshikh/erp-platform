@@ -1,10 +1,13 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useVendors, useDeleteVendor, useCreateVendor, useUpdateVendor } from '@/lib/hooks/usePurchasing';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
@@ -40,8 +43,8 @@ export default function VendorsPage() {
   }
 
 
-  function handleDelete(id: number, name: string) {
-    if (!confirm(t('Delete vendor "{name}"?', { name }))) return;
+  async function handleDelete(id: number, name: string) {
+    if (!(await confirm({ title: t('Delete vendor "{name}"?', { name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => toast.success(t('Vendor deleted')),
       onError:   () => toast.error(t('Failed to delete vendor')),
@@ -57,8 +60,8 @@ export default function VendorsPage() {
         </PermissionGate>
       </div>
 
-      {showForm && (
-        <FormPanel title={editingId ? t('Edit Vendor') : t('New Vendor')} onSubmit={handleSubmit}
+      <Presence>{showForm && (
+        <FormDialog title={editingId ? t('Edit Vendor') : t('New Vendor')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editingId ? t('Update') : t('Add Vendor')}
           pending={createMutation.isPending || updateMutation.isPending}>
           <Field name="name" label={t('Vendor name')} required hint={t('The company or person you buy from')}>
@@ -75,8 +78,8 @@ export default function VendorsPage() {
             <Input type="number" min="0" max="365" step="1" value={form.terms}
               onChange={(e) => setForm({ ...form, terms: e.target.value })} required />
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={vendors} exportName="vendors" placeholder={t('Name, email or phone')}

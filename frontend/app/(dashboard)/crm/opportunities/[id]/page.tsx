@@ -1,8 +1,11 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import { OPEN_STAGES, type Stage } from '@/lib/api/crm';
 import { useConvertLead, useOpportunity, useRemoveOpportunity, useStage } from '@/lib/hooks/useCrm';
@@ -13,7 +16,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { formatCents } from '@/lib/utils/money';
 import { OpportunityForm } from '@/components/crm/CrmForms';
 import { FollowUpHistory } from '@/components/crm/FollowUps';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,7 +49,7 @@ export default function OpportunityPage() {
   async function quote() {
     let customer = o.customer?.id;
     if (!customer && o.lead) {
-      if (!confirm(t('{name} will be added to the customers first. If they are already there, open the lead and choose them. Continue?', { name: o.party }))) return;
+      if (!(await confirm({ title: t('Make {name} a customer first?', { name: o.party }), text: t('A quotation is for a customer. If they are already one, open the lead and choose them.'), action: t('Make a customer'), icon: 'how_to_reg' }))) return;
       try {
         customer = (await convert.mutateAsync({ id: o.lead.id })).customer?.id;
       } catch (err) {
@@ -57,8 +60,8 @@ export default function OpportunityPage() {
     router.push(`/sales/quotations/new?customer_id=${customer}&opportunity_id=${id}`);
   }
 
-  function handleRemove() {
-    if (!confirm(t('Delete {name}?', { name: o.title }))) return;
+  async function handleRemove() {
+    if (!(await confirm({ title: t('Delete {name}?', { name: o.title }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(id, { onSuccess: () => router.push('/crm/opportunities'), onError });
   }
 
@@ -81,21 +84,19 @@ export default function OpportunityPage() {
           <h1 className="text-2xl font-bold"><bdi>{o.title}</bdi></h1>
           <StatusBadge status={o.stage} />
         </div>
-        {!form && (
-          <div className="flex flex-wrap gap-2">
-            {hasPermission('delete-sales') && !o.quotations?.length && (
-              <Button variant="danger" pending={remove.isPending} onClick={handleRemove}><Icon name="delete" />{t('Delete')}</Button>
-            )}
-            {canEdit && <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>}
-            {open && hasPermission('create-sales') && (!!o.customer || canEdit) && <Button pending={convert.isPending} onClick={quote}><Icon name="request_quote" />{t('Make a quotation')}</Button>}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {hasPermission('delete-sales') && !o.quotations?.length && (
+            <Button variant="danger" pending={remove.isPending} onClick={handleRemove}><Icon name="delete" />{t('Delete')}</Button>
+          )}
+          {canEdit && <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>}
+          {open && hasPermission('create-sales') && (!!o.customer || canEdit) && <Button pending={convert.isPending} onClick={quote}><Icon name="request_quote" />{t('Make a quotation')}</Button>}
+        </div>
       </div>
 
-      {form === 'edit' && <OpportunityForm opportunity={o} onClose={() => setForm(null)} />}
-      {form === 'lost' && <LostForm id={id} onClose={() => setForm(null)} />}
+      <Presence>{form === 'edit' && <OpportunityForm opportunity={o} onClose={() => setForm(null)} />}</Presence>
+      <Presence>{form === 'lost' && <LostForm id={id} onClose={() => setForm(null)} />}</Presence>
 
-      {canEdit && !form && !ordered && (
+      {canEdit && !ordered && (
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t('Stage')}>
           {open ? (
             <>
@@ -148,10 +149,10 @@ function LostForm({ id, onClose }: { id: number; onClose: () => void }) {
   }
 
   return (
-    <FormPanel title={t('We lost it')} onSubmit={handleSubmit} onCancel={onClose} pending={stage.isPending}>
+    <FormDialog title={t('We lost it')} onSubmit={handleSubmit} onCancel={onClose} pending={stage.isPending}>
       <Field name="lost_reason" label={t('Why it was lost')} required className="sm:col-span-2" hint={t('Planned follow-ups will be deleted')}>
         <Input value={reason} onChange={(e) => setReason(e.target.value)} maxLength={255} required autoFocus placeholder={t('The price, a competitor, they changed their mind…')} />
       </Field>
-    </FormPanel>
+    </FormDialog>
   );
 }

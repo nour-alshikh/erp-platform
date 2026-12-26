@@ -1,17 +1,20 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEmployees, useDeleteEmployee, useDepartments, usePositions } from '@/lib/hooks/useHR';
 import { hrApi, type EmployeePayload } from '@/lib/api/hr';
 import { formatCents, toCents } from '@/lib/utils/money';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { BranchField } from '@/components/BranchField';
 import { useBranches } from '@/lib/hooks/useBranches';
@@ -100,8 +103,8 @@ export default function EmployeesPage() {
     });
   }
 
-  function handleDelete(id: number, name: string) {
-    if (!confirm(t('Delete {name}?', { name }))) return;
+  async function handleDelete(id: number, name: string) {
+    if (!(await confirm({ title: t('Delete {name}?', { name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => toast.success(t('Employee deleted')),
       onError:   () => toast.error(t('Failed to delete employee')),
@@ -122,8 +125,8 @@ export default function EmployeesPage() {
         </div>
       </div>
 
-      {showForm && (
-        <FormPanel
+      <Presence>{showForm && (
+        <FormDialog
           title={editingId ? t('Edit Employee') : t('New Employee')}
           onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)}
@@ -179,8 +182,8 @@ export default function EmployeesPage() {
               <option value="terminated">{t('Terminated')}</option>
             </SelectField>
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={employees} exportName="employees" placeholder={t('Name or national ID')}

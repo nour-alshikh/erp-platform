@@ -1,6 +1,8 @@
 'use client';
 
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Bom } from '@/lib/api/manufacturing';
 import { useListState } from '@/lib/hooks/useList';
@@ -22,8 +24,8 @@ export default function BomsPage() {
   const [form, setForm] = useState<Bom | 'new' | null>(null);
   const rows = boms.data?.data;
 
-  function handleRemove(bom: Bom) {
-    if (!confirm(t('Delete the bill of materials of {name}? Orders keep their materials.', { name: bom.product.name }))) return;
+  async function handleRemove(bom: Bom) {
+    if (!(await confirm({ title: t('Delete the bill of materials of {name}?', { name: bom.product.name }), text: t('Orders keep their materials.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(bom.id, { onError: (err) => toast.error(apiError(err)) });
   }
 
@@ -31,9 +33,9 @@ export default function BomsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Bills of Materials')}</h1>
-        {hasPermission('create-inventory') && !form && <Button onClick={() => setForm('new')}><Icon name="post_add" />{t('New Bill of Materials')}</Button>}
+        {hasPermission('create-inventory') && <Button onClick={() => setForm('new')}><Icon name="post_add" />{t('New Bill of Materials')}</Button>}
       </div>
-      {form && <BomForm key={form === 'new' ? 'new' : form.id} bom={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}
+      <Presence>{form && <BomForm key={form === 'new' ? 'new' : form.id} bom={form === 'new' ? undefined : form} onClose={() => setForm(null)} />}</Presence>
 
       <DataTable
         list={list} query={boms} placeholder={t('Product or material')}

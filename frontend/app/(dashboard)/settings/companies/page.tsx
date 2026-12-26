@@ -1,12 +1,15 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { CompanyPayload, CompanySummary } from '@/lib/api/settings';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useCompanies, useCreateCompany, useSetCompanyStatus } from '@/lib/hooks/useSettings';
 import { t } from '@/lib/i18n';
-import { FormPanel, apiError } from '@/components/forms';
+import { apiError } from '@/components/forms';
 import { CompanyFields } from '@/components/settings/CompanyFields';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
@@ -31,8 +34,8 @@ export default function CompaniesPage() {
     });
   }
 
-  function handleStatus(company: CompanySummary) {
-    if (company.is_active && !confirm(t('Close {name}? Nobody can open it, and whoever is working in it is signed out. Its data is kept, and you can open it again.', { name: company.name }))) return;
+  async function handleStatus(company: CompanySummary) {
+    if (company.is_active && !(await confirm({ title: t('Close {name}?', { name: company.name }), text: t('Nobody can open it, and whoever is working in it is signed out. Its data is kept, and you can open it again.'), action: t('Close the company'), icon: 'lock', danger: true }))) return;
     setStatus.mutate({ id: company.id, active: !company.is_active }, {
       onSuccess: () => { toast.success(company.is_active ? t('Company closed') : t('Company opened again')); refresh(); },
       onError: (err) => toast.error(apiError(err)),
@@ -49,12 +52,12 @@ export default function CompaniesPage() {
         {t('Each company has its own accounts, products, customers, employees and users. For shops of the same company, use branches instead.')}
       </p>
 
-      {form && (
-        <FormPanel title={t('New Company')} onSubmit={handleSubmit} onCancel={() => setForm(null)} submitLabel={t('Add Company')} pending={create.isPending}>
+      <Presence>{form && (
+        <FormDialog title={t('New Company')} onSubmit={handleSubmit} onCancel={() => setForm(null)} submitLabel={t('Add Company')} pending={create.isPending}>
           <CompanyFields form={form} onChange={setForm} />
           <p className="sm:col-span-2 text-xs text-muted-foreground">{t('It starts with the basic accounts and no other data. You become its Super Admin, and add the other users from inside it.')}</p>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <LocalTable
         rows={companies} failed={isError} placeholder={t('Name')} empty=""

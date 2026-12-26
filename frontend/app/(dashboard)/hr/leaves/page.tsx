@@ -1,15 +1,19 @@
 'use client';
 
+import { cn } from '@/lib/utils';
+import { Dialog, FormDialog, dialogBody } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import {
   useLeaves, useApproveLeave, useRejectLeave, useCreateLeave,
   useLeaveTypes, useCreateLeaveType, useEmployeeOptions,
 } from '@/lib/hooks/useHR';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatNumber } from '@/lib/utils/money';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
@@ -18,7 +22,6 @@ import { toast } from 'sonner';
 import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/DataTable';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 
@@ -60,16 +63,22 @@ export default function LeavesPage() {
     });
   }
 
-  function handleApprove(id: number) {
-    approveMutation.mutate(id, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const about = (l: any) => [l.employee?.name, l.leave_type?.name, `${formatDate(l.from_date)} – ${formatDate(l.to_date)}`].filter(Boolean).join('\n');
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async function handleApprove(leave: any) {
+    if (!(await confirm({ title: t('Approve this leave request?'), text: about(leave), action: t('Approve'), icon: 'check_circle' }))) return;
+    approveMutation.mutate(leave.id, {
       onSuccess: () => toast.success(t('Leave approved')),
       onError:   () => toast.error(t('Failed to approve')),
     });
   }
 
-  function handleReject(id: number) {
-    if (!confirm(t('Reject this leave request?'))) return;
-    rejectMutation.mutate(id, {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async function handleReject(leave: any) {
+    if (!(await confirm({ title: t('Reject this leave request?'), text: about(leave), action: t('Reject'), icon: 'block', danger: true }))) return;
+    rejectMutation.mutate(leave.id, {
       onSuccess: () => toast.success(t('Leave rejected')),
       onError:   () => toast.error(t('Failed to reject')),
     });
@@ -81,7 +90,7 @@ export default function LeavesPage() {
         <h1 className="text-2xl font-bold">{t('Leave Requests')}</h1>
         <div className="flex gap-2">
           <PermissionGate permission="manage-employees">
-            <Button variant="outline" onClick={() => setShowTypes((v) => !v)}><Icon name="category" />{t('Leave Types')}</Button>
+            <Button variant="outline" onClick={() => setShowTypes(true)}><Icon name="category" />{t('Leave Types')}</Button>
           </PermissionGate>
           <PermissionGate permission="create-hr">
             <Button onClick={() => setShowForm(true)}><Icon name="event" />{t('Request Leave')}</Button>
@@ -89,8 +98,9 @@ export default function LeavesPage() {
         </div>
       </div>
 
-      {showTypes && (
-        <Card title={t('Leave types')} className="space-y-4">
+      <Presence>{showTypes && (
+        <Dialog title={t('Leave types')} onClose={() => setShowTypes(false)}>
+          <div className={cn(dialogBody, 'space-y-5')}>
           <div className="flex flex-wrap gap-2">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {leaveTypes?.map((type: any) => (
@@ -107,11 +117,12 @@ export default function LeavesPage() {
             </Field>
             <Button type="submit" loading={createType.isPending}><Icon name="add_circle" />{t('Add Type')}</Button>
           </form>
-        </Card>
-      )}
+          </div>
+        </Dialog>
+      )}</Presence>
 
-      {showForm && (
-        <FormPanel title={t('New leave request')} onSubmit={submitLeave} onCancel={() => setShowForm(false)} submitLabel={t('Submit Request')} pending={createLeave.isPending}>
+      <Presence>{showForm && (
+        <FormDialog title={t('New leave request')} onSubmit={submitLeave} onCancel={() => setShowForm(false)} submitLabel={t('Submit Request')} pending={createLeave.isPending}>
           <Field name="employee_id" label={t('Employee')} required>
             <SelectField value={form.employee_id} onChange={(e) => setForm({ ...form, employee_id: e.target.value })} required>
               <option value="">{t('Select employee…')}</option>
@@ -135,8 +146,8 @@ export default function LeavesPage() {
           <Field name="notes" label={t('Notes')} className="sm:col-span-2">
             <Input value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={t('Optional reason')} />
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={leaves} dates exportName="leaves" placeholder={t('Employee')}
@@ -155,8 +166,8 @@ export default function LeavesPage() {
           { label: t('Notes'), card: 'wide', className: 'max-w-40 truncate text-muted-foreground', cell: (l) => l.notes },
         ]}
         actions={(l) => (l.status === 'pending' && hasPermission('manage-employees') ? [
-          { icon: 'check_circle', label: t('Approve'), pending: approveMutation.isPending, onSelect: () => handleApprove(l.id) },
-          { icon: 'block', label: t('Reject'), danger: true, pending: rejectMutation.isPending, onSelect: () => handleReject(l.id) },
+          { icon: 'check_circle', label: t('Approve'), pending: approveMutation.isPending, onSelect: () => handleApprove(l) },
+          { icon: 'block', label: t('Reject'), danger: true, pending: rejectMutation.isPending, onSelect: () => handleReject(l) },
         ] : [])}
       />
     </div>

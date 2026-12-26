@@ -1,5 +1,6 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type { Bom } from '@/lib/api/manufacturing';
@@ -7,7 +8,7 @@ import { useProductOptions } from '@/lib/hooks/useInventory';
 import { useSaveBom } from '@/lib/hooks/useManufacturing';
 import { t } from '@/lib/i18n';
 import { toCents } from '@/lib/utils/money';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
@@ -41,7 +42,7 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
   }
 
   return (
-    <FormPanel title={bom ? t('Edit {name}', { name: bom.product.name }) : t('New Bill of Materials')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
+    <FormDialog title={bom ? t('Edit {name}', { name: bom.product.name }) : t('New Bill of Materials')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
       {!bom && (
         <Field name="product_id" label={t('Product you make')} required hint={t('Add it to the products first')}>
           <SelectField value={product} onChange={(e) => setProduct(e.target.value)} required>
@@ -74,6 +75,6 @@ export function BomForm({ bom, onClose }: { bom?: Bom; onClose: () => void }) {
         <Input type="number" min="0" step="0.01" value={labour} onChange={(e) => setLabour(e.target.value)} placeholder="0.00" />
       </Field>
       <Field name="notes" label={t('Notes')}><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
-    </FormPanel>
+    </FormDialog>
   );
 }

@@ -12,7 +12,7 @@ export const returnLabel: Record<ReturnModule, {
     path: '/sales/returns', permission: 'manage-invoices',
     empty: msg('No returns yet. Open Invoices and click Return next to a confirmed invoice.'),
     refund: msg('Pay back to customer'), refundHint: msg('Creates a payment voucher.'),
-    cancelHint: msg('Cancel {number}? The goods leave the warehouse again, a reversing entry is posted, and the customer owes the amount again.'),
+    cancelHint: msg('The goods leave the warehouse again, a reversing entry is posted, and the customer owes the amount again.'),
   },
   purchasing: {
     search: msg('Number, vendor or bill'),
@@ -21,7 +21,7 @@ export const returnLabel: Record<ReturnModule, {
     path: '/purchasing/returns', permission: 'manage-vendors',
     empty: msg('No returns yet. Open Goods Received and click Return next to a confirmed delivery.'),
     refund: msg('Received back from vendor'), refundHint: msg('Creates a receipt voucher.'),
-    cancelHint: msg('Cancel {number}? The goods come back to the warehouse, a reversing entry is posted, and you owe the vendor the amount again.'),
+    cancelHint: msg('The goods come back to the warehouse, a reversing entry is posted, and you owe the vendor the amount again.'),
   },
 };
 

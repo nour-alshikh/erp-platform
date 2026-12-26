@@ -1,5 +1,7 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import {
   useProductOptions, useWarehouses, useStockLevels, useStockMovements,
@@ -12,7 +14,7 @@ import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
 import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
@@ -101,8 +103,8 @@ export default function StockPage() {
         </div>
       </div>
 
-      {mode && (
-        <FormPanel title={t(modeInfo[mode].title)} onSubmit={handleSubmit} onCancel={() => setMode(null)}
+      <Presence>{mode && (
+        <FormDialog title={t(modeInfo[mode].title)} onSubmit={handleSubmit} onCancel={() => setMode(null)}
           submitLabel={t(modeInfo[mode].button)} pending={pending}>
           <p className="sm:col-span-2 text-sm text-muted-foreground -mt-2">{t(modeInfo[mode].help)}</p>
           <Field name="product_id" label={t('Product')} required>
@@ -138,8 +140,8 @@ export default function StockPage() {
           <Field name="date" label={t('Date')}>
             <Input type="date" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <section className="space-y-2">
         <h2 className="font-semibold">{t('Current stock')}</h2>

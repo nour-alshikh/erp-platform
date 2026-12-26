@@ -2,6 +2,7 @@
 
 import { useOrders, useConvertOrder } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -18,8 +19,8 @@ export default function SalesOrdersPage() {
   const orders = useOrders(list.filters);
   const convertMutation = useConvertOrder();
 
-  function handleConvert(id: number) {
-    if (!confirm(t('Create an invoice from this sales order?'))) return;
+  async function handleConvert(id: number) {
+    if (!(await confirm({ title: t('Create an invoice from this sales order?'), action: t('Create the invoice'), icon: 'receipt_long' }))) return;
     convertMutation.mutate(id, {
       onSuccess: () => toast.success(t('Invoice created')),
       onError: (e: any) => toast.error(apiError(e, t('Failed'))),

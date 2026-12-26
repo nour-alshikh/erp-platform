@@ -1,5 +1,7 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -10,7 +12,7 @@ import { useBankAccounts, useSaveBankAccount } from '@/lib/hooks/useBank';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
 import { t } from '@/lib/i18n';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -65,8 +67,8 @@ export default function BankAccountsPage() {
         </PermissionGate>
       </div>
 
-      {showForm && (
-        <FormPanel title={editing ? t('Edit Bank Account') : t('New Bank Account')} onSubmit={handleSubmit}
+      <Presence>{showForm && (
+        <FormDialog title={editing ? t('Edit Bank Account') : t('New Bank Account')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} pending={save.isPending}>
           {!editing && free.length > 0 && (
             <Field name="account_id" label={t('Account')} className="sm:col-span-2" hint={t('Choose an account if you already use one for this bank')}>
@@ -90,8 +92,8 @@ export default function BankAccountsPage() {
           <Field name="iban" label={t('IBAN')}>
             <Input value={form.iban} maxLength={34} dir="ltr" onChange={(e) => set({ iban: e.target.value })} />
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <LocalTable
         rows={banks} failed={isError} placeholder={t('Name, bank or account number')} empty={t('No bank accounts yet.')}

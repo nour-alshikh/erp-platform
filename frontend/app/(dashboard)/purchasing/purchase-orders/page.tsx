@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePurchaseOrders, useDeletePurchaseOrder, useSendPurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents } from '@/lib/utils/money';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { buttonVariants } from '@/components/ui/button';
@@ -24,15 +25,16 @@ export default function PurchaseOrdersPage() {
   const sendMutation   = useSendPurchaseOrder();
   const pdf = usePdfAction();
 
-  function handleDelete(id: number) {
-    if (!confirm(t('Delete this purchase order?'))) return;
+  async function handleDelete(id: number) {
+    if (!(await confirm({ title: t('Delete {name}?', { name: `PO-${id}` }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => toast.success(t('Purchase order deleted')),
       onError:   () => toast.error(t('Failed to delete purchase order')),
     });
   }
 
-  function handleSend(id: number) {
+  async function handleSend(id: number) {
+    if (!(await confirm({ title: t('Mark {name} as sent?', { name: `PO-${id}` }), text: t('You can then receive its goods. It cannot be edited or deleted afterwards.'), action: t('Mark as sent'), icon: 'send' }))) return;
     sendMutation.mutate(id, {
       onSuccess: () => toast.success(t('Purchase order sent')),
       onError:   () => toast.error(t('Failed to send purchase order')),

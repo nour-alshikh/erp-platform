@@ -1,5 +1,6 @@
 'use client';
 
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -33,9 +34,9 @@ export default function ManufacturingOrdersPage() {
         <h1 className="text-2xl font-bold">{t('Manufacturing Orders')}</h1>
         {hasPermission('create-inventory') && !adding && <Button onClick={() => setAdding(true)}><Icon name="add_task" />{t('New Manufacturing Order')}</Button>}
       </div>
-      {adding && hasPermission('create-inventory') && (
+      <Presence>{adding && hasPermission('create-inventory') && (
         <OrderForm productId={make} onClose={() => setAdding(false)} onSaved={(order) => router.push(`/manufacturing/orders/${order.id}`)} />
-      )}
+      )}</Presence>
 
       <DataTable
         list={list} query={orders} dates exportName="manufacturing-orders" placeholder={t('Number or product')}

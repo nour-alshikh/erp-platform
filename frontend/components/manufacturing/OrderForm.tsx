@@ -1,5 +1,6 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type { ManufacturingOrder } from '@/lib/api/manufacturing';
@@ -7,7 +8,7 @@ import { useWarehouses } from '@/lib/hooks/useInventory';
 import { useBomOptions, useSaveManufacturingOrder } from '@/lib/hooks/useManufacturing';
 import { t } from '@/lib/i18n';
 import { formatNumber } from '@/lib/utils/money';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -39,7 +40,7 @@ export function OrderForm({ order, productId, onClose, onSaved }: {
   }
 
   return (
-    <FormPanel title={order ? t('Edit {name}', { name: order.number }) : t('New Manufacturing Order')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
+    <FormDialog title={order ? t('Edit {name}', { name: order.number }) : t('New Manufacturing Order')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
       {!order && (
         <Field name="product_id" label={t('Product')} required hint={t('Only products with a bill of materials')}>
           <SelectField value={product} onChange={(e) => setProduct(e.target.value)} required>
@@ -62,6 +63,6 @@ export function OrderForm({ order, productId, onClose, onSaved }: {
         <Checkbox className="mt-0.5" checked={reserve} onChange={(e) => setReserve(e.target.checked)} />
         <span>{t('Reserve the materials')}<span className="block text-muted-foreground">{t('Until the order is done or cancelled, they cannot be sold, transferred or used by a later order.')}</span></span>
       </label>
-    </FormPanel>
+    </FormDialog>
   );
 }

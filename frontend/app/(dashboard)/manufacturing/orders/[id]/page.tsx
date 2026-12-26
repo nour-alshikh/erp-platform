@@ -1,8 +1,11 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { confirm, type Question } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { ManufacturingOrder, ManufacturingOrderLine } from '@/lib/api/manufacturing';
 import { useCancelOrder, useFinishOrder, useManufacturingOrder, useUndoOrder } from '@/lib/hooks/useManufacturing';
@@ -12,7 +15,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
 import { OrderForm } from '@/components/manufacturing/OrderForm';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Field, FormPanel, apiError, today } from '@/components/forms';
+import { Field, apiError, today } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -38,8 +41,8 @@ export default function ManufacturingOrderPage() {
   const lines = order.lines ?? [];
   const isMissing = (l: ManufacturingOrderLine) => planned && l.qty > (l.available ?? 0);
   const isHeld = (l: ManufacturingOrderLine) => planned && (l.on_hand ?? 0) > (l.available ?? 0);
-  const act = (mutation: typeof cancel, question: string) => {
-    if (confirm(question)) mutation.mutate(id, { onError: (err) => toast.error(apiError(err)) });
+  const act = async (mutation: typeof cancel, question: Question) => {
+    if (await confirm(question)) mutation.mutate(id, { onError: (err) => toast.error(apiError(err)) });
   };
 
   const details: [string, React.ReactNode][] = [
@@ -62,26 +65,24 @@ export default function ManufacturingOrderPage() {
           <h1 className="text-2xl font-bold">{order.number} · <bdi>{order.product.name}</bdi></h1>
           <StatusBadge status={order.status} />
         </div>
-        {!form && (
-          <div className="flex flex-wrap gap-2">
-            {planned && hasPermission('edit-inventory') && (
-              <>
-                <Button variant="danger" pending={cancel.isPending} onClick={() => act(cancel, t('Cancel {number}?', { number: order.number }))}><Icon name="block" />{t('Cancel the order')}</Button>
-                <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>
-              </>
-            )}
-            {planned && hasPermission('manage-stock') && <Button onClick={() => setForm('finish')}><Icon name="inventory" />{t('It is made')}</Button>}
-            {order.status === 'done' && hasPermission('manage-stock') && (
-              <Button variant="outline" pending={undo.isPending} onClick={() => act(undo, t('Undo {number}? The product leaves stock and the materials return.', { number: order.number }))}><Icon name="undo" />{t('Undo')}</Button>
-            )}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {planned && hasPermission('edit-inventory') && (
+            <>
+              <Button variant="danger" pending={cancel.isPending} onClick={() => act(cancel, { title: t('Cancel {number}?', { number: order.number }), text: t('This cannot be undone.'), action: t('Cancel the order'), icon: 'block', danger: true })}><Icon name="block" />{t('Cancel the order')}</Button>
+              <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>
+            </>
+          )}
+          {planned && hasPermission('manage-stock') && <Button onClick={() => setForm('finish')}><Icon name="inventory" />{t('It is made')}</Button>}
+          {order.status === 'done' && hasPermission('manage-stock') && (
+            <Button variant="outline" pending={undo.isPending} onClick={() => act(undo, { title: t('Undo {number}?', { number: order.number }), text: t('The product leaves stock and the materials return.'), action: t('Undo'), icon: 'undo', danger: true })}><Icon name="undo" />{t('Undo')}</Button>
+          )}
+        </div>
       </div>
 
-      {form === 'edit' && <OrderForm order={order} onClose={() => setForm(null)} />}
-      {form === 'finish' && <FinishForm order={order} onClose={() => setForm(null)} />}
+      <Presence>{form === 'edit' && <OrderForm order={order} onClose={() => setForm(null)} />}</Presence>
+      <Presence>{form === 'finish' && <FinishForm order={order} onClose={() => setForm(null)} />}</Presence>
 
-      {!form && lines.some(isMissing) && (
+      {lines.some(isMissing) && (
         <Notice tone="destructive">
           {t('Some materials are not enough in {warehouse}. Buy them, make them or transfer them before you finish.', { warehouse: order.warehouse.name })}
         </Notice>
@@ -98,35 +99,33 @@ export default function ManufacturingOrderPage() {
 
       <Card><DetailList items={details} /></Card>
 
-      {form !== 'finish' && (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Material')}</TableHead>
-                <TableHead className="text-end">{t('Needed')}</TableHead>
-                {planned && <TableHead className="text-end">{t('Free for this order')}</TableHead>}
-                {order.status === 'done' && <><TableHead className="text-end">{t('Used')}</TableHead><TableHead className="text-end">{t('Cost')}</TableHead></>}
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t('Material')}</TableHead>
+              <TableHead className="text-end">{t('Needed')}</TableHead>
+              {planned && <TableHead className="text-end">{t('Free for this order')}</TableHead>}
+              {order.status === 'done' && <><TableHead className="text-end">{t('Used')}</TableHead><TableHead className="text-end">{t('Cost')}</TableHead></>}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {lines.map((l) => (
+              <TableRow key={l.id}>
+                <TableCell className="font-medium"><bdi>{l.product.name}</bdi></TableCell>
+                <TableCell className="text-end">{formatNumber(l.qty)}</TableCell>
+                {planned && (
+                  <TableCell className={`text-end ${isMissing(l) ? 'font-medium text-destructive' : ''}`}>
+                    {formatNumber(l.available ?? 0)}{isMissing(l) && <> · {t('Missing: {count}', { count: formatNumber(l.qty - (l.available ?? 0)) })}</>}
+                    {isHeld(l) && <span className="block text-xs font-normal text-muted-foreground">{t('In the warehouse: {count}. The rest is reserved for other orders.', { count: formatNumber(l.on_hand ?? 0) })}</span>}
+                  </TableCell>
+                )}
+                {order.status === 'done' && <><TableCell className="text-end">{formatNumber(l.used_qty ?? 0)}</TableCell><TableCell className="text-end">{formatCents(l.cost ?? 0)}</TableCell></>}
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lines.map((l) => (
-                <TableRow key={l.id}>
-                  <TableCell className="font-medium"><bdi>{l.product.name}</bdi></TableCell>
-                  <TableCell className="text-end">{formatNumber(l.qty)}</TableCell>
-                  {planned && (
-                    <TableCell className={`text-end ${isMissing(l) ? 'font-medium text-destructive' : ''}`}>
-                      {formatNumber(l.available ?? 0)}{isMissing(l) && <> · {t('Missing: {count}', { count: formatNumber(l.qty - (l.available ?? 0)) })}</>}
-                      {isHeld(l) && <span className="block text-xs font-normal text-muted-foreground">{t('In the warehouse: {count}. The rest is reserved for other orders.', { count: formatNumber(l.on_hand ?? 0) })}</span>}
-                    </TableCell>
-                  )}
-                  {order.status === 'done' && <><TableCell className="text-end">{formatNumber(l.used_qty ?? 0)}</TableCell><TableCell className="text-end">{formatCents(l.cost ?? 0)}</TableCell></>}
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+            ))}
+          </TableBody>
+        </Table>
+      </div>
 
       {order.journal_entry_id && hasPermission('view-accounting') && (
         <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${order.journal_entry_id}`}>{t('Journal entry')}</Link>
@@ -158,7 +157,7 @@ function FinishForm({ order, onClose }: { order: ManufacturingOrder; onClose: ()
   }
 
   return (
-    <FormPanel title={t('What was made')} onSubmit={handleSubmit} onCancel={onClose} pending={finish.isPending}>
+    <FormDialog title={t('What was made')} onSubmit={handleSubmit} onCancel={onClose} pending={finish.isPending}>
       <Field name="produced_qty" label={t('Quantity made')} required hint={t('Only the good ones. The cost of what was spoiled is shared among them.')}>
         <Input type="number" min="1" step="1" value={made} onChange={(e) => setMade(e.target.value)} required />
       </Field>
@@ -175,6 +174,6 @@ function FinishForm({ order, onClose }: { order: ManufacturingOrder; onClose: ()
       <Field name="labour_cost" label={t('Work and running costs')} className="sm:col-span-2" hint={t('Moved from the expenses, where wages and power are recorded, to the cost of the product')}>
         <Input type="number" min="0" step="0.01" value={labour} onChange={(e) => setLabour(e.target.value)} placeholder="0.00" />
       </Field>
-    </FormPanel>
+    </FormDialog>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
@@ -8,7 +9,7 @@ import { useImportStatement, usePreviewStatement } from '@/lib/hooks/useBank';
 import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
 import { msg, t } from '@/lib/i18n';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
@@ -89,7 +90,7 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
   }
 
   return (
-    <FormPanel title={t('Import statement')} onSubmit={handleSubmit} onCancel={onCancel} submitLabel={t('Import')} pending={importFile.isPending || !preview}>
+    <FormDialog wide title={t('Import statement')} onSubmit={handleSubmit} onCancel={onCancel} submitLabel={t('Import')} pending={importFile.isPending || !preview}>
       <Field label={t('Statement file')} required className="sm:col-span-2" hint={t('Excel (.xlsx) or CSV, as downloaded from the bank')}>
         <input type="file" accept=".csv,.txt,.xlsx" aria-label={t('Statement file')} className="block text-sm" onChange={(e) => choose(e.target.files?.[0])} required />
       </Field>
@@ -164,6 +165,6 @@ export function ImportStatement({ account, onCancel }: { account: BankAccount; o
           </Field>
         </>
       )}
-    </FormPanel>
+    </FormDialog>
   );
 }

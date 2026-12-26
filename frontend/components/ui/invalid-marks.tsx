@@ -33,6 +33,8 @@ export function InvalidMarks() {
     // An action outside of the form: what the API says about it is not about the fields.
     const onClick = (e: Event) => {
       const button = (e.target as HTMLElement).closest?.("button")
+      // The answer to a question about the form that was just sent.
+      if (button?.closest("[data-slot=confirm]")) return
       if (button && button.type !== "submit") setSentForm(null)
     }
     document.addEventListener("invalid", onInvalid, true)

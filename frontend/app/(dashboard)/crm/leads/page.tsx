@@ -1,5 +1,6 @@
 'use client';
 
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -28,9 +29,9 @@ export default function LeadsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Leads')}</h1>
-        {hasPermission('create-sales') && !adding && <Button onClick={() => setAdding(true)}><Icon name="person_add" />{t('New Lead')}</Button>}
+        {hasPermission('create-sales') && <Button onClick={() => setAdding(true)}><Icon name="person_add" />{t('New Lead')}</Button>}
       </div>
-      {adding && <LeadForm onClose={() => setAdding(false)} onSaved={(lead) => router.push(`/crm/leads/${lead.id}`)} />}
+      <Presence>{adding && <LeadForm onClose={() => setAdding(false)} onSaved={(lead) => router.push(`/crm/leads/${lead.id}`)} />}</Presence>
 
       <DataTable
         list={list} query={leads} dates exportName="leads" placeholder={t('Name, company, phone or email')}

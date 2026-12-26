@@ -1,5 +1,7 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import { useVendorBills, usePayBill } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
@@ -7,7 +9,6 @@ import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { DocumentAmount, RateField } from '@/components/CurrencyFields';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
-import { Button } from '@/components/ui/button';
 import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
 import { Field, SelectField, apiError, today } from '@/components/forms';
@@ -17,7 +18,6 @@ import { FilterSelect } from '@/components/lists';
 import { useListState, type ListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
-import { Icon } from '@/components/ui/icon';
 import { DataTable } from '@/components/DataTable';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 
@@ -96,13 +96,9 @@ export default function BillsPage() {
         <h1 className="text-2xl font-bold">{t('Vendor Bills')}</h1>
       </div>
 
-      {payForm && (
-        <div className="fixed inset-0 m-0 bg-black/50 flex items-center justify-center z-50">
-          <form
-            onSubmit={handlePay}
-            className="bg-popover border rounded-xl p-6 w-96 space-y-4 shadow-xl"
-          >
-            <h2 className="text-lg font-semibold">{t('Record Payment')}</h2>
+      <Presence>{payForm && (
+        <FormDialog title={t('Record Payment')} onSubmit={handlePay} onCancel={() => setPayForm(null)}
+          submitLabel={t('Record Payment')} submitIcon="payments" pending={payMutation.isPending}>
             <Field name="amount" label={`${t('Amount')}${payForm.currency ? ` (${payForm.currency})` : ''}`} required>
               <Input
                 type="number"
@@ -135,17 +131,8 @@ export default function BillsPage() {
                 <Input value={payForm.reference} maxLength={100} placeholder={t('Cheque or transfer number')} onChange={(e) => setPayForm({ ...payForm, reference: e.target.value })} />
               </Field>
             )}
-            <div className="flex gap-3">
-              <Button type="submit" loading={payMutation.isPending}>
-                <Icon name="payments" />{payMutation.isPending ? t('Processing…') : t('Record Payment')}
-              </Button>
-              <Button type="button" variant="ghost" onClick={() => setPayForm(null)}>
-                <Icon name="close" />{t('Cancel')}
-              </Button>
-            </div>
-          </form>
-        </div>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={bills} dates exportName="bills" placeholder={t('Number or vendor')}

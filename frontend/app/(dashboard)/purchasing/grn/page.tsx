@@ -1,6 +1,8 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -11,13 +13,14 @@ import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { RateField } from '@/components/CurrencyFields';
 import { priceLines } from '@/lib/utils/pricing';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { FilterSelect } from '@/components/lists';
@@ -110,8 +113,8 @@ export default function GrnPage() {
     });
   }
 
-  function handleConfirm(id: number) {
-    if (!confirm(t('Confirm this GRN? This will update inventory stock and create a vendor bill.'))) return;
+  async function handleConfirm(id: number) {
+    if (!(await confirm({ title: t('Confirm this GRN?'), text: t('This will update inventory stock and create a vendor bill.'), action: t('Confirm'), icon: 'task_alt' }))) return;
     confirmMutation.mutate(id, {
       onSuccess: () => {
         toast.success(t('GRN confirmed — stock updated and bill created'));
@@ -131,8 +134,9 @@ export default function GrnPage() {
         </PermissionGate>
       </div>
 
-      {showForm && (
-        <FormPanel
+      <Presence>{showForm && (
+        <FormDialog
+          wide
           title={t('Receive goods against a purchase order')}
           onSubmit={handleCreate}
           onCancel={() => setShowForm(false)}
@@ -210,8 +214,8 @@ export default function GrnPage() {
               </p>
             </div>
           )}
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={grns} dates exportName="grn" placeholder={t('Number or vendor')}

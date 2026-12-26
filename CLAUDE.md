@@ -36,6 +36,7 @@ Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, F
 - Fixed assets own accounts 1110 and 1120: only `Assets` services post to them. Depreciation is cumulative (`depreciationBy(month)`), never a sum of rounded months
 - Cancelled returns stay with `cancelled_on` set: relations such as `returnLines` leave them out, and any new query on `return_notes` or `pos_returns` must too
 - Lists sort by `sort=name` or `sort=-name`, only by the names in the repository's `SORTS`; screens show them with `DataTable` (paged by the API) or `LocalTable` (arrives whole)
+- Forms opened from a screen are a `FormDialog` inside a `Presence`; whatever deletes, cancels or posts asks first with `await confirm({…})` from `components/ui/confirm`, never `window.confirm`
 - Dates follow `APP_TIMEZONE` (Egypt by default): use `now()` and never SQL `CURDATE()`; in the frontend use `today()` from `lib/utils/dates`
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)

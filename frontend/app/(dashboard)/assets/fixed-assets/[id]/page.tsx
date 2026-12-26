@@ -1,8 +1,11 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { FixedAsset } from '@/lib/api/assets';
 import { useAccounts } from '@/lib/hooks/useAccounting';
@@ -15,7 +18,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
 import { DescriptionFields, LifeFields, categoryLabel, inputsOf, toDetails, yearsOf } from '@/components/assets/AssetFields';
 import { monthOf } from '@/components/assets/DepreciationDue';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,13 +45,13 @@ export default function AssetPage() {
   const gone = asset.status === 'sold' || asset.status === 'scrapped';
   const done = (message: string) => ({ onSuccess: () => { toast.success(message); }, onError: (err: unknown) => { toast.error(apiError(err)); } });
 
-  function handleCancel(a: FixedAsset) {
-    if (!confirm(t('Cancel {number}? Only for an asset entered by mistake: its purchase will be reversed.', { number: a.number }))) return;
+  async function handleCancel(a: FixedAsset) {
+    if (!(await confirm({ title: t('Cancel {number}?', { number: a.number }), text: t('Only for an asset entered by mistake: its purchase will be reversed.'), action: t('Cancel the asset'), icon: 'block', danger: true }))) return;
     cancel.mutate(a.id, done(t('{number} cancelled', { number: a.number })));
   }
 
-  function handleUndo(a: FixedAsset) {
-    if (!confirm(t('Put {number} back in use? A reversing entry will be posted.', { number: a.number }))) return;
+  async function handleUndo(a: FixedAsset) {
+    if (!(await confirm({ title: t('Put {number} back in use?', { number: a.number }), text: t('A reversing entry will be posted.'), action: t('Use it again'), icon: 'undo' }))) return;
     undo.mutate(a.id, done(t('{number} is in use again', { number: a.number })));
   }
 
@@ -75,7 +78,7 @@ export default function AssetPage() {
           <h1 className="text-2xl font-bold">{asset.number} · <bdi>{asset.name}</bdi></h1>
           <StatusBadge status={asset.status} />
         </div>
-        {canEdit && asset.status === 'active' && !form && (
+        {canEdit && asset.status === 'active' && (
           <div className="flex flex-wrap gap-2">
             {!asset.has_depreciated && <Button variant="danger" pending={cancel.isPending} onClick={() => handleCancel(asset)}><Icon name="block" />{t('Entered by mistake')}</Button>}
             <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>
@@ -85,8 +88,8 @@ export default function AssetPage() {
         {canEdit && gone && <Button variant="outline" pending={undo.isPending} onClick={() => handleUndo(asset)}><Icon name="undo" />{t('Undo')}</Button>}
       </div>
 
-      {form === 'edit' && <EditForm asset={asset} onClose={() => setForm(null)} />}
-      {form === 'dispose' && <DisposeForm asset={asset} onClose={() => setForm(null)} />}
+      <Presence>{form === 'edit' && <EditForm asset={asset} onClose={() => setForm(null)} />}</Presence>
+      <Presence>{form === 'dispose' && <DisposeForm asset={asset} onClose={() => setForm(null)} />}</Presence>
 
       {gone && (
         <Notice>
@@ -172,12 +175,12 @@ function EditForm({ asset, onClose }: { asset: FixedAsset; onClose: () => void }
   }
 
   return (
-    <FormPanel title={t('Edit {name}', { name: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={update.isPending}>
+    <FormDialog title={t('Edit {name}', { name: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={update.isPending}>
       <DescriptionFields value={value} onChange={setValue} />
       {asset.has_depreciated
         ? <p className="sm:col-span-2 text-sm text-muted-foreground">{t('Depreciation has started, so the years of use and the value at the end cannot change.')}</p>
         : <LifeFields value={value} onChange={setValue} worth={asset.cost - asset.opening_depreciation} owned={asset.source === 'owned'} />}
-    </FormPanel>
+    </FormDialog>
   );
 }
 
@@ -205,7 +208,7 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
   }
 
   return (
-    <FormPanel title={t('Sell or scrap {number}', { number: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={dispose.isPending}>
+    <FormDialog title={t('Sell or scrap {number}', { number: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={dispose.isPending}>
       <Field name="type" label={t('What happened')} required hint={type === 'sold' ? t('The difference between the price and its value is a gain or a loss') : t('Whatever is left of its value is a loss')}>
         <SelectField value={type} onChange={(e) => setType(e.target.value as 'sold' | 'scrapped')}>
           <option value="sold">{t('It was sold')}</option>
@@ -230,6 +233,6 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
           </Field>
         </>
       )}
-    </FormPanel>
+    </FormDialog>
   );
 }

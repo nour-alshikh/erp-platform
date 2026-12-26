@@ -5,6 +5,7 @@ import {
   useDepartments, useCreateDepartment, useDeleteDepartment,
   usePositions, useCreatePosition, useDeletePosition,
 } from '@/lib/hooks/useHR';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatNumber } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
@@ -46,16 +47,16 @@ export default function DepartmentsPage() {
     });
   }
 
-  function removeDept(id: number, name: string) {
-    if (!confirm(t('Delete department “{name}”?', { name }))) return;
+  async function removeDept(id: number, name: string) {
+    if (!(await confirm({ title: t('Delete department “{name}”?', { name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteDept.mutate(id, {
       onSuccess: () => toast.success(t('Department deleted')),
       onError: (err) => toast.error(apiError(err, t('Cannot delete this department'))),
     });
   }
 
-  function removePos(id: number, name: string) {
-    if (!confirm(t('Delete position “{name}”?', { name }))) return;
+  async function removePos(id: number, name: string) {
+    if (!(await confirm({ title: t('Delete position “{name}”?', { name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deletePos.mutate(id, {
       onSuccess: () => toast.success(t('Position deleted')),
       onError: (err) => toast.error(apiError(err, t('Cannot delete this position'))),

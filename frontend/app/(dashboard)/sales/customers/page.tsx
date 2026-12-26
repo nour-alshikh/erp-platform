@@ -1,8 +1,11 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import { useCustomers, useCreateCustomer, useUpdateCustomer, useDeleteCustomer } from '@/lib/hooks/useSales';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
@@ -11,7 +14,6 @@ import { Field, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/DataTable';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 
@@ -80,8 +82,8 @@ export default function CustomersPage() {
     }
   }
 
-  function handleDelete(id: number) {
-    if (!confirm(t('Delete this customer?'))) return;
+  async function handleDelete(id: number, name: string) {
+    if (!(await confirm({ title: t('Delete {name}?', { name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => toast.success(t('Customer deleted')),
       onError: (e: any) => toast.error(apiError(e, t('Failed'))),
@@ -97,10 +99,10 @@ export default function CustomersPage() {
         </PermissionGate>
       </div>
 
-      {showForm && (
-        <Card title={editing ? t('Edit Customer') : t('New Customer')}>
-          <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
-            <Field name="name" label={t('Name')} required className="col-span-2 sm:col-span-1">
+      <Presence>{showForm && (
+        <FormDialog title={editing ? t('Edit Customer') : t('New Customer')} onSubmit={handleSubmit} onCancel={() => setShowForm(false)}
+          submitLabel={editing ? t('Update') : t('Create')} pending={createMutation.isPending || updateMutation.isPending}>
+            <Field name="name" label={t('Name')} required>
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
             </Field>
             <Field name="email" label={t('Email')}>
@@ -130,15 +132,8 @@ export default function CustomersPage() {
                 required
               />
             </Field>
-            <div className="col-span-2 flex gap-2">
-              <Button type="submit" loading={createMutation.isPending || updateMutation.isPending}>
-                <Icon name="task_alt" />{editing ? t('Update') : t('Create')}
-              </Button>
-              <Button type="button" variant="ghost" onClick={() => setShowForm(false)}><Icon name="close" />{t('Cancel')}</Button>
-            </div>
-          </form>
-        </Card>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={customers} exportName="customers" placeholder={t('Name, email or phone')}
@@ -154,7 +149,7 @@ export default function CustomersPage() {
         actions={(c) => [
           { icon: 'summarize', label: t('Statement'), href: `/sales/customers/${c.id}/statement` },
           hasPermission('edit-sales') && { icon: 'edit', label: t('Edit'), onSelect: () => openEdit(c) },
-          hasPermission('delete-sales') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(c.id) },
+          hasPermission('delete-sales') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(c.id, c.name) },
         ]}
       />
     </div>

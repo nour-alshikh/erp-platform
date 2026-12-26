@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { OpeningAccount, OpeningChoices, OpeningDocument } from '@/lib/api/opening';
 import { useOpeningChoices, useOpeningStatus, useSaveOpeningBalances } from '@/lib/hooks/useOpeningBalances';
@@ -80,7 +81,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
   const other = sumOf('equity') + sumOf('income') - sumOf('expense');
   const ownerEquity = owned - owed - other;
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const accounts = choices.accounts
       .map((a) => ({ account_id: a.id, amount: cents(balances[a.id] ?? '') * (isDebit(a) ? 1 : -1) }))
@@ -88,7 +89,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
       .map((a) => ({ account_id: a.account_id, debit: Math.max(a.amount, 0), credit: Math.max(-a.amount, 0) }));
 
     if (!accounts.length && !invoices.length && !bills.length && !stock.length) { toast.error(t('Enter at least one balance')); return; }
-    if (!confirm(t('Save the opening balances as of {date}?\n\nYou own: {owned}\nYou owe: {owed}\nOwner equity: {ownerEquity}\n\nThis can be done only once and cannot be edited afterwards.', { date: formatDate(date), owned: formatCents(owned), owed: formatCents(owed), ownerEquity: formatCents(ownerEquity) }))) return;
+    if (!(await confirm({ title: t('Save the opening balances as of {date}?', { date: formatDate(date) }), text: t('You own: {owned}\nYou owe: {owed}\nOwner equity: {ownerEquity}\n\nThis can be done only once and cannot be edited afterwards.', { owned: formatCents(owned), owed: formatCents(owed), ownerEquity: formatCents(ownerEquity) }), action: t('Save'), icon: 'save' }))) return;
 
     save.mutate({
       date, accounts,

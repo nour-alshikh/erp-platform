@@ -1,6 +1,8 @@
 'use client';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import { useAccounts, useSaveAccount } from '@/lib/hooks/useAccounting';
 import type { AccountPayload } from '@/lib/api/accounting';
@@ -8,7 +10,7 @@ import { msg, t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { SearchBox, Toolbar, matches } from '@/components/lists';
 import { ExportButtons } from '@/components/ExportButtons';
@@ -98,8 +100,8 @@ export default function ChartOfAccountsPage() {
         </PermissionGate>
       </div>
 
-      {showForm && (
-        <FormPanel title={editing ? t('Edit Account') : t('New Account')} onSubmit={handleSubmit}
+      <Presence>{showForm && (
+        <FormDialog title={editing ? t('Edit Account') : t('New Account')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editing ? t('Update') : t('Create')} pending={save.isPending}>
           <Field name="type" label={t('Type')} required hint={t(typeHelp[form.type])}>
             <SelectField value={form.type} disabled={!!lockedCode}
@@ -129,8 +131,8 @@ export default function ChartOfAccountsPage() {
               {t('Cash or bank account (can be chosen in receipts and payments)')}
             </label>
           )}
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <Toolbar>
         <SearchBox value={search} onChange={setSearch} placeholder={t('Code or name')} />

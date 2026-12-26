@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 
 import type { Page } from '@/lib/api/list';
 import { filterFacts, type ListState } from '@/lib/hooks/useList';
@@ -70,21 +70,16 @@ export function DataTable<T extends { id: number | string }>({
 }: Props<T>) {
   const [view] = useListView();
   const [openId, setOpenId] = useState<T['id'] | null>(null);
-  const root = useRef<HTMLDivElement>(null);
   const asCards = cards && view === 'cards';
   const rows = query.data?.data ?? [];
   const sort = list.filters.sort;
   const sorts = columns.filter((column) => column.sort).map((column) => ({ value: column.sort!, label: column.label }));
   const nothing = list.filtered ? t('Nothing matches the filters.') : empty;
-  // An action without `pending` does no work of its own: it opens a form above the list, which can be far from its row.
-  const offer = actions && ((row: T): Actions => actions(row).map((action) => (action && action.onSelect && action.pending === undefined && action.loading === undefined
-    ? { ...action, onSelect: () => { action.onSelect!(); setTimeout(() => showForm(root.current), 50); } }
-    : action)));
-  const parts = { columns, rows, actions: offer, details, rowClassName, openId, toggle: (id: T['id']) => setOpenId(openId === id ? null : id) };
+  const parts = { columns, rows, actions, details, rowClassName, openId, toggle: (id: T['id']) => setOpenId(openId === id ? null : id) };
   const waiting = query.isPlaceholderData;
 
   return (
-    <div ref={root} className="space-y-4">
+    <div className="space-y-4">
       {!plain && (
         <ListFilters list={list} placeholder={placeholder} dates={dates} exportName={exportName} exportFilters={exportFilters} sorts={sorts} views={cards} search={search}>
           {filters}
@@ -117,14 +112,6 @@ export function DataTable<T extends { id: number | string }>({
       {(!plain || query.isError || (query.data?.meta.last_page ?? 1) > 1) && <ListPager list={list} query={query} />}
     </div>
   );
-}
-
-/** Brings the form of the page into view, when there is one. */
-function showForm(list: HTMLElement | null) {
-  const form = list?.closest('main')?.querySelector('form');
-  if (!list || !form || !(form.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING)) return;
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  (form.closest('[data-slot=card]') ?? form).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
 }
 
 const compare = (a: unknown, b: unknown) => (typeof a === 'number' && typeof b === 'number' ? a - b

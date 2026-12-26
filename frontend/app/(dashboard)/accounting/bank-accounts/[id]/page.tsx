@@ -1,5 +1,6 @@
 'use client';
 
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
@@ -43,7 +44,7 @@ export default function BankAccountPage() {
         </div>
       </div>
 
-      {importing && <ImportStatement account={account} onCancel={() => setImporting(false)} />}
+      <Presence>{importing && <ImportStatement account={account} onCancel={() => setImporting(false)} />}</Presence>
 
       <div className="rounded-xl border bg-card overflow-hidden">
         <Table>

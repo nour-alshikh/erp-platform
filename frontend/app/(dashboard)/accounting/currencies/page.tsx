@@ -1,6 +1,9 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Currency } from '@/lib/api/currencies';
 import { useCurrencies, useDeleteCurrency, useSaveCurrency } from '@/lib/hooks/useCurrencies';
@@ -9,7 +12,7 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatRate } from '@/lib/utils/money';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { CURRENCIES } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,8 +48,8 @@ export default function CurrenciesPage() {
     });
   }
 
-  function handleDelete(currency: Currency) {
-    if (!confirm(t('Delete {name}? Saved documents in it stay as they are.', { name: currency.code }))) return;
+  async function handleDelete(currency: Currency) {
+    if (!(await confirm({ title: t('Delete {name}?', { name: currency.code }), text: t('Saved documents in it stay as they are.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(currency.id, {
       onSuccess: () => toast.success(t('Currency deleted')),
       onError: (err) => toast.error(apiError(err)),
@@ -63,8 +66,8 @@ export default function CurrenciesPage() {
         {t('Add the currencies you sell or buy in besides {currency}. New documents start with the rate written here, and each one keeps its own. When money moves at another rate, the difference is recorded as an exchange gain or loss.', { currency: own })}
       </p>
 
-      {editing && (
-        <FormPanel title={current ? t('Edit {name}', { name: current.code }) : t('New Currency')} onSubmit={handleSubmit} onCancel={() => setEditing(null)} pending={save.isPending}>
+      <Presence>{editing && (
+        <FormDialog title={current ? t('Edit {name}', { name: current.code }) : t('New Currency')} onSubmit={handleSubmit} onCancel={() => setEditing(null)} pending={save.isPending}>
           {!current && (
             <Field name="code" label={t('Currency')} required>
               <SelectField value={form.code} required autoFocus
@@ -80,8 +83,8 @@ export default function CurrenciesPage() {
           <Field name="exchange_rate" label={t('Exchange rate')} required hint={t('The value of 1 {currency} in {company}', { currency: form.code || '…', company: own })}>
             <Input type="number" min="0.000001" step="0.000001" value={form.rate} onChange={(e) => setForm({ ...form, rate: e.target.value })} required />
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <LocalTable
         rows={currencies} failed={isError} placeholder={t('Code or name')}

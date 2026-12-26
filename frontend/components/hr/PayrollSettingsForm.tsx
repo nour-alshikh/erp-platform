@@ -1,11 +1,12 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
 import { t } from '@/lib/i18n';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type { PayrollSettings } from '@/lib/api/hr';
 import { useUpdatePayrollSettings } from '@/lib/hooks/useHR';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -30,7 +31,7 @@ export function PayrollSettingsForm({ settings, onClose }: { settings: PayrollSe
   }
 
   return (
-    <FormPanel title={t('Payroll settings')} onSubmit={handleSubmit} onCancel={onClose} pending={update.isPending}>
+    <FormDialog title={t('Payroll settings')} onSubmit={handleSubmit} onCancel={onClose} pending={update.isPending}>
       <Field name="social_insurance_rate" label={t('Social insurance %')} required hint={t('The employee’s share, taken from the base salary. Goes to 2030.')}>
         <Input type="number" min="0" max="100" step="0.01" value={insurance} onChange={(e) => setInsurance(e.target.value)} required />
       </Field>
@@ -45,6 +46,6 @@ export function PayrollSettingsForm({ settings, onClose }: { settings: PayrollSe
       <Field name="working_days_per_month" label={t('Working days per month')} required hint={t('One day’s pay = base salary ÷ this number')}>
         <Input type="number" min="1" max="31" value={days} onChange={(e) => setDays(e.target.value)} required />
       </Field>
-    </FormPanel>
+    </FormDialog>
   );
 }

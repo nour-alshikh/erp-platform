@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { DepreciationRun } from '@/lib/api/assets';
 import { useAssetSummary, useDepreciationRuns, useUndoRun } from '@/lib/hooks/useAssets';
@@ -21,8 +22,8 @@ export default function DepreciationPage() {
   const { hasPermission } = usePermissions();
   const undo = useUndoRun();
 
-  function handleUndo(run: DepreciationRun) {
-    if (!confirm(t('Undo the depreciation of {month}? A reversing entry will be posted.', { month: monthOf(run.month) }))) return;
+  async function handleUndo(run: DepreciationRun) {
+    if (!(await confirm({ title: t('Undo the depreciation of {month}?', { month: monthOf(run.month) }), text: t('A reversing entry will be posted.'), action: t('Undo'), icon: 'undo', danger: true }))) return;
     undo.mutate(run.id, {
       onSuccess: () => toast.success(t('Depreciation of {month} undone', { month: monthOf(run.month) })),
       onError: (err) => toast.error(apiError(err)),

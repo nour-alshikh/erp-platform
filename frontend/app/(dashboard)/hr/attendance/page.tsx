@@ -1,5 +1,7 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import { useEmployeeOptions, useAttendance, useClockIn, useClockOut, useManualAttendance } from '@/lib/hooks/useHR';
 import { t } from '@/lib/i18n';
@@ -7,7 +9,7 @@ import { formatDate, formatTime } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Icon } from '@/components/ui/icon';
@@ -82,14 +84,14 @@ export default function AttendancePage() {
               <Button variant="outline" onClick={() => punch('out')} pending={clockOut.isPending}><Icon name="logout" />{t('Clock Out')}</Button>
             </PermissionGate>
             <PermissionGate permission="manage-employees">
-              <Button variant="ghost" onClick={() => setShowManual((v) => !v)}><Icon name="edit_note" />{t('Manual Entry')}</Button>
+              <Button variant="ghost" onClick={() => setShowManual(true)}><Icon name="edit_note" />{t('Manual Entry')}</Button>
             </PermissionGate>
           </div>
         )}
       </div>
 
-      {employeeId && showManual && (
-        <FormPanel title={t('Manual attendance entry')} onSubmit={submitManual} onCancel={() => setShowManual(false)} pending={manual.isPending}>
+      <Presence>{employeeId && showManual && (
+        <FormDialog title={t('Manual attendance entry')} onSubmit={submitManual} onCancel={() => setShowManual(false)} pending={manual.isPending}>
           <Field name="date" label={t('Date')} required>
             <Input type="date" value={manualForm.date} onChange={(e) => setManualForm({ ...manualForm, date: e.target.value })} required />
           </Field>
@@ -110,8 +112,8 @@ export default function AttendancePage() {
               </Field>
             </>
           )}
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       {!employeeId
         ? <p className="text-sm text-muted-foreground">{t('Select an employee to view attendance.')}</p>

@@ -1,6 +1,9 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { PayrollAddition, PayrollItem, PayrollRun } from '@/lib/api/hr';
 import { useAddPayrollItem, useApprovePayroll, useCancelPayroll, useRecalculatePayroll, useRemovePayrollItem } from '@/lib/hooks/useHR';
@@ -8,7 +11,7 @@ import { monthName } from '@/lib/utils/dates';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { msg, t } from '@/lib/i18n';
 import { payrollItemLabel } from '@/components/hr/labels';
-import { Field, FormPanel, SelectField, apiError, RemoveButton } from '@/components/forms';
+import { Field, SelectField, apiError, RemoveButton } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -40,9 +43,14 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
     return { id, name: own[0].employee?.name ?? `#${id}`, items: own };
   }).sort((a, b) => a.name.localeCompare(b.name));
 
-  function handleCancel() {
-    if (!confirm(t('Cancel the approval of {month}?\n\nA reversing entry is posted, the money counts as not paid, and advances taken from the salaries are owed again. The payroll becomes a draft that you can correct and approve again.', { month: monthName(run) }))) return;
+  async function handleCancel() {
+    if (!(await confirm({ title: t('Cancel the approval of {month}?', { month: monthName(run) }), text: t('A reversing entry is posted, the money counts as not paid, and advances taken from the salaries are owed again. The payroll becomes a draft that you can correct and approve again.'), action: t('Cancel approval'), icon: 'block', danger: true }))) return;
     cancel.mutate(run.id, { onSuccess: () => toast.success(t('The payroll is a draft again')), onError });
+  }
+
+  async function handleRemove(item: PayrollItem) {
+    if (!(await confirm({ title: t('Remove {name}?', { name: payrollItemLabel(item) }), text: formatCents(item.amount), action: t('Remove'), icon: 'delete', danger: true }))) return;
+    removeItem.mutate({ id: run.id, itemId: item.id }, { onError });
   }
 
   return (
@@ -61,7 +69,7 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
         )}
       </div>
 
-      {isDraft && adding && <AddItemForm key={adding.id} runId={run.id} employee={adding} onClose={() => setAdding(null)} />}
+      <Presence>{isDraft && adding && <AddItemForm key={adding.id} runId={run.id} employee={adding} onClose={() => setAdding(null)} />}</Presence>
 
       <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
@@ -86,7 +94,7 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
                       </span>
                       {isDraft && !i.is_auto && (
                         <RemoveButton label={t('Remove {name}', { name: payrollItemLabel(i) })} disabled={removeItem.isPending}
-                          onClick={() => removeItem.mutate({ id: run.id, itemId: i.id }, { onError })} />
+                          onClick={() => handleRemove(i)} />
                       )}
                     </div>
                   ))}
@@ -131,7 +139,7 @@ function AddItemForm({ runId, employee, onClose }: { runId: number; employee: { 
   }
 
   return (
-    <FormPanel title={t('Add or deduct — {name}', { name: employee.name })} onSubmit={handleSubmit} onCancel={onClose} pending={add.isPending}>
+    <FormDialog title={t('Add or deduct — {name}', { name: employee.name })} onSubmit={handleSubmit} onCancel={onClose} pending={add.isPending}>
       <Field name="category" label={t('Type')} required hint={isAdvance ? t('Replaces the calculated repayment. Enter 0 to skip it this month.') : undefined}>
         <SelectField value={category} onChange={(e) => setCategory(e.target.value as PayrollAddition)}>
           {(Object.keys(ADDITIONS) as PayrollAddition[]).map((key) => <option key={key} value={key}>{t(ADDITIONS[key])}</option>)}
@@ -143,7 +151,7 @@ function AddItemForm({ runId, employee, onClose }: { runId: number; employee: { 
       <Field name="description" label={t('Description')} className="sm:col-span-2" hint={t('Shown on the payslip')}>
         <Input value={description} maxLength={255} onChange={(e) => setDescription(e.target.value)} placeholder={t('e.g. 12 overtime hours')} />
       </Field>
-    </FormPanel>
+    </FormDialog>
   );
 }
 
@@ -151,12 +159,14 @@ function ApproveForm({ run, net }: { run: PayrollRun; net: number }) {
   const approve = useApprovePayroll();
   const [paidFrom, setPaidFrom] = useState<'cash' | 'bank'>('cash');
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const params = { month: monthName(run), amount: formatCents(net) };
-    if (!confirm(paidFrom === 'bank'
-      ? t('Approve payroll for {month}?\n\nThis records {amount} as salaries paid from the bank.', params)
-      : t('Approve payroll for {month}?\n\nThis records {amount} as salaries paid from cash.', params))) return;
+    if (!(await confirm({
+      title: t('Approve payroll for {month}?', params),
+      text: paidFrom === 'bank' ? t('This records {amount} as salaries paid from the bank.', params) : t('This records {amount} as salaries paid from cash.', params),
+      action: t('Approve & Pay'), icon: 'verified',
+    }))) return;
     approve.mutate({ id: run.id, paidFrom }, {
       onSuccess: () => toast.success(t('Payroll approved and posted to accounting')),
       onError,

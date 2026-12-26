@@ -1,5 +1,6 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { LEAD_SOURCES, type Lead, type Named, type Opportunity } from '@/lib/api/crm';
@@ -8,7 +9,7 @@ import { useCrmUsers, useLeadOptions, useSaveLead, useSaveOpportunity } from '@/
 import { useCustomerOptions } from '@/lib/hooks/useSales';
 import { t, term } from '@/lib/i18n';
 import { toCents } from '@/lib/utils/money';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 
 /** Who takes care of it. Someone who left the company stays shown on what they had. */
@@ -58,7 +59,7 @@ export function LeadForm({ lead, onClose, onSaved }: { lead?: Lead; onClose: () 
   }
 
   return (
-    <FormPanel title={lead ? t('Edit {name}', { name: lead.name }) : t('New Lead')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
+    <FormDialog title={lead ? t('Edit {name}', { name: lead.name }) : t('New Lead')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
       <Field name="name" label={t('Name')} required><Input {...input('name')} maxLength={255} required /></Field>
       <Field name="company_name" label={t('Company')} hint={t('Leave it empty for a person')}><Input {...input('company_name')} maxLength={255} /></Field>
       <Field name="phone" label={t('Phone')}><Input type="tel" dir="ltr" {...input('phone')} maxLength={50} /></Field>
@@ -71,7 +72,7 @@ export function LeadForm({ lead, onClose, onSaved }: { lead?: Lead; onClose: () 
       </Field>
       <AssigneeField value={assignee} onChange={setAssignee} current={lead?.assigned_to} />
       <Field name="notes" label={t('Notes')} className="sm:col-span-2"><Input {...input('notes')} maxLength={2000} placeholder={t('What they asked about…')} /></Field>
-    </FormPanel>
+    </FormDialog>
   );
 }
 
@@ -109,7 +110,7 @@ export function OpportunityForm({ opportunity, lead, onClose, onSaved }: {
   }
 
   return (
-    <FormPanel title={opportunity ? t('Edit {name}', { name: opportunity.title }) : t('New Opportunity')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
+    <FormDialog title={opportunity ? t('Edit {name}', { name: opportunity.title }) : t('New Opportunity')} onSubmit={handleSubmit} onCancel={onClose} pending={save.isPending}>
       <Field name="title" label={t('What they want')} required><Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={255} required placeholder={t('10 laptops for the new office')} /></Field>
       {!opportunity && !lead && <PartyField value={party} onChange={setParty} />}
       <Field name="amount" label={t('Expected value')} hint={t('Your estimate before VAT, in the currency of the company')}>
@@ -118,7 +119,7 @@ export function OpportunityForm({ opportunity, lead, onClose, onSaved }: {
       <Field name="expected_on" label={t('Expected to close on')}><Input type="date" value={expected} onChange={(e) => setExpected(e.target.value)} /></Field>
       <AssigneeField value={assignee} onChange={setAssignee} current={opportunity?.assigned_to} />
       <Field name="notes" label={t('Notes')} className="sm:col-span-2"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
-    </FormPanel>
+    </FormDialog>
   );
 }
 

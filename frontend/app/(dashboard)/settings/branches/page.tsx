@@ -1,11 +1,14 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Branch, BranchPayload } from '@/lib/api/settings';
 import { useBranches, useDeleteBranch, useSaveBranch } from '@/lib/hooks/useBranches';
 import { t } from '@/lib/i18n';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
@@ -36,8 +39,8 @@ export default function BranchesPage() {
     });
   }
 
-  function handleDelete(branch: Branch) {
-    if (!confirm(t('Delete {name}?', { name: branch.name }))) return;
+  async function handleDelete(branch: Branch) {
+    if (!(await confirm({ title: t('Delete {name}?', { name: branch.name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(branch.id, {
       onSuccess: () => toast.success(t('Branch deleted')),
       onError: (err) => toast.error(apiError(err)),
@@ -54,8 +57,8 @@ export default function BranchesPage() {
         {t('Choose the branch of each warehouse and employee. Sales, purchases and salaries are then recorded for that branch, and the income statement shows the profit of each one. Entries saved before the choice do not change.')}
       </p>
 
-      {editing && (
-        <FormPanel title={current ? t('Edit {name}', { name: current.name }) : t('New Branch')} onSubmit={handleSubmit} onCancel={() => setEditing(null)} pending={save.isPending}>
+      <Presence>{editing && (
+        <FormDialog title={current ? t('Edit {name}', { name: current.name }) : t('New Branch')} onSubmit={handleSubmit} onCancel={() => setEditing(null)} pending={save.isPending}>
           <Field name="name" label={t('Name')} required>
             <Input value={form.name} maxLength={255} onChange={(e) => setForm({ ...form, name: e.target.value })} required autoFocus />
           </Field>
@@ -65,8 +68,8 @@ export default function BranchesPage() {
           <Field name="address" label={t('Address')} className="sm:col-span-2">
             <Input value={form.address ?? ''} maxLength={500} onChange={(e) => setForm({ ...form, address: e.target.value })} />
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <LocalTable
         rows={branches} failed={isError} placeholder={t('Name, address or phone')}

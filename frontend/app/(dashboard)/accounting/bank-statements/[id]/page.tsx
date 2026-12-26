@@ -1,8 +1,10 @@
 'use client';
 
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { BankLine, BookLine, Reconciliation } from '@/lib/api/bank';
 import { useAutoMatch, useDeleteStatement, useMatchLines, useReconciliation, useSetStatementStatus, useUnmatch } from '@/lib/hooks/useBank';
@@ -66,8 +68,8 @@ function Reconcile({ data }: { data: Reconciliation }) {
       onError,
     });
   }
-  function handleDelete() {
-    if (!confirm(t('Delete this statement and its matches? Your vouchers and entries stay as they are.'))) return;
+  async function handleDelete() {
+    if (!(await confirm({ title: t('Delete this statement and its matches?'), text: t('Your vouchers and entries stay as they are.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(data.id, { onSuccess: () => router.push(`/accounting/bank-accounts/${data.bank_account_id}`), onError });
   }
 
@@ -124,7 +126,7 @@ function Reconcile({ data }: { data: Reconciliation }) {
               <Button disabled={difference !== 0} pending={match.isPending} onClick={handleMatch}><Icon name="link" />{t('Match')}</Button>
             </div>
           </div>
-          {single && recording && <BankVoucherForm key={single.id} statementId={data.id} line={single} onDone={clear} onCancel={() => setRecording(false)} />}
+          <Presence>{single && recording && <BankVoucherForm key={single.id} statementId={data.id} line={single} onDone={clear} onCancel={() => setRecording(false)} />}</Presence>
         </div>
       )}
 

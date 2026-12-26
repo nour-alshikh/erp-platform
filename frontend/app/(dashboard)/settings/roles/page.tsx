@@ -1,12 +1,15 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Role } from '@/lib/api/settings';
 import { useDeleteRole, usePermissionModules, useRoles, useSaveRole } from '@/lib/hooks/useSettings';
 import { t } from '@/lib/i18n';
 import { formatNumber } from '@/lib/utils/money';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { PermissionTable } from '@/components/settings/PermissionTable';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -39,8 +42,8 @@ export default function RolesPage() {
     });
   }
 
-  function handleDelete(role: Role) {
-    if (!confirm(t('Delete the role "{name}"?', { name: role.name }))) return;
+  async function handleDelete(role: Role) {
+    if (!(await confirm({ title: t('Delete the role "{name}"?', { name: role.name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(role.id, {
       onSuccess: () => toast.success(t('Role deleted')),
       onError: (err) => toast.error(apiError(err)),
@@ -61,8 +64,8 @@ export default function RolesPage() {
         <Button onClick={() => open('new')}><Icon name="admin_panel_settings" />{t('New Role')}</Button>
       </div>
 
-      {editing && modules && (
-        <FormPanel title={current ? t('Edit {name}', { name: current.name }) : t('New Role')} onSubmit={handleSubmit} onCancel={() => setEditing(null)}
+      <Presence>{editing && modules && (
+        <FormDialog wide title={current ? t('Edit {name}', { name: current.name }) : t('New Role')} onSubmit={handleSubmit} onCancel={() => setEditing(null)}
           submitLabel={current ? t('Update') : t('Create Role')} pending={save.isPending}>
           <Field name="name" label={t('Name')} required className="sm:col-span-1">
             <Input value={name} maxLength={100} onChange={(e) => setName(e.target.value)} placeholder={t('e.g. Branch Manager')} required />
@@ -73,8 +76,8 @@ export default function RolesPage() {
               {t('People who sell or buy also need View on Inventory to choose products and warehouses. Changes apply the next time a user opens the system.')}
             </p>
           </div>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <LocalTable
         rows={roles} failed={isError} placeholder={t('Role')} empty=""

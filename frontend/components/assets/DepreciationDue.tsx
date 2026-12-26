@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import { useAssetSummary, useDepreciate } from '@/lib/hooks/useAssets';
 import { usePermissions } from '@/lib/hooks/usePermissions';
@@ -27,7 +28,12 @@ export function DepreciationDue() {
   const last = due[due.length - 1].month;
   const shown = all ? due : due.slice(0, 6);
 
-  function handleRecord() {
+  async function handleRecord() {
+    if (!(await confirm({
+      title: t('Record depreciation up to {month}?', { month: monthOf(last) }),
+      text: t('An entry is posted for each month: {total} in all.', { total: formatCents(due.reduce((sum, d) => sum + d.amount, 0)) }),
+      action: t('Record it'), icon: 'trending_down',
+    }))) return;
     depreciate.mutate(last.slice(0, 7), {
       onSuccess: () => toast.success(t('Depreciation recorded up to {month}', { month: monthOf(last) })),
       onError: (err) => toast.error(apiError(err)),

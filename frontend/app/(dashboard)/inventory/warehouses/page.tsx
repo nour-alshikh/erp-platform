@@ -1,10 +1,13 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useWarehouses, useDeleteWarehouse, useStockLevels, useCreateWarehouse, useUpdateWarehouse } from '@/lib/hooks/useInventory';
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { BranchField } from '@/components/BranchField';
 import { useBranches } from '@/lib/hooks/useBranches';
@@ -49,8 +52,8 @@ export default function WarehousesPage() {
       .reduce((sum: number, l: any) => sum + l.qty, 0);
   }
 
-  function handleDelete(id: number, name: string) {
-    if (!confirm(t('Delete warehouse "{name}"? This cannot be undone.', { name }))) return;
+  async function handleDelete(id: number, name: string) {
+    if (!(await confirm({ title: t('Delete warehouse "{name}"?', { name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => toast.success(t('Warehouse deleted')),
       onError:   () => toast.error(t('Failed to delete warehouse')),
@@ -66,8 +69,8 @@ export default function WarehousesPage() {
         </PermissionGate>
       </div>
 
-      {showForm && (
-        <FormPanel title={editingId ? t('Edit Warehouse') : t('New Warehouse')} onSubmit={handleSubmit}
+      <Presence>{showForm && (
+        <FormDialog title={editingId ? t('Edit Warehouse') : t('New Warehouse')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editingId ? t('Update') : t('Add Warehouse')}
           pending={createMutation.isPending || updateMutation.isPending}>
           <Field name="name" label={t('Name')} required hint={t('e.g. Main Store, Branch 2')}>
@@ -77,8 +80,8 @@ export default function WarehousesPage() {
             <Input value={form.b} onChange={(e) => setForm({ ...form, b: e.target.value })} />
           </Field>
           <BranchField value={form.c} onChange={(c) => setForm({ ...form, c })} hint={t('What this warehouse sells and receives from now on is recorded for the branch')} />
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <LocalTable
         rows={warehouses} failed={isError} placeholder={t('Name or location')} empty={t('No warehouses yet.')}

@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Budget } from '@/lib/api/budgets';
 import { useBudgets, useDeleteBudget } from '@/lib/hooks/useBudgets';
@@ -17,8 +18,8 @@ export default function BudgetsPage() {
   const { hasPermission } = usePermissions();
   const remove = useDeleteBudget();
 
-  function handleDelete(budget: Budget) {
-    if (!confirm(t('Delete the budget of {year}?', { year: budget.year }))) return;
+  async function handleDelete(budget: Budget) {
+    if (!(await confirm({ title: t('Delete the budget of {year}?', { year: budget.year }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(budget.id, { onSuccess: () => { toast.success(t('Budget deleted')); }, onError: (err) => { toast.error(apiError(err)); } });
   }
 

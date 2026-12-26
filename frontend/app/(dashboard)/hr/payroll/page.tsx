@@ -1,5 +1,6 @@
 'use client';
 
+import { Presence } from '@/components/ui/presence';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -57,7 +58,7 @@ export default function PayrollPage() {
         {settings && <Button variant="outline" onClick={() => setShowSettings(!showSettings)}><Icon name="settings" />{t('Settings')}</Button>}
       </div>
 
-      {showSettings && settings && <PayrollSettingsForm settings={settings} onClose={() => setShowSettings(false)} />}
+      <Presence>{showSettings && settings && <PayrollSettingsForm settings={settings} onClose={() => setShowSettings(false)} />}</Presence>
 
       <form onSubmit={handleRun} className={cn(cardStyles, 'flex flex-wrap items-end gap-3 p-5')}>
         <Field name="month" label={t('Month')}>

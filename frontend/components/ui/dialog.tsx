@@ -1,161 +1,107 @@
-"use client"
+'use client';
 
-import { t } from '@/lib/i18n'
-import * as React from "react"
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
+import { useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Dialog as Primitive } from '@base-ui/react/dialog';
 
-import { cn } from "@/lib/utils"
-import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
+import { Button } from './button';
+import { ConfirmHost, confirm } from './confirm';
+import { backdropStyles, fromPress, popupMotion } from './dialog-styles';
+import { Icon, type IconName } from './icon';
+import { IconButton } from './icon-button';
+import { usePresence } from './presence';
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />
-}
+const FIELDS = 'input:not([type=hidden], [aria-hidden=true], :disabled), textarea:not(:disabled), [role=combobox]:not(:disabled)';
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />
-}
-
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
-}
-
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />
-}
-
-function DialogOverlay({
-  className,
-  ...props
-}: DialogPrimitive.Backdrop.Props) {
-  return (
-    <DialogPrimitive.Backdrop
-      data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-50 bg-black/10 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function DialogContent({
-  className,
-  children,
-  showCloseButton = true,
-  ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean
+/**
+ * A window over the page: in the middle, and on a phone up from the bottom edge. It is open as long as it is drawn,
+ * so put it inside a `Presence`, or it will leave without its animation.
+ */
+export function Dialog({ title, onClose, wide, children }: {
+  title: ReactNode;
+  /** The cross, Escape and a press beside it. */
+  onClose: () => void;
+  /** For a table with fields. */
+  wide?: boolean;
+  children: ReactNode;
 }) {
+  const { open, onClosed } = usePresence();
+  const [origin] = useState(fromPress);
+  const popup = useRef<HTMLDivElement>(null);
+
+  /** The first field and not the cross. A finger has to ask for the keyboard, which would cover half of the form. */
+  const focusFirst = () => (window.matchMedia('(pointer: coarse)').matches ? popup.current : popup.current?.querySelector<HTMLElement>(FIELDS) ?? popup.current);
+
   return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Popup
-        data-slot="dialog-content"
-        className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={
-              <Button
-                variant="ghost"
-                className="absolute top-2 end-2"
-                size="icon-sm"
-              />
-            }
+    <Primitive.Root open={open} onOpenChange={(next) => { if (!next) onClose(); }} onOpenChangeComplete={(next) => { if (!next) onClosed(); }}>
+      <Primitive.Portal>
+        <Primitive.Backdrop className={cn(backdropStyles, 'print:hidden')} />
+        <Primitive.Viewport className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden sm:items-center sm:p-6 print:hidden">
+          <Primitive.Popup
+            ref={popup} data-slot="dialog" initialFocus={focusFirst} style={origin}
+            className={cn(popupMotion, 'flex max-h-[92dvh] w-full flex-col rounded-t-xl border bg-popover text-popover-foreground shadow-xl outline-none sm:max-h-full sm:rounded-xl',
+              'max-sm:starting:translate-y-full max-sm:data-ending-style:translate-y-full max-sm:data-starting-style:translate-y-full',
+              'sm:starting:scale-90 sm:data-ending-style:scale-95 sm:data-starting-style:scale-90',
+              wide ? 'sm:max-w-4xl' : 'sm:max-w-2xl')}
           >
-            <XIcon
-            />
-            <span className="sr-only">{t('Close')}</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Popup>
-    </DialogPortal>
-  )
+            <div className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b py-2 ps-5 pe-3">
+              <Primitive.Title className="min-w-0 font-semibold break-words">{title}</Primitive.Title>
+              <IconButton icon="close" label={t('Close')} onClick={onClose} />
+            </div>
+            {children}
+            <ConfirmHost />
+          </Primitive.Popup>
+        </Primitive.Viewport>
+      </Primitive.Portal>
+    </Primitive.Root>
+  );
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="dialog-header"
-      className={cn("flex flex-col gap-2", className)}
-      {...props}
-    />
-  )
-}
+/** The part of a dialog that scrolls. */
+export const dialogBody = 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-5';
 
-function DialogFooter({
-  className,
-  showCloseButton = false,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean
+/** What is written and chosen in a form, to notice a change. */
+const contentOf = (form: HTMLFormElement | null) => JSON.stringify(
+  Array.from(form?.querySelectorAll<HTMLElement>('input:not([aria-hidden=true]), textarea, [data-slot=select-value]') ?? [])
+    .map((el) => (el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : 'value' in el ? el.value : el.textContent)),
+);
+
+/** A form in a dialog. Closing it asks first when something was written in it. */
+export function FormDialog({ title, onSubmit, onCancel, submitLabel = t('Save'), submitIcon = 'save', pending, danger, wide, children }: {
+  title: ReactNode;
+  onSubmit: (e: FormEvent) => void;
+  onCancel: () => void;
+  submitLabel?: string;
+  submitIcon?: IconName;
+  pending?: boolean;
+  /** Sending it cancels something. */
+  danger?: boolean;
+  wide?: boolean;
+  children: ReactNode;
 }) {
-  return (
-    <div
-      data-slot="dialog-footer"
-      className={cn(
-        "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
-        className
-      )}
-      {...props}
-    >
-      {children}
-      {showCloseButton && (
-        <DialogPrimitive.Close render={<Button variant="outline" />}>
-          {t('Close')}
-        </DialogPrimitive.Close>
-      )}
-    </div>
-  )
-}
+  const form = useRef<HTMLFormElement>(null);
+  // Before the first touch, as some values arrive after the form opens.
+  const before = useRef<string | null>(null);
+  const remember = () => { before.current ??= contentOf(form.current); };
 
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn(
-        " text-base leading-none font-medium",
-        className
-      )}
-      {...props}
-    />
-  )
-}
+  async function close() {
+    if (pending) return;
+    if (before.current !== null && before.current !== contentOf(form.current) && !(await confirm({
+      title: t('Close without saving?'), text: t('What you wrote here will be lost.'), action: t('Close it'), icon: 'close', danger: true,
+    }))) return;
+    onCancel();
+  }
 
-function DialogDescription({
-  className,
-  ...props
-}: DialogPrimitive.Description.Props) {
   return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
-      className={cn(
-        "text-sm text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-export {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogOverlay,
-  DialogPortal,
-  DialogTitle,
-  DialogTrigger,
+    <Dialog title={title} onClose={close} wide={wide}>
+      <form ref={form} onSubmit={onSubmit} onPointerDownCapture={remember} onKeyDownCapture={remember} className="flex min-h-0 flex-1 flex-col">
+        <div className={cn(dialogBody, 'grid grid-cols-1 content-start gap-4 sm:grid-cols-2')}>{children}</div>
+        <div className="flex shrink-0 gap-2 border-t px-5 py-3 *:flex-1 sm:justify-end sm:*:flex-none">
+          <Button type="button" variant="outline" onClick={close}><Icon name="close" />{t('Cancel')}</Button>
+          <Button type="submit" variant={danger ? 'destructive' : 'default'} loading={pending}><Icon name={submitIcon} />{submitLabel}</Button>
+        </div>
+      </form>
+    </Dialog>
+  );
 }

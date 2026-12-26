@@ -1,5 +1,7 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -7,9 +9,10 @@ import { useProducts, useDeleteProduct } from '@/lib/hooks/useInventory';
 import { useCompany } from '@/lib/hooks/useSettings';
 import { inventoryApi, type ProductPayload } from '@/lib/api/inventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { Input } from '@/components/ui/input';
-import { Field, FormPanel, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { toast } from 'sonner';
@@ -67,8 +70,8 @@ export default function ProductsPage() {
     });
   }
 
-  function handleDelete(id: number, name: string) {
-    if (!confirm(t('Delete {name}?', { name }))) return;
+  async function handleDelete(id: number, name: string) {
+    if (!(await confirm({ title: t('Delete {name}?', { name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     deleteMutation.mutate(id, {
       onSuccess: () => toast.success(t('Product deleted')),
       onError:   () => toast.error(t('Failed to delete product')),
@@ -87,8 +90,8 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      {showForm && (
-        <FormPanel title={editingId ? t('Edit Product') : t('New Product')} onSubmit={handleSubmit}
+      <Presence>{showForm && (
+        <FormDialog title={editingId ? t('Edit Product') : t('New Product')} onSubmit={handleSubmit}
           onCancel={() => setShowForm(false)} submitLabel={editingId ? t('Update') : t('Add Product')} pending={save.isPending}>
           <Field name="name" label={t('Product name')} required className="sm:col-span-2">
             <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -114,8 +117,8 @@ export default function ProductsPage() {
           <Field name="reorder_point" label={t('Reorder point')} hint={t('Warn me when stock drops to this quantity')}>
             <Input type="number" min="0" value={form.reorder_point} onChange={(e) => setForm({ ...form, reorder_point: e.target.value })} />
           </Field>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={products} exportName="products" placeholder={t('Name, SKU or barcode')}

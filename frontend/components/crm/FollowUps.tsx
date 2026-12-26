@@ -1,7 +1,10 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import { FOLLOW_UP_TYPES, type FollowUp, type FollowUpSubject, type FollowUpType } from '@/lib/api/crm';
 import { useAddFollowUp, useFinishFollowUp, useRemoveFollowUp, useUpdateFollowUp } from '@/lib/hooks/useCrm';
@@ -9,7 +12,7 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t, term } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/dates';
-import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
+import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
@@ -52,7 +55,7 @@ function FollowUpForm({ followUp, subject, past, onClose }: { followUp?: FollowU
   }
 
   return (
-    <FormPanel title={followUp ? t('Edit follow-up') : past ? t('Write down what happened') : t('Plan a follow-up')}
+    <FormDialog title={followUp ? t('Edit follow-up') : past ? t('Write down what happened') : t('Plan a follow-up')}
       onSubmit={handleSubmit} onCancel={onClose} pending={add.isPending || update.isPending}>
       <TypeField value={type} onChange={setType} />
       <Field name="due_on" label={t('Date')} required><Input type="date" max={past ? today() : undefined} value={date} onChange={(e) => setDate(e.target.value)} required /></Field>
@@ -60,7 +63,7 @@ function FollowUpForm({ followUp, subject, past, onClose }: { followUp?: FollowU
         <Input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} required={past} />
       </Field>
       {!past && <AssigneeField value={assignee} onChange={setAssignee} current={followUp?.assigned_to} />}
-    </FormPanel>
+    </FormDialog>
   );
 }
 
@@ -81,7 +84,7 @@ function FinishForm({ followUp, onClose }: { followUp: FollowUp; onClose: () => 
   }
 
   return (
-    <FormPanel title={t('How did it go?')} onSubmit={handleSubmit} onCancel={onClose} pending={finish.isPending}>
+    <FormDialog title={t('How did it go?')} onSubmit={handleSubmit} onCancel={onClose} pending={finish.isPending}>
       <Field name="result" label={t('Result')} className="sm:col-span-2">
         <Input value={result} onChange={(e) => setResult(e.target.value)} maxLength={2000} placeholder={t('What was said or agreed…')} autoFocus />
       </Field>
@@ -96,7 +99,7 @@ function FinishForm({ followUp, onClose }: { followUp: FollowUp; onClose: () => 
           <Field name="next.notes" label={t('What to do')} className="sm:col-span-2"><Input value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} /></Field>
         </>
       )}
-    </FormPanel>
+    </FormDialog>
   );
 }
 
@@ -108,13 +111,10 @@ export function FollowUpItem({ followUp: f, about }: { followUp: FollowUp; about
   const late = !f.done_on && f.due_on < today();
   const phone = f.opportunity ? f.opportunity.phone : f.lead?.phone;
 
-  function handleRemove() {
-    if (!confirm(t('Delete this follow-up?'))) return;
+  async function handleRemove() {
+    if (!(await confirm({ title: t('Delete this follow-up?'), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(f.id, { onError: (err) => toast.error(apiError(err)) });
   }
-
-  if (form === 'finish') return <li className="p-3"><FinishForm followUp={f} onClose={() => setForm(null)} /></li>;
-  if (form === 'edit') return <li className="p-3"><FollowUpForm followUp={f} onClose={() => setForm(null)} /></li>;
 
   return (
     <li className="flex flex-wrap items-start justify-between gap-3 p-4">
@@ -149,6 +149,8 @@ export function FollowUpItem({ followUp: f, about }: { followUp: FollowUp; about
           )}
         </div>
       )}
+      <Presence>{form === 'finish' && <FinishForm followUp={f} onClose={() => setForm(null)} />}</Presence>
+      <Presence>{form === 'edit' && <FollowUpForm followUp={f} onClose={() => setForm(null)} />}</Presence>
     </li>
   );
 }
@@ -162,14 +164,14 @@ export function FollowUpHistory({ followUps, subject, canPlan }: { followUps: Fo
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-semibold">{t('Follow-ups')}</h2>
-        {hasPermission('create-sales') && !form && (
+        {hasPermission('create-sales') && (
           <div className="flex flex-wrap gap-2">
             <Button size="sm" variant="outline" onClick={() => setForm('past')}><Icon name="history_edu" />{t('Write down what happened')}</Button>
             {canPlan && <Button size="sm" variant="secondary" onClick={() => setForm('plan')}><Icon name="event" />{t('Plan a follow-up')}</Button>}
           </div>
         )}
       </div>
-      {form && <FollowUpForm key={form} subject={subject} past={form === 'past'} onClose={() => setForm(null)} />}
+      <Presence>{form && <FollowUpForm key={form} subject={subject} past={form === 'past'} onClose={() => setForm(null)} />}</Presence>
       {followUps.length
         ? <ul className={cn(cardStyles, 'divide-y')}>{followUps.map((f) => <FollowUpItem key={f.id} followUp={f} />)}</ul>
         : <p className={cn(cardStyles, 'p-6 text-center text-sm text-muted-foreground')}>{t('No follow-ups yet. Plan one, and you will be reminded on its day.')}</p>}

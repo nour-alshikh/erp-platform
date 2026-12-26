@@ -1,5 +1,7 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -16,6 +18,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Field, SelectField, apiError } from '@/components/forms';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
@@ -36,8 +39,8 @@ export default function PosSessionsPage() {
   const voidMutation  = useVoidTransaction();
   const { data: sales } = usePosTransactions(currentSession?.id ?? 0);
 
-  function handleVoid(tx: any) {
-    if (!confirm(t('Void sale {transactionNumber} ({total})?\n\nThe items go back to stock and the sale is removed from revenue.', { transactionNumber: tx.transaction_number, total: formatCents(tx.total) }))) return;
+  async function handleVoid(tx: any) {
+    if (!(await confirm({ title: t('Void sale {transactionNumber} ({total})?', { transactionNumber: tx.transaction_number, total: formatCents(tx.total) }), text: t('The items go back to stock and the sale is removed from revenue.'), action: t('Void sale'), icon: 'block', danger: true }))) return;
     voidMutation.mutate(tx.id, {
       onSuccess: () => toast.success(t('Sale voided')),
       onError: (e: any) => toast.error(apiError(e, t('Failed to void sale'))),
@@ -93,35 +96,21 @@ export default function PosSessionsPage() {
             [t('Expected Cash'), formatCents(currentSession.expected_cash)],
           ]} />
 
-          {!showCloseForm ? (
-            <div className="flex gap-2">
-              <Button variant="destructive" size="sm" onClick={() => setShowCloseForm(true)}>
-                <Icon name="lock" />{t('Close Session')}
-              </Button>
-              <Link href={`/pos/sessions/${currentSession.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Icon name="bar_chart" />{t('Report so far')}</Link>
-            </div>
-          ) : (
-            <form onSubmit={handleClose} className="flex flex-wrap items-end gap-3">
-              <Field name="actual_cash" label={t('Actual Cash Count')} required>
-                <Input
-                  type="number"
-                  min="0"
-                  value={actualCash}
-                  onChange={(e) => setActualCash(e.target.value)}
-                  placeholder="e.g. 1250.50"
-                  step="0.01"
-                  className="w-52"
-                  required
-                />
+          <div className="flex gap-2">
+            <Button variant="destructive" size="sm" onClick={() => setShowCloseForm(true)}>
+              <Icon name="lock" />{t('Close Session')}
+            </Button>
+            <Link href={`/pos/sessions/${currentSession.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Icon name="bar_chart" />{t('Report so far')}</Link>
+          </div>
+          <Presence>{showCloseForm && (
+            <FormDialog title={t('Close Session')} onSubmit={handleClose} onCancel={() => setShowCloseForm(false)}
+              danger submitLabel={t('Close Session')} submitIcon="lock" pending={closeMutation.isPending}>
+              <Field name="actual_cash" label={t('Actual Cash Count')} required className="sm:col-span-2"
+                hint={t('Count the money in the drawer. The difference from the expected cash is recorded.')}>
+                <Input type="number" min="0" step="0.01" value={actualCash} onChange={(e) => setActualCash(e.target.value)} placeholder="e.g. 1250.50" required />
               </Field>
-              <Button type="submit" variant="destructive" loading={closeMutation.isPending}>
-                <Icon name="lock" />{closeMutation.isPending ? t('Closing…') : t('Confirm Close')}
-              </Button>
-              <Button type="button" variant="ghost" onClick={() => setShowCloseForm(false)}>
-                <Icon name="close" />{t('Cancel')}
-              </Button>
-            </form>
-          )}
+            </FormDialog>
+          )}</Presence>
         </Card>
       ) : (
         <Card title={t('Open New Session')}>

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Company, CompanyPayload } from '@/lib/api/settings';
 import { useCompany, useRemoveLogo, useUpdateCompany, useUploadLogo } from '@/lib/hooks/useSettings';
@@ -45,6 +46,11 @@ function LogoPanel({ company }: { company: Company }) {
     });
   }
 
+  async function handleRemove() {
+    if (!(await confirm({ title: t('Remove the logo?'), text: t('Vouchers, receipts and payslips will be printed without it.'), action: t('Remove logo'), icon: 'hide_image', danger: true }))) return;
+    remove.mutate(undefined, { onSuccess: () => toast.success(t('Logo removed')), onError: (err) => toast.error(apiError(err)) });
+  }
+
   return (
     <Card title={t('Logo')} className="flex flex-wrap items-center gap-6">
       <div className="h-24 w-24 rounded-lg border bg-white flex items-center justify-center overflow-hidden shrink-0">
@@ -57,7 +63,7 @@ function LogoPanel({ company }: { company: Company }) {
           onChange={handleFile} disabled={upload.isPending} />
         <p className="text-xs text-muted-foreground">{t('Printed on vouchers, receipts and payslips. PNG, JPG or WebP, up to {size} KB.', { size: MAX_LOGO_KB })}</p>
         {company.logo && (
-          <Button size="sm" variant="danger" pending={remove.isPending} onClick={() => remove.mutate(undefined, { onSuccess: () => toast.success(t('Logo removed')), onError: (err) => toast.error(apiError(err)) })}>
+          <Button size="sm" variant="danger" pending={remove.isPending} onClick={handleRemove}>
             <Icon name="hide_image" />{t('Remove logo')}
           </Button>
         )}

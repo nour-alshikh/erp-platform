@@ -1,17 +1,19 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import { useInvoices, useCancelInvoice, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useWarehouses } from '@/lib/hooks/useInventory';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { DocumentAmount, RateField } from '@/components/CurrencyFields';
-import { Button } from '@/components/ui/button';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
@@ -20,8 +22,6 @@ import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
-import { Icon } from '@/components/ui/icon';
-import { Card } from '@/components/ui/card';
 import { DataTable } from '@/components/DataTable';
 import { usePdfAction } from '@/components/PdfButton';
 
@@ -54,7 +54,7 @@ export default function InvoicesPage() {
     confirmInvoice(false);
   }
 
-  function confirmInvoice(override: boolean) {
+  async function confirmInvoice(override: boolean) {
     if (!confirming || !warehouseId) return;
     confirmMutation.mutate(
       { id: confirming.id, data: { warehouse_id: parseInt(warehouseId), due_date: dueDate || undefined, exchange_rate: confirming.currency ? Number(rate) : undefined, override_credit_limit: override || undefined } },
@@ -64,10 +64,10 @@ export default function InvoicesPage() {
           setConfirming(null);
           setWarehouseId('');
         },
-        onError: (e: any) => {
+        onError: async (e: any) => {
           const overLimit = e?.response?.data?.errors?.credit_limit?.[0];
           if (!overLimit || !hasPermission('override-credit-limit')) toast.error(apiError(e));
-          else if (confirm(`${overLimit}\n\n${t('Confirm the invoice anyway?')}`)) confirmInvoice(true);
+          else if (await confirm({ title: t('Confirm the invoice anyway?'), text: overLimit, action: t('Confirm'), icon: 'warning', danger: true })) confirmInvoice(true);
         },
       },
     );
@@ -102,43 +102,36 @@ export default function InvoicesPage() {
     <div className="space-y-6">
       <h1 className="text-2xl font-bold">{t('Invoices')}</h1>
 
-      {/* Confirm invoice modal */}
-      {confirming && (
-        <Card title={t('Confirm {invoiceNumber} — Select Warehouse for Stock Deduction', { invoiceNumber: confirming.invoice_number })}>
-          <form onSubmit={handleConfirm} className="flex flex-wrap items-start gap-3">
-            <Field name="warehouse_id" label={t('Warehouse')} required>
-              <SelectField
-                value={warehouseId}
-                onChange={(e) => setWarehouseId(e.target.value)}
-                required
-              >
-                <option value="">{t('Select warehouse…')}</option>
-                {warehouses?.map((w: any) => (
-                  <option key={w.id} value={w.id}>{w.name}</option>
-                ))}
-              </SelectField>
-            </Field>
-            <Field name="due_date" label={t('Due date')}>
-              <Input
-                type="date"
-                min={confirming.date}
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="w-40"
-              />
-            </Field>
-            <RateField currency={confirming.currency} value={rate} onChange={setRate} cents={confirming.total} className="w-52" />
-            <Button type="submit" className="mt-6" disabled={!warehouseId} loading={confirmMutation.isPending}>
-              <Icon name="task_alt" />{confirmMutation.isPending ? t('Confirming…') : t('Confirm')}
-            </Button>
-            <Button type="button" variant="ghost" className="mt-6" onClick={() => setConfirming(null)}><Icon name="close" />{t('Cancel')}</Button>
-          </form>
-        </Card>
-      )}
+      <Presence>{confirming && (
+        <FormDialog title={t('Confirm {invoiceNumber}', { invoiceNumber: confirming.invoice_number })} onSubmit={handleConfirm} onCancel={() => setConfirming(null)}
+          submitLabel={t('Confirm')} submitIcon="task_alt" pending={confirmMutation.isPending}>
+          <Field name="warehouse_id" label={t('Warehouse')} required hint={t('The goods leave this warehouse')}>
+            <SelectField
+              value={warehouseId}
+              onChange={(e) => setWarehouseId(e.target.value)}
+              required
+            >
+              <option value="">{t('Select warehouse…')}</option>
+              {warehouses?.map((w: any) => (
+                <option key={w.id} value={w.id}>{w.name}</option>
+              ))}
+            </SelectField>
+          </Field>
+          <Field name="due_date" label={t('Due date')}>
+            <Input
+              type="date"
+              min={confirming.date}
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+            />
+          </Field>
+          <RateField currency={confirming.currency} value={rate} onChange={setRate} cents={confirming.total} />
+        </FormDialog>
+      )}</Presence>
 
-      {cancelling && (
-        <FormPanel title={t('Cancel {invoiceNumber}', { invoiceNumber: cancelling.invoice_number })} onSubmit={handleCancel} onCancel={() => setCancelling(null)}
-          submitLabel={t('Yes, cancel invoice')} pending={cancelMutation.isPending}>
+      <Presence>{cancelling && (
+        <FormDialog title={t('Cancel {invoiceNumber}', { invoiceNumber: cancelling.invoice_number })} onSubmit={handleCancel} onCancel={() => setCancelling(null)}
+          danger submitIcon="block" submitLabel={t('Yes, cancel invoice')} pending={cancelMutation.isPending}>
           <Field name="warehouse_id" label={t('Goods go back to')} required>
             <SelectField value={returnTo} onChange={(e) => setReturnTo(e.target.value)} required>
               <option value="">{t('Select warehouse…')}</option>
@@ -148,50 +141,43 @@ export default function InvoicesPage() {
           <p className="text-sm text-muted-foreground self-center">
             {t('The invoice and its cost are reversed, and the customer no longer owes {total}. Its sales order can be invoiced again.', { total: formatCents(cancelling.total, cancelling.currency) })}
           </p>
-        </FormPanel>
-      )}
+        </FormDialog>
+      )}</Presence>
 
-      {/* Payment modal */}
-      {payingInvoice && (
-        <Card title={t('Record Payment — {invoiceNumber}', { invoiceNumber: payingInvoice.invoice_number })} className="space-y-3">
-          <p className="text-sm text-muted-foreground">
+      <Presence>{payingInvoice && (
+        <FormDialog title={t('Record Payment — {invoiceNumber}', { invoiceNumber: payingInvoice.invoice_number })} onSubmit={handlePayment} onCancel={() => setPayingInvoice(null)}
+          submitLabel={t('Record Payment')} submitIcon="payments" pending={paymentMutation.isPending}>
+          <p className="text-sm text-muted-foreground sm:col-span-2">
             {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due, payingInvoice.currency)}</span>
           </p>
-          <form onSubmit={handlePayment} className="flex flex-wrap items-start gap-3">
-            <Field name="amount" label={t('Amount')} required>
-              <Input
-                type="number"
-                min="0.01"
-                step="0.01"
-                max={payingInvoice.balance_due / 100}
-                value={payAmount}
-                onChange={(e) => setPayAmount(e.target.value)}
-                placeholder={String(payingInvoice.balance_due / 100)}
-                className="w-40"
-                required
-              />
+          <Field name="amount" label={t('Amount')} required>
+            <Input
+              type="number"
+              min="0.01"
+              step="0.01"
+              max={payingInvoice.balance_due / 100}
+              value={payAmount}
+              onChange={(e) => setPayAmount(e.target.value)}
+              placeholder={String(payingInvoice.balance_due / 100)}
+              required
+            />
+          </Field>
+          <RateField currency={payingInvoice.currency} value={rate} onChange={setRate} cents={toCents(payAmount || '0')} />
+          <Field name="method" label={t('Method')}>
+            <SelectField
+              value={payMethod}
+              onChange={(e) => setPayMethod(e.target.value as VoucherMethod)}
+            >
+              {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
+            </SelectField>
+          </Field>
+          {payMethod !== 'cash' && (
+            <Field name="reference" label={t('Reference')}>
+              <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder={t('Cheque or transfer no.')} />
             </Field>
-            <RateField currency={payingInvoice.currency} value={rate} onChange={setRate} cents={toCents(payAmount || '0')} className="w-52" />
-            <Field name="method" label={t('Method')}>
-              <SelectField
-                value={payMethod}
-                onChange={(e) => setPayMethod(e.target.value as VoucherMethod)}
-              >
-                {(Object.keys(methodLabel) as VoucherMethod[]).map((m) => <option key={m} value={m}>{t(methodLabel[m])}</option>)}
-              </SelectField>
-            </Field>
-            {payMethod !== 'cash' && (
-              <Field name="reference" label={t('Reference')}>
-                <Input value={payReference} maxLength={100} onChange={(e) => setPayReference(e.target.value)} placeholder={t('Cheque or transfer no.')} className="w-48" />
-              </Field>
-            )}
-            <Button type="submit" className="mt-6" loading={paymentMutation.isPending}>
-              <Icon name="payments" />{paymentMutation.isPending ? t('Saving…') : t('Record Payment')}
-            </Button>
-            <Button type="button" variant="ghost" className="mt-6" onClick={() => setPayingInvoice(null)}><Icon name="close" />{t('Cancel')}</Button>
-          </form>
-        </Card>
-      )}
+          )}
+        </FormDialog>
+      )}</Presence>
 
       <DataTable
         list={list} query={invoices} dates exportName="invoices" placeholder={t('Number or customer')}

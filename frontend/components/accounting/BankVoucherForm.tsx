@@ -1,5 +1,6 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import type { BankLine } from '@/lib/api/bank';
@@ -8,7 +9,7 @@ import { useAccounts } from '@/lib/hooks/useAccounting';
 import { useCreateBankVoucher } from '@/lib/hooks/useBank';
 import { useParties } from '@/lib/hooks/useVouchers';
 import { t } from '@/lib/i18n';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { Input } from '@/components/ui/input';
 import { counterAccountsOf, kinds, type Kind } from './VoucherForm';
 
@@ -46,7 +47,7 @@ export function BankVoucherForm({ statementId, line, onDone, onCancel }: {
   }
 
   return (
-    <FormPanel title={type === 'receipt' ? t('New Receipt Voucher') : t('New Payment Voucher')} onSubmit={handleSubmit} onCancel={onCancel}
+    <FormDialog title={type === 'receipt' ? t('New Receipt Voucher') : t('New Payment Voucher')} onSubmit={handleSubmit} onCancel={onCancel}
       submitLabel={t('Save and match')} pending={create.isPending}>
       <Field name="party_type" label={type === 'receipt' ? t('Received from') : t('Paid to')} required
         hint={kind === 'customer' || kind === 'vendor' ? t('Saved as an advance. Open the voucher afterwards to apply it to invoices or bills.') : undefined}>
@@ -63,6 +64,6 @@ export function BankVoucherForm({ statementId, line, onDone, onCancel }: {
       <Field name="notes" label={t('Notes')} className="sm:col-span-2">
         <Input value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} />
       </Field>
-    </FormPanel>
+    </FormDialog>
   );
 }

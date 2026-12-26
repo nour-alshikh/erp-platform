@@ -2,6 +2,7 @@
 
 import { Fragment, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Budget, BudgetLine } from '@/lib/api/budgets';
 import { useLastYear, useSaveBudget } from '@/lib/hooks/useBudgets';
@@ -80,8 +81,8 @@ export function BudgetForm({ budget, accounts, thisYear }: {
     setRow(id, { year: typed(sum(next.map(cents))), months: next });
   }
 
-  function fillFromLastYear() {
-    if (Object.values(rows).some((r) => r.months.some(cents)) && !confirm(t('Replace the amounts you wrote?'))) return;
+  async function fillFromLastYear() {
+    if (Object.values(rows).some((r) => r.months.some(cents)) && !(await confirm({ title: t('Replace the amounts you wrote?'), action: t('Replace'), icon: 'auto_fix_high', danger: true }))) return;
     lastYear.mutate({ year_start: yearStart, branch_id: (budget?.branch?.id ?? Number(branchId)) || undefined }, {
       onSuccess: (lines) => {
         if (!lines.length) { toast.error(t('Nothing was recorded in the year before.')); return; }

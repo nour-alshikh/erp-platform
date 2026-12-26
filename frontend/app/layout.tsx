@@ -5,6 +5,7 @@ import { QueryProvider } from '@/providers/QueryProvider';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { ThemeProvider } from '@/providers/ThemeProvider';
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { ConfirmHost } from '@/components/ui/confirm';
 import { InvalidMarks } from '@/components/ui/invalid-marks';
 import { LocaleProvider } from '@/providers/LocaleProvider';
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <AuthProvider>
                 <TooltipProvider>
                 {children}
+                <ConfirmHost />
                 </TooltipProvider>
               </AuthProvider>
             </QueryProvider>

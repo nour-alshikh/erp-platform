@@ -1,8 +1,11 @@
 'use client';
 
+import { FormDialog } from '@/components/ui/dialog';
+import { Presence } from '@/components/ui/presence';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
+import { confirm } from '@/components/ui/confirm';
 import { toast } from 'sonner';
 import type { Lead, LeadStatus, Named } from '@/lib/api/crm';
 import { useConvertLead, useLead, useLeadStatus, useRemoveLead } from '@/lib/hooks/useCrm';
@@ -13,7 +16,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { LeadForm, OpportunityForm, sourceName } from '@/components/crm/CrmForms';
 import { FollowUpHistory } from '@/components/crm/FollowUps';
 import { OpportunityTable } from '@/components/crm/OpportunityTable';
-import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
+import { Field, SelectField, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
@@ -38,13 +41,13 @@ export default function LeadPage() {
   const onError = (err: unknown) => { toast.error(apiError(err)); };
   const close = () => setForm(null);
 
-  function setStatus(to: LeadStatus) {
-    if (to === 'lost' && !confirm(t('Mark {name} as lost? Planned follow-ups will be deleted.', { name: lead!.name }))) return;
+  async function setStatus(to: LeadStatus) {
+    if (to === 'lost' && !(await confirm({ title: t('Mark {name} as lost?', { name: lead!.name }), text: t('Planned follow-ups will be deleted.'), action: t('Not interested'), icon: 'thumb_down', danger: true }))) return;
     status.mutate({ id, status: to }, { onError });
   }
 
-  function handleRemove() {
-    if (!confirm(t('Delete {name}?', { name: lead!.name }))) return;
+  async function handleRemove() {
+    if (!(await confirm({ title: t('Delete {name}?', { name: lead!.name }), text: t('This cannot be undone.'), action: t('Delete'), icon: 'delete', danger: true }))) return;
     remove.mutate(id, { onSuccess: () => router.push('/crm/leads'), onError });
   }
 
@@ -67,21 +70,19 @@ export default function LeadPage() {
           <h1 className="text-2xl font-bold"><bdi>{lead.name}</bdi></h1>
           <StatusBadge status={lead.status} />
         </div>
-        {!form && (
-          <div className="flex flex-wrap gap-2">
-            {hasPermission('delete-sales') && lead.status !== 'converted' && !lead.opportunities?.length && (
-              <Button variant="danger" pending={remove.isPending} onClick={handleRemove}><Icon name="delete" />{t('Delete')}</Button>
-            )}
-            {canEdit && open && <Button variant="ghost" pending={status.isPending} onClick={() => setStatus('lost')}><Icon name="thumb_down" />{t('Not interested')}</Button>}
-            {canEdit && lead.status === 'lost' && <Button variant="outline" pending={status.isPending} onClick={() => setStatus('contacted')}><Icon name="thumb_up" />{t('Interested again')}</Button>}
-            {canEdit && <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>}
-            {canEdit && open && <Button onClick={() => setForm('convert')}><Icon name="how_to_reg" />{t('Make a customer')}</Button>}
-          </div>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {hasPermission('delete-sales') && lead.status !== 'converted' && !lead.opportunities?.length && (
+            <Button variant="danger" pending={remove.isPending} onClick={handleRemove}><Icon name="delete" />{t('Delete')}</Button>
+          )}
+          {canEdit && open && <Button variant="ghost" pending={status.isPending} onClick={() => setStatus('lost')}><Icon name="thumb_down" />{t('Not interested')}</Button>}
+          {canEdit && lead.status === 'lost' && <Button variant="outline" pending={status.isPending} onClick={() => setStatus('contacted')}><Icon name="thumb_up" />{t('Interested again')}</Button>}
+          {canEdit && <Button variant="outline" onClick={() => setForm('edit')}><Icon name="edit" />{t('Edit')}</Button>}
+          {canEdit && open && <Button onClick={() => setForm('convert')}><Icon name="how_to_reg" />{t('Make a customer')}</Button>}
+        </div>
       </div>
 
-      {form === 'edit' && <LeadForm lead={lead} onClose={close} />}
-      {form === 'convert' && <ConvertForm lead={lead} onClose={close} />}
+      <Presence>{form === 'edit' && <LeadForm lead={lead} onClose={close} />}</Presence>
+      <Presence>{form === 'convert' && <ConvertForm lead={lead} onClose={close} />}</Presence>
 
       <Card><DetailList items={details} /></Card>
 
@@ -90,9 +91,9 @@ export default function LeadPage() {
       <section className="space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="font-semibold">{t('Opportunities')}</h2>
-          {hasPermission('create-sales') && lead.status !== 'lost' && !form && <Button size="sm" variant="secondary" onClick={() => setForm('opportunity')}><Icon name="add_circle" />{t('New Opportunity')}</Button>}
+          {hasPermission('create-sales') && lead.status !== 'lost' && <Button size="sm" variant="secondary" onClick={() => setForm('opportunity')}><Icon name="add_circle" />{t('New Opportunity')}</Button>}
         </div>
-        {form === 'opportunity' && <OpportunityForm lead={lead} onClose={close} />}
+        <Presence>{form === 'opportunity' && <OpportunityForm lead={lead} onClose={close} />}</Presence>
         <OpportunityTable opportunities={lead.opportunities} empty={t('No opportunities yet. Add one when you know what they want to buy.')} />
       </section>
     </div>
@@ -113,13 +114,13 @@ function ConvertForm({ lead, onClose }: { lead: Lead; onClose: () => void }) {
   }
 
   return (
-    <FormPanel title={t('Make a customer')} onSubmit={handleSubmit} onCancel={onClose} pending={convert.isPending}>
+    <FormDialog title={t('Make a customer')} onSubmit={handleSubmit} onCancel={onClose} pending={convert.isPending}>
       <Field name="customer_id" label={t('Customer')} className="sm:col-span-2" hint={t('Their opportunities will belong to this customer. It cannot be undone.')}>
         <SelectField value={customer} onChange={(e) => setCustomer(e.target.value)}>
           <option value="">{t('Add {name} as a new customer', { name: lead.company_name ?? lead.name })}</option>
           {customers?.map((c) => <option key={c.id} value={c.id}>{t('Already a customer: {name}', { name: c.name })}</option>)}
         </SelectField>
       </Field>
-    </FormPanel>
+    </FormDialog>
   );
 }

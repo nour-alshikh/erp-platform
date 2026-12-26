@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useQuotations, useConvertQuotation } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
+import { confirm } from '@/components/ui/confirm';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { buttonVariants } from '@/components/ui/button';
@@ -24,8 +25,8 @@ export default function QuotationsPage() {
   const convertMutation = useConvertQuotation();
   const pdf = usePdfAction();
 
-  function handleConvert(id: number) {
-    if (!confirm(t('Convert this quotation to a Sales Order?'))) return;
+  async function handleConvert(id: number) {
+    if (!(await confirm({ title: t('Convert this quotation to a Sales Order?'), action: t('Make the order'), icon: 'add_shopping_cart' }))) return;
     convertMutation.mutate(id, {
       onSuccess: () => toast.success(t('Sales order created')),
       onError: (e: any) => toast.error(apiError(e, t('Failed'))),
