@@ -13,7 +13,7 @@ import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { CURRENCIES } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 const emptyForm = { code: '', name: '', rate: '' };
 
@@ -54,7 +54,7 @@ export default function CurrenciesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Currencies')}</h1>
         {canEdit && <Button onClick={() => open('new')}>{t('+ New Currency')}</Button>}
       </div>
@@ -87,7 +87,7 @@ export default function CurrenciesPage() {
       ) : isError ? (
         <p className="text-destructive">{t('Could not load the currencies.')}</p>
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -116,9 +116,7 @@ export default function CurrenciesPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground py-8">{t('No other currencies. A company that only deals in its own does not need any.')}</TableCell>
-                </TableRow>
+                <TableEmpty colSpan={5}>{t('No other currencies. A company that only deals in its own does not need any.')}</TableEmpty>
               )}
             </TableBody>
           </Table>

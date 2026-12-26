@@ -19,13 +19,14 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
@@ -128,7 +129,7 @@ export default function GrnPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Goods Received Notes')}</h1>
         <PermissionGate permission="create-purchasing">
           <Button onClick={openCreate}>{t('+ Receive Goods')}</Button>
@@ -177,7 +178,7 @@ export default function GrnPage() {
           </Field>
 
           {lines.length > 0 && (
-            <div className="sm:col-span-2 border rounded-lg overflow-hidden">
+            <div className="sm:col-span-2 rounded-xl border bg-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -224,9 +225,9 @@ export default function GrnPage() {
       </ListFilters>
 
       {grns.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -276,11 +277,9 @@ export default function GrnPage() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={7}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No goods received yet.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

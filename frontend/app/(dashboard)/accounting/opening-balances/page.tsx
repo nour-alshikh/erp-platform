@@ -41,10 +41,10 @@ export default function OpeningBalancesPage() {
       </div>
 
       {status.is_saved ? (
-        <div className="border rounded-xl p-6 bg-muted/20 space-y-2">
+        <div className="rounded-xl border bg-card p-6 space-y-2">
           <p className="font-medium">{t('Opening balances were saved as of {date}.', { date: formatDate(status.date) })}</p>
           {status.journal_entry_id && (
-            <Link className="underline underline-offset-4 text-sm" href={`/accounting/journal-entries/${status.journal_entry_id}`}>{t('See the opening entry')}</Link>
+            <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${status.journal_entry_id}`}>{t('See the opening entry')}</Link>
           )}
         </div>
       ) : !canSave ? (
@@ -98,7 +98,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="border rounded-xl p-4 bg-muted/20 text-sm space-y-1">
+      <div className="rounded-xl border bg-card p-4 text-sm space-y-1">
         <p>{t('Add your customers, vendors, products and warehouses first, because you choose from them here.')}</p>
         <p>{t('If you already recorded capital or stock by hand, do not enter the same amounts again: these balances are added to what is recorded.')}</p>
       </div>
@@ -112,7 +112,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
         <p className="text-sm text-muted-foreground">
           {t('Cash, bank, loans and so on. Leave an account empty if it had nothing. Use a minus sign for the opposite, such as a bank overdraft.')}
         </p>
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow><TableHead className="w-24">{t('Code')}</TableHead><TableHead>{t('Account')}</TableHead><TableHead>{t('Kind')}</TableHead><TableHead className="w-48">{t('Balance')}</TableHead></TableRow>
@@ -138,7 +138,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
       <DocumentRows kind="vendor" parties={choices.vendors} openingDate={date} rows={bills} onChange={setBills} />
       <StockRows products={choices.products} warehouses={choices.warehouses} rows={stock} onChange={setStock} />
 
-      <div className="border rounded-xl p-6 bg-muted/20 space-y-4">
+      <div className="rounded-xl border bg-card p-6 space-y-4">
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <div><dt className="text-muted-foreground">{t('You own')}</dt><dd className="text-lg font-semibold">{formatCents(owned)}</dd></div>
           <div><dt className="text-muted-foreground">{t('You owe')}</dt><dd className="text-lg font-semibold">{formatCents(owed)}</dd></div>

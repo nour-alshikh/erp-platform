@@ -10,13 +10,14 @@ import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 
 export default function AttendancePage() {
@@ -122,9 +123,9 @@ export default function AttendancePage() {
       {!employeeId ? (
         <p className="text-muted-foreground text-sm">{t('Select an employee to view attendance.')}</p>
       ) : isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -149,11 +150,9 @@ export default function AttendancePage() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={4}>
                     {t('No records for this period.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

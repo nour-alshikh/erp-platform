@@ -114,7 +114,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
         </div>
       )}
 
-      <div className="border rounded-xl p-4 bg-muted/20 flex flex-wrap items-end gap-3">
+      <div className="rounded-xl border bg-card p-4 flex flex-wrap items-end gap-3">
         <Field label={t('Start from what happened last year')} hint={t('Add a percentage, such as 10, or -5 to lower it')} className="grow max-w-sm">
           <Input type="number" min="-100" max="1000" step="0.1" value={change} placeholder="0%" onChange={(e) => setChange(e.target.value)} />
         </Field>
@@ -130,7 +130,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
       {(['income', 'expense'] as const).map((type) => (
         <section key={type}>
           <h2 className="text-lg font-semibold mb-2">{type === 'income' ? t('Revenue') : t('Expenses')}</h2>
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>

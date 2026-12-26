@@ -1,5 +1,6 @@
 'use client';
 
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { OPEN_STAGES } from '@/lib/api/crm';
@@ -46,7 +47,7 @@ export default function OpportunitiesPage() {
           const chosen = list.filters.stage === c.stage;
           return (
             <button key={c.stage} aria-pressed={chosen} onClick={() => list.set({ stage: chosen ? '' : c.stage })}
-              className={cn('rounded-xl border p-3 text-start hover:bg-muted', chosen && 'border-primary bg-muted ring-1 ring-primary')}>
+              className={cn('rounded-xl border bg-card p-3 text-start hover:bg-muted', chosen && 'border-brand bg-accent ring-1 ring-brand')}>
               <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">{c.label}<span>{formatNumber(c.count)}</span></span>
               <span className="block truncate text-lg font-bold">{formatCents(c.amount)}</span>
             </button>
@@ -59,7 +60,7 @@ export default function OpportunitiesPage() {
       </ListFilters>
 
       {opportunities.isLoading
-        ? <p className="text-muted-foreground">{t('Loading…')}</p>
+        ? <TableSkeleton />
         : <OpportunityTable opportunities={opportunities.data?.data}
             empty={list.filtered ? t('Nothing matches the filters.') : t('No opportunities yet. Add one for each sale you hope to make.')} />}
       <ListPager list={list} query={opportunities} />

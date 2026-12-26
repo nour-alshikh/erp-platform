@@ -28,7 +28,7 @@ function Section({ title, totalLabel, rows, total, color }: {
   return (
     <section>
       <h2 className={`text-lg font-semibold mb-2 ${colors[color].head}`}>{title}</h2>
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -76,7 +76,7 @@ export default function BalanceSheetPage() {
 
   return (
     <div className="space-y-6 print:space-y-4">
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('Balance Sheet')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="balance-sheet" filters={{ as_of: query }} />

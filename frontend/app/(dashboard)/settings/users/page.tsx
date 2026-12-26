@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { t } from '@/lib/i18n';
-import { SearchBox, matches } from '@/components/lists';
+import { SearchBox, Toolbar, matches } from '@/components/lists';
 import type { UserPayload } from '@/lib/api/settings';
 import type { AuthUser } from '@/lib/types/auth';
 import { useAuth } from '@/lib/hooks/useAuth';
@@ -71,7 +71,7 @@ export default function UsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Users')}</h1>
         <div className="flex flex-wrap justify-end gap-2">
           {!!available?.length && <Button variant="outline" onClick={() => open('join')}>{t('+ From another company')}</Button>}
@@ -128,14 +128,14 @@ export default function UsersPage() {
         </FormPanel>
       )}
 
-      <SearchBox value={search} onChange={setSearch} placeholder={t('Name, email or role')} />
+      <Toolbar><SearchBox value={search} onChange={setSearch} placeholder={t('Name, email or role')} /></Toolbar>
 
       {isLoading ? (
         <p className="text-muted-foreground">{t('Loading…')}</p>
       ) : isError ? (
         <p className="text-destructive">{t('Could not load the users.')}</p>
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>

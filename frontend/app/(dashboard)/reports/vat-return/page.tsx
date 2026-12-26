@@ -39,7 +39,7 @@ export default function VatReturnPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('VAT Return')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="vat-return" filters={query} />
@@ -61,13 +61,13 @@ export default function VatReturnPage() {
           <SectionTable title={t('Sales — VAT collected (2050)')} section={report.sales} />
           <SectionTable title={t('Purchases — VAT paid (1060)')} section={report.purchases} />
 
-          <div className="border rounded-lg p-4 text-xl font-bold flex justify-between">
+          <div className="border rounded-xl p-4 text-xl font-bold flex justify-between bg-card">
             <span>{report.payable >= 0 ? t('To pay to the tax authority') : t('In your favour')}</span>
             <span>{formatCents(Math.abs(report.payable), company?.currency)}</span>
           </div>
 
           {(report.other.vat_payable !== 0 || report.other.vat_receivable !== 0) && (
-            <div className="border rounded-lg p-4 text-sm">
+            <div className="border rounded-xl p-4 text-sm bg-card">
               <h2 className="font-semibold">{t('Not counted above')}</h2>
               <p className="text-muted-foreground mb-2">{t('Vouchers and manual entries on the VAT accounts in this period, such as paying the last return. Review them before you file.')}</p>
               <AmountRow label={t('Change in 2050 VAT Payable')} value={formatCents(report.other.vat_payable)} />
@@ -84,7 +84,7 @@ function SectionTable({ title, section }: { title: string; section: VatSection }
   return (
     <section>
       <h2 className="text-lg font-semibold mb-2">{title}</h2>
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

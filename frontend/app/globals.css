@@ -154,9 +154,11 @@
   html {
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   }
-  [dir="rtl"] body {
-    font-family: var(--font-arabic), sans-serif;
-  }
+}
+
+/* Outside the layer, or the class of the Latin font on <body> wins. */
+[dir="rtl"] body {
+  font-family: var(--font-arabic), sans-serif;
 }
 
 /* Toasts must not appear on printed vouchers and reports. */

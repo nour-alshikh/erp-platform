@@ -11,7 +11,8 @@ import { buttonVariants } from '@/components/ui/button';
 import { DocumentAmount } from '@/components/CurrencyFields';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { methodLabel, voucherLabel } from './labels';
 
 export function VoucherList({ type }: { type: VoucherType }) {
@@ -26,7 +27,7 @@ export function VoucherList({ type }: { type: VoucherType }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t(many)}</h1>
         {hasPermission('manage-journals') && (
           <Link href={`${path}/new`} className={buttonVariants()}>+ {t(add)}</Link>
@@ -42,9 +43,9 @@ export function VoucherList({ type }: { type: VoucherType }) {
       </ListFilters>
 
       {vouchers.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -61,7 +62,7 @@ export function VoucherList({ type }: { type: VoucherType }) {
               {rows?.length ? rows.map((v) => (
                 <TableRow key={v.id}>
                   <TableCell className="font-mono text-sm">
-                    <Link href={`/accounting/vouchers/${v.id}`} className="underline underline-offset-4">{v.number}</Link>
+                    <Link href={`/accounting/vouchers/${v.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{v.number}</Link>
                   </TableCell>
                   <TableCell>{formatDate(v.date)}</TableCell>
                   <TableCell className="font-medium">{v.party?.name ?? v.counter_account?.name ?? '—'}</TableCell>
@@ -75,9 +76,7 @@ export function VoucherList({ type }: { type: VoucherType }) {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">{list.filtered ? t('Nothing matches the filters.') : t('No vouchers yet.')}</TableCell>
-                </TableRow>
+                <TableEmpty colSpan={7}>{list.filtered ? t('Nothing matches the filters.') : t('No vouchers yet.')}</TableEmpty>
               )}
             </TableBody>
           </Table>

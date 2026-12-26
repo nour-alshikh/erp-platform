@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react';
 import type { PageMeta } from '@/lib/api/list';
 import type { ListState } from '@/lib/hooks/useList';
 import { t, term } from '@/lib/i18n';
@@ -40,7 +40,7 @@ export function SearchBox({ value, onChange, placeholder = t('Search…'), class
   }, [text, onChange]);
 
   return (
-    <div className={cn('relative w-64', className)}>
+    <div className={cn('relative w-full sm:w-64', className)}>
       <Search className="absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
       <Input type="search" className="ps-8" aria-label={t('Search')} placeholder={placeholder} value={text} onChange={(e) => setText(e.target.value)} />
     </div>
@@ -69,6 +69,11 @@ export function FilterSelect({ list, name, all, values = [], options, className 
   );
 }
 
+/** The box above a list that holds its search, filters and export. */
+export const Toolbar = ({ children }: { children: ReactNode }) => (
+  <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3 print:hidden">{children}</div>
+);
+
 /** The row above a list: search, period, other filters and export. */
 export function ListFilters({ list, placeholder, dates, exportName, exportFilters, children }: {
   list: ListState;
@@ -83,7 +88,7 @@ export function ListFilters({ list, placeholder, dates, exportName, exportFilter
   const { filters, set } = list;
 
   return (
-    <div className="flex flex-wrap items-center gap-2 print:hidden">
+    <Toolbar>
       <SearchBox value={filters.search ?? ''} onChange={(search) => set({ search })} placeholder={placeholder} />
       {dates && (['date_from', 'date_to'] as const).map((name) => (
         <label key={name} className="flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -92,9 +97,9 @@ export function ListFilters({ list, placeholder, dates, exportName, exportFilter
         </label>
       ))}
       {children}
-      {list.filtered && <Button variant="ghost" size="sm" onClick={list.clear}>{t('Clear filters')}</Button>}
+      {list.filtered && <Button variant="ghost" size="sm" onClick={list.clear}><X />{t('Clear filters')}</Button>}
       {exportName && <ExportButtons className="ms-auto" name={exportName} filters={{ ...filters, ...exportFilters }} />}
-    </div>
+    </Toolbar>
   );
 }
 
@@ -123,8 +128,8 @@ export function ListPager({ list, query }: {
           <span className="text-muted-foreground">
             {t('Page {page} of {last}', { page: formatNumber(meta.current_page), last: formatNumber(meta.last_page) })}
           </span>
-          <Button size="sm" variant="outline" disabled={meta.current_page <= 1} onClick={() => setPage(meta.current_page - 1)}>{t('Previous')}</Button>
-          <Button size="sm" variant="outline" disabled={meta.current_page >= meta.last_page} onClick={() => setPage(meta.current_page + 1)}>{t('Next')}</Button>
+          <Button size="sm" variant="outline" disabled={meta.current_page <= 1} onClick={() => setPage(meta.current_page - 1)}><ChevronLeft className="rtl:rotate-180" />{t('Previous')}</Button>
+          <Button size="sm" variant="outline" disabled={meta.current_page >= meta.last_page} onClick={() => setPage(meta.current_page + 1)}>{t('Next')}<ChevronRight className="rtl:rotate-180" /></Button>
         </>
       )}
     </div>

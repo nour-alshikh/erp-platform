@@ -15,13 +15,14 @@ import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -77,10 +78,10 @@ export default function PosSessionsPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('POS Sessions')}</h1>
         {currentSession && (
-          <Link href="/pos/terminal" className={buttonVariants({ size: 'sm' })}>
+          <Link href="/pos/terminal" className={buttonVariants()}>
             {t('Open Terminal')}
           </Link>
         )}
@@ -88,7 +89,7 @@ export default function PosSessionsPage() {
 
       {/* Current session banner */}
       {currentSession ? (
-        <div className="border rounded-xl p-6 bg-muted/30 space-y-4">
+        <div className="rounded-xl border bg-card p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <p className="font-semibold text-lg">{t('Active Session')}</p>
@@ -141,13 +142,13 @@ export default function PosSessionsPage() {
           )}
         </div>
       ) : (
-        <div className="border rounded-xl p-6 space-y-4">
+        <div className="border rounded-xl p-6 space-y-4 bg-card">
           <p className="font-semibold">{t('Open New Session')}</p>
           <form onSubmit={handleOpen} className="flex items-end gap-3">
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Warehouse')}</label>
               <select
-                className="border rounded-md px-3 py-2 text-sm bg-background"
+                className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
                 required
@@ -182,7 +183,7 @@ export default function PosSessionsPage() {
       {currentSession && (
         <div>
           <h2 className="text-lg font-semibold mb-3">{t('Sales in this session')}</h2>
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -246,9 +247,9 @@ export default function PosSessionsPage() {
           <FilterSelect list={list} name="status" all={t('All statuses')} values={['open', 'closed']} />
         </ListFilters>
         {sessions.isLoading ? (
-          <p className="text-muted-foreground">{t('Loading…')}</p>
+          <TableSkeleton />
         ) : (
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -291,11 +292,9 @@ export default function PosSessionsPage() {
                     </TableRow>
                   ))
                 ) : (
-                  <TableRow>
-                    <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
+                  <TableEmpty colSpan={9}>
                       {list.filtered ? t('Nothing matches the filters.') : t('No sessions found.')}
-                    </TableCell>
-                  </TableRow>
+                    </TableEmpty>
                 )}
               </TableBody>
             </Table>

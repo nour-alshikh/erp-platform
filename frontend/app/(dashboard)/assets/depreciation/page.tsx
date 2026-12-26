@@ -14,7 +14,8 @@ import { apiError } from '@/components/forms';
 import { ListPager } from '@/components/lists';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 export default function DepreciationPage() {
   const list = useListState();
@@ -43,9 +44,9 @@ export default function DepreciationPage() {
       <DepreciationDue />
 
       {runs.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -62,14 +63,14 @@ export default function DepreciationPage() {
                   <TableRow>
                     <TableCell className="font-medium">{monthOf(run.month)}</TableCell>
                     <TableCell>
-                      <button className="underline underline-offset-4" aria-expanded={open === run.id} onClick={() => setOpen(open === run.id ? null : run.id)}>
+                      <button className="font-medium text-brand underline-offset-4 hover:underline" aria-expanded={open === run.id} onClick={() => setOpen(open === run.id ? null : run.id)}>
                         {t('Assets: {count}', { count: formatNumber(run.lines.length) })}
                       </button>
                     </TableCell>
                     <TableCell><Badge variant={run.status === 'posted' ? 'default' : 'destructive'}>{term(run.status)}</Badge></TableCell>
                     <TableCell className={`text-end font-medium ${run.status === 'cancelled' ? 'line-through text-muted-foreground' : ''}`}>{formatCents(run.amount)}</TableCell>
                     <TableCell className="text-end whitespace-nowrap">
-                      {run.journal_entry_id && <Link className="text-sm underline underline-offset-4" href={`/accounting/journal-entries/${run.journal_entry_id}`}>{t('Journal entry')}</Link>}
+                      {run.journal_entry_id && <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${run.journal_entry_id}`}>{t('Journal entry')}</Link>}
                       {run.id === summary?.last_run_id && hasPermission('manage-journals') && (
                         <Button variant="ghost" size="sm" className="ms-2 text-destructive hover:text-destructive" disabled={undo.isPending} onClick={() => handleUndo(run)}>{t('Undo')}</Button>
                       )}
@@ -87,7 +88,7 @@ export default function DepreciationPage() {
                   ))}
                 </Fragment>
               )) : (
-                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">{t('No depreciation recorded yet.')}</TableCell></TableRow>
+                <TableEmpty colSpan={5}>{t('No depreciation recorded yet.')}</TableEmpty>
               )}
             </TableBody>
           </Table>

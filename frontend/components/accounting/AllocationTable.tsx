@@ -50,7 +50,7 @@ export function AllocationTable({
           {t('Apply to oldest first')}
         </Button>
       </div>
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

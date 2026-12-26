@@ -10,7 +10,8 @@ import { DocumentAmount } from '@/components/CurrencyFields';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Badge } from '@/components/ui/badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { returnLabel } from './labels';
 
 export function ReturnList({ module }: { module: ReturnModule }) {
@@ -24,9 +25,9 @@ export function ReturnList({ module }: { module: ReturnModule }) {
       <h1 className="text-2xl font-bold">{t(label.title)}</h1>
       <ListFilters list={list} dates exportName={module === 'sales' ? 'sales-returns' : 'purchase-returns'} placeholder={t(label.search)} />
       {returns.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -42,7 +43,7 @@ export function ReturnList({ module }: { module: ReturnModule }) {
               {rows?.length ? rows.map((n) => (
                 <TableRow key={n.id} className={n.cancelled_on ? 'opacity-60' : ''}>
                   <TableCell className="font-mono text-sm">
-                    <Link href={`${label.path}/${n.id}`} className="underline underline-offset-4">{n.number}</Link>
+                    <Link href={`${label.path}/${n.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{n.number}</Link>
                     {n.cancelled_on && <Badge variant="destructive" className="ms-2 font-sans">{t('Cancelled')}</Badge>}
                   </TableCell>
                   <TableCell>{formatDate(n.date)}</TableCell>
@@ -52,9 +53,7 @@ export function ReturnList({ module }: { module: ReturnModule }) {
                   <TableCell className="text-end font-medium">{n.remaining ? formatCents(n.remaining, n.currency) : '—'}</TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">{list.filtered ? t('Nothing matches the filters.') : t(label.empty)}</TableCell>
-                </TableRow>
+                <TableEmpty colSpan={6}>{list.filtered ? t('Nothing matches the filters.') : t(label.empty)}</TableEmpty>
               )}
             </TableBody>
           </Table>

@@ -109,7 +109,7 @@ export default function NewPurchaseOrderPage() {
           <div>
             <label className="text-sm font-medium mb-1 block">{t('Vendor')}</label>
             <select
-              className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+              className="w-full h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
               value={vendorId}
               onChange={(e) => setVendorId(e.target.value)}
               required
@@ -149,7 +149,7 @@ export default function NewPurchaseOrderPage() {
             </Button>
           </div>
 
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <table className="w-full text-sm">
               <thead className="border-b bg-muted/40">
                 <tr>
@@ -166,7 +166,7 @@ export default function NewPurchaseOrderPage() {
                   <tr key={i} className="border-b last:border-0">
                     <td className="px-3 py-2">
                       <select
-                        className="w-full border rounded px-2 py-1 text-sm bg-background"
+                        className="w-full h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
                         value={line.product_id}
                         onChange={(e) => updateLine(i, 'product_id', e.target.value)}
                       >

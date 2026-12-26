@@ -42,7 +42,7 @@ function LogoPanel({ company }: { company: Company }) {
   }
 
   return (
-    <div className="border rounded-xl p-6 bg-muted/20 flex flex-wrap items-center gap-6">
+    <div className="rounded-xl border bg-card p-6 flex flex-wrap items-center gap-6">
       <div className="h-24 w-24 rounded-lg border bg-white flex items-center justify-center overflow-hidden shrink-0">
         {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
         {company.logo ? <img src={company.logo} alt={t('Company logo')} className="max-h-full max-w-full object-contain" />
@@ -84,7 +84,7 @@ function DetailsForm({ company }: { company: Company }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border rounded-xl p-6 bg-muted/20 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
       <CompanyFields form={form} onChange={setForm} />
       <div className="sm:col-span-2">
         <Button type="submit" disabled={update.isPending}>{update.isPending ? t('Saving…') : t('Save')}</Button>

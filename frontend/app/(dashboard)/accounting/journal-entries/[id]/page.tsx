@@ -50,7 +50,7 @@ export default function JournalEntryPage() {
         <Badge variant={entry.status === 'posted' ? 'default' : 'secondary'}>{term(entry.status)}</Badge>
       </div>
 
-      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border rounded-xl p-4 text-sm">
+      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border rounded-xl p-4 text-sm bg-card">
         <div><dt className="text-muted-foreground">{t('Date')}</dt><dd className="font-medium">{formatDate(entry.date)}</dd></div>
         <div><dt className="text-muted-foreground">{t('Type')}</dt><dd className="font-medium capitalize">{term(entry.type)}</dd></div>
         <div><dt className="text-muted-foreground">{t('Description')}</dt><dd className="font-medium">{entry.description ?? '—'}</dd></div>
@@ -59,14 +59,14 @@ export default function JournalEntryPage() {
           <dd className="font-medium">
             {source && entry.source ? (
               hasPermission(source.permission)
-                ? <Link href={source.href(entry.source.id)} className="underline underline-offset-4">{t(source.label)} {entry.reference}</Link>
+                ? <Link href={source.href(entry.source.id)} className="font-medium text-brand underline-offset-4 hover:underline">{t(source.label)} {entry.reference}</Link>
                 : `${t(source.label)} ${entry.reference ?? ''}`
             ) : entry.type === 'manual' ? t('Manual or stock adjustment') : '—'}
           </dd>
         </div>
       </dl>
 
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -81,7 +81,7 @@ export default function JournalEntryPage() {
             {entry.lines.map((line) => (
               <TableRow key={line.id}>
                 <TableCell>
-                  <Link href={`/accounting/ledger?account_id=${line.account_id}`} className="underline underline-offset-4">
+                  <Link href={`/accounting/ledger?account_id=${line.account_id}`} className="font-medium text-brand underline-offset-4 hover:underline">
                     {line.account?.code} · {line.account?.name}
                   </Link>
                 </TableCell>

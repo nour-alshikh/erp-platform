@@ -8,7 +8,7 @@ import { t } from '@/lib/i18n';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 const emptyForm: BranchPayload = { name: '', address: '', phone: '' };
 
@@ -44,7 +44,7 @@ export default function BranchesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Branches')}</h1>
         <Button onClick={() => open('new')}>{t('+ New Branch')}</Button>
       </div>
@@ -71,7 +71,7 @@ export default function BranchesPage() {
       ) : isError ? (
         <p className="text-destructive">{t('Could not load the branches.')}</p>
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -98,9 +98,7 @@ export default function BranchesPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">{t('No branches. A company that works from one place does not need any.')}</TableCell>
-                </TableRow>
+                <TableEmpty colSpan={6}>{t('No branches. A company that works from one place does not need any.')}</TableEmpty>
               )}
             </TableBody>
           </Table>

@@ -11,7 +11,7 @@ import { t, term } from '@/lib/i18n';
 import { ImportStatement } from '@/components/accounting/ImportStatement';
 import { Badge } from '@/components/ui/badge';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 export default function BankAccountPage() {
   const { id } = useParams<{ id: string }>();
@@ -43,7 +43,7 @@ export default function BankAccountPage() {
 
       {importing && <ImportStatement account={account} onCancel={() => setImporting(false)} />}
 
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -58,7 +58,7 @@ export default function BankAccountPage() {
             {statements.length ? statements.map((s) => (
               <TableRow key={s.id}>
                 <TableCell>
-                  <Link href={`/accounting/bank-statements/${s.id}`} className="font-medium underline underline-offset-4">
+                  <Link href={`/accounting/bank-statements/${s.id}`} className="font-medium text-brand underline-offset-4 hover:underline">
                     {formatDate(s.from_date)} – {formatDate(s.to_date)}
                   </Link>
                 </TableCell>
@@ -68,9 +68,7 @@ export default function BankAccountPage() {
                 <TableCell><Badge variant={s.status === 'closed' ? 'default' : 'secondary'}>{term(s.status)}</Badge></TableCell>
               </TableRow>
             )) : (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center text-muted-foreground py-8">{t('No statements yet. Download one from the website of your bank, then import it here.')}</TableCell>
-              </TableRow>
+              <TableEmpty colSpan={5}>{t('No statements yet. Download one from the website of your bank, then import it here.')}</TableEmpty>
             )}
           </TableBody>
         </Table>

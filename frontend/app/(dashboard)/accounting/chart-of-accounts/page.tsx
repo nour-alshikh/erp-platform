@@ -11,7 +11,7 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { toast } from 'sonner';
-import { SearchBox, matches } from '@/components/lists';
+import { SearchBox, Toolbar, matches } from '@/components/lists';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -94,7 +94,7 @@ export default function ChartOfAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Chart of Accounts')}</h1>
         <PermissionGate permission="create-accounting">
           <Button onClick={openCreate}>{t('+ New Account')}</Button>
@@ -135,10 +135,10 @@ export default function ChartOfAccountsPage() {
         </FormPanel>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <Toolbar>
         <SearchBox value={search} onChange={setSearch} placeholder={t('Code or name')} />
         <ExportButtons className="ms-auto" name="accounts" />
-      </div>
+      </Toolbar>
 
       {TYPE_ORDER.map((type) => {
         const items = rows(type);
@@ -149,7 +149,7 @@ export default function ChartOfAccountsPage() {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-2">
               {t(typeLabel[type])}
             </h2>
-            <div className="border rounded-lg overflow-hidden">
+            <div className="rounded-xl border bg-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>

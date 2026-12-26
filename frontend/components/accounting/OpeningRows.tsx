@@ -32,7 +32,7 @@ function Rows({ title, hint, total, headings, addLabel, onAdd, children }: {
         <p className="font-semibold whitespace-nowrap">{formatCents(total)}</p>
       </div>
       {children.length > 0 && (
-        <div className="border rounded-lg overflow-x-auto">
+        <div className="rounded-xl border bg-card overflow-x-auto">
           <Table>
             <TableHeader><TableRow>{headings.map((h) => <TableHead key={h}>{h}</TableHead>)}<TableHead /></TableRow></TableHeader>
             <TableBody>{children}</TableBody>

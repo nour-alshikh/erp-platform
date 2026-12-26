@@ -9,8 +9,9 @@ import { PdfButton } from '@/components/PdfButton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -38,7 +39,7 @@ export default function QuotationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Quotations')}</h1>
         <PermissionGate permission="create-sales">
           <Link href="/sales/quotations/new" className={buttonVariants()}>
@@ -52,9 +53,9 @@ export default function QuotationsPage() {
       </ListFilters>
 
       {quotations.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -97,11 +98,9 @@ export default function QuotationsPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={7}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No quotations yet.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

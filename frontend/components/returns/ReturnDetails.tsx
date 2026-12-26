@@ -57,7 +57,7 @@ export function ReturnDetails({ module }: { module: ReturnModule }) {
 
       {note.journal_entry_id && hasPermission('view-accounting') && (
         <p className="text-sm print:hidden">
-          <Link className="underline underline-offset-4" href={`/accounting/journal-entries/${note.journal_entry_id}`}>{t('Journal entry')}</Link>
+          <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${note.journal_entry_id}`}>{t('Journal entry')}</Link>
         </p>
       )}
 
@@ -73,7 +73,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
   const canOpenVouchers = hasPermission('view-accounting');
 
   return (
-    <div className="border rounded-xl p-6 space-y-6">
+    <div className="border rounded-xl p-6 space-y-6 bg-card">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
@@ -135,7 +135,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
         {note.refunds?.map((r) => (
           <Row key={r.voucher_id} amount={r.amount} label={(
             <>{t('Paid back on')} {formatDate(r.date)} — {canOpenVouchers
-              ? <Link href={`/accounting/vouchers/${r.voucher_id}`} className="underline underline-offset-4">{r.number}</Link>
+              ? <Link href={`/accounting/vouchers/${r.voucher_id}`} className="font-medium text-brand underline-offset-4 hover:underline">{r.number}</Link>
               : r.number}</>
           )} />
         ))}

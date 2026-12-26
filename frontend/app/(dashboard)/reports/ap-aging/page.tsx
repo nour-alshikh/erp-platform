@@ -8,7 +8,7 @@ import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 
 const bucketLabels: Record<string, string> = {
@@ -48,7 +48,7 @@ export default function ApAgingPage() {
 
   return (
     <div className="space-y-6 print:space-y-4">
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('AP Aging Report')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="ap-aging" />
@@ -73,13 +73,13 @@ export default function ApAgingPage() {
           </div>
 
           {/* Total */}
-          <div className="flex justify-between items-center border rounded-lg px-4 py-3 bg-muted/20">
+          <div className="flex justify-between items-center border rounded-xl px-4 py-3 bg-card">
             <span className="font-semibold">{t('Total Outstanding AP')}</span>
             <span className="text-xl font-bold">{formatCents(data.total)}</span>
           </div>
 
           {/* Detail table */}
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -103,11 +103,9 @@ export default function ApAgingPage() {
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow>
-                    <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                  <TableEmpty colSpan={5}>
                       {t('No outstanding payables.')}
-                    </TableCell>
-                  </TableRow>
+                    </TableEmpty>
                 )}
               </TableBody>
             </Table>

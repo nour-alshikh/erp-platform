@@ -10,7 +10,7 @@ import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 
 function monthStart() { return today().slice(0, 8) + '01'; }
@@ -30,7 +30,7 @@ export default function TrialBalancePage() {
   return (
     <div className="space-y-6 print:space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('Trial Balance')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="trial-balance" filters={query} />
@@ -64,7 +64,7 @@ export default function TrialBalancePage() {
           <p className="text-sm text-muted-foreground print:text-center">
             {t('Period: {fromDate} to {toDate}', { fromDate: formatDate(data.from_date), toDate: formatDate(data.to_date) })}
           </p>
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -89,11 +89,9 @@ export default function TrialBalancePage() {
                     </TableCell>
                   </TableRow>
                 )) : (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                  <TableEmpty colSpan={6}>
                       {t('No posted journal entries in this period.')}
-                    </TableCell>
-                  </TableRow>
+                    </TableEmpty>
                 )}
               </TableBody>
               {data.rows?.length > 0 && (

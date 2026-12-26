@@ -13,7 +13,8 @@ import { BomForm } from '@/components/manufacturing/BomForm';
 import { apiError } from '@/components/forms';
 import { ListFilters, ListPager } from '@/components/lists';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 export default function BomsPage() {
   const list = useListState();
@@ -39,9 +40,9 @@ export default function BomsPage() {
       <ListFilters list={list} placeholder={t('Product or material')} />
 
       {boms.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -73,11 +74,9 @@ export default function BomsPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={6}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No bills of materials yet. Write what each product you make is made of.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

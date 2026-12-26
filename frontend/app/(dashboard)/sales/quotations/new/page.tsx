@@ -119,7 +119,7 @@ export default function NewQuotationPage() {
           <div className="col-span-2 sm:col-span-1">
             <label className="text-sm font-medium mb-1 block">{t('Customer *')}</label>
             <select
-              className="border rounded-md px-3 py-2 text-sm bg-background w-full"
+              className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30 w-full"
               value={customerId}
               onChange={(e) => setCustomerId(e.target.value)}
               disabled={!!opportunityId}
@@ -153,7 +153,7 @@ export default function NewQuotationPage() {
           {/* Add product */}
           <div className="flex gap-2">
             <select
-              className="border rounded-md px-3 py-2 text-sm bg-background flex-1"
+              className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30 flex-1"
               value={productSel}
               onChange={(e) => setProductSel(e.target.value)}
             >
@@ -169,7 +169,7 @@ export default function NewQuotationPage() {
 
           {/* Lines table */}
           {lines.length > 0 && (
-            <div className="border rounded-lg overflow-hidden">
+            <div className="rounded-xl border bg-card overflow-hidden">
               <table className="w-full text-sm">
                 <thead className="bg-muted/40">
                   <tr>

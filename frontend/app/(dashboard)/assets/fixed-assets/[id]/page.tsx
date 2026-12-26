@@ -83,7 +83,7 @@ export default function AssetPage() {
       {form === 'dispose' && <DisposeForm asset={asset} onClose={() => setForm(null)} />}
 
       {gone && (
-        <section className="border rounded-xl p-4 bg-muted/20 text-sm space-y-1">
+        <section className="rounded-xl border bg-card p-4 text-sm space-y-1">
           <p className="font-medium">
             {asset.status === 'sold'
               ? t('Sold on {date} for {price}', { date: formatDate(asset.disposed_on), price: formatCents(asset.sale_price ?? 0) })
@@ -99,14 +99,14 @@ export default function AssetPage() {
 
       <dl className="grid gap-4 sm:grid-cols-3">
         {([[t('Cost'), asset.cost], [t('Depreciated until now'), asset.accumulated_depreciation], [t('Book value'), asset.book_value]] as const).map(([label, value]) => (
-          <div key={label} className="border rounded-xl p-4">
+          <div key={label} className="border rounded-xl p-4 bg-card">
             <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="text-2xl font-bold">{formatCents(value)}</dd>
           </div>
         ))}
       </dl>
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm">
+      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
         {details.filter(([, value]) => value).map(([label, value]) => (
           <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
         ))}
@@ -114,11 +114,11 @@ export default function AssetPage() {
 
       <div className="flex flex-wrap gap-4 text-sm">
         {([[asset.journal_entry_id, t('Purchase entry')], [asset.disposal_entry_id, t('Sale or scrap entry')], [asset.cancel_journal_entry_id, t('Reversing entry')]] as const).map(([entry, label]) =>
-          entry && <Link key={entry} className="underline underline-offset-4" href={`/accounting/journal-entries/${entry}`}>{label}</Link>)}
+          entry && <Link key={entry} className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${entry}`}>{label}</Link>)}
       </div>
 
       {(!!asset.depreciation?.length || asset.opening_depreciation > 0) && (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow><TableHead>{t('Depreciation')}</TableHead><TableHead className="text-end">{t('Amount')}</TableHead><TableHead /></TableRow>
@@ -136,7 +136,7 @@ export default function AssetPage() {
                   <TableCell>{monthOf(line.month)}</TableCell>
                   <TableCell className="text-end">{formatCents(line.amount)}</TableCell>
                   <TableCell className="text-end">
-                    {line.journal_entry_id && <Link className="underline underline-offset-4" href={`/accounting/journal-entries/${line.journal_entry_id}`}>{t('Journal entry')}</Link>}
+                    {line.journal_entry_id && <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${line.journal_entry_id}`}>{t('Journal entry')}</Link>}
                   </TableCell>
                 </TableRow>
               ))}

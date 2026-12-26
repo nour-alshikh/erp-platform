@@ -7,8 +7,9 @@ import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -36,7 +37,7 @@ export default function SalesOrdersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Sales Orders')}</h1>
       </div>
 
@@ -45,9 +46,9 @@ export default function SalesOrdersPage() {
       </ListFilters>
 
       {orders.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -85,11 +86,9 @@ export default function SalesOrdersPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={6}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No sales orders yet. Convert a quotation to create one.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

@@ -36,7 +36,7 @@ export function ReturnLines({ lines, value, onChange }: {
   const total = lines.reduce((sum, l) => sum + valueOf(l, Number(value[l.id] || 0)), 0);
 
   return (
-    <div className="border rounded-lg overflow-hidden">
+    <div className="rounded-xl border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>

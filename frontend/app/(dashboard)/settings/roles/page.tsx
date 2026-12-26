@@ -52,7 +52,7 @@ export default function RolesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">{t('Roles')}</h1>
           <p className="text-sm text-muted-foreground">{t('A role is a set of permissions. Give each user one or more roles on the Users page.')}</p>
@@ -80,7 +80,7 @@ export default function RolesPage() {
       ) : isError ? (
         <p className="text-destructive">{t('Could not load the roles.')}</p>
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>

@@ -34,7 +34,7 @@ export default function PayslipPage() {
         </div>
       </div>
 
-      <div className="border rounded-xl p-6 space-y-6">
+      <div className="border rounded-xl p-6 space-y-6 bg-card">
         <PaperHeader company={company} title={t('Payslip · قسيمة راتب')}>
           <p>{monthName(slip)}</p>
           {slip.status === 'draft' && <Badge variant="secondary">{t('Draft — not paid yet')}</Badge>}
@@ -61,7 +61,7 @@ export default function PayslipPage() {
           ))}
         </div>
 
-        <div className="border rounded-lg p-4 flex justify-between text-xl font-bold">
+        <div className="border rounded-xl p-4 flex justify-between text-xl font-bold bg-card">
           <span>{t('Net salary')}</span><span>{formatCents(slip.net, company.currency)}</span>
         </div>
         {slip.paid_from && <p className="text-sm text-muted-foreground">{slip.paid_from === 'bank' ? t('Paid from the bank') : t('Paid from cash')}</p>}

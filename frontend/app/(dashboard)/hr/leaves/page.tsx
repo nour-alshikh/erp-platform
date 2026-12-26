@@ -13,13 +13,14 @@ import { Field, FormPanel, NativeSelect, apiError, today } from '@/components/fo
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
@@ -97,7 +98,7 @@ export default function LeavesPage() {
       </div>
 
       {showTypes && (
-        <div className="border rounded-xl p-6 bg-muted/20 space-y-4">
+        <div className="rounded-xl border bg-card p-6 space-y-4">
           <h2 className="font-semibold">{t('Leave types')}</h2>
           <div className="flex flex-wrap gap-2">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
@@ -153,9 +154,9 @@ export default function LeavesPage() {
       </ListFilters>
 
       {leaves.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -212,11 +213,9 @@ export default function LeavesPage() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={7}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No leave requests.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

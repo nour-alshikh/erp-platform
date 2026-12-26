@@ -17,8 +17,9 @@ import { Field, FormPanel, NativeSelect, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
@@ -110,13 +111,13 @@ export default function InvoicesPage() {
 
       {/* Confirm invoice modal */}
       {confirming && (
-        <div className="border rounded-xl p-6 bg-muted/20 space-y-3">
+        <div className="rounded-xl border bg-card p-6 space-y-3">
           <h2 className="font-semibold">{t('Confirm {invoiceNumber} — Select Warehouse for Stock Deduction', { invoiceNumber: confirming.invoice_number })}</h2>
           <form onSubmit={handleConfirm} className="flex flex-wrap items-start gap-3">
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Warehouse *')}</label>
               <select
-                className="border rounded-md px-3 py-2 text-sm bg-background"
+                className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
                 value={warehouseId}
                 onChange={(e) => setWarehouseId(e.target.value)}
                 required
@@ -163,7 +164,7 @@ export default function InvoicesPage() {
 
       {/* Payment modal */}
       {payingInvoice && (
-        <div className="border rounded-xl p-6 bg-muted/20 space-y-3">
+        <div className="rounded-xl border bg-card p-6 space-y-3">
           <h2 className="font-semibold">{t('Record Payment — {invoiceNumber}', { invoiceNumber: payingInvoice.invoice_number })}</h2>
           <p className="text-sm text-muted-foreground">
             {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due, payingInvoice.currency)}</span>
@@ -187,7 +188,7 @@ export default function InvoicesPage() {
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
               <select
-                className="border rounded-md px-3 py-2 text-sm bg-background"
+                className="h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
                 value={payMethod}
                 onChange={(e) => setPayMethod(e.target.value as VoucherMethod)}
               >
@@ -214,9 +215,9 @@ export default function InvoicesPage() {
       </ListFilters>
 
       {invoices.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -293,11 +294,9 @@ export default function InvoicesPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={8}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No invoices yet.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

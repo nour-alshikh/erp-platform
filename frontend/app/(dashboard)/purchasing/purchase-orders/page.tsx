@@ -9,13 +9,14 @@ import { PdfButton } from '@/components/PdfButton';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
@@ -51,10 +52,10 @@ export default function PurchaseOrdersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Purchase Orders')}</h1>
         <PermissionGate permission="create-purchasing">
-          <Link href="/purchasing/purchase-orders/new" className={buttonVariants({ size: 'sm' })}>
+          <Link href="/purchasing/purchase-orders/new" className={buttonVariants()}>
             {t('New PO')}
           </Link>
         </PermissionGate>
@@ -65,9 +66,9 @@ export default function PurchaseOrdersPage() {
       </ListFilters>
 
       {orders.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -123,11 +124,9 @@ export default function PurchaseOrdersPage() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={6}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No purchase orders found.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

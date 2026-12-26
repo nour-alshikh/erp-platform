@@ -83,7 +83,7 @@ export default function ManufacturingOrderPage() {
       {order.total_cost !== null && order.unit_cost !== null && order.material_cost !== null && (
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {([[t('Materials'), order.material_cost], [t('Work and running costs'), order.labour_cost], [t('Total cost'), order.total_cost], [t('Unit cost'), order.unit_cost]] as const).map(([label, value]) => (
-            <div key={label} className="border rounded-xl p-4">
+            <div key={label} className="border rounded-xl p-4 bg-card">
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="text-xl font-bold">{formatCents(value)}</dd>
             </div>
@@ -91,14 +91,14 @@ export default function ManufacturingOrderPage() {
         </dl>
       )}
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm">
+      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
         {details.filter(([, value]) => value).map(([label, value]) => (
           <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
         ))}
       </dl>
 
       {form !== 'finish' && (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -128,7 +128,7 @@ export default function ManufacturingOrderPage() {
       )}
 
       {order.journal_entry_id && hasPermission('view-accounting') && (
-        <Link className="text-sm underline underline-offset-4" href={`/accounting/journal-entries/${order.journal_entry_id}`}>{t('Journal entry')}</Link>
+        <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${order.journal_entry_id}`}>{t('Journal entry')}</Link>
       )}
     </div>
   );

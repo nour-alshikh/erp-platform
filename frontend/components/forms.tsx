@@ -47,8 +47,8 @@ export function NativeSelect({ className, children, ...props }: SelectHTMLAttrib
     <select
       {...props}
       className={cn(
-        'h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-xs',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
+        'h-9 w-full rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30',
+        'focus-visible:outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
         className,
       )}
     >
@@ -74,7 +74,7 @@ export function FormPanel({
   children: ReactNode;
 }) {
   return (
-    <div className="border rounded-xl p-6 bg-muted/20 space-y-4">
+    <div className="rounded-xl border bg-card p-6 space-y-4">
       <h2 className="font-semibold">{title}</h2>
       <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {children}

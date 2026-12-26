@@ -9,13 +9,14 @@ import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -50,7 +51,7 @@ export default function JournalEntriesPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Journal Entries')}</h1>
         <PermissionGate permission="create-accounting">
           <Link href="/accounting/journal-entries/new" className={buttonVariants()}>
@@ -65,9 +66,9 @@ export default function JournalEntriesPage() {
       </ListFilters>
 
       {entries.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -87,7 +88,7 @@ export default function JournalEntriesPage() {
                   <TableRow key={entry.id}>
                     <TableCell>{formatDate(entry.date)}</TableCell>
                     <TableCell className="font-mono text-sm">
-                      <Link href={`/accounting/journal-entries/${entry.id}`} className="underline underline-offset-4">
+                      <Link href={`/accounting/journal-entries/${entry.id}`} className="font-medium text-brand underline-offset-4 hover:underline">
                         {entry.reference ?? `#${entry.id}`}
                       </Link>
                     </TableCell>
@@ -134,11 +135,9 @@ export default function JournalEntriesPage() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={8}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No journal entries found.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

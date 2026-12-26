@@ -30,7 +30,7 @@ export default function ProductDetailPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold mb-4"><bdi>{product.name}</bdi></h1>
-        <div className="border rounded-lg p-6 grid grid-cols-2 gap-4 text-sm">
+        <div className="border rounded-xl p-6 grid grid-cols-2 gap-4 text-sm bg-card">
           <div>
             <span className="text-muted-foreground">{t('SKU')}</span>
             <p className="font-medium">{product.sku ?? '—'}</p>
@@ -67,7 +67,7 @@ export default function ProductDetailPage() {
         {loadingLevels ? (
           <p className="text-muted-foreground">{t('Loading stock levels…')}</p>
         ) : (
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>

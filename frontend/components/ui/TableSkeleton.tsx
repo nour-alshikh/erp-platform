@@ -1,18 +1,14 @@
+import { t } from '@/lib/i18n';
 import { Skeleton } from '@/components/ui/skeleton';
 
-export function TableSkeleton({ rows = 5, cols = 4 }: { rows?: number; cols?: number }) {
+/** Stands where a list will be until it arrives. */
+export function TableSkeleton({ rows = 6, cols = 5 }: { rows?: number; cols?: number }) {
   return (
-    <div className="space-y-2">
-      <div className="flex gap-4 pb-1">
-        {Array.from({ length: cols }).map((_, i) => (
-          <Skeleton key={i} className="h-4 flex-1" />
-        ))}
-      </div>
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="flex gap-4">
-          {Array.from({ length: cols }).map((_, j) => (
-            <Skeleton key={j} className="h-10 flex-1" />
-          ))}
+    <div role="status" className="divide-y overflow-hidden rounded-xl border bg-card">
+      <span className="sr-only">{t('Loading…')}</span>
+      {Array.from({ length: rows + 1 }).map((_, i) => (
+        <div key={i} className={i ? 'flex gap-6 px-4 py-3.5' : 'flex gap-6 bg-muted/60 px-4 py-3.5'}>
+          {Array.from({ length: cols }).map((_, j) => <Skeleton key={j} className="h-4 flex-1" />)}
         </div>
       ))}
     </div>

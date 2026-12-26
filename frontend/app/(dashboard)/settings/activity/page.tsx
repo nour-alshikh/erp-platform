@@ -12,7 +12,8 @@ import { formatCents, formatNumber } from '@/lib/utils/money';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 const EVENTS = ['created', 'updated', 'confirmed', 'cancelled', 'deleted'];
 
@@ -91,9 +92,9 @@ export default function ActivityPage() {
       </ListFilters>
 
       {activity.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -115,7 +116,7 @@ export default function ActivityPage() {
                       {term(entry.subject_type)}{' '}
                       {entry.event === 'deleted' || !PAGES[entry.subject_type]
                         ? <bdi>{entry.label}</bdi>
-                        : <Link href={PAGES[entry.subject_type](entry)} className="underline underline-offset-4"><bdi>{entry.label}</bdi></Link>}
+                        : <Link href={PAGES[entry.subject_type](entry)} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{entry.label}</bdi></Link>}
                     </TableCell>
                     <TableCell className="text-end">
                       <Button size="sm" variant="outline" aria-expanded={openId === entry.id} onClick={() => setOpenId(openId === entry.id ? 0 : entry.id)}>
@@ -150,11 +151,9 @@ export default function ActivityPage() {
                 </Fragment>
               ))}
               {activity.data?.data.length === 0 && (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={5}>
                     {list.filtered ? t('Nothing matches the filters.') : t('Nothing has been recorded yet.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

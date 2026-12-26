@@ -8,8 +8,9 @@ import { t } from '@/lib/i18n';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
@@ -90,7 +91,7 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Customers')}</h1>
         <PermissionGate permission="create-sales">
           <Button onClick={openCreate}>{t('+ New Customer')}</Button>
@@ -98,7 +99,7 @@ export default function CustomersPage() {
       </div>
 
       {showForm && (
-        <div className="border rounded-xl p-6 bg-muted/20 space-y-4">
+        <div className="rounded-xl border bg-card p-6 space-y-4">
           <h2 className="font-semibold">{editing ? t('Edit Customer') : t('New Customer')}</h2>
           <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
             <div className="col-span-2 sm:col-span-1">
@@ -152,9 +153,9 @@ export default function CustomersPage() {
       <ListFilters list={list} exportName="customers" placeholder={t('Name, email or phone')} />
 
       {customers.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -196,11 +197,9 @@ export default function CustomersPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={7}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No customers yet.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

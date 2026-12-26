@@ -51,7 +51,7 @@ export default function LeadPage() {
     [t('How they found us'), lead.source && sourceName(lead.source)],
     [t('Responsible'), lead.assigned_to && <bdi>{lead.assigned_to.name}</bdi>],
     [t('Added on'), formatDate(lead.created_on)],
-    [t('Customer'), lead.customer && <Link href={`/sales/customers?search=${encodeURIComponent(lead.customer.name)}`} className="underline underline-offset-4"><bdi>{lead.customer.name}</bdi></Link>],
+    [t('Customer'), lead.customer && <Link href={`/sales/customers?search=${encodeURIComponent(lead.customer.name)}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{lead.customer.name}</bdi></Link>],
     [t('Notes'), lead.notes && <bdi>{lead.notes}</bdi>],
   ];
 
@@ -79,7 +79,7 @@ export default function LeadPage() {
       {form === 'edit' && <LeadForm lead={lead} onClose={close} />}
       {form === 'convert' && <ConvertForm lead={lead} onClose={close} />}
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm">
+      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
         {details.filter(([, value]) => value).map(([label, value]) => (
           <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
         ))}

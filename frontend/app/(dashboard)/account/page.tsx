@@ -33,13 +33,13 @@ export default function AccountPage() {
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="text-2xl font-bold">{t('My Account')}</h1>
-      <dl className="border rounded-xl p-6 grid grid-cols-2 gap-4 text-sm">
+      <dl className="border rounded-xl p-6 grid grid-cols-2 gap-4 text-sm bg-card">
         <div><dt className="text-muted-foreground">{t('Name')}</dt><dd className="font-medium">{user?.name}</dd></div>
         <div><dt className="text-muted-foreground">{t('Email')}</dt><dd className="font-medium break-all">{user?.email}</dd></div>
         <div><dt className="text-muted-foreground">{t('Roles')}</dt><dd className="font-medium">{user?.roles.join(t(', ')) || '—'}</dd></div>
       </dl>
 
-      <form onSubmit={handleSubmit} className="border rounded-xl p-6 bg-muted/20 space-y-4">
+      <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-6 space-y-4">
         <h2 className="font-semibold">{t('Change password')}</h2>
         <Field label={t('Current password')} required>{input('current_password', 'current-password')}</Field>
         <Field label={t('New password')} required hint={t('At least 8 characters')}>{input('password', 'new-password')}</Field>

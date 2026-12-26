@@ -105,7 +105,7 @@ export function StatementView({
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground">{t('Period: {fromDate} to {toDate}', { fromDate: formatDate(data.from_date), toDate: formatDate(data.to_date) })}</p>
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -129,7 +129,7 @@ export function StatementView({
                     <TableRow key={i}>
                       <TableCell>{formatDate(row.date)}</TableCell>
                       <TableCell className="font-mono text-sm">
-                        {href ? <Link href={href} className="underline underline-offset-4">{reference}</Link> : reference}
+                        {href ? <Link href={href} className="font-medium text-brand underline-offset-4 hover:underline">{reference}</Link> : reference}
                       </TableCell>
                       <TableCell>{row.kind ? t(kindLabel[row.kind]) : row.description ?? '—'}</TableCell>
                       <TableCell className="text-end">{row.debit ? formatCents(row.debit) : '—'}</TableCell>

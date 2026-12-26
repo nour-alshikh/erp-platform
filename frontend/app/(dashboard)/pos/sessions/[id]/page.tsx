@@ -31,7 +31,7 @@ export default function SessionReportPage() {
         <Button variant="outline" onClick={() => window.print()}>{t('Print')}</Button>
       </div>
 
-      <div className="border rounded-xl p-6 space-y-6 text-sm">
+      <div className="border rounded-xl p-6 space-y-6 text-sm bg-card">
         <PaperHeader company={company} title={t('Shift Report (Z) · تقرير الوردية')}>
           <p>{t('Session #{id} · {name}', { id: session.id, name: session.warehouse?.name })}</p>
           {isOpen && <Badge variant="secondary">{t('Still open — not final')}</Badge>}

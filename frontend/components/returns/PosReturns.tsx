@@ -36,7 +36,7 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
       <h2 className="text-lg font-semibold">{t('Returns in this session')}</h2>
       <PermissionGate permission="manage-pos-sessions"><NewReturn /></PermissionGate>
       {!!returns?.length && (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -95,7 +95,7 @@ function NewReturn() {
   }
 
   return (
-    <div className="border rounded-xl p-6 bg-muted/20 space-y-4">
+    <div className="rounded-xl border bg-card p-6 space-y-4">
       <form onSubmit={handleFind} className="flex items-end gap-3">
         <Field label={t('Receipt number')} className="w-64">
           <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="TXN-20261224-0001" required />

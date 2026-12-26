@@ -15,7 +15,7 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 const emptyForm = { account_id: '', name: '', bank_name: '', account_number: '', iban: '' };
 
@@ -51,7 +51,7 @@ export default function BankAccountsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h1 className="text-2xl font-bold">{t('Bank Accounts')}</h1>
           <p className="text-sm text-muted-foreground">{t('Import the statement of the bank and check that it agrees with your books.')}</p>
@@ -92,7 +92,7 @@ export default function BankAccountsPage() {
       {isLoading && <p className="text-muted-foreground">{t('Loading…')}</p>}
       {isError && <p className="text-destructive">{t('Could not load the bank accounts. Reload the page.')}</p>}
       {banks && (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -108,7 +108,7 @@ export default function BankAccountsPage() {
               {banks.length ? banks.map((bank) => (
                 <TableRow key={bank.id}>
                   <TableCell className="font-medium">
-                    <Link href={`/accounting/bank-accounts/${bank.id}`} className="underline underline-offset-4">{bank.code} · {bank.name}</Link>
+                    <Link href={`/accounting/bank-accounts/${bank.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{bank.code} · {bank.name}</Link>
                     {!bank.is_active && <Badge variant="secondary" className="ms-2">{term('inactive')}</Badge>}
                   </TableCell>
                   <TableCell>
@@ -127,7 +127,7 @@ export default function BankAccountsPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{t('No bank accounts yet.')}</TableCell></TableRow>
+                <TableEmpty colSpan={6}>{t('No bank accounts yet.')}</TableEmpty>
               )}
             </TableBody>
           </Table>

@@ -14,7 +14,8 @@ import { DepreciationDue } from '@/components/assets/DepreciationDue';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { Badge } from '@/components/ui/badge';
 import { buttonVariants } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 export default function FixedAssetsPage() {
   const list = useListState('status', 'category', 'branch_id', 'date_from', 'date_to');
@@ -37,7 +38,7 @@ export default function FixedAssetsPage() {
       {summary && summary.count > 0 && (
         <dl className="grid gap-4 sm:grid-cols-3">
           {([[t('Cost of assets in use'), summary.cost], [t('Depreciated until now'), summary.accumulated], [t('Book value'), summary.book_value]] as const).map(([label, value]) => (
-            <div key={label} className="border rounded-xl p-4">
+            <div key={label} className="border rounded-xl p-4 bg-card">
               <dt className="text-sm text-muted-foreground">{label}</dt>
               <dd className="text-2xl font-bold">{formatCents(value)}</dd>
             </div>
@@ -54,9 +55,9 @@ export default function FixedAssetsPage() {
       </ListFilters>
 
       {assets.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -74,7 +75,7 @@ export default function FixedAssetsPage() {
               {rows?.length ? rows.map((a) => (
                 <TableRow key={a.id}>
                   <TableCell className="font-mono text-sm">
-                    <Link href={`/assets/fixed-assets/${a.id}`} className="underline underline-offset-4">{a.number}</Link>
+                    <Link href={`/assets/fixed-assets/${a.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{a.number}</Link>
                   </TableCell>
                   <TableCell className="font-medium"><bdi>{a.name}</bdi></TableCell>
                   <TableCell>{t(categoryLabel[a.category])}</TableCell>
@@ -85,11 +86,9 @@ export default function FixedAssetsPage() {
                   <TableCell className="text-end font-medium">{a.status === 'active' ? formatCents(a.book_value) : '—'}</TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={8}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No assets yet. Add cars, computers, furniture and anything else the company uses for years.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

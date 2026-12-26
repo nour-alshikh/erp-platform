@@ -13,7 +13,8 @@ import { formatCents, formatNumber } from '@/lib/utils/money';
 import { OrderForm, OrderStatus } from '@/components/manufacturing/OrderForm';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 export default function ManufacturingOrdersPage() {
   const list = useListState('status', 'warehouse_id', 'date_from', 'date_to');
@@ -42,9 +43,9 @@ export default function ManufacturingOrdersPage() {
       </ListFilters>
 
       {orders.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -61,7 +62,7 @@ export default function ManufacturingOrdersPage() {
             <TableBody>
               {rows?.length ? rows.map((o) => (
                 <TableRow key={o.id}>
-                  <TableCell className="font-mono text-sm"><Link href={`/manufacturing/orders/${o.id}`} className="underline underline-offset-4">{o.number}</Link></TableCell>
+                  <TableCell className="font-mono text-sm"><Link href={`/manufacturing/orders/${o.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{o.number}</Link></TableCell>
                   <TableCell className="font-medium"><bdi>{o.product.name}</bdi></TableCell>
                   <TableCell><bdi>{o.warehouse.name}</bdi></TableCell>
                   <TableCell>{formatDate(o.done_on ?? o.date)}</TableCell>
@@ -71,11 +72,9 @@ export default function ManufacturingOrdersPage() {
                   <TableCell className="text-end font-medium">{o.total_cost === null ? '—' : formatCents(o.total_cost)}</TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={8} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={8}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No manufacturing orders yet. Write a bill of materials first, then make its product.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

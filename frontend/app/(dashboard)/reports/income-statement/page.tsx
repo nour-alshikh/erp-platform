@@ -36,7 +36,7 @@ export default function IncomeStatementPage() {
 
   return (
     <div className="space-y-6 print:space-y-4">
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('Income Statement')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="income-statement" filters={{ ...query, branch_id: branch }} />
@@ -105,7 +105,7 @@ export default function IncomeStatementPage() {
           {/* Revenue section */}
           <section>
             <h2 className="text-lg font-semibold mb-2">{t('Revenue')}</h2>
-            <div className="border rounded-lg overflow-hidden">
+            <div className="rounded-xl border bg-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -140,7 +140,7 @@ export default function IncomeStatementPage() {
           {/* Expense section */}
           <section>
             <h2 className="text-lg font-semibold mb-2">{t('Expenses')}</h2>
-            <div className="border rounded-lg overflow-hidden">
+            <div className="rounded-xl border bg-card overflow-hidden">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -196,7 +196,7 @@ function BranchTable({ rows, total, onOpen }: { rows: (Totals & { id: number | n
   return (
     <section>
       <h2 className="text-lg font-semibold mb-2">{t('Branches')}</h2>
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -210,7 +210,7 @@ function BranchTable({ rows, total, onOpen }: { rows: (Totals & { id: number | n
             {rows.map((row) => (
               <TableRow key={row.id ?? 'none'}>
                 <TableCell>
-                  <button type="button" className="underline underline-offset-4" onClick={() => onOpen(String(row.id ?? 'none'))}>{row.name}</button>
+                  <button type="button" className="font-medium text-brand underline-offset-4 hover:underline" onClick={() => onOpen(String(row.id ?? 'none'))}>{row.name}</button>
                 </TableCell>
                 {amounts(row)}
               </TableRow>

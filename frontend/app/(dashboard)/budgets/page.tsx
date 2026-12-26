@@ -9,7 +9,8 @@ import { t } from '@/lib/i18n';
 import { formatCents } from '@/lib/utils/money';
 import { apiError } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 export default function BudgetsPage() {
   const { data: budgets, isLoading } = useBudgets();
@@ -32,9 +33,9 @@ export default function BudgetsPage() {
       </p>
 
       {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -63,7 +64,7 @@ export default function BudgetsPage() {
                   </TableCell>
                 </TableRow>
               )) : (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-8">{t('No budgets yet.')}</TableCell></TableRow>
+                <TableEmpty colSpan={6}>{t('No budgets yet.')}</TableEmpty>
               )}
             </TableBody>
           </Table>

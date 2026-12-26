@@ -56,7 +56,7 @@ export default function PayrollPage() {
 
       {showSettings && settings && <PayrollSettingsForm settings={settings} onClose={() => setShowSettings(false)} />}
 
-      <form onSubmit={handleRun} className="border rounded-xl p-6 bg-muted/20 flex flex-wrap items-end gap-3">
+      <form onSubmit={handleRun} className="rounded-xl border bg-card p-6 flex flex-wrap items-end gap-3">
         <Field label={t('Month')}>
           <NativeSelect value={month} onChange={(e) => setMonth(e.target.value)} className="w-40">
             {monthNames().map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
@@ -74,7 +74,7 @@ export default function PayrollPage() {
       <div className="grid gap-6 xl:grid-cols-[210px_minmax(0,1fr)]">
         <div className="space-y-2">
           <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'approved']} className="w-full" />
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow><TableHead>{t('Period')}</TableHead><TableHead>{t('Status')}</TableHead></TableRow>

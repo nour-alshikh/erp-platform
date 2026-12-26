@@ -63,7 +63,7 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
 
       {isDraft && adding && <AddItemForm key={adding.id} runId={run.id} employee={adding} onClose={() => setAdding(null)} />}
 
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>

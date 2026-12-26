@@ -17,7 +17,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager, SearchBox, matches } from '@/components/lists';
+import { FilterSelect, ListFilters, ListPager, SearchBox, Toolbar, matches } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { ExportButtons } from '@/components/ExportButtons';
 
@@ -147,12 +147,12 @@ export default function StockPage() {
       )}
 
       <section className="space-y-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <Toolbar>
           <h2 className="font-semibold me-2">{t('Current stock')}</h2>
           <SearchBox value={levelSearch} onChange={setLevelSearch} placeholder={t('Product or warehouse')} />
           <ExportButtons className="ms-auto" name="stock-levels" />
-        </div>
-        <div className="border rounded-lg overflow-hidden">
+        </Toolbar>
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -189,7 +189,7 @@ export default function StockPage() {
           <FilterSelect list={list} name="warehouse_id" all={t('All warehouses')}
             options={(warehouses ?? []).map((w: { id: number; name: string }) => ({ value: w.id, label: w.name }))} />
         </ListFilters>
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>

@@ -186,7 +186,7 @@ function LineText({ line }: { line: BankLine | BookLine }) {
         <span className="text-xs text-muted-foreground">
           {formatDate(line.date)}
           {line.reference && <> · {'entry_id' in line
-            ? <Link className="underline underline-offset-2" href={`/accounting/journal-entries/${line.entry_id}`}><bdi>{line.reference}</bdi></Link>
+            ? <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${line.entry_id}`}><bdi>{line.reference}</bdi></Link>
             : <bdi>{line.reference}</bdi>}</>}
         </span>
       </span>

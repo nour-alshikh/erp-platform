@@ -14,7 +14,8 @@ import { LeadForm, sourceName } from '@/components/crm/CrmForms';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 const variant: Record<LeadStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
   new: 'outline', contacted: 'secondary', converted: 'default', lost: 'destructive',
@@ -43,9 +44,9 @@ export default function LeadsPage() {
       </ListFilters>
 
       {leads.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -61,7 +62,7 @@ export default function LeadsPage() {
             <TableBody>
               {rows?.length ? rows.map((l) => (
                 <TableRow key={l.id}>
-                  <TableCell className="font-medium"><Link href={`/crm/leads/${l.id}`} className="underline underline-offset-4"><bdi>{l.name}</bdi></Link></TableCell>
+                  <TableCell className="font-medium"><Link href={`/crm/leads/${l.id}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{l.name}</bdi></Link></TableCell>
                   <TableCell><bdi>{l.company_name ?? '—'}</bdi></TableCell>
                   <TableCell><bdi dir="ltr">{l.phone ?? '—'}</bdi></TableCell>
                   <TableCell>{sourceName(l.source)}</TableCell>
@@ -70,11 +71,9 @@ export default function LeadsPage() {
                   <TableCell>{formatDate(l.created_on)}</TableCell>
                 </TableRow>
               )) : (
-                <TableRow>
-                  <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={7}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No leads yet. Add anyone who asked about your products and has not bought yet.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

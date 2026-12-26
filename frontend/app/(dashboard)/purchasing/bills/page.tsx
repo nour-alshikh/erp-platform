@@ -12,13 +12,14 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { NativeSelect, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
@@ -102,7 +103,7 @@ export default function BillsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Vendor Bills')}</h1>
       </div>
 
@@ -137,7 +138,7 @@ export default function BillsPage() {
             <div>
               <label className="text-sm font-medium mb-1 block">{t('Method')}</label>
               <select
-                className="w-full border rounded-md px-3 py-2 text-sm bg-background"
+                className="w-full h-9 rounded-lg border border-input bg-card px-3 text-sm dark:bg-input/30"
                 value={payForm.method}
                 onChange={(e) => setPayForm({ ...payForm, method: e.target.value as PayForm['method'] })}
               >
@@ -168,9 +169,9 @@ export default function BillsPage() {
       </ListFilters>
 
       {bills.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -223,11 +224,9 @@ export default function BillsPage() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell colSpan={10} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={10}>
                     {list.filtered ? t('Nothing matches the filters.') : t('No vendor bills found.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

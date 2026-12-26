@@ -41,7 +41,7 @@ export function PermissionTable({
   );
 
   return (
-    <div className="border rounded-lg overflow-hidden bg-card">
+    <div className="rounded-xl border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>

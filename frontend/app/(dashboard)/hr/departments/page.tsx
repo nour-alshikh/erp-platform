@@ -85,7 +85,7 @@ export default function DepartmentsPage() {
               <Button type="submit" disabled={createDept.isPending}>{t('Add')}</Button>
             </form>
           </PermissionGate>
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -134,7 +134,7 @@ export default function DepartmentsPage() {
               <Button type="submit" disabled={createPos.isPending}>{t('Add')}</Button>
             </form>
           </PermissionGate>
-          <div className="border rounded-lg overflow-hidden">
+          <div className="rounded-xl border bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>

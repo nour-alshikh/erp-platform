@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { Inbox } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
@@ -70,7 +71,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 px-2 text-start align-middle font-medium whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0",
+        "h-11 bg-muted/60 px-3 text-start align-middle font-medium whitespace-nowrap text-muted-foreground first:ps-4 last:pe-4 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
@@ -83,11 +84,23 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0",
+        "px-3 py-2.5 align-middle whitespace-nowrap first:ps-4 last:pe-4 [&:has([role=checkbox])]:pr-0",
         className
       )}
       {...props}
     />
+  )
+}
+
+/** The only row of a list without records. The children say why. */
+function TableEmpty({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
+  return (
+    <tr>
+      <td colSpan={colSpan} className="px-4 py-12 text-center text-muted-foreground">
+        <Inbox aria-hidden className="mx-auto mb-2 size-8 opacity-40" />
+        {children}
+      </td>
+    </tr>
   )
 }
 
@@ -112,5 +125,6 @@ export {
   TableHead,
   TableRow,
   TableCell,
+  TableEmpty,
   TableCaption,
 }

@@ -58,10 +58,10 @@ export default function VoucherPage() {
 
       <div className="flex gap-4 text-sm print:hidden">
         {voucher.journal_entry_id && (
-          <Link className="underline underline-offset-4" href={`/accounting/journal-entries/${voucher.journal_entry_id}`}>{t('Journal entry')}</Link>
+          <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${voucher.journal_entry_id}`}>{t('Journal entry')}</Link>
         )}
         {voucher.cancel_journal_entry_id && (
-          <Link className="underline underline-offset-4" href={`/accounting/journal-entries/${voucher.cancel_journal_entry_id}`}>{t('Reversing entry')}</Link>
+          <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${voucher.cancel_journal_entry_id}`}>{t('Reversing entry')}</Link>
         )}
       </div>
 
@@ -89,7 +89,7 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
   ];
 
   return (
-    <div className="border rounded-xl p-6 space-y-6">
+    <div className="border rounded-xl p-6 space-y-6 bg-card">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
@@ -108,7 +108,7 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
         </div>
       </div>
 
-      <div className="border rounded-lg p-4 space-y-1">
+      <div className="border rounded-xl p-4 space-y-1 bg-card">
         <p className="text-2xl font-bold">{formatCents(voucher.amount, currency)}</p>
         <p className="text-sm">{amountInEnglish(voucher.amount, currency)}</p>
         <p className="text-sm" dir="rtl">{amountInArabic(voucher.amount, currency)}</p>

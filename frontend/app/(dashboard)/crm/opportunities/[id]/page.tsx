@@ -59,8 +59,8 @@ export default function OpportunityPage() {
   }
 
   const details: [string, React.ReactNode][] = [
-    [t('Customer'), o.customer && <Link href={`/sales/customers?search=${encodeURIComponent(o.customer.name)}`} className="underline underline-offset-4"><bdi>{o.customer.name}</bdi></Link>],
-    [t('Lead'), o.lead && <Link href={`/crm/leads/${o.lead.id}`} className="underline underline-offset-4"><bdi>{o.lead.name}</bdi></Link>],
+    [t('Customer'), o.customer && <Link href={`/sales/customers?search=${encodeURIComponent(o.customer.name)}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{o.customer.name}</bdi></Link>],
+    [t('Lead'), o.lead && <Link href={`/crm/leads/${o.lead.id}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{o.lead.name}</bdi></Link>],
     [t('Expected value'), formatCents(o.amount)],
     [t('Expected to close on'), o.expected_on && formatDate(o.expected_on)],
     [t('Closed on'), o.closed_on && formatDate(o.closed_on)],
@@ -108,7 +108,7 @@ export default function OpportunityPage() {
         </div>
       )}
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm">
+      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
         {details.filter(([, value]) => value).map(([label, value]) => (
           <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
         ))}
@@ -121,7 +121,7 @@ export default function OpportunityPage() {
             {o.quotations.map((q) => (
               <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span className="flex flex-wrap items-center gap-3">
-                  <Link href={`/sales/quotations?search=${q.id}`} className="font-medium underline underline-offset-4">{t('Quotation {number}', { number: q.id })}</Link>
+                  <Link href={`/sales/quotations?search=${q.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{t('Quotation {number}', { number: q.id })}</Link>
                   <span className="text-muted-foreground">{formatDate(q.date)}</span>
                   <Badge variant={q.order_id ? 'default' : 'secondary'}>{q.order_id ? t('Became an order') : term(q.status)}</Badge>
                 </span>

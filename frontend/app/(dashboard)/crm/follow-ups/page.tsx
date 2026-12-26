@@ -1,5 +1,6 @@
 'use client';
 
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { FOLLOW_UP_TYPES } from '@/lib/api/crm';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useCrmUsers, useFollowUps } from '@/lib/hooks/useCrm';
@@ -37,7 +38,7 @@ export default function FollowUpsPage() {
       </ListFilters>
 
       {followUps.isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : rows?.length ? (
         <ul className="divide-y rounded-lg border">{rows.map((f) => <FollowUpItem key={f.id} followUp={f} about />)}</ul>
       ) : (

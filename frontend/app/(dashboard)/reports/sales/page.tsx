@@ -12,7 +12,7 @@ import { Field, NativeSelect } from '@/components/forms';
 import { PaperHeader } from '@/components/layout/PaperHeader';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 
 const GROUPS: Record<SalesGroup, string> = {
   customer: msg('Customer'),
@@ -47,7 +47,7 @@ export default function SalesReportPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between print:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('Sales Report')}</h1>
         <div className="flex gap-1">
           <ExportButtons name="sales-report" filters={{ ...query, group }} />
@@ -88,7 +88,7 @@ function ReportTable({ report }: { report: SalesReport }) {
   const { group, rows, total } = report;
 
   return (
-    <div className="border rounded-lg overflow-hidden">
+    <div className="rounded-xl border bg-card overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
@@ -110,7 +110,7 @@ function ReportTable({ report }: { report: SalesReport }) {
               <Sums sums={row} />
             </TableRow>
           )) : (
-            <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground py-8">{t('Nothing was sold in this period.')}</TableCell></TableRow>
+            <TableEmpty colSpan={9}>{t('Nothing was sold in this period.')}</TableEmpty>
           )}
           {rows.length > 0 && <TableRow className="font-bold bg-muted/30"><TableCell>{t('Total')}</TableCell><Sums sums={total} /></TableRow>}
         </TableBody>

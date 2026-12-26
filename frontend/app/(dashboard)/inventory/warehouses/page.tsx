@@ -9,16 +9,17 @@ import { Button } from '@/components/ui/button';
 import { BranchField } from '@/components/BranchField';
 import { useBranches } from '@/lib/hooks/useBranches';
 import { PermissionGate } from '@/components/layout/PermissionGate';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
   TableBody,
   TableCell,
   TableHead,
   TableHeader,
-  TableRow,
+  TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { SearchBox, matches } from '@/components/lists';
+import { SearchBox, Toolbar, matches } from '@/components/lists';
 
 export default function WarehousesPage() {
   const { data: warehouses, isLoading } = useWarehouses();
@@ -65,7 +66,7 @@ export default function WarehousesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Warehouses')}</h1>
         <PermissionGate permission="create-inventory">
           <Button onClick={openCreate}>{t('+ New Warehouse')}</Button>
@@ -86,12 +87,12 @@ export default function WarehousesPage() {
         </FormPanel>
       )}
 
-      <SearchBox value={search} onChange={setSearch} placeholder={t('Name or location')} />
+      <Toolbar><SearchBox value={search} onChange={setSearch} placeholder={t('Name or location')} /></Toolbar>
 
       {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -129,11 +130,9 @@ export default function WarehousesPage() {
                   </TableRow>
                 ))
               ) : (
-                <TableRow>
-                  <TableCell colSpan={hasBranches ? 5 : 4} className="text-center text-muted-foreground py-8">
+                <TableEmpty colSpan={hasBranches ? 5 : 4}>
                     {search ? t('Nothing matches the search.') : t('No warehouses yet.')}
-                  </TableCell>
-                </TableRow>
+                  </TableEmpty>
               )}
             </TableBody>
           </Table>

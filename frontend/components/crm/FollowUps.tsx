@@ -121,9 +121,9 @@ export function FollowUpItem({ followUp: f, about }: { followUp: FollowUp; about
         {about && (
           <p className="font-medium">
             {f.opportunity ? (
-              <Link className="underline underline-offset-4" href={`/crm/opportunities/${f.opportunity.id}`}><bdi>{f.opportunity.party}</bdi> · <bdi>{f.opportunity.title}</bdi></Link>
+              <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/crm/opportunities/${f.opportunity.id}`}><bdi>{f.opportunity.party}</bdi> · <bdi>{f.opportunity.title}</bdi></Link>
             ) : f.lead && (
-              <Link className="underline underline-offset-4" href={`/crm/leads/${f.lead.id}`}><bdi>{f.lead.company_name ? `${f.lead.company_name} · ${f.lead.name}` : f.lead.name}</bdi></Link>
+              <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/crm/leads/${f.lead.id}`}><bdi>{f.lead.company_name ? `${f.lead.company_name} · ${f.lead.name}` : f.lead.name}</bdi></Link>
             )}
             {phone && <a className="ms-3 font-normal text-muted-foreground hover:underline" href={`tel:${phone}`}><bdi dir="ltr">{phone}</bdi></a>}
           </p>

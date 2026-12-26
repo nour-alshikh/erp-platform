@@ -39,7 +39,7 @@ export default function CompaniesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-bold">{t('Companies')}</h1>
         <Button onClick={() => setForm(emptyForm)}>{t('+ New Company')}</Button>
       </div>
@@ -59,7 +59,7 @@ export default function CompaniesPage() {
       ) : isError ? (
         <p className="text-destructive">{t('Could not load the companies.')}</p>
       ) : (
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>

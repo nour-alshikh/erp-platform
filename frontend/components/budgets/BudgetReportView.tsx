@@ -73,7 +73,7 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
 
       <div className="grid gap-4 sm:grid-cols-3 print:grid-cols-3">
         {([[t('Revenue'), totals.revenue], [t('Expenses'), totals.expenses], [t('Net Profit'), totals.profit]] as const).map(([label, c]) => (
-          <div key={label} className="border rounded-xl p-4">
+          <div key={label} className="border rounded-xl p-4 bg-card">
             <p className="text-sm text-muted-foreground">{label}</p>
             <p className={cn('text-2xl font-bold', c.actual < 0 && 'text-destructive')}>{formatCents(c.actual)}</p>
             <p className="text-sm text-muted-foreground">{t('Budget: {amount}', { amount: formatCents(c.budget) })}</p>
@@ -92,7 +92,7 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
 
       <section>
         <h2 className="text-lg font-semibold mb-2">{t('Month by month')}</h2>
-        <div className="border rounded-lg overflow-hidden">
+        <div className="rounded-xl border bg-card overflow-hidden">
           <Table>
             <TableHeader>
               <TableRow>
@@ -130,7 +130,7 @@ function Accounts({ title, rows, total, linked }: { title: string; rows: BudgetR
   return (
     <section>
       <h2 className="text-lg font-semibold mb-2">{title}</h2>
-      <div className="border rounded-lg overflow-hidden">
+      <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
