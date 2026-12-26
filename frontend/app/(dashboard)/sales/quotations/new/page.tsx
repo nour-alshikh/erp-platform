@@ -20,15 +20,15 @@ import { Icon } from '@/components/ui/icon';
 interface LineItem {
   product_id: number;
   name: string;
-  qty: number;
+  qty: string; // as typed, empty on the way from one number to another
   unit_price: string; // money as typed, e.g. "12.50"
   discount: string;
   tax_rate: number;
 }
 
 const cents = (v: string) => (v ? toCents(v) : 0);
-const priced = (l: LineItem) => ({ qty: l.qty, unit_price: cents(l.unit_price), discount: cents(l.discount), tax_rate: l.tax_rate });
-const lineTotal = (l: LineItem) => l.qty * cents(l.unit_price) - cents(l.discount);
+const priced = (l: LineItem) => ({ qty: Number(l.qty), unit_price: cents(l.unit_price), discount: cents(l.discount), tax_rate: l.tax_rate });
+const lineTotal = (l: LineItem) => Number(l.qty) * cents(l.unit_price) - cents(l.discount);
 
 export default function NewQuotationPage() {
   const router = useRouter();
@@ -65,18 +65,18 @@ export default function NewQuotationPage() {
     const exists = lines.find((l) => l.product_id === product.id);
     if (exists) {
       setLines((prev) =>
-        prev.map((l) => l.product_id === product.id ? { ...l, qty: l.qty + 1 } : l),
+        prev.map((l) => l.product_id === product.id ? { ...l, qty: String(Number(l.qty) + 1) } : l),
       );
     } else {
       setLines((prev) => [
         ...prev,
-        { product_id: product.id, name: product.name, qty: 1, unit_price: convertPrice(String(product.selling_price / 100), '1', rateOf(currency)), discount: '', tax_rate: product.effective_tax_rate },
+        { product_id: product.id, name: product.name, qty: '1', unit_price: convertPrice(String(product.selling_price / 100), '1', rateOf(currency)), discount: '', tax_rate: product.effective_tax_rate },
       ]);
     }
     setProductSel('');
   }
 
-  function updateLine(idx: number, field: keyof LineItem, value: number | string) {
+  function updateLine(idx: number, field: keyof LineItem, value: string) {
     setLines((prev) => prev.map((l, i) => i === idx ? { ...l, [field]: value } : l));
   }
 
@@ -99,7 +99,7 @@ export default function NewQuotationPage() {
         notes:       notes || undefined,
         lines: lines.map((l) => ({
           product_id: l.product_id,
-          qty:        l.qty,
+          qty:        Number(l.qty),
           unit_price: cents(l.unit_price),
           discount:   cents(l.discount) || undefined,
         })),
@@ -186,8 +186,10 @@ export default function NewQuotationPage() {
                         <Input
                           type="number"
                           min="1"
+                          required
+                          aria-label={t('Qty')}
                           value={l.qty}
-                          onChange={(e) => updateLine(i, 'qty', parseInt(e.target.value) || 1)}
+                          onChange={(e) => updateLine(i, 'qty', e.target.value)}
                           className="w-20 text-end"
                         />
                       </td>

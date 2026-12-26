@@ -89,7 +89,7 @@ export const NumberInput = forwardRef<HTMLInputElement, Omit<ComponentPropsWitho
     const after = countedAfter(element.value, element.selectionEnd ?? element.value.length);
     const { data } = e.nativeEvent as InputEvent;
     // Its own commas move while it is typed. Those that come with a whole amount must be where they belong.
-    const typed = data && isMisplaced(data) ? null : readTyped(money ? element.value.replace(COMMAS, '') : element.value, { negative, whole });
+    const typed = data && isMisplaced(data) ? null : readTyped(money ? element.value.replace(COMMAS, '') : element.value, { negative });
 
     if (typed === null || typed === text) {
       // Nothing was added to the number: as if the key was never pressed.
@@ -107,7 +107,7 @@ export const NumberInput = forwardRef<HTMLInputElement, Omit<ComponentPropsWitho
   }
 
   /** Such as "1,5": it could be read as 15. */
-  const isMisplaced = (part: string) => part.length > 1 && /[,\u066c]/.test(part) && readTyped(part, { negative: true, whole: false }) === null;
+  const isMisplaced = (part: string) => part.length > 1 && /[,\u066c]/.test(part) && readTyped(part, { negative: true }) === null;
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     onKeyDown?.(e);

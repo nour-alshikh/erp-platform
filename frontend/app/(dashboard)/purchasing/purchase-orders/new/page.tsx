@@ -163,6 +163,8 @@ export default function NewPurchaseOrderPage() {
                   <tr key={i} className="border-b last:border-0">
                     <td className="px-3 py-2">
                       <SelectField
+                        // A line with only one of the two would be left out of the order without a word.
+                        required={!!line.qty}
                         value={line.product_id}
                         onChange={(e) => updateLine(i, 'product_id', e.target.value)}
                       >
@@ -176,6 +178,8 @@ export default function NewPurchaseOrderPage() {
                       <Input
                         type="number"
                         min="1"
+                        required={!!line.product_id}
+                        aria-label={t('Qty')}
                         value={line.qty}
                         onChange={(e) => updateLine(i, 'qty', e.target.value)}
                         className="w-full"
