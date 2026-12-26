@@ -19,6 +19,7 @@ import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function LeadPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -29,7 +30,7 @@ export default function LeadPage() {
   const remove = useRemoveLead();
   const [form, setForm] = useState<'edit' | 'convert' | 'opportunity' | null>(null);
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!lead) return <p className="text-destructive">{t('Lead not found.')}</p>;
 
   const canEdit = hasPermission('edit-sales');

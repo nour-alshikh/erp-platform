@@ -12,22 +12,14 @@ import { Input } from '@/components/ui/input';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 export default function ProductsPage() {
+  const { hasPermission } = usePermissions();
   const list = useListState();
   const products = useProducts(list.filters);
   const { data: company } = useCompany();
@@ -125,61 +117,24 @@ export default function ProductsPage() {
         </FormPanel>
       )}
 
-      <ListFilters list={list} exportName="products" placeholder={t('Name, SKU or barcode')} />
-
-      {products.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('SKU')}</TableHead>
-                <TableHead>{t('UOM')}</TableHead>
-                <TableHead>{t('Cost Price')}</TableHead>
-                <TableHead>{t('Selling Price')}</TableHead>
-                <TableHead>{t('VAT')}</TableHead>
-                <TableHead>{t('Reorder Point')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {products.data?.data.length ? (
-                products.data.data.map((p: any) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">
-                      <Link href={`/inventory/products/${p.id}`} className="hover:underline">
-                        <bdi>{p.name}</bdi>
-                      </Link>
-                    </TableCell>
-                    <TableCell>{p.sku ?? '—'}</TableCell>
-                    <TableCell>{p.unit_of_measure ?? '—'}</TableCell>
-                    <TableCell>{formatCents(p.cost_price)}</TableCell>
-                    <TableCell>{formatCents(p.selling_price)}</TableCell>
-                    <TableCell>{formatNumber(p.effective_tax_rate)}%</TableCell>
-                    <TableCell>{formatNumber(p.reorder_point)}</TableCell>
-                    <TableCell className="text-end space-x-2">
-                      <IconButton icon="visibility" label={t('View')} href={`/inventory/products/${p.id}`} />
-                      <PermissionGate permission="edit-inventory">
-                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(p)} />
-                      </PermissionGate>
-                      <PermissionGate permission="delete-inventory">
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(p.id, p.name)} pending={deleteMutation.isPending} />
-                      </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={8}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No products found.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={products} />
+      <DataTable
+        list={list} query={products} exportName="products" placeholder={t('Name, SKU or barcode')}
+        empty={t('No products found.')}
+        columns={[
+          { label: t('Name'), sort: 'name', cell: (p) => <Link href={`/inventory/products/${p.id}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{p.name}</bdi></Link> },
+          { label: t('SKU'), sort: 'sku', card: 'subtitle', cell: (p) => p.sku },
+          { label: t('UOM'), sort: 'unit_of_measure', cell: (p) => p.unit_of_measure },
+          { label: t('Cost Price'), sort: 'cost_price', end: true, cell: (p) => formatCents(p.cost_price) },
+          { label: t('Selling Price'), sort: 'selling_price', end: true, cell: (p) => formatCents(p.selling_price) },
+          { label: t('VAT'), end: true, cell: (p) => `${formatNumber(p.effective_tax_rate)}%` },
+          { label: t('Reorder Point'), sort: 'reorder_point', end: true, cell: (p) => formatNumber(p.reorder_point) },
+        ]}
+        actions={(p) => [
+          hasPermission('edit-inventory') && { icon: 'edit', label: t('Edit'), onSelect: () => openEdit(p) },
+          { icon: 'visibility', label: t('View'), href: `/inventory/products/${p.id}` },
+          hasPermission('delete-inventory') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(p.id, p.name) },
+        ]}
+      />
     </div>
   );
 }

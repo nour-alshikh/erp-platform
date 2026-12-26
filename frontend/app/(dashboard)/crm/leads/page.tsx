@@ -11,12 +11,11 @@ import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { AssigneeFilter } from '@/components/crm/AssigneeFilter';
 import { LeadForm, sourceName } from '@/components/crm/CrmForms';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { DataTable } from '@/components/DataTable';
 
 export default function LeadsPage() {
   const list = useListState('status', 'source', 'assigned_to', 'date_from', 'date_to');
@@ -24,7 +23,6 @@ export default function LeadsPage() {
   const router = useRouter();
   const { hasPermission } = usePermissions();
   const [adding, setAdding] = useState(false);
-  const rows = leads.data?.data;
 
   return (
     <div className="space-y-6">
@@ -34,49 +32,25 @@ export default function LeadsPage() {
       </div>
       {adding && <LeadForm onClose={() => setAdding(false)} onSaved={(lead) => router.push(`/crm/leads/${lead.id}`)} />}
 
-      <ListFilters list={list} dates exportName="leads" placeholder={t('Name, company, phone or email')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['new', 'contacted', 'converted', 'lost']} />
-        <FilterSelect list={list} name="source" all={t('All sources')} options={LEAD_SOURCES.map((s) => ({ value: s, label: sourceName(s) }))} />
-        <AssigneeFilter list={list} />
-      </ListFilters>
-
-      {leads.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Company')}</TableHead>
-                <TableHead>{t('Phone')}</TableHead>
-                <TableHead>{t('How they found us')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead>{t('Responsible')}</TableHead>
-                <TableHead>{t('Added on')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows?.length ? rows.map((l) => (
-                <TableRow key={l.id}>
-                  <TableCell className="font-medium"><Link href={`/crm/leads/${l.id}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{l.name}</bdi></Link></TableCell>
-                  <TableCell><bdi>{l.company_name ?? '—'}</bdi></TableCell>
-                  <TableCell><bdi dir="ltr">{l.phone ?? '—'}</bdi></TableCell>
-                  <TableCell>{sourceName(l.source)}</TableCell>
-                  <TableCell><StatusBadge status={l.status} /></TableCell>
-                  <TableCell><bdi>{l.assigned_to?.name ?? '—'}</bdi></TableCell>
-                  <TableCell>{formatDate(l.created_on)}</TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={7}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No leads yet. Add anyone who asked about your products and has not bought yet.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={leads} />
+      <DataTable
+        list={list} query={leads} dates exportName="leads" placeholder={t('Name, company, phone or email')}
+        empty={t('No leads yet. Add anyone who asked about your products and has not bought yet.')}
+        filters={<>
+          <FilterSelect list={list} name="status" all={t('All statuses')} values={['new', 'contacted', 'converted', 'lost']} />
+          <FilterSelect list={list} name="source" all={t('All sources')} options={LEAD_SOURCES.map((s) => ({ value: s, label: sourceName(s) }))} />
+          <AssigneeFilter list={list} />
+        </>}
+        columns={[
+          { label: t('Name'), sort: 'name', cell: (l) => <Link href={`/crm/leads/${l.id}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{l.name}</bdi></Link> },
+          { label: t('Company'), sort: 'company_name', card: 'subtitle', cell: (l) => l.company_name && <bdi>{l.company_name}</bdi> },
+          { label: t('Phone'), sort: 'phone', cell: (l) => l.phone && <bdi dir="ltr">{l.phone}</bdi> },
+          { label: t('How they found us'), sort: 'source', cell: (l) => sourceName(l.source) },
+          { label: t('Status'), sort: 'status', card: 'badge', cell: (l) => <StatusBadge status={l.status} /> },
+          { label: t('Responsible'), sort: 'assignedTo.name', cell: (l) => l.assigned_to && <bdi>{l.assigned_to.name}</bdi> },
+          { label: t('Added on'), sort: 'created_at', cell: (l) => formatDate(l.created_on) },
+        ]}
+        actions={(l) => [{ icon: 'visibility', label: t('View'), href: `/crm/leads/${l.id}` }]}
+      />
     </div>
   );
 }

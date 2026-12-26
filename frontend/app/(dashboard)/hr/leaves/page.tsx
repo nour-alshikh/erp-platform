@@ -14,23 +14,16 @@ import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 export default function LeavesPage() {
+  const { hasPermission } = usePermissions();
   const list = useListState('status', 'leave_type_id', 'date_from', 'date_to');
   const leaves = useLeaves(list.filters);
   const approveMutation = useApproveLeave();
@@ -75,6 +68,7 @@ export default function LeavesPage() {
   }
 
   function handleReject(id: number) {
+    if (!confirm(t('Reject this leave request?'))) return;
     rejectMutation.mutate(id, {
       onSuccess: () => toast.success(t('Leave rejected')),
       onError:   () => toast.error(t('Failed to reject')),
@@ -144,66 +138,27 @@ export default function LeavesPage() {
         </FormPanel>
       )}
 
-      <ListFilters list={list} dates exportName="leaves" placeholder={t('Employee')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['pending', 'approved', 'rejected']} />
-        <FilterSelect list={list} name="leave_type_id" all={t('All leave types')}
-          options={(leaveTypes ?? []).map((l: { id: number; name: string }) => ({ value: l.id, label: l.name }))} />
-      </ListFilters>
-
-      {leaves.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Employee')}</TableHead>
-                <TableHead>{t('Type')}</TableHead>
-                <TableHead>{t('From')}</TableHead>
-                <TableHead>{t('To')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead>{t('Notes')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {leaves.data?.data.length ? (
-                leaves.data.data.map((leave: any) => (
-                  <TableRow key={leave.id}>
-                    <TableCell className="font-medium">{leave.employee?.name ?? '—'}</TableCell>
-                    <TableCell>{leave.leave_type?.name ?? '—'}</TableCell>
-                    <TableCell>{formatDate(leave.from_date)}</TableCell>
-                    <TableCell>{formatDate(leave.to_date)}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={leave.status} />
-                    </TableCell>
-                    <TableCell className="text-muted-foreground text-sm max-w-[160px] truncate">
-                      {leave.notes ?? '—'}
-                    </TableCell>
-                    <TableCell>
-                      {leave.status === 'pending' && (
-                        <div className="flex gap-2">
-                          <PermissionGate permission="manage-employees">
-                            <IconButton icon="check_circle" label={t('Approve')} variant="secondary" onClick={() => handleApprove(leave.id)} pending={approveMutation.isPending} />
-                          </PermissionGate>
-                          <PermissionGate permission="manage-employees">
-                            <IconButton icon="block" label={t('Reject')} variant="danger" onClick={() => handleReject(leave.id)} pending={rejectMutation.isPending} />
-                          </PermissionGate>
-                        </div>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={7}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No leave requests.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={leaves} />
+      <DataTable
+        list={list} query={leaves} dates exportName="leaves" placeholder={t('Employee')}
+        empty={t('No leave requests.')}
+        filters={<>
+          <FilterSelect list={list} name="status" all={t('All statuses')} values={['pending', 'approved', 'rejected']} />
+          <FilterSelect list={list} name="leave_type_id" all={t('All leave types')}
+            options={(leaveTypes ?? []).map((l: { id: number; name: string }) => ({ value: l.id, label: l.name }))} />
+        </>}
+        columns={[
+          { label: t('Employee'), sort: 'employee.name', cell: (l) => l.employee && <span className="font-medium">{l.employee.name}</span> },
+          { label: t('Type'), sort: 'leaveType.name', card: 'subtitle', cell: (l) => l.leave_type?.name },
+          { label: t('From'), sort: 'from_date', cell: (l) => formatDate(l.from_date) },
+          { label: t('To'), sort: 'to_date', cell: (l) => formatDate(l.to_date) },
+          { label: t('Status'), sort: 'status', card: 'badge', cell: (l) => <StatusBadge status={l.status} /> },
+          { label: t('Notes'), card: 'wide', className: 'max-w-40 truncate text-muted-foreground', cell: (l) => l.notes },
+        ]}
+        actions={(l) => (l.status === 'pending' && hasPermission('manage-employees') ? [
+          { icon: 'check_circle', label: t('Approve'), pending: approveMutation.isPending, onSelect: () => handleApprove(l.id) },
+          { icon: 'block', label: t('Reject'), danger: true, pending: rejectMutation.isPending, onSelect: () => handleReject(l.id) },
+        ] : [])}
+      />
     </div>
   );
 }

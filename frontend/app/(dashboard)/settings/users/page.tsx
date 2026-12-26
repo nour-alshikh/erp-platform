@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { t } from '@/lib/i18n';
-import { SearchBox, Toolbar, matches } from '@/components/lists';
 import type { UserPayload } from '@/lib/api/settings';
 import type { AuthUser } from '@/lib/types/auth';
 import { useAuth } from '@/lib/hooks/useAuth';
@@ -12,16 +11,15 @@ import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { LocalTable } from '@/components/DataTable';
 
 const emptyForm: UserPayload = { name: '', email: '', password: '', is_active: true, roles: [] };
 
 export default function UsersPage() {
   const { user: me } = useAuth();
-  const { data: users, isLoading, isError } = useUsers();
+  const { data: users, isError } = useUsers();
   const { data: roles } = useRoles();
   const save = useSaveUser();
   const remove = useDeleteUser();
@@ -31,7 +29,6 @@ export default function UsersPage() {
   const [editing, setEditing] = useState<AuthUser | 'new' | 'join' | null>(null);
   const [joinId, setJoinId] = useState('');
   const [form, setForm] = useState<UserPayload>(emptyForm);
-  const [search, setSearch] = useState('');
 
   const current = editing === 'new' || editing === 'join' ? null : editing;
   const isMe = !!current && current.id === me?.id;
@@ -131,45 +128,22 @@ export default function UsersPage() {
         </FormPanel>
       )}
 
-      <Toolbar><SearchBox value={search} onChange={setSearch} placeholder={t('Name, email or role')} /></Toolbar>
-
-      {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
-      ) : isError ? (
-        <p className="text-destructive">{t('Could not load the users.')}</p>
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Email')}</TableHead>
-                <TableHead>{t('Roles')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users?.filter((u) => matches(search, u.name, u.email, ...u.roles)).map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell className="font-medium">
-                    {user.name}{user.id === me?.id && <span className="text-muted-foreground font-normal"> {t('(you)')}</span>}
-                  </TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>{user.roles.join(', ') || '—'}</TableCell>
-                  <TableCell><StatusBadge status={user.is_active ? 'active' : 'inactive'} /></TableCell>
-                  <TableCell className="text-end space-x-2 whitespace-nowrap">
-                    <IconButton icon="edit" label={t('Edit')} onClick={() => open(user)} />
-                    {user.id !== me?.id && (
-                      <IconButton icon="delete" label={(user.companies_count ?? 1) > 1 ? t('Remove') : t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(user)} />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={users} failed={isError} placeholder={t('Name, email or role')} empty=""
+        columns={[
+          {
+            label: t('Name'), value: (u) => u.name,
+            cell: (u) => <span className="font-medium">{u.name}{u.id === me?.id && <span className="font-normal text-muted-foreground"> {t('(you)')}</span>}</span>,
+          },
+          { label: t('Email'), value: (u) => u.email, card: 'subtitle', cell: (u) => u.email },
+          { label: t('Roles'), value: (u) => u.roles.join(t(', ')), card: 'wide', className: 'whitespace-normal', cell: (u) => u.roles.join(t(', ')) },
+          { label: t('Status'), value: (u) => Number(!u.is_active), card: 'badge', cell: (u) => <StatusBadge status={u.is_active ? 'active' : 'inactive'} /> },
+        ]}
+        actions={(u) => [
+          { icon: 'edit', label: t('Edit'), onSelect: () => open(u) },
+          u.id !== me?.id && { icon: 'delete', label: (u.companies_count ?? 1) > 1 ? t('Remove') : t('Delete'), danger: true, pending: remove.isPending, onSelect: () => handleDelete(u) },
+        ]}
+      />
     </div>
   );
 }

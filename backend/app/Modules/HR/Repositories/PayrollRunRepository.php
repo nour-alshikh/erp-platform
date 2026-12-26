@@ -15,6 +15,11 @@ class PayrollRunRepository extends BaseRepository implements PayrollRunRepositor
 
     protected const ORDER = ['year' => 'desc', 'month' => 'desc'];
 
+    protected const SORTS = [
+        'status',
+        'period' => 'year * 100 + month',
+    ];
+
     public function __construct(PayrollRun $model)
     {
         parent::__construct($model);

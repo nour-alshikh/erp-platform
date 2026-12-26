@@ -24,6 +24,11 @@ class ReturnNoteRepository extends BaseRepository implements ReturnNoteRepositor
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'number', 'date',
+        'total' => 'base_total',
+    ];
+
     public function __construct(ReturnNote $model)
     {
         parent::__construct($model);

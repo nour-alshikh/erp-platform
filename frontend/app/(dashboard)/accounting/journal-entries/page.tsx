@@ -8,23 +8,16 @@ import { formatDate } from '@/lib/utils/dates';
 import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { apiError } from '@/components/forms';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 export default function JournalEntriesPage() {
+  const { hasPermission } = usePermissions();
   const list = useListState('status', 'type', 'date_from', 'date_to');
   const entries = useJournalEntries(list.filters);
   const deleteMutation = useDeleteJournalEntry();
@@ -39,6 +32,7 @@ export default function JournalEntriesPage() {
   }
 
   function handlePost(id: number) {
+    if (!confirm(t('Post this journal entry? It cannot be edited or deleted afterwards.'))) return;
     postMutation.mutate(id, {
       onSuccess: () => toast.success(t('Entry posted')),
       onError:   (e: any) => toast.error(apiError(e, t('Post failed'))),
@@ -56,73 +50,27 @@ export default function JournalEntriesPage() {
         </PermissionGate>
       </div>
 
-      <ListFilters list={list} dates exportName="journal-entries" placeholder={t('Reference or description')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'posted']} />
-        <FilterSelect list={list} name="type" all={t('All types')} values={['manual', 'sale', 'purchase', 'payment', 'pos']} />
-      </ListFilters>
-
-      {entries.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t('Reference')}</TableHead>
-                <TableHead>{t('Description')}</TableHead>
-                <TableHead>{t('Type')}</TableHead>
-                <TableHead className="text-end">{t('Debit')}</TableHead>
-                <TableHead className="text-end">{t('Credit')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {entries.data?.data.length ? (
-                entries.data.data.map((entry: any) => (
-                  <TableRow key={entry.id}>
-                    <TableCell>{formatDate(entry.date)}</TableCell>
-                    <TableCell className="font-mono text-sm">
-                      <Link href={`/accounting/journal-entries/${entry.id}`} className="font-medium text-brand underline-offset-4 hover:underline">
-                        {entry.reference ?? `#${entry.id}`}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="max-w-[200px] truncate">{entry.description ?? '—'}</TableCell>
-                    <TableCell className="capitalize">{term(entry.type)}</TableCell>
-                    <TableCell className="text-end font-mono">
-                      {formatCents(entry.total_debit ?? 0)}
-                    </TableCell>
-                    <TableCell className="text-end font-mono">
-                      {formatCents(entry.total_credit ?? 0)}
-                    </TableCell>
-                    <TableCell>
-                      <StatusBadge status={entry.status} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      {entry.status === 'draft' && (
-                        <div className="flex justify-end gap-2">
-                          <PermissionGate permission="manage-journals">
-                            <IconButton icon="publish" label={t('Post')} variant="secondary" onClick={() => handlePost(entry.id)} pending={postMutation.isPending} />
-                          </PermissionGate>
-                          <PermissionGate permission="delete-accounting">
-                            <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(entry.id)} pending={deleteMutation.isPending} />
-                          </PermissionGate>
-                        </div>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={8}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No journal entries found.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={entries} />
+      <DataTable
+        list={list} query={entries} dates exportName="journal-entries" placeholder={t('Reference or description')}
+        empty={t('No journal entries found.')}
+        filters={<>
+          <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'posted']} />
+          <FilterSelect list={list} name="type" all={t('All types')} values={['manual', 'sale', 'purchase', 'payment', 'pos']} />
+        </>}
+        columns={[
+          { label: t('Date'), sort: 'date', cell: (e) => formatDate(e.date) },
+          { label: t('Reference'), sort: 'reference', card: 'title', cell: (e) => <Link href={`/accounting/journal-entries/${e.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{e.reference ?? `#${e.id}`}</Link> },
+          { label: t('Description'), sort: 'description', card: 'subtitle', className: 'max-w-64 truncate', cell: (e) => e.description },
+          { label: t('Type'), sort: 'type', cell: (e) => term(e.type) },
+          { label: t('Debit'), sort: 'total_debit', end: true, cell: (e) => formatCents(e.total_debit ?? 0) },
+          { label: t('Credit'), sort: 'total_debit', end: true, cell: (e) => formatCents(e.total_credit ?? 0) },
+          { label: t('Status'), sort: 'status', card: 'badge', cell: (e) => <StatusBadge status={e.status} /> },
+        ]}
+        actions={(e) => (e.status === 'draft' ? [
+          hasPermission('manage-journals') && { icon: 'publish', label: t('Post'), pending: postMutation.isPending, onSelect: () => handlePost(e.id) },
+          hasPermission('delete-accounting') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(e.id) },
+        ] : [])}
+      />
     </div>
   );
 }

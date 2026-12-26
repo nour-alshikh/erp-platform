@@ -18,20 +18,13 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 interface LineInput {
   product_id: number;
@@ -43,6 +36,7 @@ interface LineInput {
 }
 
 export default function GrnPage() {
+  const { hasPermission } = usePermissions();
   const qc = useQueryClient();
   const list = useListState('status', 'warehouse_id', 'date_from', 'date_to');
   const grns = useGrns(list.filters);
@@ -219,64 +213,27 @@ export default function GrnPage() {
         </FormPanel>
       )}
 
-      <ListFilters list={list} dates exportName="grn" placeholder={t('Number or vendor')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'confirmed']} />
-        <FilterSelect list={list} name="warehouse_id" all={t('All warehouses')}
-          options={(warehouses ?? []).map((w: { id: number; name: string }) => ({ value: w.id, label: w.name }))} />
-      </ListFilters>
-
-      {grns.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('GRN #')}</TableHead>
-                <TableHead>{t('Purchase Order')}</TableHead>
-                <TableHead>{t('Vendor')}</TableHead>
-                <TableHead>{t('Warehouse')}</TableHead>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {grns.data?.data.length ? (
-                grns.data.data.map((g: any) => (
-                  <TableRow key={g.id}>
-                    <TableCell className="font-medium">GRN-{g.id}</TableCell>
-                    <TableCell>PO-{g.purchase_order_id}</TableCell>
-                    <TableCell>{g.purchase_order?.vendor?.name ?? '—'}</TableCell>
-                    <TableCell>{g.warehouse?.name ?? '—'}</TableCell>
-                    <TableCell>{formatDate(g.date)}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={g.status} />
-                    </TableCell>
-                    <TableCell className="text-end">
-                      {g.status === 'confirmed' && (
-                        <PermissionGate permission="manage-vendors">
-                          <IconButton icon="assignment_return" label={t('Return')} href={`/purchasing/returns/new?grn_id=${g.id}`} />
-                        </PermissionGate>
-                      )}
-                      {g.status === 'draft' && (
-                        <PermissionGate permission="manage-vendors">
-                          <IconButton icon="task_alt" label={t('Confirm')} variant="secondary" onClick={() => handleConfirm(g.id)} pending={confirmMutation.isPending} />
-                        </PermissionGate>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={7}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No goods received yet.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={grns} />
+      <DataTable
+        list={list} query={grns} dates exportName="grn" placeholder={t('Number or vendor')}
+        empty={t('No goods received yet.')}
+        filters={<>
+          <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'confirmed']} />
+          <FilterSelect list={list} name="warehouse_id" all={t('All warehouses')}
+            options={(warehouses ?? []).map((w: { id: number; name: string }) => ({ value: w.id, label: w.name }))} />
+        </>}
+        columns={[
+          { label: t('GRN #'), sort: 'id', cell: (g) => <span className="font-medium">GRN-{g.id}</span> },
+          { label: t('Purchase Order'), sort: 'purchase_order_id', cell: (g) => `PO-${g.purchase_order_id}` },
+          { label: t('Vendor'), sort: 'purchaseOrder.vendor.name', card: 'subtitle', cell: (g) => g.purchase_order?.vendor?.name },
+          { label: t('Warehouse'), sort: 'warehouse.name', cell: (g) => g.warehouse?.name },
+          { label: t('Date'), sort: 'date', cell: (g) => formatDate(g.date) },
+          { label: t('Status'), sort: 'status', card: 'badge', cell: (g) => <StatusBadge status={g.status} /> },
+        ]}
+        actions={(g) => (hasPermission('manage-vendors') ? [
+          g.status === 'draft' && { icon: 'task_alt', label: t('Confirm'), pending: confirmMutation.isPending, onSelect: () => handleConfirm(g.id) },
+          g.status === 'confirmed' && { icon: 'assignment_return', label: t('Return'), href: `/purchasing/returns/new?grn_id=${g.id}` },
+        ] : [])}
+      />
     </div>
   );
 }

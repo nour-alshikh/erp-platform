@@ -14,6 +14,8 @@ class VendorRepository extends BaseRepository implements VendorRepositoryInterfa
 
     protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
 
+    protected const SORTS = ['name', 'email', 'phone', 'payment_terms_days', 'balance'];
+
     public function __construct(Vendor $model)
     {
         parent::__construct($model);

@@ -12,6 +12,8 @@ class DepreciationRunRepository extends BaseRepository implements DepreciationRu
 
     protected const FILTERS = ['status'];
 
+    protected const SORTS = ['month', 'status', 'amount'];
+
     public function __construct(DepreciationRun $model)
     {
         parent::__construct($model);

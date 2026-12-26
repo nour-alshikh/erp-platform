@@ -14,25 +14,16 @@ import { useWarehouses } from '@/lib/hooks/useInventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { DataTable } from '@/components/DataTable';
+import { LocalTable } from '@/components/DataTable';
 
 export default function PosSessionsPage() {
   const router = useRouter();
@@ -170,50 +161,28 @@ export default function PosSessionsPage() {
       {currentSession && (
         <div>
           <h2 className="text-lg font-semibold mb-3">{t('Sales in this session')}</h2>
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('Receipt #')}</TableHead>
-                  <TableHead>{t('Time')}</TableHead>
-                  <TableHead>{t('Items')}</TableHead>
-                  <TableHead>{t('Method')}</TableHead>
-                  <TableHead className="text-end">{t('Total')}</TableHead>
-                  <TableHead>{t('Status')}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sales?.length ? sales.map((tx: any) => (
-                  <TableRow key={tx.id} className={tx.status === 'voided' ? 'opacity-60' : ''}>
-                    <TableCell className="font-mono text-xs">{tx.transaction_number}</TableCell>
-                    <TableCell className="text-sm">{formatTime(tx.date)}</TableCell>
-                    <TableCell className="text-sm">
-                      {tx.lines?.map((l: any) => `${formatNumber(l.qty)}× ${isolate(l.product?.name)}`).join(t(', '))}
-                    </TableCell>
-                    <TableCell className="text-sm">{tx.payments?.map((p: any) => term(p.method)).join(' + ')}</TableCell>
-                    <TableCell className="text-end font-medium">{formatCents(tx.total)}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={tx.status} />
-                      {tx.returned_total > 0 && <Badge variant="outline" className="ms-1"><Icon name="assignment_return" />{t('returned {returnedTotal}', { returnedTotal: formatCents(tx.returned_total) })}</Badge>}
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <IconButton icon="receipt_long" label={t('Receipt')} href={`/pos/receipts/${tx.id}`} />
-                      {tx.status !== 'voided' && !tx.returned_total && (
-                        <IconButton icon="block" label={t('Void')} variant="danger" onClick={() => handleVoid(tx)} pending={voidMutation.isPending} />
-                      )}
-                    </TableCell>
-                  </TableRow>
-                )) : (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center text-muted-foreground py-6">
-                      {t('No sales yet in this session.')}
-                    </TableCell>
-                  </TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          <LocalTable
+            plain rows={sales} empty={t('No sales yet in this session.')} rowClassName={(tx) => (tx.status === 'voided' ? 'opacity-60' : undefined)}
+            columns={[
+              { label: t('Receipt #'), value: (tx: any) => tx.transaction_number, cell: (tx) => <span className="font-medium">{tx.transaction_number}</span> },
+              { label: t('Time'), value: (tx) => tx.date, cell: (tx) => formatTime(tx.date) },
+              { label: t('Items'), card: 'wide', className: 'max-w-80 truncate', cell: (tx) => tx.lines?.map((l: any) => `${formatNumber(l.qty)}× ${isolate(l.product?.name)}`).join(t(', ')) },
+              { label: t('Method'), cell: (tx) => tx.payments?.map((p: any) => term(p.method)).join(' + ') },
+              {
+                label: t('Total'), value: (tx) => tx.total, end: true, cell: (tx) => (
+                  <>
+                    <span className="font-medium">{formatCents(tx.total)}</span>
+                    {tx.returned_total > 0 && <span className="block text-xs text-muted-foreground">{t('returned {returnedTotal}', { returnedTotal: formatCents(tx.returned_total) })}</span>}
+                  </>
+                ),
+              },
+              { label: t('Status'), value: (tx) => tx.status, card: 'badge', cell: (tx) => <StatusBadge status={tx.status} /> },
+            ]}
+            actions={(tx) => [
+              { icon: 'receipt_long', label: t('Receipt'), href: `/pos/receipts/${tx.id}` },
+              tx.status !== 'voided' && !tx.returned_total && { icon: 'block', label: t('Void'), danger: true, pending: voidMutation.isPending, onSelect: () => handleVoid(tx) },
+            ]}
+          />
         </div>
       )}
 
@@ -222,62 +191,28 @@ export default function PosSessionsPage() {
       {/* Sessions history */}
       <div className="space-y-3">
         <h2 className="text-lg font-semibold">{t('Session History')}</h2>
-        <ListFilters list={list} dates exportName="pos-sessions" placeholder={t('Cashier or warehouse')}>
-          <FilterSelect list={list} name="status" all={t('All statuses')} values={['open', 'closed']} />
-        </ListFilters>
-        {sessions.isLoading ? (
-          <TableSkeleton />
-        ) : (
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>#</TableHead>
-                  <TableHead>{t('Warehouse')}</TableHead>
-                  <TableHead>{t('Opened')}</TableHead>
-                  <TableHead>{t('Closed at')}</TableHead>
-                  <TableHead>{t('Status')}</TableHead>
-                  <TableHead className="text-end">{t('Expected Cash')}</TableHead>
-                  <TableHead className="text-end">{t('Actual Cash')}</TableHead>
-                  <TableHead className="text-end">{t('Variance')}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sessions.data?.data.length ? (
-                sessions.data.data.map((s: any) => (
-                    <TableRow key={s.id}>
-                      <TableCell>{s.id}</TableCell>
-                      <TableCell>{s.warehouse?.name ?? '—'}</TableCell>
-                      <TableCell className="text-sm">{formatDateTime(s.opened_at)}</TableCell>
-                      <TableCell className="text-sm">{formatDateTime(s.closed_at)}</TableCell>
-                      <TableCell>
-                        <StatusBadge status={s.status} />
-                      </TableCell>
-                      <TableCell className="text-end">{formatCents(s.expected_cash)}</TableCell>
-                      <TableCell className="text-end">
-                        {s.actual_cash != null ? formatCents(s.actual_cash) : '—'}
-                      </TableCell>
-                      <TableCell className={`text-end font-medium ${s.variance < 0 ? 'text-destructive' : ''}`}>
-                        {s.variance != null
-                          ? (s.variance > 0 ? '+' : s.variance < 0 ? '-' : '') + formatCents(Math.abs(s.variance))
-                          : '—'}
-                      </TableCell>
-                      <TableCell className="text-end">
-                        <IconButton icon="bar_chart" label={t('Report')} href={`/pos/sessions/${s.id}`} />
-                      </TableCell>
-                    </TableRow>
-                  ))
-                ) : (
-                  <TableEmpty colSpan={9}>
-                      {list.filtered ? t('Nothing matches the filters.') : t('No sessions found.')}
-                    </TableEmpty>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-        <ListPager list={list} query={sessions} />
+        <DataTable
+          list={list} query={sessions} dates exportName="pos-sessions" placeholder={t('Cashier or warehouse')}
+          empty={t('No sessions found.')}
+          filters={<FilterSelect list={list} name="status" all={t('All statuses')} values={['open', 'closed']} />}
+          columns={[
+            { label: '#', sort: 'id', cell: (s) => <Link href={`/pos/sessions/${s.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{s.id}</Link> },
+            { label: t('Warehouse'), sort: 'warehouse.name', card: 'title', cell: (s) => s.warehouse?.name },
+            { label: t('Opened'), sort: 'opened_at', cell: (s) => formatDateTime(s.opened_at) },
+            { label: t('Closed at'), sort: 'closed_at', cell: (s) => formatDateTime(s.closed_at) },
+            { label: t('Status'), sort: 'status', card: 'badge', cell: (s) => <StatusBadge status={s.status} /> },
+            { label: t('Expected Cash'), sort: 'expected_cash', end: true, cell: (s) => formatCents(s.expected_cash) },
+            { label: t('Actual Cash'), sort: 'actual_cash', end: true, cell: (s) => (s.actual_cash != null ? formatCents(s.actual_cash) : null) },
+            {
+              label: t('Variance'), sort: 'variance', end: true, cell: (s) => s.variance != null && (
+                <span className={`font-medium ${s.variance < 0 ? 'text-destructive' : ''}`}>
+                  {(s.variance > 0 ? '+' : s.variance < 0 ? '-' : '') + formatCents(Math.abs(s.variance))}
+                </span>
+              ),
+            },
+          ]}
+          actions={(s) => [{ icon: 'bar_chart', label: t('Report'), href: `/pos/sessions/${s.id}` }]}
+        />
       </div>
     </div>
   );

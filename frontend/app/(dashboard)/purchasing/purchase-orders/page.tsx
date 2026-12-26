@@ -5,30 +5,24 @@ import { usePurchaseOrders, useDeletePurchaseOrder, useSendPurchaseOrder } from 
 import { formatCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
-import { PdfButton } from '@/components/PdfButton';
 import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
+import { usePdfAction } from '@/components/PdfButton';
 
 export default function PurchaseOrdersPage() {
+  const { hasPermission } = usePermissions();
   const list = useListState('status', 'date_from', 'date_to');
   const orders = usePurchaseOrders(list.filters);
   const deleteMutation = useDeletePurchaseOrder();
   const sendMutation   = useSendPurchaseOrder();
+  const pdf = usePdfAction();
 
   function handleDelete(id: number) {
     if (!confirm(t('Delete this purchase order?'))) return;
@@ -56,61 +50,23 @@ export default function PurchaseOrdersPage() {
         </PermissionGate>
       </div>
 
-      <ListFilters list={list} dates exportName="purchase-orders" placeholder={t('Number or vendor')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'sent', 'partially_received', 'received']} />
-      </ListFilters>
-
-      {orders.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('PO #')}</TableHead>
-                <TableHead>{t('Vendor')}</TableHead>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead className="text-end">{t('Total')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {orders.data?.data.length ? (
-                orders.data.data.map((po: any) => (
-                  <TableRow key={po.id}>
-                    <TableCell className="font-medium">PO-{po.id}</TableCell>
-                    <TableCell>{po.vendor?.name ?? '—'}</TableCell>
-                    <TableCell>{formatDate(po.date)}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={po.status} />
-                    </TableCell>
-                    <TableCell className="text-end">{formatCents(po.total, po.currency)}</TableCell>
-                    <TableCell className="text-end space-x-2">
-                      <PdfButton iconOnly document={{ type: 'purchase_order', source_id: po.id }} />
-                      {po.status === 'draft' && (
-                        <>
-                          <PermissionGate permission="edit-purchasing">
-                            <IconButton icon="send" label={t('Send')} onClick={() => handleSend(po.id)} pending={sendMutation.isPending} />
-                          </PermissionGate>
-                          <PermissionGate permission="delete-purchasing">
-                            <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(po.id)} pending={deleteMutation.isPending} />
-                          </PermissionGate>
-                        </>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={6}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No purchase orders found.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={orders} />
+      <DataTable
+        list={list} query={orders} dates exportName="purchase-orders" placeholder={t('Number or vendor')}
+        empty={t('No purchase orders found.')}
+        filters={<FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'sent', 'partially_received', 'received']} />}
+        columns={[
+          { label: t('PO #'), sort: 'id', cell: (po) => <span className="font-medium">PO-{po.id}</span> },
+          { label: t('Vendor'), sort: 'vendor.name', card: 'subtitle', cell: (po) => po.vendor?.name },
+          { label: t('Date'), sort: 'date', cell: (po) => formatDate(po.date) },
+          { label: t('Status'), sort: 'status', card: 'badge', cell: (po) => <StatusBadge status={po.status} /> },
+          { label: t('Total'), sort: 'total', end: true, cell: (po) => <span className="font-medium">{formatCents(po.total, po.currency)}</span> },
+        ]}
+        actions={(po) => [
+          po.status === 'draft' && hasPermission('edit-purchasing') && { icon: 'send', label: t('Send'), pending: sendMutation.isPending, onSelect: () => handleSend(po.id) },
+          pdf({ type: 'purchase_order', source_id: po.id }),
+          po.status === 'draft' && hasPermission('delete-purchasing') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(po.id) },
+        ]}
+      />
     </div>
   );
 }

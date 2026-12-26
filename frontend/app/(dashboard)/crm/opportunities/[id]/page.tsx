@@ -20,6 +20,7 @@ import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { Card, cardStyles } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function OpportunityPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -31,7 +32,7 @@ export default function OpportunityPage() {
   const remove = useRemoveOpportunity();
   const [form, setForm] = useState<'edit' | 'lost' | null>(null);
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!opportunity) return <p className="text-destructive">{t('Opportunity not found.')}</p>;
 
   const o = opportunity;

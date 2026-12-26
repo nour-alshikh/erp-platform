@@ -35,6 +35,7 @@ Covers: HR, Accounting, Inventory, Manufacturing, CRM, Sales, Purchasing, POS, F
 - Planned manufacturing orders reserve their materials (computed from their lines, never stored): call `ReservationService::assertFree` before taking goods out for a sale, a transfer, a vendor return or an order; a manual stock out may take reserved goods
 - Fixed assets own accounts 1110 and 1120: only `Assets` services post to them. Depreciation is cumulative (`depreciationBy(month)`), never a sum of rounded months
 - Cancelled returns stay with `cancelled_on` set: relations such as `returnLines` leave them out, and any new query on `return_notes` or `pos_returns` must too
+- Lists sort by `sort=name` or `sort=-name`, only by the names in the repository's `SORTS`; screens show them with `DataTable` (paged by the API) or `LocalTable` (arrives whole)
 - Dates follow `APP_TIMEZONE` (Egypt by default): use `now()` and never SQL `CURDATE()`; in the frontend use `today()` from `lib/utils/dates`
 - Soft deletes everywhere
 - All PDFs generated via queued jobs (async)

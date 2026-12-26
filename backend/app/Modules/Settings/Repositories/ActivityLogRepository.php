@@ -16,6 +16,8 @@ class ActivityLogRepository extends BaseRepository implements ActivityLogReposit
 
     protected const DATE = 'created_at';
 
+    protected const SORTS = ['created_at', 'user.name', 'event', 'subject_type'];
+
     public function __construct(ActivityLog $model)
     {
         parent::__construct($model);

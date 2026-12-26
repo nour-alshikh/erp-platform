@@ -16,14 +16,15 @@ import { Badge } from '@/components/ui/badge';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 const emptyForm = { account_id: '', name: '', bank_name: '', account_number: '', iban: '' };
 
 export default function BankAccountsPage() {
-  const { data: banks, isLoading, isError } = useBankAccounts();
+  const { hasPermission } = usePermissions();
+  const { data: banks, isError } = useBankAccounts();
   const { data: accounts } = useAccounts() as { data?: Account[] };
   const save = useSaveBankAccount();
   const [showForm, setShowForm] = useState(false);
@@ -92,50 +93,35 @@ export default function BankAccountsPage() {
         </FormPanel>
       )}
 
-      {isLoading && <p className="text-muted-foreground">{t('Loading…')}</p>}
-      {isError && <p className="text-destructive">{t('Could not load the bank accounts. Reload the page.')}</p>}
-      {banks && (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Account')}</TableHead>
-                <TableHead>{t('Bank')}</TableHead>
-                <TableHead className="text-end">{t('Balance in the books')}</TableHead>
-                <TableHead>{t('Reconciled up to')}</TableHead>
-                <TableHead>{t('Lines without a match')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {banks.length ? banks.map((bank) => (
-                <TableRow key={bank.id}>
-                  <TableCell className="font-medium">
-                    <Link href={`/accounting/bank-accounts/${bank.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{bank.code} · {bank.name}</Link>
-                    {!bank.is_active && <StatusBadge status="inactive" className="ms-2" />}
-                  </TableCell>
-                  <TableCell>
-                    {bank.bank_name ?? '—'}
-                    {bank.account_number && <span className="block text-xs text-muted-foreground"><bdi>{bank.account_number}</bdi></span>}
-                  </TableCell>
-                  <TableCell className="text-end font-medium">{formatCents(bank.balance)}</TableCell>
-                  <TableCell>{formatDate(bank.reconciled_to)}</TableCell>
-                  <TableCell>
-                    {bank.unmatched_lines > 0 ? <Badge variant="warning">{formatNumber(bank.unmatched_lines)}</Badge> : '—'}
-                  </TableCell>
-                  <TableCell className="text-end">
-                    <PermissionGate permission="edit-accounting">
-                      <IconButton icon="edit" label={t('Edit')} onClick={() => open(bank)} />
-                    </PermissionGate>
-                  </TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={6}>{t('No bank accounts yet.')}</TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={banks} failed={isError} placeholder={t('Name, bank or account number')} empty={t('No bank accounts yet.')}
+        searchIn={(bank) => [bank.account_number, bank.iban]}
+        columns={[
+          {
+            label: t('Account'), value: (bank) => `${bank.code} ${bank.name}`, cell: (bank) => (
+              <>
+                <Link href={`/accounting/bank-accounts/${bank.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{bank.code} · {bank.name}</Link>
+                {!bank.is_active && <StatusBadge status="inactive" className="ms-2" />}
+              </>
+            ),
+          },
+          {
+            label: t('Bank'), value: (bank) => bank.bank_name, card: 'subtitle', cell: (bank) => (bank.bank_name || bank.account_number) && (
+              <>
+                {bank.bank_name}
+                {bank.account_number && <span className="block text-xs text-muted-foreground"><bdi>{bank.account_number}</bdi></span>}
+              </>
+            ),
+          },
+          { label: t('Balance in the books'), value: (bank) => bank.balance, end: true, cell: (bank) => <span className="font-medium">{formatCents(bank.balance)}</span> },
+          { label: t('Reconciled up to'), value: (bank) => bank.reconciled_to, cell: (bank) => formatDate(bank.reconciled_to) },
+          { label: t('Lines without a match'), value: (bank) => bank.unmatched_lines, cell: (bank) => bank.unmatched_lines > 0 && <Badge variant="warning">{formatNumber(bank.unmatched_lines)}</Badge> },
+        ]}
+        actions={(bank) => [
+          { icon: 'visibility', label: t('View'), href: `/accounting/bank-accounts/${bank.id}` },
+          hasPermission('edit-accounting') && { icon: 'edit', label: t('Edit'), onSelect: () => open(bank) },
+        ]}
+      />
     </div>
   );
 }

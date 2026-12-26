@@ -7,17 +7,13 @@ import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { Field, apiError } from '@/components/forms';
 import { toast } from 'sonner';
-import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 interface CustomerForm {
   name: string;
@@ -30,6 +26,7 @@ interface CustomerForm {
 const emptyForm: CustomerForm = { name: '', email: '', phone: '', credit_limit: '', payment_terms_days: '30' };
 
 export default function CustomersPage() {
+  const { hasPermission } = usePermissions();
   const list = useListState();
   const customers = useCustomers(list.filters);
   const createMutation = useCreateCustomer();
@@ -143,59 +140,23 @@ export default function CustomersPage() {
         </Card>
       )}
 
-      <ListFilters list={list} exportName="customers" placeholder={t('Name, email or phone')} />
-
-      {customers.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Email')}</TableHead>
-                <TableHead>{t('Phone')}</TableHead>
-                <TableHead className="text-end">{t('Credit Limit')}</TableHead>
-                <TableHead className="text-end">{t('Terms (days)')}</TableHead>
-                <TableHead className="text-end">{t('Balance (AR)')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {customers.data?.data.length ? customers.data.data.map((c: any) => (
-                <TableRow key={c.id}>
-                  <TableCell className="font-medium">{c.name}</TableCell>
-                  <TableCell className="text-sm text-muted-foreground">{c.email ?? '—'}</TableCell>
-                  <TableCell className="text-sm"><bdi>{c.phone ?? '—'}</bdi></TableCell>
-                  <TableCell className="text-end">{c.credit_limit ? formatCents(c.credit_limit) : '—'}</TableCell>
-                  <TableCell className="text-end">{formatNumber(c.payment_terms_days)}</TableCell>
-                  <TableCell className="text-end">
-                    <span className={c.balance > 0 ? 'text-warning font-medium' : ''}>
-                      {formatCents(c.balance)}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-2">
-                      <IconButton icon="summarize" label={t('Statement')} href={`/sales/customers/${c.id}/statement`} />
-                      <PermissionGate permission="edit-sales">
-                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(c)} />
-                      </PermissionGate>
-                      <PermissionGate permission="delete-sales">
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(c.id)} />
-                      </PermissionGate>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={7}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No customers yet.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={customers} />
+      <DataTable
+        list={list} query={customers} exportName="customers" placeholder={t('Name, email or phone')}
+        empty={t('No customers yet.')}
+        columns={[
+          { label: t('Name'), sort: 'name', cell: (c) => <span className="font-medium">{c.name}</span> },
+          { label: t('Email'), sort: 'email', card: 'subtitle', className: 'text-muted-foreground', cell: (c) => c.email },
+          { label: t('Phone'), sort: 'phone', cell: (c) => c.phone && <bdi>{c.phone}</bdi> },
+          { label: t('Credit Limit'), sort: 'credit_limit', end: true, cell: (c) => (c.credit_limit ? formatCents(c.credit_limit) : null) },
+          { label: t('Terms (days)'), sort: 'payment_terms_days', end: true, cell: (c) => formatNumber(c.payment_terms_days) },
+          { label: t('Balance (AR)'), sort: 'balance', end: true, cell: (c) => <span className={c.balance > 0 ? 'font-medium text-warning' : ''}>{formatCents(c.balance)}</span> },
+        ]}
+        actions={(c) => [
+          { icon: 'summarize', label: t('Statement'), href: `/sales/customers/${c.id}/statement` },
+          hasPermission('edit-sales') && { icon: 'edit', label: t('Edit'), onSelect: () => openEdit(c) },
+          hasPermission('delete-sales') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(c.id) },
+        ]}
+      />
     </div>
   );
 }

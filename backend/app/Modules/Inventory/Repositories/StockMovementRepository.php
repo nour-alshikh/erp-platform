@@ -19,6 +19,8 @@ class StockMovementRepository extends BaseRepository implements StockMovementRep
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = ['date', 'type', 'product.name', 'warehouse.name', 'qty', 'cost_per_unit'];
+
     public function __construct(StockMovement $model)
     {
         parent::__construct($model);

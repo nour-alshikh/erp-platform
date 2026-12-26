@@ -12,22 +12,14 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
 import { BranchField } from '@/components/BranchField';
 import { useBranches } from '@/lib/hooks/useBranches';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 interface EmployeeForm {
   name: string;
@@ -45,6 +37,7 @@ const emptyForm: EmployeeForm = {
 };
 
 export default function EmployeesPage() {
+  const { hasPermission } = usePermissions();
   const qc = useQueryClient();
   const list = useListState('status', 'department_id', 'branch_id');
   const employees = useEmployees(list.filters);
@@ -119,7 +112,7 @@ export default function EmployeesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <h1 className="text-2xl font-bold">{t('Employees')}</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link href="/hr/departments" className={buttonVariants({ variant: 'outline' })}>
             <Icon name="account_tree" />{t('Departments & Positions')}
           </Link>
@@ -189,67 +182,30 @@ export default function EmployeesPage() {
         </FormPanel>
       )}
 
-      <ListFilters list={list} exportName="employees" placeholder={t('Name or national ID')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['active', 'inactive', 'terminated']} />
-        <FilterSelect list={list} name="department_id" all={t('All departments')}
-          options={(departments ?? []).map((d: { id: number; name: string }) => ({ value: d.id, label: d.name }))} />
-        {!!branches?.length && (
-          <FilterSelect list={list} name="branch_id" all={t('All branches')} options={branches.map((b) => ({ value: b.id, label: b.name }))} />
-        )}
-      </ListFilters>
-
-      {employees.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Department')}</TableHead>
-                <TableHead>{t('Position')}</TableHead>
-                <TableHead>{t('Base Salary')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {employees.data?.data.length ? (
-                // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                employees.data.data.map((emp: any) => (
-                  <TableRow key={emp.id}>
-                    <TableCell className="font-medium">
-                      <Link href={`/hr/employees/${emp.id}`} className="hover:underline">
-                        {emp.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell>{emp.department?.name ?? '—'}</TableCell>
-                    <TableCell>{emp.position?.name ?? '—'}</TableCell>
-                    <TableCell>{formatCents(emp.base_salary)}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={emp.status} />
-                    </TableCell>
-                    <TableCell className="text-end space-x-2 whitespace-nowrap">
-                      <IconButton icon="visibility" label={t('View')} href={`/hr/employees/${emp.id}`} />
-                      <PermissionGate permission="edit-hr">
-                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(emp)} />
-                      </PermissionGate>
-                      <PermissionGate permission="delete-hr">
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(emp.id, emp.name)} pending={deleteMutation.isPending} />
-                      </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={6}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No employees yet. Click “+ New Employee” to add the first one.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={employees} />
+      <DataTable
+        list={list} query={employees} exportName="employees" placeholder={t('Name or national ID')}
+        empty={t('No employees yet. Click “+ New Employee” to add the first one.')}
+        filters={<>
+          <FilterSelect list={list} name="status" all={t('All statuses')} values={['active', 'inactive', 'terminated']} />
+          <FilterSelect list={list} name="department_id" all={t('All departments')}
+            options={(departments ?? []).map((d: { id: number; name: string }) => ({ value: d.id, label: d.name }))} />
+          {!!branches?.length && (
+            <FilterSelect list={list} name="branch_id" all={t('All branches')} options={branches.map((b) => ({ value: b.id, label: b.name }))} />
+          )}
+        </>}
+        columns={[
+          { label: t('Name'), sort: 'name', cell: (emp) => <Link href={`/hr/employees/${emp.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{emp.name}</Link> },
+          { label: t('Department'), sort: 'department.name', cell: (emp) => emp.department?.name },
+          { label: t('Position'), sort: 'position.name', card: 'subtitle', cell: (emp) => emp.position?.name },
+          { label: t('Base Salary'), sort: 'base_salary', end: true, cell: (emp) => formatCents(emp.base_salary) },
+          { label: t('Status'), sort: 'status', card: 'badge', cell: (emp) => <StatusBadge status={emp.status} /> },
+        ]}
+        actions={(emp) => [
+          hasPermission('edit-hr') && { icon: 'edit', label: t('Edit'), onSelect: () => openEdit(emp) },
+          { icon: 'visibility', label: t('View'), href: `/hr/employees/${emp.id}` },
+          hasPermission('delete-hr') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(emp.id, emp.name) },
+        ]}
+      />
     </div>
   );
 }

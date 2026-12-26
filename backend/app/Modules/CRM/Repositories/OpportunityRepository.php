@@ -19,6 +19,8 @@ class OpportunityRepository extends BaseRepository implements OpportunityReposit
 
     protected const DATE = 'expected_on';
 
+    protected const SORTS = ['title', 'stage', 'expected_on', 'assignedTo.name', 'amount'];
+
     public function __construct(Opportunity $model)
     {
         parent::__construct($model);

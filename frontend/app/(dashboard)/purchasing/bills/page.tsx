@@ -8,27 +8,18 @@ import { DocumentAmount, RateField } from '@/components/CurrencyFields';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
-import { PermissionGate } from '@/components/layout/PermissionGate';
 import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState, type ListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 /** "Overdue" and "due soon" are two filters of the API, but one choice here. */
 function DueFilter({ list }: { list: ListState }) {
@@ -56,6 +47,7 @@ interface PayForm {
 }
 
 export default function BillsPage() {
+  const { hasPermission } = usePermissions();
   const list = useListState('status', 'overdue', 'due_within', 'date_from', 'date_to');
   const bills = useVendorBills(list.filters);
   const payMutation = usePayBill();
@@ -155,70 +147,42 @@ export default function BillsPage() {
         </div>
       )}
 
-      <ListFilters list={list} dates exportName="bills" placeholder={t('Number or vendor')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['unpaid', 'partial', 'paid']} />
-        <DueFilter list={list} />
-      </ListFilters>
-
-      {bills.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Bill #')}</TableHead>
-                <TableHead>{t('Vendor')}</TableHead>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t('Due Date')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead className="text-end">{t('Total')}</TableHead>
-                <TableHead className="text-end">{t('Paid amount')}</TableHead>
-                <TableHead className="text-end">{t('Returned')}</TableHead>
-                <TableHead className="text-end">{t('Balance Due')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {bills.data?.data.length ? (
-                bills.data.data.map((b: any) => (
-                  <TableRow key={b.id}>
-                    <TableCell className="font-medium">{b.bill_number ?? `BILL-${b.id}`}</TableCell>
-                    <TableCell>{b.vendor?.name ?? '—'}</TableCell>
-                    <TableCell>{formatDate(b.date)}</TableCell>
-                    <TableCell>{formatDate(b.due_date)}</TableCell>
-                    <TableCell>
-                      <div className="flex flex-wrap items-center gap-1">
-                        <PaymentStatus status={b.status} dueDate={b.due_date} />
-                        {b.is_opening && <Badge variant="outline">{t('Opening')}</Badge>}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <DocumentAmount cents={b.total} currency={b.currency} base={b.base_total} />
-                      {b.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(b.tax) })}</span>}
-                    </TableCell>
-                    <TableCell className="text-end">{formatCents(b.paid_amount)}</TableCell>
-                    <TableCell className="text-end">{b.credited_amount ? formatCents(b.credited_amount) : '—'}</TableCell>
-                    <TableCell className="text-end font-medium">{formatCents(b.balance_due, b.currency)}</TableCell>
-                    <TableCell className="text-end">
-                      {b.status !== 'paid' && (
-                        <PermissionGate permission="manage-vendors">
-                          <IconButton icon="payments" label={t('Pay')} onClick={() => openPayForm(b)} />
-                        </PermissionGate>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={10}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No vendor bills found.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={bills} />
+      <DataTable
+        list={list} query={bills} dates exportName="bills" placeholder={t('Number or vendor')}
+        empty={t('No vendor bills found.')}
+        filters={<>
+          <FilterSelect list={list} name="status" all={t('All statuses')} values={['unpaid', 'partial', 'paid']} />
+          <DueFilter list={list} />
+        </>}
+        columns={[
+          { label: t('Bill #'), sort: 'bill_number', cell: (b) => <span className="font-medium">{b.bill_number ?? `BILL-${b.id}`}</span> },
+          { label: t('Vendor'), sort: 'vendor.name', card: 'subtitle', cell: (b) => b.vendor?.name },
+          { label: t('Date'), sort: 'date', cell: (b) => formatDate(b.date) },
+          { label: t('Due Date'), sort: 'due_date', cell: (b) => formatDate(b.due_date) },
+          {
+            label: t('Status'), sort: 'status', card: 'badge', cell: (b) => (
+              <div className="flex flex-wrap items-center gap-1">
+                <PaymentStatus status={b.status} dueDate={b.due_date} />
+                {b.is_opening && <Badge variant="outline">{t('Opening')}</Badge>}
+              </div>
+            ),
+          },
+          {
+            label: t('Total'), sort: 'total', end: true, cell: (b) => (
+              <>
+                <DocumentAmount cents={b.total} currency={b.currency} base={b.base_total} />
+                {b.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(b.tax) })}</span>}
+              </>
+            ),
+          },
+          { label: t('Paid amount'), end: true, cell: (b) => (b.paid_amount ? formatCents(b.paid_amount) : null) },
+          { label: t('Returned'), end: true, cell: (b) => (b.credited_amount ? formatCents(b.credited_amount) : null) },
+          { label: t('Balance Due'), sort: 'balance_due', end: true, cell: (b) => <span className="font-medium">{formatCents(b.balance_due, b.currency)}</span> },
+        ]}
+        actions={(b) => [
+          b.status !== 'paid' && hasPermission('manage-vendors') && { icon: 'payments', label: t('Pay'), onSelect: () => openPayForm(b) },
+        ]}
+      />
     </div>
   );
 }

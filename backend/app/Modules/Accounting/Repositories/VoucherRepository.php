@@ -37,6 +37,11 @@ class VoucherRepository extends BaseRepository implements VoucherRepositoryInter
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'number', 'date', 'method', 'status',
+        'amount' => 'base_amount',
+    ];
+
     public function __construct(Voucher $model)
     {
         parent::__construct($model);

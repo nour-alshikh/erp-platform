@@ -17,6 +17,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { Notice } from '@/components/ui/notice';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 
 const typeLabel = { asset: msg('You own'), liability: msg('You owe'), equity: msg('Equity'), income: msg('Income this year'), expense: msg('Expenses this year') };
 
@@ -33,7 +35,7 @@ export default function OpeningBalancesPage() {
   const { data: status, isLoading } = useOpeningStatus();
   const { data: choices } = useOpeningChoices(canSave && status?.is_saved === false);
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!status) return <p className="text-destructive">{t('Could not load the opening balances.')}</p>;
 
   return (
@@ -53,7 +55,7 @@ export default function OpeningBalancesPage() {
       ) : !canSave ? (
         <p>{t('Opening balances are not saved yet. You do not have permission to enter them.')}</p>
       ) : !choices ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : (
         <OpeningForm choices={choices} />
       )}

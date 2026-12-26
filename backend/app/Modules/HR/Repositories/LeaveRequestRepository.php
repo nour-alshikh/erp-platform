@@ -17,6 +17,8 @@ class LeaveRequestRepository extends BaseRepository implements LeaveRequestRepos
 
     protected const DATE = 'from_date';
 
+    protected const SORTS = ['employee.name', 'leaveType.name', 'from_date', 'to_date', 'status'];
+
     public function __construct(LeaveRequest $model)
     {
         parent::__construct($model);

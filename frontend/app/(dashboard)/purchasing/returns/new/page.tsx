@@ -4,6 +4,7 @@ import { t } from '@/lib/i18n';
 import { useSearchParams } from 'next/navigation';
 import { useGrn } from '@/lib/hooks/usePurchasing';
 import { ReturnForm } from '@/components/returns/ReturnForm';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 interface GrnLine { id: number; product: { name: string } | null; qty_received: number; returned_qty: number; unit_cost: number; tax: number }
 
@@ -11,7 +12,7 @@ export default function NewPurchaseReturnPage() {
   const searchParams = useSearchParams();
   const { data: grn, isLoading } = useGrn(Number(searchParams.get('grn_id')));
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!grn) return <p className="text-destructive">{t('Choose a delivery first: open Goods Received and click Return.')}</p>;
 
   return (

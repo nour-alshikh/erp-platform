@@ -1,6 +1,5 @@
 'use client';
 
-import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import type { ActivityChange, ActivityEntry } from '@/lib/api/settings';
 import { useActivity, useUsers } from '@/lib/hooks/useSettings';
@@ -9,11 +8,9 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t, term } from '@/lib/i18n';
 import { formatDate, formatDateTime } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
 
 const EVENTS = ['created', 'updated', 'confirmed', 'cancelled', 'deleted'];
 
@@ -70,7 +67,6 @@ export default function ActivityPage() {
   const { hasPermission } = usePermissions();
   const list = useListState('event', 'subject_type', 'subject_id', 'user_id', 'date_from', 'date_to');
   const activity = useActivity(list.filters);
-  const [openId, setOpenId] = useState(0);
 
   return (
     <div className="space-y-4">
@@ -81,79 +77,50 @@ export default function ActivityPage() {
         </p>
       </div>
 
-      <ListFilters list={list} dates exportName="activity" placeholder={t('Number or name')}>
-        <FilterSelect list={list} name="event" all={t('All actions')} values={EVENTS} />
-        <FilterSelect list={list} name="subject_type" all={t('All records')} values={Object.keys(PAGES)} />
-        {hasPermission('manage-users') && <UserFilter list={list} />}
-      </ListFilters>
-
-      {activity.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Time')}</TableHead>
-                <TableHead>{t('User')}</TableHead>
-                <TableHead>{t('Action')}</TableHead>
-                <TableHead>{t('Record')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {activity.data?.data.map((entry) => (
-                <Fragment key={entry.id}>
-                  <TableRow>
-                    <TableCell>{formatDateTime(entry.created_at)}</TableCell>
-                    <TableCell>{entry.user?.name ?? t('System')}</TableCell>
-                    <TableCell><StatusBadge status={entry.event} /></TableCell>
-                    <TableCell className="whitespace-normal">
-                      {term(entry.subject_type)}{' '}
-                      {entry.event === 'deleted' || !PAGES[entry.subject_type]
-                        ? <bdi>{entry.label}</bdi>
-                        : <Link href={PAGES[entry.subject_type](entry)} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{entry.label}</bdi></Link>}
-                    </TableCell>
-                    <TableCell className="text-end">
-                      <IconButton icon="expand_more" label={openId === entry.id ? t('Hide') : t('Details')} aria-expanded={openId === entry.id} onClick={() => setOpenId(openId === entry.id ? 0 : entry.id)} />
-                    </TableCell>
-                  </TableRow>
-                  {openId === entry.id && (
-                    <TableRow>
-                      <TableCell colSpan={5} className="bg-muted/30 whitespace-normal">
-                        <table className="w-full text-sm">
-                          <thead>
-                            <tr className="text-muted-foreground">
-                              <th className="py-1 text-start font-medium">{t('Field')}</th>
-                              <th className="py-1 text-start font-medium">{t('Before')}</th>
-                              <th className="py-1 text-start font-medium">{t('After')}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {entry.changes.map((change) => (
-                              <tr key={change.field} className="border-t align-top">
-                                <td className="py-1 pe-3">{term(change.field)}</td>
-                                <td className="py-1 pe-3 text-muted-foreground"><bdi>{showValue(change, change.old)}</bdi></td>
-                                <td className="py-1"><bdi>{showValue(change, change.new)}</bdi></td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </Fragment>
+      <DataTable
+        list={list} query={activity} dates exportName="activity" placeholder={t('Number or name')}
+        empty={t('Nothing has been recorded yet.')}
+        filters={<>
+          <FilterSelect list={list} name="event" all={t('All actions')} values={EVENTS} />
+          <FilterSelect list={list} name="subject_type" all={t('All records')} values={Object.keys(PAGES)} />
+          {hasPermission('manage-users') && <UserFilter list={list} />}
+        </>}
+        columns={[
+          { label: t('Time'), sort: 'created_at', cell: (entry) => formatDateTime(entry.created_at) },
+          { label: t('User'), sort: 'user.name', cell: (entry) => entry.user?.name ?? t('System') },
+          { label: t('Action'), sort: 'event', card: 'badge', cell: (entry) => <StatusBadge status={entry.event} /> },
+          {
+            label: t('Record'), sort: 'subject_type', card: 'title', className: 'whitespace-normal', cell: (entry) => (
+              <>
+                {term(entry.subject_type)}{' '}
+                {entry.event === 'deleted' || !PAGES[entry.subject_type]
+                  ? <bdi>{entry.label}</bdi>
+                  : <Link href={PAGES[entry.subject_type](entry)} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{entry.label}</bdi></Link>}
+              </>
+            ),
+          },
+        ]}
+        details={(entry) => entry.changes.length > 0 && (
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="text-muted-foreground">
+                <th className="py-1 text-start font-medium">{t('Field')}</th>
+                <th className="py-1 text-start font-medium">{t('Before')}</th>
+                <th className="py-1 text-start font-medium">{t('After')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {entry.changes.map((change) => (
+                <tr key={change.field} className="border-t align-top">
+                  <td className="py-1 pe-3">{term(change.field)}</td>
+                  <td className="py-1 pe-3 text-muted-foreground"><bdi>{showValue(change, change.old)}</bdi></td>
+                  <td className="py-1"><bdi>{showValue(change, change.new)}</bdi></td>
+                </tr>
               ))}
-              {activity.data?.data.length === 0 && (
-                <TableEmpty colSpan={5}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('Nothing has been recorded yet.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={activity} />
+            </tbody>
+          </table>
+        )}
+      />
     </div>
   );
 }

@@ -13,6 +13,8 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
 
     protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
 
+    protected const SORTS = ['name', 'sku', 'unit_of_measure', 'cost_price', 'selling_price', 'reorder_point'];
+
     public function __construct(Product $model)
     {
         parent::__construct($model);

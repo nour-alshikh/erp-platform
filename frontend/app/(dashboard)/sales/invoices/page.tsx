@@ -10,25 +10,20 @@ import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { DocumentAmount, RateField } from '@/components/CurrencyFields';
-import { PdfButton } from '@/components/PdfButton';
 import { Button } from '@/components/ui/button';
 import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
-import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
+import { DataTable } from '@/components/DataTable';
+import { usePdfAction } from '@/components/PdfButton';
 
 export default function InvoicesPage() {
   const list = useListState('status', 'overdue', 'date_from', 'date_to');
@@ -38,6 +33,9 @@ export default function InvoicesPage() {
   const confirmMutation = useConfirmInvoice();
   const paymentMutation = useCreatePayment();
   const cancelMutation  = useCancelInvoice();
+  const pdf = usePdfAction();
+  const canManage = hasPermission('manage-invoices');
+  const isIssued = (inv: { status: string; is_opening: boolean }) => ['unpaid', 'partial', 'paid'].includes(inv.status) && !inv.is_opening;
 
   const [confirming,    setConfirming]    = useState<any>(null);
   const [cancelling,    setCancelling]    = useState<any>(null);
@@ -195,85 +193,45 @@ export default function InvoicesPage() {
         </Card>
       )}
 
-      <ListFilters list={list} dates exportName="invoices" placeholder={t('Number or customer')}>
-        <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'unpaid', 'partial', 'paid', 'cancelled']} />
-        <FilterSelect list={list} name="overdue" all={t('Any due date')} options={[{ value: 1, label: t('Overdue') }]} />
-      </ListFilters>
-
-      {invoices.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Invoice #')}</TableHead>
-                <TableHead>{t('Customer')}</TableHead>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t('Due')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead className="text-end">{t('Total')}</TableHead>
-                <TableHead className="text-end">{t('Balance Due')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invoices.data?.data.length ? invoices.data.data.map((inv: any) => (
-                <TableRow key={inv.id}>
-                  <TableCell className="font-mono text-sm">{inv.invoice_number}</TableCell>
-                  <TableCell className="font-medium">{inv.customer?.name ?? '—'}</TableCell>
-                  <TableCell className="text-sm">{formatDate(inv.date)}</TableCell>
-                  <TableCell className="text-sm">{formatDate(inv.due_date)}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-wrap items-center gap-1">
-                      <PaymentStatus status={inv.status} dueDate={inv.due_date} />
-                      {inv.credited_amount > 0 && <Badge variant="outline"><Icon name="assignment_return" />{t('returned {creditedAmount}', { creditedAmount: formatCents(inv.credited_amount, inv.currency) })}</Badge>}
-                      {inv.is_opening && <Badge variant="outline">{t('Opening')}</Badge>}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-end">
-                    <DocumentAmount cents={inv.total} currency={inv.currency} base={inv.base_total} />
-                    {inv.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(inv.tax) })}</span>}
-                  </TableCell>
-                  <TableCell className="text-end font-semibold">
-                    {inv.balance_due > 0
-                      ? <span className="text-destructive">{formatCents(inv.balance_due, inv.currency)}</span>
-                      : <span className="text-success">—</span>}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex justify-end gap-1">
-                      <PdfButton iconOnly document={{ type: 'invoice', source_id: inv.id }} />
-                      {inv.status === 'draft' && (
-                        <PermissionGate permission="manage-invoices">
-                          <IconButton icon="task_alt" label={t('Confirm')} variant="secondary" onClick={() => { setConfirming(inv); setDueDate(inv.due_date ?? ''); setPayingInvoice(null); setRate(String(inv.exchange_rate)); }} />
-                        </PermissionGate>
-                      )}
-                      {['unpaid', 'partial'].includes(inv.status) && (
-                        <PermissionGate permission="manage-invoices">
-                          <IconButton icon="payments" label={t('Pay')} variant="secondary" onClick={() => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); setConfirming(null); setRate(rateOf(inv.currency)); }} />
-                        </PermissionGate>
-                      )}
-                      {['unpaid', 'partial', 'paid'].includes(inv.status) && !inv.is_opening && (
-                        <PermissionGate permission="manage-invoices">
-                          <IconButton icon="assignment_return" label={t('Return')} href={`/sales/returns/new?invoice_id=${inv.id}`} />
-                          {!inv.paid_amount && !inv.credited_amount && (
-                            <IconButton icon="block" label={t('Cancel')} variant="danger" onClick={() => { setCancelling(inv); setReturnTo(String(inv.warehouse?.id ?? '')); }} />
-                          )}
-                        </PermissionGate>
-                      )}
-                    </div>
-                  </TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={8}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No invoices yet.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={invoices} />
+      <DataTable
+        list={list} query={invoices} dates exportName="invoices" placeholder={t('Number or customer')}
+        empty={t('No invoices yet.')}
+        filters={<>
+          <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'unpaid', 'partial', 'paid', 'cancelled']} />
+          <FilterSelect list={list} name="overdue" all={t('Any due date')} options={[{ value: 1, label: t('Overdue') }]} />
+        </>}
+        columns={[
+          { label: t('Invoice #'), sort: 'invoice_number', cell: (inv) => <span className="font-medium">{inv.invoice_number}</span> },
+          { label: t('Customer'), sort: 'customer.name', card: 'subtitle', cell: (inv) => inv.customer?.name },
+          { label: t('Date'), sort: 'date', cell: (inv) => formatDate(inv.date) },
+          { label: t('Due'), sort: 'due_date', cell: (inv) => formatDate(inv.due_date) },
+          {
+            label: t('Status'), sort: 'status', card: 'badge', cell: (inv) => (
+              <div className="flex flex-wrap items-center gap-1">
+                <PaymentStatus status={inv.status} dueDate={inv.due_date} />
+                {inv.is_opening && <Badge variant="outline">{t('Opening')}</Badge>}
+              </div>
+            ),
+          },
+          {
+            label: t('Total'), sort: 'total', end: true, cell: (inv) => (
+              <>
+                <DocumentAmount cents={inv.total} currency={inv.currency} base={inv.base_total} />
+                {inv.tax > 0 && <span className="block text-xs text-muted-foreground">{t('incl. VAT {tax}', { tax: formatCents(inv.tax) })}</span>}
+                {inv.credited_amount > 0 && <span className="block text-xs text-muted-foreground">{t('returned {creditedAmount}', { creditedAmount: formatCents(inv.credited_amount, inv.currency) })}</span>}
+              </>
+            ),
+          },
+          { label: t('Balance Due'), sort: 'balance_due', end: true, cell: (inv) => inv.balance_due > 0 && <span className="font-semibold text-destructive">{formatCents(inv.balance_due, inv.currency)}</span> },
+        ]}
+        actions={(inv) => [
+          canManage && inv.status === 'draft' && { icon: 'task_alt', label: t('Confirm'), onSelect: () => { setConfirming(inv); setDueDate(inv.due_date ?? ''); setPayingInvoice(null); setRate(String(inv.exchange_rate)); } },
+          canManage && ['unpaid', 'partial'].includes(inv.status) && { icon: 'payments', label: t('Pay'), onSelect: () => { setPayingInvoice(inv); setPayAmount(String(inv.balance_due / 100)); setConfirming(null); setRate(rateOf(inv.currency)); } },
+          pdf({ type: 'invoice', source_id: inv.id }),
+          canManage && isIssued(inv) && { icon: 'assignment_return', label: t('Return'), href: `/sales/returns/new?invoice_id=${inv.id}` },
+          canManage && isIssued(inv) && !inv.paid_amount && !inv.credited_amount && { icon: 'block', label: t('Cancel the invoice'), danger: true, onSelect: () => { setCancelling(inv); setReturnTo(String(inv.warehouse?.id ?? '')); } },
+        ]}
+      />
     </div>
   );
 }

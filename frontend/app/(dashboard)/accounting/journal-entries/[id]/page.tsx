@@ -12,6 +12,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 /** Where each kind of source document can be seen, and who may open it. */
 const sources: Record<string, { label: string; permission: string; href: (id: number) => string }> = {
@@ -36,7 +37,7 @@ export default function JournalEntryPage() {
   const { hasPermission } = usePermissions();
   const { data: entry, isLoading } = useJournalEntry(Number(id)) as { data?: JournalEntry; isLoading: boolean };
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!entry) return <p className="text-destructive">{t('Journal entry not found.')}</p>;
 
   const hasBranches = entry.lines.some((line) => line.branch);

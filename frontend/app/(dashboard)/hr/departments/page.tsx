@@ -11,16 +11,15 @@ import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { SelectField, apiError } from '@/components/forms';
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function DepartmentsPage() {
-  const { data: departments, isLoading } = useDepartments();
+  const { hasPermission } = usePermissions();
+  const { data: departments } = useDepartments();
   const { data: positions } = usePositions();
   const createDept = useCreateDepartment();
   const deleteDept = useDeleteDepartment();
@@ -87,34 +86,14 @@ export default function DepartmentsPage() {
               <Button type="submit" loading={createDept.isPending}><Icon name="add_circle" />{t('Add')}</Button>
             </form>
           </PermissionGate>
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('Name')}</TableHead>
-                  <TableHead className="text-end">{t('Employees')}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  <TableRow><TableCell colSpan={3} className="text-muted-foreground">{t('Loading…')}</TableCell></TableRow>
-                ) : departments?.length ? departments.map((d: any) => (
-                  <TableRow key={d.id}>
-                    <TableCell className="font-medium">{d.name}</TableCell>
-                    <TableCell className="text-end">{formatNumber(d.employees_count ?? 0)}</TableCell>
-                    <TableCell className="text-end">
-                      <PermissionGate permission="delete-hr">
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => removeDept(d.id, d.name)} />
-                      </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                )) : (
-                  <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">{t('No departments yet.')}</TableCell></TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          <LocalTable
+            plain rows={departments} empty={t('No departments yet.')}
+            columns={[
+              { label: t('Name'), value: (d: any) => d.name, cell: (d) => <span className="font-medium">{d.name}</span> },
+              { label: t('Employees'), value: (d) => d.employees_count, end: true, cell: (d) => formatNumber(d.employees_count ?? 0) },
+            ]}
+            actions={(d) => [hasPermission('delete-hr') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteDept.isPending, onSelect: () => removeDept(d.id, d.name) }]}
+          />
         </section>
 
         {/* Positions */}
@@ -135,32 +114,14 @@ export default function DepartmentsPage() {
               <Button type="submit" loading={createPos.isPending}><Icon name="add_circle" />{t('Add')}</Button>
             </form>
           </PermissionGate>
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('Title')}</TableHead>
-                  <TableHead>{t('Department')}</TableHead>
-                  <TableHead />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {positions?.length ? positions.map((p: any) => (
-                  <TableRow key={p.id}>
-                    <TableCell className="font-medium">{p.name}</TableCell>
-                    <TableCell>{p.department?.name ?? '—'}</TableCell>
-                    <TableCell className="text-end">
-                      <PermissionGate permission="delete-hr">
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => removePos(p.id, p.name)} />
-                      </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                )) : (
-                  <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground py-6">{t('No positions yet.')}</TableCell></TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          <LocalTable
+            plain rows={positions} empty={t('No positions yet.')}
+            columns={[
+              { label: t('Title'), value: (p: any) => p.name, cell: (p) => <span className="font-medium">{p.name}</span> },
+              { label: t('Department'), value: (p) => p.department?.name, card: 'subtitle', cell: (p) => p.department?.name },
+            ]}
+            actions={(p) => [hasPermission('delete-hr') && { icon: 'delete', label: t('Delete'), danger: true, pending: deletePos.isPending, onSelect: () => removePos(p.id, p.name) }]}
+          />
         </section>
       </div>
     </div>

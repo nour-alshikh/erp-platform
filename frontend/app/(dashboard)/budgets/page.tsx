@@ -9,13 +9,11 @@ import { t } from '@/lib/i18n';
 import { formatCents } from '@/lib/utils/money';
 import { apiError } from '@/components/forms';
 import { buttonVariants } from '@/components/ui/button';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
 
 export default function BudgetsPage() {
-  const { data: budgets, isLoading } = useBudgets();
+  const { data: budgets, isError } = useBudgets();
   const { hasPermission } = usePermissions();
   const remove = useDeleteBudget();
 
@@ -34,44 +32,21 @@ export default function BudgetsPage() {
         {t('Write what you expect to earn and spend in a year, then compare it with what really happens every month.')}
       </p>
 
-      {isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Financial year')}</TableHead>
-                <TableHead>{t('For')}</TableHead>
-                <TableHead className="text-end">{t('Revenue')}</TableHead>
-                <TableHead className="text-end">{t('Expenses')}</TableHead>
-                <TableHead className="text-end">{t('Expected profit')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {budgets?.length ? budgets.map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell className="font-medium">{b.year}</TableCell>
-                  <TableCell><bdi>{b.branch?.name ?? t('Whole company')}</bdi></TableCell>
-                  <TableCell className="text-end">{formatCents(b.revenue)}</TableCell>
-                  <TableCell className="text-end">{formatCents(b.expenses)}</TableCell>
-                  <TableCell className={`text-end font-medium ${b.profit < 0 ? 'text-destructive' : ''}`}>{formatCents(b.profit)}</TableCell>
-                  <TableCell className="text-end whitespace-nowrap">
-                    {hasPermission('view-reports') && <IconButton icon="compare_arrows" label={t('Compare')} href={`/reports/budget?budget_id=${b.id}`} />}
-                    {hasPermission('edit-accounting') && <IconButton icon="edit" label={t('Edit')} href={`/budgets/${b.id}`} />}
-                    {hasPermission('delete-accounting') && (
-                      <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(b)} />
-                    )}
-                  </TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={6}>{t('No budgets yet.')}</TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={budgets} failed={isError} placeholder={t('Year or branch')} empty={t('No budgets yet.')}
+        columns={[
+          { label: t('Financial year'), value: (b) => String(b.year), cell: (b) => <span className="font-medium">{b.year}</span> },
+          { label: t('For'), value: (b) => b.branch?.name ?? t('Whole company'), card: 'subtitle', cell: (b) => <bdi>{b.branch?.name ?? t('Whole company')}</bdi> },
+          { label: t('Revenue'), value: (b) => b.revenue, end: true, cell: (b) => formatCents(b.revenue) },
+          { label: t('Expenses'), value: (b) => b.expenses, end: true, cell: (b) => formatCents(b.expenses) },
+          { label: t('Expected profit'), value: (b) => b.profit, end: true, cell: (b) => <span className={`font-medium ${b.profit < 0 ? 'text-destructive' : ''}`}>{formatCents(b.profit)}</span> },
+        ]}
+        actions={(b) => [
+          hasPermission('view-reports') && { icon: 'compare_arrows', label: t('Compare'), href: `/reports/budget?budget_id=${b.id}` },
+          hasPermission('edit-accounting') && { icon: 'edit', label: t('Edit'), href: `/budgets/${b.id}` },
+          hasPermission('delete-accounting') && { icon: 'delete', label: t('Delete'), danger: true, pending: remove.isPending, onSelect: () => handleDelete(b) },
+        ]}
+      />
     </div>
   );
 }

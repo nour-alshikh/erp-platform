@@ -9,30 +9,21 @@ import { Button } from '@/components/ui/button';
 import { BranchField } from '@/components/BranchField';
 import { useBranches } from '@/lib/hooks/useBranches';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { SearchBox, Toolbar, matches } from '@/components/lists';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
+import { formatNumber } from '@/lib/utils/money';
 
 export default function WarehousesPage() {
-  const { data: warehouses, isLoading } = useWarehouses();
+  const { hasPermission } = usePermissions();
+  const { data: warehouses, isError } = useWarehouses();
   const { data: levels } = useStockLevels();
   const deleteMutation = useDeleteWarehouse();
   const createMutation = useCreateWarehouse();
   const updateMutation = useUpdateWarehouse();
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [search, setSearch] = useState('');
-  const shown = warehouses?.filter((w: any) => matches(search, w.name, w.location, w.branch?.name));
   const hasBranches = !!useBranches().data?.length;
   const [form, setForm] = useState({ a: '', b: '', c: '' });
 
@@ -89,49 +80,19 @@ export default function WarehousesPage() {
         </FormPanel>
       )}
 
-      <Toolbar><SearchBox value={search} onChange={setSearch} placeholder={t('Name or location')} /></Toolbar>
-
-      {isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Location')}</TableHead>
-                {hasBranches && <TableHead>{t('Branch')}</TableHead>}
-                <TableHead className="text-end">{t('Total Units')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown?.length ? (
-                shown.map((w: any) => (
-                  <TableRow key={w.id}>
-                    <TableCell className="font-medium">{w.name}</TableCell>
-                    <TableCell><bdi>{w.location ?? '—'}</bdi></TableCell>
-                    {hasBranches && <TableCell>{w.branch?.name ?? '—'}</TableCell>}
-                    <TableCell className="text-end">{totalQty(w.id)}</TableCell>
-                    <TableCell className="text-end space-x-2 whitespace-nowrap">
-                      <PermissionGate permission="edit-inventory">
-                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(w)} />
-                      </PermissionGate>
-                      <PermissionGate permission="delete-inventory">
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(w.id, w.name)} pending={deleteMutation.isPending} />
-                      </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={hasBranches ? 5 : 4}>
-                    {search ? t('Nothing matches the search.') : t('No warehouses yet.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={warehouses} failed={isError} placeholder={t('Name or location')} empty={t('No warehouses yet.')}
+        columns={[
+          { label: t('Name'), value: (w: any) => w.name, cell: (w) => <span className="font-medium">{w.name}</span> },
+          { label: t('Location'), value: (w) => w.location, card: 'subtitle', cell: (w) => w.location && <bdi>{w.location}</bdi> },
+          ...(hasBranches ? [{ label: t('Branch'), value: (w: any) => w.branch?.name, cell: (w: any) => w.branch?.name }] : []),
+          { label: t('Total Units'), value: (w) => totalQty(w.id), end: true, cell: (w) => formatNumber(totalQty(w.id)) },
+        ]}
+        actions={(w) => [
+          hasPermission('edit-inventory') && { icon: 'edit', label: t('Edit'), onSelect: () => openEdit(w) },
+          hasPermission('delete-inventory') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(w.id, w.name) },
+        ]}
+      />
     </div>
   );
 }

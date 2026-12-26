@@ -23,6 +23,11 @@ class PosSessionRepository extends BaseRepository implements PosSessionRepositor
 
     protected const ORDER = ['opened_at' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'id', 'warehouse.name', 'opened_at', 'closed_at', 'status', 'expected_cash', 'actual_cash',
+        'variance' => '1.0 * actual_cash - expected_cash',
+    ];
+
     public function __construct(PosSession $model)
     {
         parent::__construct($model);

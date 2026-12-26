@@ -11,13 +11,14 @@ import { CompanyFields } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { Card, cardStyles } from '@/components/ui/card';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 const MAX_LOGO_KB = 512;
 
 export default function CompanyPage() {
   const { data: company, isLoading } = useCompany();
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!company) return <p className="text-destructive">{t('Could not load the company settings.')}</p>;
 
   return (

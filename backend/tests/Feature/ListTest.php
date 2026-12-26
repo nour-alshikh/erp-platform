@@ -101,6 +101,51 @@ class ListTest extends TestCase
         }
     }
 
+    public function test_lists_are_sorted_by_their_columns(): void
+    {
+        [$ali, $mona] = [$this->createCustomer(['name' => 'Ali Trading']), $this->createCustomer(['name' => 'Mona Stores'])];
+        $this->invoice($mona, 'S-1', ['total' => 3000, 'paid_amount' => 2500, 'date' => '2026-03-03'])->forceFill(['base_settled' => 2500])->save();
+        $this->invoice($ali, 'S-2', ['total' => 2000, 'date' => '2026-03-02']);
+        $this->invoice($ali, 'S-3', ['total' => 10, 'currency' => 'USD', 'exchange_rate' => 500, 'date' => '2026-03-01']);
+
+        $numbers = fn (string $sort) => collect($this->getJson("/api/sales/invoices?search=S-&sort=$sort")->assertOk()->json('data'))->pluck('invoice_number')->all();
+
+        $this->assertSame(['S-3', 'S-2', 'S-1'], $numbers('date'));
+        $this->assertSame(['S-3', 'S-1', 'S-2'], $numbers('-total'), 'another currency counts at its rate');
+        $this->assertSame(['S-1', 'S-2', 'S-3'], $numbers('balance_due'));
+        // Equal rows keep the usual order: the newest first.
+        $this->assertSame(['S-2', 'S-3', 'S-1'], $numbers('customer.name'));
+        $this->assertSame(['S-1', 'S-2', 'S-3'], $numbers('-customer.name'));
+        foreach (['company_id', '0', '-', 'customer.nothing', urlencode('date;drop table invoices')] as $unknown) {
+            $this->assertSame(['S-1', 'S-2', 'S-3'], $numbers($unknown));
+        }
+    }
+
+    public function test_every_sort_of_every_list_works(): void
+    {
+        $this->withoutMiddleware(\Illuminate\Routing\Middleware\ThrottleRequests::class);
+        $lists = [
+            'Sales\\Customer' => 'sales/customers', 'Sales\\Quotation' => 'sales/quotations', 'Sales\\SalesOrder' => 'sales/orders',
+            'Sales\\Invoice' => 'sales/invoices', 'Accounting\\ReturnNote' => 'sales/returns', 'Purchasing\\Vendor' => 'purchasing/vendors',
+            'Purchasing\\PurchaseOrder' => 'purchasing/purchase-orders', 'Purchasing\\Grn' => 'purchasing/grn', 'Purchasing\\VendorBill' => 'purchasing/bills',
+            'Inventory\\Product' => 'inventory/products', 'Inventory\\StockMovement' => 'inventory/stock', 'Accounting\\JournalEntry' => 'accounting/journal-entries',
+            'Accounting\\Voucher' => 'accounting/vouchers', 'HR\\Employee' => 'hr/employees', 'HR\\LeaveRequest' => 'hr/leaves', 'HR\\PayrollRun' => 'hr/payroll',
+            'POS\\PosSession' => 'pos/sessions', 'Settings\\ActivityLog' => 'settings/activity', 'Assets\\FixedAsset' => 'assets/fixed-assets',
+            'Assets\\DepreciationRun' => 'assets/depreciation', 'CRM\\Lead' => 'crm/leads', 'CRM\\Opportunity' => 'crm/opportunities',
+            'Manufacturing\\Bom' => 'manufacturing/boms', 'Manufacturing\\ManufacturingOrder' => 'manufacturing/orders',
+        ];
+
+        foreach ($lists as $repository => $url) {
+            [$module, $name] = explode('\\', $repository);
+            $sorts = (new \ReflectionClassConstant("App\\Modules\\{$module}\\Repositories\\{$name}Repository", 'SORTS'))->getValue();
+
+            foreach ($sorts as $key => $value) {
+                $sort = is_int($key) ? $value : $key;
+                $this->assertSame(200, $this->getJson("/api/$url?sort=-$sort")->status(), "$url by $sort");
+            }
+        }
+    }
+
     public function test_lists_never_show_another_company(): void
     {
         $other    = Company::create(['name' => 'Other', 'currency' => 'USD']);

@@ -13,6 +13,8 @@ class CustomerRepository extends BaseRepository implements CustomerRepositoryInt
 
     protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
 
+    protected const SORTS = ['name', 'email', 'phone', 'credit_limit', 'payment_terms_days', 'balance'];
+
     public function __construct(Customer $model)
     {
         parent::__construct($model);

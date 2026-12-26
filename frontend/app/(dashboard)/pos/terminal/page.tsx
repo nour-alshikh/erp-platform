@@ -15,8 +15,10 @@ import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
+import { Skeleton } from '@/components/ui/skeleton';
 import { IconButton } from '@/components/ui/icon-button';
 import { cardButtonStyles } from '@/components/ui/card';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 interface CartLine {
   product_id: number;
@@ -159,7 +161,7 @@ export default function PosTerminalPage() {
   };
 
   if (sessionLoading) {
-    return <p className="text-muted-foreground">{t('Loading…')}</p>;
+    return <PageSkeleton />;
   }
 
   if (!session) {
@@ -173,9 +175,9 @@ export default function PosTerminalPage() {
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div className="flex gap-0 h-[calc(100vh-3.5rem)] -m-4 md:-m-6 outline-none" onKeyDown={handleKeyDown} tabIndex={-1}>
+    <div className="-m-4 flex flex-col outline-none md:-m-6 md:h-[calc(100vh-3.5rem)] md:flex-row" onKeyDown={handleKeyDown} tabIndex={-1}>
       {/* Left panel — product browser */}
-      <div className="flex-1 flex flex-col border-e bg-muted/10">
+      <div className="flex max-h-[55dvh] min-w-0 flex-col border-b bg-muted/10 md:max-h-none md:flex-1 md:border-e md:border-b-0">
         {/* Search */}
         <div className="p-4 border-b">
           <Input
@@ -190,7 +192,10 @@ export default function PosTerminalPage() {
         {/* Product grid */}
         <div className="flex-1 overflow-y-auto p-4">
           {productsLoading ? (
-            <p className="text-muted-foreground text-sm">{t('Loading products…')}</p>
+            <div role="status" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+              <span className="sr-only">{t('Loading products…')}</span>
+              {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} className="h-28 rounded-xl" />)}
+            </div>
           ) : filtered.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t('No products match.')}</p>
           ) : (
@@ -214,7 +219,7 @@ export default function PosTerminalPage() {
       </div>
 
       {/* Right panel — cart + payment */}
-      <div className="w-96 flex flex-col bg-card">
+      <div className="flex w-full flex-col bg-card md:w-96">
         {/* Session info strip */}
         <div className="px-4 py-2 border-b bg-muted/30 text-xs text-muted-foreground flex justify-between">
           <span>{session.warehouse?.name}</span>

@@ -6,13 +6,14 @@ import { useBudget } from '@/lib/hooks/useBudgets';
 import type { Account } from '@/lib/types/accounting';
 import { t } from '@/lib/i18n';
 import { BudgetForm } from '@/components/budgets/BudgetForm';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function EditBudgetPage() {
   const { id } = useParams<{ id: string }>();
   const { data: budget, isLoading } = useBudget(Number(id));
   const { data: accounts } = useAccounts() as { data?: Account[] };
 
-  if (isLoading || !accounts) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading || !accounts) return <PageSkeleton />;
   if (!budget) return <p className="text-destructive">{t('Budget not found.')}</p>;
 
   return (

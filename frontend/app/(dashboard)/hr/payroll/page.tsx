@@ -10,14 +10,14 @@ import { cn } from '@/lib/utils';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { PayrollRunDetails } from '@/components/hr/PayrollRunDetails';
 import { PayrollSettingsForm } from '@/components/hr/PayrollSettingsForm';
-import { FilterSelect, ListPager } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { cardStyles } from '@/components/ui/card';
+import { DataTable } from '@/components/DataTable';
 
 /** ?run= opens a month: the payslip links back with it. */
 export default function PayrollPage() {
@@ -77,26 +77,13 @@ export default function PayrollPage() {
       <div className="grid gap-6 xl:grid-cols-[210px_minmax(0,1fr)]">
         <div className="space-y-2">
           <FilterSelect list={list} name="status" all={t('All statuses')} values={['draft', 'approved']} className="w-full" />
-          <div className="rounded-xl border bg-card overflow-hidden">
-            <Table>
-              <TableHeader>
-                <TableRow><TableHead>{t('Period')}</TableHead><TableHead>{t('Status')}</TableHead></TableRow>
-              </TableHeader>
-              <TableBody>
-                {runs.isLoading && <TableRow><TableCell colSpan={2} className="text-muted-foreground">{t('Loading…')}</TableCell></TableRow>}
-                {runs.data?.data.map((r) => (
-                  <TableRow key={r.id} onClick={() => setSelected(r.id)} className={`cursor-pointer ${selected === r.id ? 'bg-muted' : ''}`}>
-                    <TableCell className="font-medium">{monthName(r)}</TableCell>
-                    <TableCell><StatusBadge status={r.status} /></TableCell>
-                  </TableRow>
-                ))}
-                {runs.data?.data.length === 0 && (
-                  <TableRow><TableCell colSpan={2} className="text-center text-muted-foreground py-6">{list.filtered ? t('Nothing matches the filters.') : t('No payroll runs yet.')}</TableCell></TableRow>
-                )}
-              </TableBody>
-            </Table>
-          </div>
-          <ListPager list={list} query={runs} />
+          <DataTable
+            plain cards={false} list={list} query={runs} empty={t('No payroll runs yet.')} rowClassName={(r) => (selected === r.id ? 'bg-accent' : undefined)}
+            columns={[
+              { label: t('Period'), sort: 'period', cell: (r) => <button type="button" aria-pressed={selected === r.id} onClick={() => setSelected(r.id)} className="cursor-pointer font-medium text-brand underline-offset-4 hover:underline">{monthName(r)}</button> },
+              { label: t('Status'), cell: (r) => <StatusBadge status={r.status} /> },
+            ]}
+          />
         </div>
 
         {run ? <PayrollRunDetails key={run.id} run={run} />

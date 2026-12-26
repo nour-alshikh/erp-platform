@@ -1,6 +1,5 @@
 'use client';
 
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { OPEN_STAGES } from '@/lib/api/crm';
@@ -12,11 +11,11 @@ import { formatCents, formatNumber } from '@/lib/utils/money';
 import { cn } from '@/lib/utils';
 import { AssigneeFilter } from '@/components/crm/AssigneeFilter';
 import { OpportunityForm } from '@/components/crm/CrmForms';
-import { OpportunityTable } from '@/components/crm/OpportunityTable';
-import { ListFilters, ListPager } from '@/components/lists';
+import { opportunityColumns } from '@/components/crm/OpportunityTable';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 import { cardButtonStyles } from '@/components/ui/card';
+import { DataTable } from '@/components/DataTable';
 
 const OPEN = OPEN_STAGES.join();
 
@@ -57,15 +56,12 @@ export default function OpportunitiesPage() {
         })}
       </div>
 
-      <ListFilters list={list} dates exportName="opportunities" placeholder={t('Opportunity, customer or lead')}>
-        <AssigneeFilter list={list} />
-      </ListFilters>
-
-      {opportunities.isLoading
-        ? <TableSkeleton />
-        : <OpportunityTable opportunities={opportunities.data?.data}
-            empty={list.filtered ? t('Nothing matches the filters.') : t('No opportunities yet. Add one for each sale you hope to make.')} />}
-      <ListPager list={list} query={opportunities} />
+      <DataTable
+        list={list} query={opportunities} columns={opportunityColumns()} dates exportName="opportunities" placeholder={t('Opportunity, customer or lead')}
+        empty={t('No opportunities yet. Add one for each sale you hope to make.')}
+        filters={<AssigneeFilter list={list} />}
+        actions={(o) => [{ icon: 'visibility', label: t('View'), href: `/crm/opportunities/${o.id}` }]}
+      />
     </div>
   );
 }

@@ -15,12 +15,13 @@ import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { TotalCard } from '@/components/ui/stat-card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function PayslipPage() {
   const { id, employeeId } = useParams<{ id: string; employeeId: string }>();
   const { data: slip, isLoading } = usePayslip(Number(id), Number(employeeId));
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!slip) return <p className="text-destructive">{t('Payslip not found.')}</p>;
 
   const { employee, company } = slip;

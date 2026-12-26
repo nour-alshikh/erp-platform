@@ -13,14 +13,13 @@ import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { CURRENCIES } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
 
 const emptyForm = { code: '', name: '', rate: '' };
 
 export default function CurrenciesPage() {
-  const { data: currencies, isLoading, isError } = useCurrencies();
+  const { data: currencies, isError } = useCurrencies();
   const { data: company } = useCompany();
   const { hasPermission } = usePermissions();
   const save = useSaveCurrency();
@@ -84,45 +83,20 @@ export default function CurrenciesPage() {
         </FormPanel>
       )}
 
-      {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
-      ) : isError ? (
-        <p className="text-destructive">{t('Could not load the currencies.')}</p>
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Currency')}</TableHead>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead className="text-end">{t('Exchange rate')}</TableHead>
-                <TableHead>{t('Last changed')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {currencies?.length ? currencies.map((c) => (
-                <TableRow key={c.id}>
-                  <TableCell className="font-medium">{c.code}</TableCell>
-                  <TableCell>{c.name}</TableCell>
-                  <TableCell className="text-end"><bdi>{formatRate(c.code, c.exchange_rate, own)}</bdi></TableCell>
-                  <TableCell>{formatDate(c.updated_at)}</TableCell>
-                  <TableCell className="text-end space-x-2 whitespace-nowrap">
-                    {canEdit && (
-                      <>
-                        <IconButton icon="edit" label={t('Edit')} onClick={() => open(c)} />
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(c)} />
-                      </>
-                    )}
-                  </TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={5}>{t('No other currencies. A company that only deals in its own does not need any.')}</TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={currencies} failed={isError} placeholder={t('Code or name')}
+        empty={t('No other currencies. A company that only deals in its own does not need any.')}
+        columns={[
+          { label: t('Currency'), value: (c) => c.code, cell: (c) => <span className="font-medium">{c.code}</span> },
+          { label: t('Name'), value: (c) => c.name, card: 'subtitle', cell: (c) => c.name },
+          { label: t('Exchange rate'), value: (c) => Number(c.exchange_rate), end: true, cell: (c) => <bdi>{formatRate(c.code, c.exchange_rate, own)}</bdi> },
+          { label: t('Last changed'), value: (c) => c.updated_at, cell: (c) => formatDate(c.updated_at) },
+        ]}
+        actions={(c) => (canEdit ? [
+          { icon: 'edit', label: t('Edit'), onSelect: () => open(c) },
+          { icon: 'delete', label: t('Delete'), danger: true, pending: remove.isPending, onSelect: () => handleDelete(c) },
+        ] : [])}
+      />
     </div>
   );
 }

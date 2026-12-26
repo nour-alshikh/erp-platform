@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { StatCard, TotalCard } from '@/components/ui/stat-card';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 
 function monthStart() { return today().slice(0, 8) + '01'; }
 
@@ -75,7 +76,7 @@ export default function IncomeStatementPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground print:text-center">

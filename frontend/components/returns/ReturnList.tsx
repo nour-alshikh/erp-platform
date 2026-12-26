@@ -7,59 +7,39 @@ import { formatCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { DocumentAmount } from '@/components/CurrencyFields';
-import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { returnLabel } from './labels';
+import { DataTable } from '@/components/DataTable';
 
 export function ReturnList({ module }: { module: ReturnModule }) {
   const label = returnLabel[module];
   const list = useListState('date_from', 'date_to');
   const returns = useReturns(module, list.filters);
-  const rows = returns.data?.data;
 
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">{t(label.title)}</h1>
-      <ListFilters list={list} dates exportName={module === 'sales' ? 'sales-returns' : 'purchase-returns'} placeholder={t(label.search)} />
-      {returns.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Number')}</TableHead>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t(label.party)}</TableHead>
-                <TableHead>{t(label.document)}</TableHead>
-                <TableHead className="text-end">{t('Total')}</TableHead>
-                <TableHead className="text-end">{t('Credit left')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows?.length ? rows.map((n) => (
-                <TableRow key={n.id} className={n.cancelled_on ? 'opacity-60' : ''}>
-                  <TableCell className="font-mono text-sm">
-                    <Link href={`${label.path}/${n.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{n.number}</Link>
-                    {n.cancelled_on && <StatusBadge status="cancelled" className="ms-2" />}
-                  </TableCell>
-                  <TableCell>{formatDate(n.date)}</TableCell>
-                  <TableCell className="font-medium">{n.party?.name ?? '—'}</TableCell>
-                  <TableCell className="font-mono text-sm">{n.document_number ?? '—'}</TableCell>
-                  <TableCell className="text-end"><DocumentAmount cents={n.total} currency={n.currency} base={n.base_total} /></TableCell>
-                  <TableCell className="text-end font-medium">{n.remaining ? formatCents(n.remaining, n.currency) : '—'}</TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={6}>{list.filtered ? t('Nothing matches the filters.') : t(label.empty)}</TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={returns} />
+      <DataTable
+        list={list} query={returns} dates exportName={module === 'sales' ? 'sales-returns' : 'purchase-returns'} placeholder={t(label.search)} empty={t(label.empty)}
+        rowClassName={(n) => (n.cancelled_on ? 'opacity-60' : undefined)}
+        columns={[
+          {
+            label: t('Number'), sort: 'number', cell: (n) => (
+              <>
+                <Link href={`${label.path}/${n.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{n.number}</Link>
+                {n.cancelled_on && <StatusBadge status="cancelled" className="ms-2" />}
+              </>
+            ),
+          },
+          { label: t('Date'), sort: 'date', cell: (n) => formatDate(n.date) },
+          { label: t(label.party), card: 'subtitle', cell: (n) => n.party?.name },
+          { label: t(label.document), cell: (n) => n.document_number },
+          { label: t('Total'), sort: 'total', end: true, cell: (n) => <DocumentAmount cents={n.total} currency={n.currency} base={n.base_total} /> },
+          { label: t('Credit left'), end: true, cell: (n) => !!n.remaining && <span className="font-medium">{formatCents(n.remaining, n.currency)}</span> },
+        ]}
+        actions={(n) => [{ icon: 'visibility', label: t('View'), href: `${label.path}/${n.id}` }]}
+      />
     </div>
   );
 }

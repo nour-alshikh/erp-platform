@@ -21,6 +21,7 @@ import { Card } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
 import { DetailList } from '@/components/ui/detail-list';
 import { Notice } from '@/components/ui/notice';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function ManufacturingOrderPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -30,7 +31,7 @@ export default function ManufacturingOrderPage() {
   const undo = useUndoOrder();
   const [form, setForm] = useState<'edit' | 'finish' | null>(null);
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!order) return <p className="text-destructive">{t('Manufacturing order not found.')}</p>;
 
   const planned = order.status === 'planned';

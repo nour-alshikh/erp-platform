@@ -20,6 +20,12 @@ class VendorBillRepository extends BaseRepository implements VendorBillRepositor
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'bill_number', 'vendor.name', 'date', 'due_date', 'status',
+        'total' => 'base_total',
+        'balance_due' => '1.0 * base_total - base_settled',
+    ];
+
     public function __construct(VendorBill $model)
     {
         parent::__construct($model);

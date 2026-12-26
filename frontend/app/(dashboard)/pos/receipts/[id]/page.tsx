@@ -10,13 +10,14 @@ import { formatDateTime } from '@/lib/utils/dates';
 import { AmountRow } from '@/components/layout/PaperHeader';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function ReceiptPage() {
   const { id } = useParams<{ id: string }>();
   const { data: sale, isLoading } = usePosSale(Number(id));
   const { data: company } = useCompany();
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!sale) return <p className="text-destructive">{t('Receipt not found.')}</p>;
 
   return (

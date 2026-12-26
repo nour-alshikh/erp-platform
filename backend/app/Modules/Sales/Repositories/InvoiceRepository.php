@@ -20,6 +20,12 @@ class InvoiceRepository extends BaseRepository implements InvoiceRepositoryInter
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'invoice_number', 'customer.name', 'date', 'due_date', 'status',
+        'total' => 'base_total',
+        'balance_due' => "case when status = 'cancelled' then 0 else 1.0 * base_total - base_settled end",
+    ];
+
     public function __construct(Invoice $model)
     {
         parent::__construct($model);

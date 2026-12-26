@@ -21,6 +21,11 @@ class PurchaseOrderRepository extends BaseRepository implements PurchaseOrderRep
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'id', 'vendor.name', 'date', 'status',
+        'total' => 'total * exchange_rate',
+    ];
+
     public function __construct(PurchaseOrder $model)
     {
         parent::__construct($model);

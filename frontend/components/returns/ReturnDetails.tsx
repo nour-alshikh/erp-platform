@@ -23,6 +23,7 @@ import { returnLabel } from './labels';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export function ReturnDetails({ module }: { module: ReturnModule }) {
   const { id } = useParams<{ id: string }>();
@@ -31,7 +32,7 @@ export function ReturnDetails({ module }: { module: ReturnModule }) {
   const { hasPermission } = usePermissions();
   const cancel = useCancelReturn(module, Number(id));
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!note) return <p className="text-destructive">{t('Return not found.')}</p>;
 
   function handleCancel(number: string) {

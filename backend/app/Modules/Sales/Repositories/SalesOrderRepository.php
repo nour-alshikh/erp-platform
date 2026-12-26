@@ -21,6 +21,11 @@ class SalesOrderRepository extends BaseRepository implements SalesOrderRepositor
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'id', 'customer.name', 'date', 'status',
+        'total' => 'total * exchange_rate',
+    ];
+
     public function __construct(SalesOrder $model)
     {
         parent::__construct($model);

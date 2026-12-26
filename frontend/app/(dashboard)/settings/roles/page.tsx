@@ -10,12 +10,11 @@ import { Field, FormPanel, apiError } from '@/components/forms';
 import { PermissionTable } from '@/components/settings/PermissionTable';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
 
 export default function RolesPage() {
-  const { data: roles, isLoading, isError } = useRoles();
+  const { data: roles, isError } = useRoles();
   const { data: modules } = usePermissionModules();
   const save = useSaveRole();
   const remove = useDeleteRole();
@@ -77,43 +76,18 @@ export default function RolesPage() {
         </FormPanel>
       )}
 
-      {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
-      ) : isError ? (
-        <p className="text-destructive">{t('Could not load the roles.')}</p>
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Role')}</TableHead>
-                <TableHead>{t('Modules')}</TableHead>
-                <TableHead className="text-end">{t('Users')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {roles?.map((role) => (
-                <TableRow key={role.id}>
-                  <TableCell className="font-medium">{role.name}</TableCell>
-                  <TableCell className="whitespace-normal">{role.is_locked ? t('Everything') : modulesOf(role)}</TableCell>
-                  <TableCell className="text-end">{formatNumber(role.users_count)}</TableCell>
-                  <TableCell className="text-end space-x-2 whitespace-nowrap">
-                    {role.is_locked ? (
-                      <span className="text-xs text-muted-foreground">{t('Cannot be changed')}</span>
-                    ) : (
-                      <>
-                        <IconButton icon="edit" label={t('Edit')} onClick={() => open(role)} />
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(role)} />
-                      </>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={roles} failed={isError} placeholder={t('Role')} empty=""
+        columns={[
+          { label: t('Role'), value: (r) => r.name, cell: (r) => <span className="font-medium">{r.name}</span> },
+          { label: t('Modules'), card: 'wide', className: 'whitespace-normal', cell: (r) => (r.is_locked ? t('Everything') : modulesOf(r)) },
+          { label: t('Users'), value: (r) => r.users_count, end: true, cell: (r) => formatNumber(r.users_count) },
+        ]}
+        actions={(r) => (r.is_locked ? [] : [
+          { icon: 'edit', label: t('Edit'), onSelect: () => open(r) },
+          { icon: 'delete', label: t('Delete'), danger: true, pending: remove.isPending, onSelect: () => handleDelete(r) },
+        ])}
+      />
     </div>
   );
 }

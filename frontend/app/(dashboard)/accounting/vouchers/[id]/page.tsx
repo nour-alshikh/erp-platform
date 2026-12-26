@@ -21,6 +21,7 @@ import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function VoucherPage() {
   const { id } = useParams<{ id: string }>();
@@ -28,7 +29,7 @@ export default function VoucherPage() {
   const { hasPermission } = usePermissions();
   const cancel = useCancelVoucher();
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!voucher) return <p className="text-destructive">{t('Voucher not found.')}</p>;
 
   const { back, path } = voucherLabel[voucher.type];

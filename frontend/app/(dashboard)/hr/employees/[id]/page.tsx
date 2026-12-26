@@ -10,6 +10,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function EmployeeProfilePage() {
   const { id } = useParams<{ id: string }>();
@@ -18,7 +19,7 @@ export default function EmployeeProfilePage() {
   const { data: employee, isLoading } = useEmployee(Number(id));
   const { data: attendance } = useAttendance(Number(id), month);
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!employee)  return <p>{t('Employee not found.')}</p>;
 
   return (

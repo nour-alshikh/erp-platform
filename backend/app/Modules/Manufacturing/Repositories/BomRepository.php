@@ -14,6 +14,8 @@ class BomRepository extends BaseRepository implements BomRepositoryInterface
 
     protected const FILTERS = ['product_id'];
 
+    protected const SORTS = ['product.name', 'product.selling_price'];
+
     public function __construct(Bom $model)
     {
         parent::__construct($model);

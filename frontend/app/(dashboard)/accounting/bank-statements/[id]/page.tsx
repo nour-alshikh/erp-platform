@@ -19,6 +19,7 @@ import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cardStyles } from '@/components/ui/card';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 const total = (lines: { amount: number }[]) => lines.reduce((sum, line) => sum + line.amount, 0);
 const onError = (err: unknown) => { toast.error(apiError(err)); };
@@ -27,7 +28,7 @@ export default function BankStatementPage() {
   const { id } = useParams<{ id: string }>();
   const { data, isLoading } = useReconciliation(Number(id));
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!data) return <p className="text-destructive">{t('Statement not found.')}</p>;
 
   return <Reconcile data={data} />;

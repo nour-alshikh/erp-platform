@@ -29,6 +29,12 @@ abstract class BaseRepository
     /** @var array<string, string> column => direction */
     protected const ORDER = ['id' => 'desc'];
 
+    /**
+     * What sort=name, or sort=-name for the other direction, can order by: a column, 'customer.name' for a relation,
+     * or a name with the SQL that gives its value. Any other name is ignored.
+     */
+    protected const SORTS = [];
+
     private const PER_PAGE = 15;
 
     private const MAX_PER_PAGE = 100;
@@ -111,12 +117,42 @@ abstract class BaseRepository
             $query->where(fn (Builder $q) => $this->search($q, trim($filters['search'])));
         }
         $this->applyFilters($query, $filters);
+        if (isset($filters['sort'])) {
+            $this->sort($query, $filters['sort']);
+        }
 
         foreach (static::ORDER as $column => $direction) {
             $query->orderBy($column, $direction);
         }
 
         return $query;
+    }
+
+    /** Comes before ORDER, which then decides between equal rows. */
+    private function sort(Builder $query, string $sort): void
+    {
+        $name      = ltrim($sort, '-');
+        $direction = $name === $sort ? 'asc' : 'desc';
+
+        if (isset(static::SORTS[$name]) && ! is_numeric($name)) {
+            $query->reorder()->orderByRaw('('.static::SORTS[$name].") {$direction}");
+        } elseif (in_array($name, array_filter(static::SORTS, 'is_int', ARRAY_FILTER_USE_KEY), true)) {
+            $query->reorder()->orderBy($this->sortValue($query, $name), $direction);
+        }
+    }
+
+    /** The column itself, or a subquery that reads it from the relation. */
+    private function sortValue(Builder $query, string $path): string|Builder
+    {
+        if (! str_contains($path, '.')) {
+            return $query->qualifyColumn($path);
+        }
+
+        [$name, $rest] = explode('.', $path, 2);
+        $relation      = $query->getRelation($name);
+        $related       = $relation->getRelated()->newQueryWithoutScopes();
+
+        return $relation->getRelationExistenceQuery($related, $query, [])->select(['value' => $this->sortValue($related, $rest)])->limit(1);
     }
 
     private function search(Builder $query, string $text): void

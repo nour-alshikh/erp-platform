@@ -8,14 +8,14 @@ import { t } from '@/lib/i18n';
 import { Field, FormPanel, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
+import { formatNumber } from '@/lib/utils/money';
 
 const emptyForm: BranchPayload = { name: '', address: '', phone: '' };
 
 export default function BranchesPage() {
-  const { data: branches, isLoading, isError } = useBranches();
+  const { data: branches, isError } = useBranches();
   const save = useSaveBranch();
   const remove = useDeleteBranch();
   const [editing, setEditing] = useState<Branch | 'new' | null>(null);
@@ -68,43 +68,21 @@ export default function BranchesPage() {
         </FormPanel>
       )}
 
-      {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
-      ) : isError ? (
-        <p className="text-destructive">{t('Could not load the branches.')}</p>
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Address')}</TableHead>
-                <TableHead>{t('Phone')}</TableHead>
-                <TableHead className="text-end">{t('Warehouses')}</TableHead>
-                <TableHead className="text-end">{t('Employees')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {branches?.length ? branches.map((branch) => (
-                <TableRow key={branch.id}>
-                  <TableCell className="font-medium">{branch.name}</TableCell>
-                  <TableCell><bdi>{branch.address ?? '—'}</bdi></TableCell>
-                  <TableCell><bdi>{branch.phone ?? '—'}</bdi></TableCell>
-                  <TableCell className="text-end">{branch.warehouses_count}</TableCell>
-                  <TableCell className="text-end">{branch.employees_count}</TableCell>
-                  <TableCell className="text-end space-x-2 whitespace-nowrap">
-                    <IconButton icon="edit" label={t('Edit')} onClick={() => open(branch)} />
-                    <IconButton icon="delete" label={t('Delete')} variant="danger" pending={remove.isPending} onClick={() => handleDelete(branch)} />
-                  </TableCell>
-                </TableRow>
-              )) : (
-                <TableEmpty colSpan={6}>{t('No branches. A company that works from one place does not need any.')}</TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={branches} failed={isError} placeholder={t('Name, address or phone')}
+        empty={t('No branches. A company that works from one place does not need any.')}
+        columns={[
+          { label: t('Name'), value: (b) => b.name, cell: (b) => <span className="font-medium">{b.name}</span> },
+          { label: t('Address'), value: (b) => b.address, card: 'subtitle', cell: (b) => b.address && <bdi>{b.address}</bdi> },
+          { label: t('Phone'), value: (b) => b.phone, cell: (b) => b.phone && <bdi>{b.phone}</bdi> },
+          { label: t('Warehouses'), value: (b) => b.warehouses_count, end: true, cell: (b) => formatNumber(b.warehouses_count) },
+          { label: t('Employees'), value: (b) => b.employees_count, end: true, cell: (b) => formatNumber(b.employees_count) },
+        ]}
+        actions={(b) => [
+          { icon: 'edit', label: t('Edit'), onSelect: () => open(b) },
+          { icon: 'delete', label: t('Delete'), danger: true, pending: remove.isPending, onSelect: () => handleDelete(b) },
+        ]}
+      />
     </div>
   );
 }

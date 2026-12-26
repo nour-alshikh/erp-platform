@@ -24,6 +24,11 @@ class JournalEntryRepository extends BaseRepository implements JournalEntryRepos
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'date', 'reference', 'description', 'type', 'status',
+        'total_debit' => 'select sum(debit) from journal_lines where journal_lines.journal_entry_id = journal_entries.id and journal_lines.deleted_at is null',
+    ];
+
     public function __construct(JournalEntry $model)
     {
         parent::__construct($model);

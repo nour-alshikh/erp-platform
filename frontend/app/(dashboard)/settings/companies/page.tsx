@@ -10,15 +10,15 @@ import { FormPanel, apiError } from '@/components/forms';
 import { CompanyFields } from '@/components/settings/CompanyFields';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { LocalTable } from '@/components/DataTable';
+import { formatNumber } from '@/lib/utils/money';
 
 const emptyForm: CompanyPayload = { name: '', address: '', tax_number: '', currency: 'EGP', tax_rate: 0, fiscal_year_start_month: 1 };
 
 export default function CompaniesPage() {
   const { refresh, switchCompany } = useAuth();
-  const { data: companies, isLoading, isError } = useCompanies();
+  const { data: companies, isError } = useCompanies();
   const create = useCreateCompany();
   const setStatus = useSetCompanyStatus();
   const [form, setForm] = useState<CompanyPayload | null>(null);
@@ -56,45 +56,24 @@ export default function CompaniesPage() {
         </FormPanel>
       )}
 
-      {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
-      ) : isError ? (
-        <p className="text-destructive">{t('Could not load the companies.')}</p>
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Currency')}</TableHead>
-                <TableHead className="text-end">{t('Users')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {companies?.map((company) => (
-                <TableRow key={company.id}>
-                  <TableCell className="font-medium">
-                    {company.name}{company.is_current && <span className="text-muted-foreground font-normal"> {t('(working here now)')}</span>}
-                  </TableCell>
-                  <TableCell>{company.currency}</TableCell>
-                  <TableCell className="text-end">{company.users_count}</TableCell>
-                  <TableCell><StatusBadge status={company.is_active ? 'active' : 'closed'} /></TableCell>
-                  <TableCell className="text-end space-x-2 whitespace-nowrap">
-                    {!company.is_current && company.is_active && (
-                      <IconButton icon="business" label={t('Open company')} onClick={() => switchCompany(company.id).catch((err) => toast.error(apiError(err)))} />
-                    )}
-                    {!company.is_current && (
-                      <IconButton icon={company.is_active ? 'lock' : 'lock_open'} label={company.is_active ? t('Close company') : t('Open company again')} variant={company.is_active ? 'danger' : 'ghost'} pending={setStatus.isPending} onClick={() => handleStatus(company)} />
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <LocalTable
+        rows={companies} failed={isError} placeholder={t('Name')} empty=""
+        columns={[
+          {
+            label: t('Name'), value: (c) => c.name,
+            cell: (c) => <span className="font-medium">{c.name}{c.is_current && <span className="font-normal text-muted-foreground"> {t('(working here now)')}</span>}</span>,
+          },
+          { label: t('Currency'), value: (c) => c.currency, cell: (c) => c.currency },
+          { label: t('Users'), value: (c) => c.users_count, end: true, cell: (c) => formatNumber(c.users_count) },
+          { label: t('Status'), card: 'badge', cell: (c) => <StatusBadge status={c.is_active ? 'active' : 'closed'} /> },
+        ]}
+        actions={(c) => (c.is_current ? [] : [
+          c.is_active && { icon: 'business', label: t('Open company'), onSelect: () => { switchCompany(c.id).catch((err) => toast.error(apiError(err))); } },
+          c.is_active
+            ? { icon: 'lock', label: t('Close company'), danger: true, pending: setStatus.isPending, onSelect: () => handleStatus(c) }
+            : { icon: 'lock_open', label: t('Open company again'), pending: setStatus.isPending, onSelect: () => handleStatus(c) },
+        ])}
+      />
     </div>
   );
 }

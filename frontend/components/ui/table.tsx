@@ -2,8 +2,8 @@
 
 import * as React from "react"
 
-import { Inbox } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { Icon } from "@/components/ui/icon"
 
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
@@ -92,14 +92,21 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
   )
 }
 
-/** The only row of a list without records. The children say why. */
+/** Says that a list has no records. The children say why. */
+function Empty({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="px-4 py-12 text-center text-sm text-muted-foreground [&>svg]:mx-auto [&>svg]:mb-2 [&>svg]:size-9 [&>svg]:opacity-60">
+      <Icon name="inbox" />
+      {children}
+    </div>
+  )
+}
+
+/** The same as the only row of a table. */
 function TableEmpty({ colSpan, children }: { colSpan: number; children: React.ReactNode }) {
   return (
     <tr>
-      <td colSpan={colSpan} className="px-4 py-12 text-center text-muted-foreground">
-        <Inbox aria-hidden className="mx-auto mb-2 size-8 opacity-40" />
-        {children}
-      </td>
+      <td colSpan={colSpan}><Empty>{children}</Empty></td>
     </tr>
   )
 }
@@ -125,6 +132,7 @@ export {
   TableHead,
   TableRow,
   TableCell,
+  Empty,
   TableEmpty,
   TableCaption,
 }

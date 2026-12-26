@@ -15,6 +15,7 @@ import {
 import { Icon } from '@/components/ui/icon';
 import { StatCard } from '@/components/ui/stat-card';
 import { Notice } from '@/components/ui/notice';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 
 function Section({ title, totalLabel, rows, total }: {
   title: string;
@@ -93,7 +94,7 @@ export default function BalanceSheetPage() {
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground print:text-center">{t('As of: {asOfDate}', { asOfDate: formatDate(data.as_of_date) })}</p>

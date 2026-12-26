@@ -25,6 +25,7 @@ import { Card } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
 import { DetailList } from '@/components/ui/detail-list';
 import { Notice } from '@/components/ui/notice';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function AssetPage() {
   const { id } = useParams<{ id: string }>();
@@ -34,7 +35,7 @@ export default function AssetPage() {
   const undo = useUndoDisposal();
   const [form, setForm] = useState<'edit' | 'dispose' | null>(null);
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!asset) return <p className="text-destructive">{t('Asset not found.')}</p>;
 
   const canEdit = hasPermission('manage-journals');

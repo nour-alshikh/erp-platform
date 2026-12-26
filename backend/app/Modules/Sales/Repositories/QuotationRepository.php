@@ -21,6 +21,11 @@ class QuotationRepository extends BaseRepository implements QuotationRepositoryI
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'id', 'customer.name', 'date', 'valid_until', 'status',
+        'total' => 'total * exchange_rate',
+    ];
+
     public function __construct(Quotation $model)
     {
         parent::__construct($model);

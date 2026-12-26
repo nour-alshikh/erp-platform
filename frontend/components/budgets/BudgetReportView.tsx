@@ -15,6 +15,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { StatCard } from '@/components/ui/stat-card';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 const tone = (c: Compared) => (c.difference === 0 ? '' : c.is_good ? 'text-success' : 'text-destructive');
 const signed = (amount: number) => (amount > 0 ? `+${formatCents(amount)}` : formatCents(amount));
@@ -26,7 +27,7 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
   const { data, isLoading, isError } = useBudgetReport(query);
   const { hasPermission } = usePermissions();
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (isError || !data) return <p className="text-destructive">{t('Budget not found.')}</p>;
 
   if (!data.budget) {

@@ -7,7 +7,7 @@ import { t } from '@/lib/i18n';
 import { apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import type { Action } from '@/components/ui/action-menu';
 
 const TRIES = 20;
 const wait = () => new Promise((resolve) => setTimeout(resolve, 1500));
@@ -26,20 +26,26 @@ async function makePdf(payload: DocumentPayload) {
   await filesApi.downloadDocument(file);
 }
 
-export function PdfButton({ document, iconOnly }: {
-  document: DocumentPayload;
-  /** For the rows of a table. */
-  iconOnly?: boolean;
-}) {
-  const make = useMutation({
-    mutationFn: () => makePdf(document),
-    onError: (e: Error) => toast.error(apiError(e, 'response' in e ? undefined : e.message)),
-  });
+const useMakePdf = () => useMutation({
+  mutationFn: makePdf,
+  onError: (e: Error) => toast.error(apiError(e, 'response' in e ? undefined : e.message)),
+});
 
-  if (iconOnly) return <IconButton icon="picture_as_pdf" label={t('Download as PDF')} loading={make.isPending} onClick={() => make.mutate()} />;
+/** The same as an action of a row: `pdf({ type: 'invoice', source_id })`. */
+export function usePdfAction() {
+  const make = useMakePdf();
+  return (document: DocumentPayload): Action => ({
+    icon: 'picture_as_pdf', label: t('Download as PDF'),
+    loading: make.isPending && make.variables?.source_id === document.source_id,
+    onSelect: () => make.mutate(document),
+  });
+}
+
+export function PdfButton({ document }: { document: DocumentPayload }) {
+  const make = useMakePdf();
 
   return (
-    <Button type="button" variant="outline" className="print:hidden" title={t('Download as PDF')} loading={make.isPending} onClick={() => make.mutate()}>
+    <Button type="button" variant="outline" className="print:hidden" title={t('Download as PDF')} loading={make.isPending} onClick={() => make.mutate(document)}>
       <Icon name="picture_as_pdf" />{make.isPending ? t('Preparing…') : t('PDF')}
     </Button>
   );

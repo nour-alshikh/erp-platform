@@ -13,17 +13,11 @@ import { toast } from 'sonner';
 import { SearchBox, Toolbar, matches } from '@/components/lists';
 import { ExportButtons } from '@/components/ExportButtons';
 import { StatusBadge } from '@/components/ui/status-badge';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { LocalTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 const TYPE_ORDER = ['asset', 'liability', 'equity', 'income', 'expense'] as const;
 
@@ -49,6 +43,7 @@ const typeLabel: Record<string, string> = {
 };
 
 export default function ChartOfAccountsPage() {
+  const { hasPermission } = usePermissions();
   const { data: accounts, isLoading } = useAccounts();
   const save = useSaveAccount();
   const [showForm, setShowForm] = useState(false);
@@ -92,7 +87,7 @@ export default function ChartOfAccountsPage() {
     return result;
   };
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
 
   return (
     <div className="space-y-6">
@@ -151,42 +146,25 @@ export default function ChartOfAccountsPage() {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground mb-2">
               {t(typeLabel[type])}
             </h2>
-            <div className="rounded-xl border bg-card overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-28">{t('Code')}</TableHead>
-                    <TableHead>{t('Name')}</TableHead>
-                    <TableHead className="w-24">{t('Status')}</TableHead>
-                    <TableHead className="w-36" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((account: any) => (
-                    <TableRow key={account.id}>
-                      <TableCell className="font-mono text-sm">{account.code}</TableCell>
-                      <TableCell>
-                        <span style={{ paddingInlineStart: `${account.depth * 20}px` }}>
-                          {account.depth > 0 && (
-                            <span className="text-muted-foreground me-1">└</span>
-                          )}
-                          {account.name}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge status={account.is_active ? 'active' : 'inactive'} />
-                      </TableCell>
-                      <TableCell className="text-end whitespace-nowrap">
-                        <IconButton icon="menu_book" label={t('Ledger')} href={`/accounting/ledger?account_id=${account.id}`} />
-                        <PermissionGate permission="edit-accounting">
-                          <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(account)} />
-                        </PermissionGate>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+            <LocalTable
+              plain paged={false} cards={false} rows={items} empty=""
+              columns={[
+                { label: t('Code'), value: (a) => a.code, className: 'w-28 font-mono', cell: (a) => a.code },
+                {
+                  label: t('Name'), value: (a) => a.name, className: 'whitespace-normal', cell: (a) => (
+                    <span style={{ paddingInlineStart: `${a.depth * 20}px` }}>
+                      {a.depth > 0 && <span className="me-1 text-muted-foreground">└</span>}
+                      {a.name}
+                    </span>
+                  ),
+                },
+                { label: t('Status'), className: 'w-24', cell: (a) => <StatusBadge status={a.is_active ? 'active' : 'inactive'} /> },
+              ]}
+              actions={(a) => [
+                { icon: 'menu_book', label: t('Ledger'), href: `/accounting/ledger?account_id=${a.id}` },
+                hasPermission('edit-accounting') && { icon: 'edit', label: t('Edit'), onSelect: () => openEdit(a) },
+              ]}
+            />
           </div>
         );
       })}

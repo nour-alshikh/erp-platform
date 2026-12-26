@@ -15,10 +15,10 @@ export const cardButtonStyles = cn(
 
 /** `title` puts a header above the content, and `action` is what stands at its other end. */
 export function Card({ title, action, className, children, ...props }: Omit<ComponentProps<'section'>, 'title'> & { title?: ReactNode; action?: ReactNode }) {
-  if (!title) return <section data-slot="card" className={cn(cardStyles, 'p-5', className)} {...props}>{children}</section>;
+  if (!title) return <section data-slot="card" className={cn(cardStyles, 'scroll-mt-20 p-5', className)} {...props}>{children}</section>;
 
   return (
-    <section data-slot="card" className={cardStyles} {...props}>
+    <section data-slot="card" className={cn(cardStyles, 'scroll-mt-20')} {...props}>
       <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-5 py-2">
         <h2 className="font-semibold">{title}</h2>
         {action}

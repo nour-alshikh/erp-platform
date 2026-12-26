@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/table';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -25,7 +26,7 @@ export default function ProductDetailPage() {
 
   const productLevels = levels?.filter((l: any) => l.product?.id === productId) ?? [];
 
-  if (loadingProduct) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (loadingProduct) return <PageSkeleton />;
   if (!product) return <p className="text-muted-foreground">{t('Product not found.')}</p>;
 
   return (

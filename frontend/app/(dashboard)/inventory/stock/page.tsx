@@ -13,14 +13,11 @@ import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { FilterSelect, ListFilters, ListPager, SearchBox, Toolbar, matches } from '@/components/lists';
+import { FilterSelect } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
-import { ExportButtons } from '@/components/ExportButtons';
 import { Icon, type IconName } from '@/components/ui/icon';
+import { DataTable, LocalTable } from '@/components/DataTable';
 
 type Mode = 'in' | 'out' | 'transfer' | null;
 
@@ -49,11 +46,9 @@ const typeIcon: Record<string, IconName> = { in: 'move_to_inbox', out: 'outbox',
 export default function StockPage() {
   const { data: products }   = useProductOptions();
   const { data: warehouses } = useWarehouses();
-  const { data: levels }     = useStockLevels();
+  const { data: levels, isLoading: levelsLoading } = useStockLevels();
   const list = useListState('type', 'product_id', 'warehouse_id', 'date_from', 'date_to');
   const movements = useStockMovements(list.filters);
-  const [levelSearch, setLevelSearch] = useState('');
-  const shownLevels = levels?.filter((l: any) => matches(levelSearch, l.product?.name, l.warehouse?.name));
   const stockIn  = useStockIn();
   const stockOut = useStockOut();
   const transfer = useTransfer();
@@ -147,79 +142,41 @@ export default function StockPage() {
       )}
 
       <section className="space-y-2">
-        <Toolbar>
-          <h2 className="font-semibold me-2">{t('Current stock')}</h2>
-          <SearchBox value={levelSearch} onChange={setLevelSearch} placeholder={t('Product or warehouse')} />
-          <ExportButtons className="ms-auto" name="stock-levels" />
-        </Toolbar>
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Product')}</TableHead>
-                <TableHead>{t('Warehouse')}</TableHead>
-                <TableHead className="text-end">{t('Quantity')}</TableHead>
-                <TableHead className="text-end">{t('Reserved')}</TableHead>
-                <TableHead className="text-end">{t('Free')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shownLevels?.length ? shownLevels.map((l: any) => (
-                <TableRow key={`${l.product?.id}-${l.warehouse?.id}`}>
-                  <TableCell className="font-medium"><bdi>{l.product?.name}</bdi></TableCell>
-                  <TableCell>{l.warehouse?.name}</TableCell>
-                  <TableCell className="text-end">{formatNumber(l.qty)}</TableCell>
-                  <TableCell className="text-end">{l.reserved ? formatNumber(l.reserved) : '—'}</TableCell>
-                  <TableCell className="text-end">{formatNumber(l.free)}</TableCell>
-                </TableRow>
-              )) : (
-                <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-6">{levelSearch ? t('Nothing matches the search.') : t('No stock yet.')}</TableCell></TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <h2 className="font-semibold">{t('Current stock')}</h2>
+        <LocalTable
+          rows={levels?.map((l: any) => ({ ...l, id: `${l.product?.id}-${l.warehouse?.id}` }))} loading={levelsLoading}
+          exportName="stock-levels" placeholder={t('Product or warehouse')} empty={t('No stock yet.')}
+          columns={[
+            { label: t('Product'), value: (l: any) => l.product?.name, cell: (l) => <bdi className="font-medium">{l.product?.name}</bdi> },
+            { label: t('Warehouse'), value: (l) => l.warehouse?.name, card: 'subtitle', cell: (l) => l.warehouse?.name },
+            { label: t('Quantity'), value: (l) => l.qty, end: true, cell: (l) => formatNumber(l.qty) },
+            { label: t('Reserved'), value: (l) => l.reserved, end: true, cell: (l) => (l.reserved ? formatNumber(l.reserved) : null) },
+            { label: t('Free'), value: (l) => l.free, end: true, cell: (l) => formatNumber(l.free) },
+          ]}
+        />
       </section>
 
       <section className="space-y-2">
         <h2 className="font-semibold">{t('Movement history')}</h2>
-        <ListFilters list={list} dates exportName="stock-movements" placeholder={t('Product name or SKU')}>
-          <FilterSelect list={list} name="type" all={t('All types')} values={['in', 'out', 'transfer']} />
-          <FilterSelect list={list} name="product_id" all={t('All products')}
-            options={(products ?? []).map((p: { id: number; name: string }) => ({ value: p.id, label: p.name }))} />
-          <FilterSelect list={list} name="warehouse_id" all={t('All warehouses')}
-            options={(warehouses ?? []).map((w: { id: number; name: string }) => ({ value: w.id, label: w.name }))} />
-        </ListFilters>
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t('Type')}</TableHead>
-                <TableHead>{t('Product')}</TableHead>
-                <TableHead>{t('Warehouse')}</TableHead>
-                <TableHead className="text-end">{t('Qty')}</TableHead>
-                <TableHead className="text-end">{t('Cost / unit')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {movements.isLoading ? (
-                <TableRow><TableCell colSpan={6} className="text-muted-foreground">{t('Loading…')}</TableCell></TableRow>
-              ) : movements.data?.data.length ? movements.data.data.map((m: any) => (
-                <TableRow key={m.id}>
-                  <TableCell>{formatDate(m.date)}</TableCell>
-                  <TableCell><Badge><Icon name={typeIcon[m.type] ?? 'inventory'} />{term(m.type)}</Badge></TableCell>
-                  <TableCell className="font-medium"><bdi>{m.product?.name}</bdi></TableCell>
-                  <TableCell>{m.warehouse?.name}</TableCell>
-                  <TableCell className="text-end">{formatNumber(m.qty)}</TableCell>
-                  <TableCell className="text-end">{formatCents(m.cost_per_unit ?? 0)}</TableCell>
-                </TableRow>
-              )) : (
-                <TableRow><TableCell colSpan={6} className="text-center text-muted-foreground py-6">{list.filtered ? t('Nothing matches the filters.') : t('No movements yet.')}</TableCell></TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-        <ListPager list={list} query={movements} />
+        <DataTable
+          list={list} query={movements} dates exportName="stock-movements" placeholder={t('Product name or SKU')}
+          empty={t('No movements yet.')}
+          filters={<>
+            <FilterSelect list={list} name="type" all={t('All types')} values={['in', 'out', 'transfer']} />
+            <FilterSelect list={list} name="product_id" all={t('All products')}
+              options={(products ?? []).map((p: { id: number; name: string }) => ({ value: p.id, label: p.name }))} />
+            <FilterSelect list={list} name="warehouse_id" all={t('All warehouses')}
+              options={(warehouses ?? []).map((w: { id: number; name: string }) => ({ value: w.id, label: w.name }))} />
+          </>}
+          columns={[
+            { label: t('Date'), sort: 'date', cell: (m) => formatDate(m.date) },
+            { label: t('Type'), sort: 'type', card: 'badge', cell: (m) => <Badge><Icon name={typeIcon[m.type] ?? 'inventory'} />{term(m.type)}</Badge> },
+            { label: t('Product'), sort: 'product.name', card: 'title', cell: (m) => <bdi className="font-medium">{m.product?.name}</bdi> },
+            { label: t('Warehouse'), sort: 'warehouse.name', card: 'subtitle', cell: (m) => m.warehouse?.name },
+            { label: t('Qty'), sort: 'qty', end: true, cell: (m) => formatNumber(m.qty) },
+            { label: t('Cost / unit'), sort: 'cost_per_unit', end: true, cell: (m) => formatCents(m.cost_per_unit ?? 0) },
+          ]}
+        />
       </section>
     </div>
   );

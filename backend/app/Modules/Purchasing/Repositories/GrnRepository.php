@@ -21,6 +21,8 @@ class GrnRepository extends BaseRepository implements GrnRepositoryInterface
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = ['id', 'purchase_order_id', 'purchaseOrder.vendor.name', 'warehouse.name', 'date', 'status'];
+
     public function __construct(GoodsReceivedNote $model)
     {
         parent::__construct($model);

@@ -19,6 +19,13 @@ class ManufacturingOrderRepository extends BaseRepository implements Manufacturi
 
     protected const ORDER = ['date' => 'desc', 'id' => 'desc'];
 
+    protected const SORTS = [
+        'number', 'product.name', 'warehouse.name', 'status',
+        'date' => 'coalesce(done_on, date)',
+        'qty' => 'coalesce(produced_qty, qty)',
+        'total_cost' => 'material_cost + labour_cost',
+    ];
+
     public function __construct(ManufacturingOrder $model)
     {
         parent::__construct($model);

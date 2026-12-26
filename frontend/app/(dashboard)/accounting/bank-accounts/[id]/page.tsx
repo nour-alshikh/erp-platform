@@ -13,6 +13,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { PageSkeleton } from '@/components/ui/PageSkeleton';
 
 export default function BankAccountPage() {
   const { id } = useParams<{ id: string }>();
@@ -20,7 +21,7 @@ export default function BankAccountPage() {
   const { hasPermission } = usePermissions();
   const [importing, setImporting] = useState(false);
 
-  if (isLoading) return <p className="text-muted-foreground">{t('Loading…')}</p>;
+  if (isLoading) return <PageSkeleton />;
   if (!data) return <p className="text-destructive">{t('Bank account not found.')}</p>;
 
   const { account, statements } = data;

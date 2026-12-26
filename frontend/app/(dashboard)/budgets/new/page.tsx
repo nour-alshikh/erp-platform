@@ -5,6 +5,7 @@ import { useCompany } from '@/lib/hooks/useSettings';
 import type { Account } from '@/lib/types/accounting';
 import { t } from '@/lib/i18n';
 import { BudgetForm } from '@/components/budgets/BudgetForm';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 
 export default function NewBudgetPage() {
   const { data: accounts } = useAccounts() as { data?: Account[] };
@@ -15,7 +16,7 @@ export default function NewBudgetPage() {
       <h1 className="text-2xl font-bold">{t('New Budget')}</h1>
       {accounts && company
         ? <BudgetForm accounts={accounts} thisYear={company.fiscal_year_start} />
-        : <p className="text-muted-foreground">{t('Loading…')}</p>}
+        : <TableSkeleton />}
     </div>
   );
 }

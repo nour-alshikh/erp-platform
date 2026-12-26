@@ -18,6 +18,8 @@ class EmployeeRepository extends BaseRepository implements EmployeeRepositoryInt
 
     protected const ORDER = ['name' => 'asc', 'id' => 'asc'];
 
+    protected const SORTS = ['name', 'department.name', 'position.name', 'base_salary', 'status'];
+
     public function __construct(Employee $model)
     {
         parent::__construct($model);

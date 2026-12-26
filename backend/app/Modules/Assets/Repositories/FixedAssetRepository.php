@@ -20,6 +20,11 @@ class FixedAssetRepository extends BaseRepository implements FixedAssetRepositor
 
     protected const DATE = 'purchase_date';
 
+    protected const SORTS = [
+        'number', 'name', 'category', 'purchase_date', 'status', 'cost',
+        'book_value' => "case when status = 'active' then 1.0 * cost - accumulated_depreciation else 0 end",
+    ];
+
     public function __construct(FixedAsset $model)
     {
         parent::__construct($model);

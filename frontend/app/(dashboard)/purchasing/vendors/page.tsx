@@ -8,22 +8,14 @@ import { Field, FormPanel, apiError } from '@/components/forms';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { toast } from 'sonner';
-import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { usePermissions } from '@/lib/hooks/usePermissions';
 
 export default function VendorsPage() {
+  const { hasPermission } = usePermissions();
   const list = useListState();
   const vendors = useVendors(list.filters);
   const deleteMutation = useDeleteVendor();
@@ -86,53 +78,22 @@ export default function VendorsPage() {
         </FormPanel>
       )}
 
-      <ListFilters list={list} exportName="vendors" placeholder={t('Name, email or phone')} />
-
-      {vendors.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Name')}</TableHead>
-                <TableHead>{t('Email')}</TableHead>
-                <TableHead>{t('Phone')}</TableHead>
-                <TableHead className="text-end">{t('Terms (days)')}</TableHead>
-                <TableHead className="text-end">{t('AP Balance')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {vendors.data?.data.length ? (
-                vendors.data.data.map((v: any) => (
-                  <TableRow key={v.id}>
-                    <TableCell className="font-medium">{v.name}</TableCell>
-                    <TableCell>{v.email ?? '—'}</TableCell>
-                    <TableCell><bdi>{v.phone ?? '—'}</bdi></TableCell>
-                    <TableCell className="text-end">{formatNumber(v.payment_terms_days)}</TableCell>
-                    <TableCell className="text-end">{formatCents(v.balance)}</TableCell>
-                    <TableCell className="text-end space-x-2 whitespace-nowrap">
-                      <IconButton icon="summarize" label={t('Statement')} href={`/purchasing/vendors/${v.id}/statement`} />
-                      <PermissionGate permission="edit-purchasing">
-                        <IconButton icon="edit" label={t('Edit')} onClick={() => openEdit(v)} />
-                      </PermissionGate>
-                      <PermissionGate permission="delete-purchasing">
-                        <IconButton icon="delete" label={t('Delete')} variant="danger" onClick={() => handleDelete(v.id, v.name)} pending={deleteMutation.isPending} />
-                      </PermissionGate>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={6}>
-                    {list.filtered ? t('Nothing matches the filters.') : t('No vendors found.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={vendors} />
+      <DataTable
+        list={list} query={vendors} exportName="vendors" placeholder={t('Name, email or phone')}
+        empty={t('No vendors found.')}
+        columns={[
+          { label: t('Name'), sort: 'name', cell: (v) => <span className="font-medium">{v.name}</span> },
+          { label: t('Email'), sort: 'email', card: 'subtitle', cell: (v) => v.email },
+          { label: t('Phone'), sort: 'phone', cell: (v) => v.phone && <bdi>{v.phone}</bdi> },
+          { label: t('Terms (days)'), sort: 'payment_terms_days', end: true, cell: (v) => formatNumber(v.payment_terms_days) },
+          { label: t('AP Balance'), sort: 'balance', end: true, cell: (v) => formatCents(v.balance) },
+        ]}
+        actions={(v) => [
+          { icon: 'summarize', label: t('Statement'), href: `/purchasing/vendors/${v.id}/statement` },
+          hasPermission('edit-purchasing') && { icon: 'edit', label: t('Edit'), onSelect: () => openEdit(v) },
+          hasPermission('delete-purchasing') && { icon: 'delete', label: t('Delete'), danger: true, pending: deleteMutation.isPending, onSelect: () => handleDelete(v.id, v.name) },
+        ]}
+      />
     </div>
   );
 }

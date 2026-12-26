@@ -10,23 +10,15 @@ import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow, TableEmpty,
-} from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { LocalTable } from '@/components/DataTable';
 
 export default function AttendancePage() {
   const [employeeId, setEmployeeId] = useState<number | null>(null);
   const [month, setMonth] = useState(() => today().slice(0, 7));
 
   const { data: employees } = useEmployeeOptions();
-  const { data: attendance, isLoading } = useAttendance(employeeId ?? 0, month);
+  const { data: attendance, isError } = useAttendance(employeeId ?? 0, month);
   const clockIn  = useClockIn();
   const clockOut = useClockOut();
   const manual   = useManualAttendance();
@@ -121,42 +113,19 @@ export default function AttendancePage() {
         </FormPanel>
       )}
 
-      {!employeeId ? (
-        <p className="text-muted-foreground text-sm">{t('Select an employee to view attendance.')}</p>
-      ) : isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Date')}</TableHead>
-                <TableHead>{t('Clock In')}</TableHead>
-                <TableHead>{t('Clock Out')}</TableHead>
-                <TableHead>{t('Type')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {attendance?.length ? (
-                attendance.map((a: any) => (
-                  <TableRow key={a.id}>
-                    <TableCell>{formatDate(a.date)}</TableCell>
-                    <TableCell>{formatTime(a.clock_in)}</TableCell>
-                    <TableCell>{formatTime(a.clock_out)}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={a.type} />
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableEmpty colSpan={4}>
-                    {t('No records for this period.')}
-                  </TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      {!employeeId
+        ? <p className="text-sm text-muted-foreground">{t('Select an employee to view attendance.')}</p>
+        : (
+          <LocalTable
+            plain rows={attendance} failed={isError} empty={t('No records for this period.')}
+            columns={[
+              { label: t('Date'), value: (a: any) => a.date, cell: (a) => formatDate(a.date) },
+              { label: t('Clock In'), value: (a) => a.clock_in, cell: (a) => formatTime(a.clock_in) },
+              { label: t('Clock Out'), value: (a) => a.clock_out, cell: (a) => formatTime(a.clock_out) },
+              { label: t('Type'), value: (a) => a.type, card: 'badge', cell: (a) => <StatusBadge status={a.type} /> },
+            ]}
+          />
+        )}
     </div>
   );
 }

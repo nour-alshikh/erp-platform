@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/table';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { StatCard, TotalCard, type StatTone } from '@/components/ui/stat-card';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 
 const bucketLabels: Record<string, string> = {
   current: msg('Current'),
@@ -45,7 +46,7 @@ export default function ApAgingPage() {
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('AP Aging Report')}</h1>
 
       {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : data ? (
         <>
           {/* Bucket summary */}

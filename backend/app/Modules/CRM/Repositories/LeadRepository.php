@@ -16,6 +16,8 @@ class LeadRepository extends BaseRepository implements LeadRepositoryInterface
 
     protected const DATE = 'created_at';
 
+    protected const SORTS = ['name', 'company_name', 'phone', 'source', 'status', 'assignedTo.name', 'created_at'];
+
     public function __construct(Lead $model)
     {
         parent::__construct($model);

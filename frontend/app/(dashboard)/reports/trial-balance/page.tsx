@@ -14,6 +14,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { TableSkeleton } from '@/components/ui/TableSkeleton';
 
 function monthStart() { return today().slice(0, 8) + '01'; }
 
@@ -34,7 +35,7 @@ export default function TrialBalancePage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('Trial Balance')}</h1>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           <ExportButtons name="trial-balance" filters={query} />
           <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
         </div>
@@ -58,7 +59,7 @@ export default function TrialBalancePage() {
       </div>
 
       {isLoading ? (
-        <p className="text-muted-foreground">{t('Loading…')}</p>
+        <TableSkeleton />
       ) : data ? (
         <>
           <p className="text-sm text-muted-foreground print:text-center">

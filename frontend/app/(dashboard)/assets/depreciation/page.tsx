@@ -1,6 +1,5 @@
 'use client';
 
-import { Fragment, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import type { DepreciationRun } from '@/lib/api/assets';
@@ -11,20 +10,16 @@ import { t } from '@/lib/i18n';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { DepreciationDue, monthOf } from '@/components/assets/DepreciationDue';
 import { apiError } from '@/components/forms';
-import { ListPager } from '@/components/lists';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { TableSkeleton } from '@/components/ui/TableSkeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
-import { IconButton } from '@/components/ui/icon-button';
+import { DataTable } from '@/components/DataTable';
+import { FilterSelect } from '@/components/lists';
 
 export default function DepreciationPage() {
-  const list = useListState();
+  const list = useListState('status');
   const runs = useDepreciationRuns(list.filters);
   const { data: summary } = useAssetSummary();
   const { hasPermission } = usePermissions();
   const undo = useUndoRun();
-  const [open, setOpen] = useState<number | null>(null);
-  const rows = runs.data?.data;
 
   function handleUndo(run: DepreciationRun) {
     if (!confirm(t('Undo the depreciation of {month}? A reversing entry will be posted.', { month: monthOf(run.month) }))) return;
@@ -43,58 +38,31 @@ export default function DepreciationPage() {
       </p>
       <DepreciationDue />
 
-      {runs.isLoading ? (
-        <TableSkeleton />
-      ) : (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Month')}</TableHead>
-                <TableHead>{t('Assets')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead className="text-end">{t('Amount')}</TableHead>
-                <TableHead />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {rows?.length ? rows.map((run) => (
-                <Fragment key={run.id}>
-                  <TableRow>
-                    <TableCell className="font-medium">{monthOf(run.month)}</TableCell>
-                    <TableCell>
-                      <button className="font-medium text-brand underline-offset-4 hover:underline" aria-expanded={open === run.id} onClick={() => setOpen(open === run.id ? null : run.id)}>
-                        {t('Assets: {count}', { count: formatNumber(run.lines.length) })}
-                      </button>
-                    </TableCell>
-                    <TableCell><StatusBadge status={run.status} /></TableCell>
-                    <TableCell className={`text-end font-medium ${run.status === 'cancelled' ? 'line-through text-muted-foreground' : ''}`}>{formatCents(run.amount)}</TableCell>
-                    <TableCell className="text-end whitespace-nowrap">
-                      {run.journal_entry_id && <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${run.journal_entry_id}`}>{t('Journal entry')}</Link>}
-                      {run.id === summary?.last_run_id && hasPermission('manage-journals') && (
-                        <IconButton icon="undo" label={t('Undo')} variant="danger" className="ms-2" pending={undo.isPending} onClick={() => handleUndo(run)} />
-                      )}
-                    </TableCell>
-                  </TableRow>
-                  {open === run.id && run.lines.map((line) => (
-                    <TableRow key={line.id} className="bg-muted/30">
-                      <TableCell />
-                      <TableCell colSpan={2}>
-                        <Link className="hover:underline" href={`/assets/fixed-assets/${line.asset_id}`}>{line.number} · <bdi>{line.name}</bdi></Link>
-                      </TableCell>
-                      <TableCell className="text-end">{formatCents(line.amount)}</TableCell>
-                      <TableCell />
-                    </TableRow>
-                  ))}
-                </Fragment>
-              )) : (
-                <TableEmpty colSpan={5}>{t('No depreciation recorded yet.')}</TableEmpty>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-      <ListPager list={list} query={runs} />
+      <DataTable
+        list={list} query={runs} search={false}
+        empty={t('No depreciation recorded yet.')}
+        filters={<FilterSelect list={list} name="status" all={t('All statuses')} values={['posted', 'cancelled']} />}
+        columns={[
+          { label: t('Month'), sort: 'month', cell: (run) => <span className="font-medium">{monthOf(run.month)}</span> },
+          { label: t('Assets'), end: true, cell: (run) => formatNumber(run.lines.length) },
+          { label: t('Status'), sort: 'status', card: 'badge', cell: (run) => <StatusBadge status={run.status} /> },
+          { label: t('Amount'), sort: 'amount', end: true, cell: (run) => <span className={run.status === 'cancelled' ? 'text-muted-foreground line-through' : 'font-medium'}>{formatCents(run.amount)}</span> },
+        ]}
+        details={(run) => (
+          <ul className="divide-y">
+            {run.lines.map((line) => (
+              <li key={line.id} className="flex flex-wrap justify-between gap-x-4 py-1.5">
+                <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/assets/fixed-assets/${line.asset_id}`}>{line.number} · <bdi>{line.name}</bdi></Link>
+                {formatCents(line.amount)}
+              </li>
+            ))}
+          </ul>
+        )}
+        actions={(run) => [
+          !!run.journal_entry_id && { icon: 'menu_book', label: t('Journal entry'), href: `/accounting/journal-entries/${run.journal_entry_id}` },
+          run.id === summary?.last_run_id && hasPermission('manage-journals') && { icon: 'undo', label: t('Undo'), danger: true, pending: undo.isPending, onSelect: () => handleUndo(run) },
+        ]}
+      />
     </div>
   );
 }
