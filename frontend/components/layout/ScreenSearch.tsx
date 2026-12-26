@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import { msg, t } from '@/lib/i18n';
 import { useNav } from '@/lib/nav';
 import { cn } from '@/lib/utils';
+import { plain } from '@/lib/utils/search';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { Input } from '@/components/ui/input';
 
@@ -16,9 +17,6 @@ const lists = [
   { label: msg('Search invoices for “{text}”'),  href: '/sales/invoices',     permission: 'view-sales' },
   { label: msg('Search vendors for “{text}”'),   href: '/purchasing/vendors', permission: 'view-purchasing' },
 ];
-
-/** The same letter is written in more than one way in Arabic. */
-const plain = (text: string) => text.toLowerCase().replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
 /** Goes to a screen by its name, in either language, or searches one of the main lists. Ctrl+K opens it. */
 export function ScreenSearch({ className }: { className?: string }) {

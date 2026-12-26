@@ -32,7 +32,7 @@
 - **Controller رفيع ← Service ← Repository.** مفيش `DB::` في الـ Services، والـ validation في FormRequest، والـ response في Resource.
 - **`company_id` و soft deletes** على أي جدول جديد، وأي `exists` في الـ validation يبقى `InCompany::exists('table')`.
 - **صلاحية Spatie** لأي route جديد، وإضافة اللينك في `Sidebar.tsx` تحت نفس الصلاحية.
-- **الـ dropdowns:** استخدم `SelectField` من `components/forms.tsx` وجواه `<option>` عادي. شكل الحقول وحالاتها في `components/ui/field-styles.ts`، والارتفاع الافتراضي للحقول والزراير `h-10`، فمتحطش ارتفاع خاص لحقل.
+- **الـ dropdowns:** استخدم `SelectField` من `components/forms.tsx` وجواه `<option>` عادي. القائمة اللي فيها أكتر من 12 اختيار بيظهر فيها بحث لوحدها. شكل الحقول وحالاتها في `components/ui/field-styles.ts`، والارتفاع الافتراضي للحقول والزراير `h-10`، فمتحطش ارتفاع خاص لحقل.
 - **الاختبار:** تقارير SQL بتستخدم دوال MySQL، فالاختبارات لازم تشتغل على MySQL/MariaDB (قاعدة `erp_verify`)، مش SQLite. **ممنوع `migrate:fresh` على `erp_db`.**
 - **كل بند يخلص بـ:** feature test أو أكتر + `npm run types` + `npm run lint` + `npm run build` + تحديث دليل الاستخدام (`docs/user-guide/index.html`) لو البند بيغيّر حاجة المستخدم بيشوفها.
 

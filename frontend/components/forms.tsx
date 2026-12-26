@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SEARCH_ABOVE, SearchSelect } from '@/components/ui/search-select';
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from '@/components/ui/select';
 
 /** Pulls a readable message out of an axios/Laravel error response. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -65,7 +66,7 @@ function readChoices(children: ReactNode): { title?: string; choices: Choice[] }
 
 /**
  * The dropdown. Written like a `<select>`, with `<option>`s inside; `className` places it, as with any box.
- * When it is required, the choice with an empty value is what shows until something is chosen, and is not in the list.
+ * A long list gets a search box. When it is required, the choice with an empty value is what shows until something is chosen, and is not in the list.
  */
 export function SelectField({ value, onChange, required, disabled, autoFocus, className, children, 'aria-label': label }: {
   value: string | number;
@@ -83,29 +84,37 @@ export function SelectField({ value, onChange, required, disabled, autoFocus, cl
   const all = groups.flatMap((group) => group.choices);
   const longest = all.reduce((text, choice) => (choice.label.length > text.length ? choice.label : text), '');
 
+  const shown = groups.map((group) => ({ ...group, choices: group.choices.filter((choice) => choice.value || !required) }));
+  const choose = (next: string | null) => { if (next !== null && next !== chosen) onChange({ target: { value: next } }); };
+  const field = { name, value: chosen, required, disabled };
+
+  const text = (
+    <span className="grid min-w-0 flex-1 text-start">
+      <span data-slot="select-value" className="truncate">{all.find((choice) => choice.value === chosen)?.label ?? ' '}</span>
+      {/* Keeps the width of the longest choice, so that choosing does not move what is beside it. */}
+      <span aria-hidden className="invisible h-0 truncate">{longest}</span>
+    </span>
+  );
+
+  // The name puts the hidden input under this box, and with it the message of the browser about a missing value.
   return (
     <div className={cn('relative w-full min-w-0 [&>input]:start-1/2 [&>input]:bottom-0', className)}>
-      {/* The name puts the hidden input under this box, and with it the message of the browser about a missing value. */}
-      <Select name={name} items={all} value={chosen} required={required} disabled={disabled}
-        onValueChange={(next) => { if (next !== null && next !== chosen) onChange({ target: { value: next } }); }}>
-        <SelectTrigger aria-label={label} autoFocus={autoFocus}>
-          <span className="grid min-w-0 flex-1">
-            <SelectValue>{all.find((choice) => choice.value === chosen)?.label ?? ' '}</SelectValue>
-            {/* Keeps the width of the longest choice, so that choosing does not move what is beside it. */}
-            <span aria-hidden className="invisible h-0 truncate">{longest}</span>
-          </span>
-        </SelectTrigger>
-        <SelectContent>
-          {all.some((choice) => choice.value) ? groups.map((group, i) => (
-            <SelectGroup key={i}>
-              {group.title && <SelectLabel>{group.title}</SelectLabel>}
-              {group.choices.filter((choice) => choice.value || !required).map((choice) => (
-                <SelectItem key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</SelectItem>
-              ))}
-            </SelectGroup>
-          )) : <p className="px-2.5 py-2 text-sm text-muted-foreground">{t('Nothing to choose from yet')}</p>}
-        </SelectContent>
-      </Select>
+      {all.length > SEARCH_ABOVE ? (
+        <SearchSelect {...field} groups={shown} onValueChange={choose} aria-label={label} autoFocus={autoFocus}
+          searchText={t('Search…')} emptyText={t('Nothing matches the search.')}>{text}</SearchSelect>
+      ) : (
+        <Select {...field} items={all} onValueChange={choose}>
+          <SelectTrigger aria-label={label} autoFocus={autoFocus}>{text}</SelectTrigger>
+          <SelectContent>
+            {all.some((choice) => choice.value) ? shown.map((group, i) => (
+              <SelectGroup key={i}>
+                {group.title && <SelectLabel>{group.title}</SelectLabel>}
+                {group.choices.map((choice) => <SelectItem key={choice.value} value={choice.value} disabled={choice.disabled}>{choice.label}</SelectItem>)}
+              </SelectGroup>
+            )) : <p className="px-2.5 py-2 text-sm text-muted-foreground">{t('Nothing to choose from yet')}</p>}
+          </SelectContent>
+        </Select>
+      )}
     </div>
   );
 }
