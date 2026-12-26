@@ -20,9 +20,10 @@ const directional: IconName[] = ['arrow_forward', 'chevron_right', 'chevron_left
 export function Icon({ name, className }: { name: IconName; className?: string }) {
   return (
     <svg
-      data-slot="icon" data-move={moves[name] ?? 'grow'} viewBox="0 0 24 24" fill="currentColor" aria-hidden
+      data-slot="icon" data-move={moves[name] ?? 'grow'} viewBox="0 -960 960 960" fill="currentColor" aria-hidden
       className={cn(directional.includes(name) && 'rtl:-scale-x-100', className)}
-      dangerouslySetInnerHTML={{ __html: iconPaths[name] }}
-    />
+    >
+      <path d={iconPaths[name]} />
+    </svg>
   );
 }

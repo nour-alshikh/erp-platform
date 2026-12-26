@@ -108,9 +108,6 @@
 [data-slot="icon"] {
   --toward: 1;
   transition: rotate 300ms ease-in-out, translate 300ms ease-in-out, transform 300ms ease-in-out;
-  & [opacity] {
-    transition: opacity 300ms ease-in-out;
-  }
   [dir="rtl"] & {
     --toward: -1;
   }
@@ -119,11 +116,13 @@
   }
 }
 
+/* As thin as the icons of the buttons. */
+.lucide {
+  stroke-width: 1.5;
+}
+
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   :is(button:not(:disabled), a):hover > [data-slot="icon"] {
-    & [opacity] {
-      opacity: 0.6;
-    }
     &[data-move="grow"] { transform: scale(1.14); }
     &[data-move="turn"] { rotate: 90deg; }
     &[data-move="spin"] { rotate: 180deg; }
@@ -159,7 +158,7 @@
   /*
    * Colour roles of Material 3, with the colours of this app:
    * primary (navy, teal in the dark) for the main action, brand (teal) for links and money that comes in,
-   * tertiary (violet) for what is chosen, focused or belongs to the user. Status colours mean a status only.
+   * tertiary (blue) for what is chosen, focused or belongs to the user. Status colours mean a status only.
    */
   :root {
     color-scheme: light;
@@ -175,8 +174,8 @@
     --secondary-foreground: #1e2939;
     --muted: #f3f5f7;
     --muted-foreground: #626c7a;
-    --accent: #f6edff;
-    --accent-foreground: #4f378b;
+    --accent: #e8f1fa;
+    --accent-foreground: #1a4a72;
     --brand: #0c736c;
     --destructive: #b02525;
     --destructive-foreground: #ffffff;
@@ -184,73 +183,73 @@
     --success: #047857;
     --warning: #9f4a08;
     --info: #2563a8;
-    --tertiary: #6750a4;
+    --tertiary: #33618d;
     --tertiary-foreground: #ffffff;
-    --tertiary-container: #eaddff;
-    --tertiary-container-foreground: #4f378b;
+    --tertiary-container: #d5e6f7;
+    --tertiary-container-foreground: #1a4a72;
     --border: #e5e9ed;
     --input: #d9dfe5;
-    --ring: #6750a4;
+    --ring: #33618d;
     --chart-1: #0c736c;
     --chart-2: #d97706;
     --chart-3: #2563a8;
-    --chart-4: #6750a4;
+    --chart-4: #5a67b0;
     --chart-5: #7b8794;
     --radius: 0.5rem;
     --sidebar: #f8f9fb;
     --sidebar-foreground: #1e2939;
     --sidebar-primary: #1e2939;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #eceaf1;
+    --sidebar-accent: #e9edf2;
     --sidebar-accent-foreground: #1e2939;
     --sidebar-border: #e8ecef;
-    --sidebar-ring: #6750a4;
+    --sidebar-ring: #33618d;
   }
-  /* The neutral tones of Material 3, two steps lighter than its own so that nothing is near black. Screen only: paper always uses the light colours. */
+  /* Near black, each surface a step lighter than the one below it. Screen only: paper always uses the light colours. */
   @media screen {
     .dark {
       color-scheme: dark;
-      --background: #211f26;
-      --foreground: #e6e0e9;
-      --card: #2b2930;
-      --card-foreground: #e6e0e9;
-      --popover: #36343b;
-      --popover-foreground: #e6e0e9;
+      --background: #101113;
+      --foreground: #e6e7ea;
+      --card: #18191c;
+      --card-foreground: #e6e7ea;
+      --popover: #212327;
+      --popover-foreground: #e6e7ea;
       --primary: #3db8a9;
       --primary-foreground: #0e2320;
-      --secondary: #48464c;
-      --secondary-foreground: #e6e0e9;
-      --muted: #36343b;
-      --muted-foreground: #cac4d0;
-      --accent: #4a4458;
-      --accent-foreground: #eaddff;
+      --secondary: #2c2e33;
+      --secondary-foreground: #e6e7ea;
+      --muted: #1f2125;
+      --muted-foreground: #a9adb6;
+      --accent: #22303f;
+      --accent-foreground: #cfe4fa;
       --brand: #4fc4b5;
       --destructive: #f79c97;
       --destructive-foreground: #601410;
-      --outline: #79747e;
+      --outline: #6c7079;
       --success: #5cc99a;
       --warning: #f0a94b;
       --info: #82b4ee;
-      --tertiary: #d0bcff;
-      --tertiary-foreground: #381e72;
-      --tertiary-container: #4f378b;
-      --tertiary-container-foreground: #eaddff;
-      --border: #45424b;
-      --input: #605d66;
-      --ring: #d0bcff;
+      --tertiary: #9ecaf7;
+      --tertiary-foreground: #0b3353;
+      --tertiary-container: #1f4467;
+      --tertiary-container-foreground: #d3e6fb;
+      --border: #2a2c31;
+      --input: #4a4d55;
+      --ring: #9ecaf7;
       --chart-1: #3dafa1;
       --chart-2: #e5953a;
       --chart-3: #6fa3e0;
-      --chart-4: #b69df8;
+      --chart-4: #98a5ea;
       --chart-5: #938f99;
-      --sidebar: #1d1b20;
-      --sidebar-foreground: #e6e0e9;
+      --sidebar: #0b0c0d;
+      --sidebar-foreground: #e6e7ea;
       --sidebar-primary: #0f766e;
       --sidebar-primary-foreground: #ffffff;
-      --sidebar-accent: #322f35;
-      --sidebar-accent-foreground: #e6e0e9;
-      --sidebar-border: #36343b;
-      --sidebar-ring: #d0bcff;
+      --sidebar-accent: #1d1f23;
+      --sidebar-accent-foreground: #e6e7ea;
+      --sidebar-border: #222428;
+      --sidebar-ring: #9ecaf7;
     }
   }
   * {

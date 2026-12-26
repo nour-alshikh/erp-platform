@@ -50,7 +50,7 @@ const tones = {
   teal:   { tile: 'bg-chart-1',     wash: 'from-chart-1/10',     line: 'var(--chart-1)' },
   orange: { tile: 'bg-chart-2',     wash: 'from-chart-2/10',     line: 'var(--chart-2)' },
   blue:   { tile: 'bg-info',        wash: 'from-info/10',        line: 'var(--info)' },
-  violet: { tile: 'bg-tertiary',    wash: 'from-tertiary/10',    line: 'var(--tertiary)' },
+  indigo: { tile: 'bg-chart-4',     wash: 'from-chart-4/10',     line: 'var(--chart-4)' },
   red:    { tile: 'bg-destructive', wash: 'from-destructive/10', line: 'var(--destructive)' },
 };
 
@@ -167,7 +167,7 @@ function DashboardFigures() {
           history={months.map((m) => m.revenue)} className="sm:col-span-2 xl:col-span-1" />
         <KpiCard label={t('Expenses MTD')} value={kpis?.expenses_mtd ?? 0} loading={kpisLoading} icon={Wallet} tone="orange"
           history={months.map((m) => m.expenses)} className="lg:col-span-2 xl:col-span-1" />
-        <KpiCard label={t('Net Profit MTD')} value={profit} loading={kpisLoading} icon={Scale} tone={profit < 0 ? 'red' : 'violet'}
+        <KpiCard label={t('Net Profit MTD')} value={profit} loading={kpisLoading} icon={Scale} tone={profit < 0 ? 'red' : 'indigo'}
           history={months.map((m) => m.revenue - m.expenses)} className="lg:col-span-2 xl:col-span-1" />
         <KpiCard label={t('Outstanding AR')} value={kpis?.outstanding_ar ?? 0} loading={kpisLoading} icon={HandCoins} tone="teal"
           link={{ href: '/reports/ar-aging', label: t('AR Aging') }} className="lg:col-span-3 xl:col-span-1" />
