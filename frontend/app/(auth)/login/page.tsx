@@ -6,11 +6,11 @@ import { useAuth } from '@/lib/hooks/useAuth';
 import type { SessionUser } from '@/lib/types/auth';
 import { Field, apiError } from '@/components/forms';
 import { t } from '@/lib/i18n';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
 
 export default function LoginPage() {
   const { login, switchCompany } = useAuth();
@@ -48,12 +48,12 @@ export default function LoginPage() {
   if (choices) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-sidebar">
-        <Card className="w-full max-w-sm">
-          <CardHeader>
-            <CardTitle className="text-2xl text-center">{t('Choose a company')}</CardTitle>
+        <Card className="w-full max-w-sm space-y-6 p-6">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-bold text-center">{t('Choose a company')}</h1>
             <p className="text-sm text-center text-muted-foreground">{t('You can change it later from the menu.')}</p>
-          </CardHeader>
-          <CardContent className="space-y-2 max-h-96 overflow-y-auto">
+          </div>
+          <div className="-m-1 max-h-96 space-y-2 overflow-y-auto p-1">
             {choices.companies.map((company) => (
               <Button key={company.id} variant="outline" className="w-full h-auto py-3 justify-between whitespace-normal text-start" pending={loading} autoFocus={company.id === choices.company_id} onClick={() => openCompany(company.id)}>
                 <Icon name="business" />
@@ -61,7 +61,7 @@ export default function LoginPage() {
                 {company.id === choices.company_id && <span className="text-xs font-normal text-muted-foreground">{t('Last used')}</span>}
               </Button>
             ))}
-          </CardContent>
+          </div>
         </Card>
       </div>
     );
@@ -69,12 +69,11 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-sidebar">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl text-center">{t('ERP System')}</CardTitle>
+      <Card className="w-full max-w-sm space-y-6 p-6">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold text-center">{t('ERP System')}</h1>
           <p className="text-sm text-center text-muted-foreground">{t('Sign in to your account')}</p>
-        </CardHeader>
-        <CardContent>
+        </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <Field name="email" label={t('Email')} required>
               <Input
@@ -100,7 +99,6 @@ export default function LoginPage() {
               <Icon name="login" />{loading ? t('Signing in…') : t('Sign In')}
             </Button>
           </form>
-        </CardContent>
       </Card>
     </div>
   );

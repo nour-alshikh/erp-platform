@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { usePayroll, usePayrolls, usePayrollSettings, useRunPayroll } from '@/lib/hooks/useHR';
 import { monthName, monthNames } from '@/lib/utils/dates';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { PayrollRunDetails } from '@/components/hr/PayrollRunDetails';
 import { PayrollSettingsForm } from '@/components/hr/PayrollSettingsForm';
@@ -16,6 +17,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { cardStyles } from '@/components/ui/card';
 
 /** ?run= opens a month: the payslip links back with it. */
 export default function PayrollPage() {
@@ -57,7 +59,7 @@ export default function PayrollPage() {
 
       {showSettings && settings && <PayrollSettingsForm settings={settings} onClose={() => setShowSettings(false)} />}
 
-      <form onSubmit={handleRun} className="rounded-xl border bg-card p-6 flex flex-wrap items-end gap-3">
+      <form onSubmit={handleRun} className={cn(cardStyles, 'flex flex-wrap items-end gap-3 p-5')}>
         <Field name="month" label={t('Month')}>
           <SelectField value={month} onChange={(e) => setMonth(e.target.value)} className="w-40">
             {monthNames().map((m, i) => <option key={m} value={i + 1}>{m}</option>)}

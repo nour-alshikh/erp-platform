@@ -6,9 +6,11 @@ import { useAuth } from '@/lib/hooks/useAuth';
 import { useCrmUsers, useFollowUps } from '@/lib/hooks/useCrm';
 import { useListState } from '@/lib/hooks/useList';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { FollowUpItem } from '@/components/crm/FollowUps';
 import { SelectField } from '@/components/forms';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
+import { cardStyles } from '@/components/ui/card';
 
 export default function FollowUpsPage() {
   const list = useListState('when', 'type', 'assigned_to', 'date_from', 'date_to');
@@ -40,9 +42,9 @@ export default function FollowUpsPage() {
       {followUps.isLoading ? (
         <TableSkeleton />
       ) : rows?.length ? (
-        <ul className="divide-y rounded-lg border">{rows.map((f) => <FollowUpItem key={f.id} followUp={f} about />)}</ul>
+        <ul className={cn(cardStyles, 'divide-y')}>{rows.map((f) => <FollowUpItem key={f.id} followUp={f} about />)}</ul>
       ) : (
-        <p className="rounded-lg border p-8 text-center text-sm text-muted-foreground">
+        <p className={cn(cardStyles, 'p-8 text-center text-sm text-muted-foreground')}>
           {list.filtered ? t('Nothing matches the filters.') : t('Nothing planned for you. Plan follow-ups from the page of a lead or an opportunity.')}
         </p>
       )}

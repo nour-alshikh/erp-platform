@@ -8,6 +8,7 @@ import { OPEN_STAGES, type Stage } from '@/lib/api/crm';
 import { useConvertLead, useOpportunity, useRemoveOpportunity, useStage } from '@/lib/hooks/useCrm';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t, term } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents } from '@/lib/utils/money';
 import { OpportunityForm } from '@/components/crm/CrmForms';
@@ -17,6 +18,8 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
+import { Card, cardStyles } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 export default function OpportunityPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -108,16 +111,12 @@ export default function OpportunityPage() {
         </div>
       )}
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
-        {details.filter(([, value]) => value).map(([label, value]) => (
-          <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
-        ))}
-      </dl>
+      <Card><DetailList items={details} /></Card>
 
       {!!o.quotations?.length && (
         <section className="space-y-3">
           <h2 className="font-semibold">{t('Quotations')}</h2>
-          <ul className="divide-y rounded-lg border text-sm">
+          <ul className={cn(cardStyles, 'divide-y text-sm')}>
             {o.quotations.map((q) => (
               <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <span className="flex flex-wrap items-center gap-3">

@@ -15,6 +15,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { Notice } from '@/components/ui/notice';
 
 const typeLabel = { asset: msg('You own'), liability: msg('You owe'), equity: msg('Equity'), income: msg('Income this year'), expense: msg('Expenses this year') };
 
@@ -42,12 +44,12 @@ export default function OpeningBalancesPage() {
       </div>
 
       {status.is_saved ? (
-        <div className="rounded-xl border bg-card p-6 space-y-2">
+        <Card className="space-y-2">
           <p className="font-medium">{t('Opening balances were saved as of {date}.', { date: formatDate(status.date) })}</p>
           {status.journal_entry_id && (
             <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${status.journal_entry_id}`}>{t('See the opening entry')}</Link>
           )}
-        </div>
+        </Card>
       ) : !canSave ? (
         <p>{t('Opening balances are not saved yet. You do not have permission to enter them.')}</p>
       ) : !choices ? (
@@ -99,10 +101,10 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <div className="rounded-xl border bg-card p-4 text-sm space-y-1">
+      <Notice>
         <p>{t('Add your customers, vendors, products and warehouses first, because you choose from them here.')}</p>
         <p>{t('If you already recorded capital or stock by hand, do not enter the same amounts again: these balances are added to what is recorded.')}</p>
-      </div>
+      </Notice>
 
       <Field name="date" label={t('Opening date')} required className="max-w-52" hint={t('Enter the balances at the end of this day')}>
         <Input type="date" value={date} max={today()} onChange={(e) => setDate(e.target.value)} required />
@@ -139,7 +141,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
       <DocumentRows kind="vendor" parties={choices.vendors} openingDate={date} rows={bills} onChange={setBills} />
       <StockRows products={choices.products} warehouses={choices.warehouses} rows={stock} onChange={setStock} />
 
-      <div className="rounded-xl border bg-card p-6 space-y-4">
+      <Card className="space-y-4">
         <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
           <div><dt className="text-muted-foreground">{t('You own')}</dt><dd className="text-lg font-semibold">{formatCents(owned)}</dd></div>
           <div><dt className="text-muted-foreground">{t('You owe')}</dt><dd className="text-lg font-semibold">{formatCents(owed)}</dd></div>
@@ -147,7 +149,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
           <div><dt className="text-muted-foreground">{t('Owner equity (calculated)')}</dt><dd className="text-lg font-semibold">{formatCents(ownerEquity)}</dd></div>
         </dl>
         <Button type="submit" loading={save.isPending}><Icon name="save" />{save.isPending ? t('Saving…') : t('Save opening balances')}</Button>
-      </div>
+      </Card>
     </form>
   );
 }

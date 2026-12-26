@@ -28,6 +28,7 @@ import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Card } from '@/components/ui/card';
 
 export default function InvoicesPage() {
   const list = useListState('status', 'overdue', 'date_from', 'date_to');
@@ -105,8 +106,7 @@ export default function InvoicesPage() {
 
       {/* Confirm invoice modal */}
       {confirming && (
-        <div className="rounded-xl border bg-card p-6 space-y-3">
-          <h2 className="font-semibold">{t('Confirm {invoiceNumber} — Select Warehouse for Stock Deduction', { invoiceNumber: confirming.invoice_number })}</h2>
+        <Card title={t('Confirm {invoiceNumber} — Select Warehouse for Stock Deduction', { invoiceNumber: confirming.invoice_number })}>
           <form onSubmit={handleConfirm} className="flex flex-wrap items-start gap-3">
             <Field name="warehouse_id" label={t('Warehouse')} required>
               <SelectField
@@ -135,7 +135,7 @@ export default function InvoicesPage() {
             </Button>
             <Button type="button" variant="ghost" className="mt-6" onClick={() => setConfirming(null)}><Icon name="close" />{t('Cancel')}</Button>
           </form>
-        </div>
+        </Card>
       )}
 
       {cancelling && (
@@ -155,8 +155,7 @@ export default function InvoicesPage() {
 
       {/* Payment modal */}
       {payingInvoice && (
-        <div className="rounded-xl border bg-card p-6 space-y-3">
-          <h2 className="font-semibold">{t('Record Payment — {invoiceNumber}', { invoiceNumber: payingInvoice.invoice_number })}</h2>
+        <Card title={t('Record Payment — {invoiceNumber}', { invoiceNumber: payingInvoice.invoice_number })} className="space-y-3">
           <p className="text-sm text-muted-foreground">
             {t('Balance due:')} <span className="font-semibold text-foreground">{formatCents(payingInvoice.balance_due, payingInvoice.currency)}</span>
           </p>
@@ -193,7 +192,7 @@ export default function InvoicesPage() {
             </Button>
             <Button type="button" variant="ghost" className="mt-6" onClick={() => setPayingInvoice(null)}><Icon name="close" />{t('Cancel')}</Button>
           </form>
-        </div>
+        </Card>
       )}
 
       <ListFilters list={list} dates exportName="invoices" placeholder={t('Number or customer')}>

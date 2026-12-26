@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { TotalCard } from '@/components/ui/stat-card';
 
 const SOURCES: Record<VatSource, string> = {
   invoice: msg('Invoices'),
@@ -48,7 +50,7 @@ export default function VatReturnPage() {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="flex items-end gap-3 print:hidden">
+      <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3 print:hidden">
         <Field label={t('From')}><Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" required /></Field>
         <Field label={t('To')}><Input type="date" min={from} value={to} onChange={(e) => setTo(e.target.value)} className="w-40" required /></Field>
         <Button type="submit" loading={isFetching}><Icon name="analytics" />{isFetching ? t('Loading…') : t('Run Report')}</Button>
@@ -62,18 +64,14 @@ export default function VatReturnPage() {
           <SectionTable title={t('Sales — VAT collected (2050)')} section={report.sales} />
           <SectionTable title={t('Purchases — VAT paid (1060)')} section={report.purchases} />
 
-          <div className="border rounded-xl p-4 text-xl font-bold flex justify-between bg-card">
-            <span>{report.payable >= 0 ? t('To pay to the tax authority') : t('In your favour')}</span>
-            <span>{formatCents(Math.abs(report.payable), company?.currency)}</span>
-          </div>
+          <TotalCard label={report.payable >= 0 ? t('To pay to the tax authority') : t('In your favour')} value={formatCents(Math.abs(report.payable), company?.currency)} />
 
           {(report.other.vat_payable !== 0 || report.other.vat_receivable !== 0) && (
-            <div className="border rounded-xl p-4 text-sm bg-card">
-              <h2 className="font-semibold">{t('Not counted above')}</h2>
+            <Card title={t('Not counted above')} className="text-sm">
               <p className="text-muted-foreground mb-2">{t('Vouchers and manual entries on the VAT accounts in this period, such as paying the last return. Review them before you file.')}</p>
               <AmountRow label={t('Change in 2050 VAT Payable')} value={formatCents(report.other.vat_payable)} />
               <AmountRow label={t('Change in 1060 VAT Receivable')} value={formatCents(report.other.vat_receivable)} />
-            </div>
+            </Card>
           )}
         </div>
       )}

@@ -14,6 +14,7 @@ import { Field, SelectField } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { StatCard } from '@/components/ui/stat-card';
 
 const tone = (c: Compared) => (c.difference === 0 ? '' : c.is_good ? 'text-success' : 'text-destructive');
 const signed = (amount: number) => (amount > 0 ? `+${formatCents(amount)}` : formatCents(amount));
@@ -73,16 +74,20 @@ export function BudgetReportView({ initialId }: { initialId?: number }) {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3 print:grid-cols-3">
-        {([[t('Revenue'), totals.revenue], [t('Expenses'), totals.expenses], [t('Net Profit'), totals.profit]] as const).map(([label, c]) => (
-          <div key={label} className="border rounded-xl p-4 bg-card">
-            <p className="text-sm text-muted-foreground">{label}</p>
-            <p className={cn('text-2xl font-bold', c.actual < 0 && 'text-destructive')}>{formatCents(c.actual)}</p>
-            <p className="text-sm text-muted-foreground">{t('Budget: {amount}', { amount: formatCents(c.budget) })}</p>
-            <p className={cn('flex gap-4 text-sm font-medium', tone(c))}>
-              <bdi>{signed(c.difference)}</bdi>
-              {c.percent !== null && <bdi>({percent(c)})</bdi>}
-            </p>
-          </div>
+        {([
+          [t('Revenue'), totals.revenue, 'trending_up', 'teal'],
+          [t('Expenses'), totals.expenses, 'account_balance_wallet', 'orange'],
+          [t('Net Profit'), totals.profit, 'balance', totals.profit.actual < 0 ? 'red' : 'indigo'],
+        ] as const).map(([label, c, icon, color]) => (
+          <StatCard key={label} label={label} value={formatCents(c.actual)} icon={icon} tone={color} note={
+            <>
+              <p className="text-muted-foreground">{t('Budget: {amount}', { amount: formatCents(c.budget) })}</p>
+              <p className={cn('flex gap-4 font-medium', tone(c))}>
+                <bdi>{signed(c.difference)}</bdi>
+                {c.percent !== null && <bdi>({percent(c)})</bdi>}
+              </p>
+            </>
+          } />
         ))}
       </div>
 

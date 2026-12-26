@@ -19,6 +19,8 @@ import { PdfButton } from '@/components/PdfButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 export default function VoucherPage() {
   const { id } = useParams<{ id: string }>();
@@ -90,7 +92,7 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
   ];
 
   return (
-    <div className="border rounded-xl p-6 space-y-6 bg-card">
+    <Card className="space-y-6 p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
@@ -109,17 +111,13 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
         </div>
       </div>
 
-      <div className="border rounded-xl p-4 space-y-1 bg-card">
+      <Card className="space-y-1 bg-accent p-4 text-accent-foreground">
         <p className="text-2xl font-bold">{formatCents(voucher.amount, currency)}</p>
         <p className="text-sm">{amountInEnglish(voucher.amount, currency)}</p>
         <p className="text-sm" dir="rtl">{amountInArabic(voucher.amount, currency)}</p>
-      </div>
+      </Card>
 
-      <dl className="grid grid-cols-2 gap-4 text-sm">
-        {details.filter(([, value]) => value).map(([label, value]) => (
-          <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
-        ))}
-      </dl>
+      <DetailList items={details} columns={2} />
 
       {voucher.exchange_difference !== 0 && voucher.status === 'posted' && (
         <p className="text-sm text-muted-foreground print:hidden">
@@ -158,7 +156,7 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
         <p className="border-t pt-2">{isReceipt ? t('Received by') : t('Approved by')}</p>
         <p className="border-t pt-2">{isReceipt ? t('Paid by') : t('Received by')}</p>
       </div>
-    </div>
+    </Card>
   );
 }
 

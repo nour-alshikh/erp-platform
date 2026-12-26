@@ -17,6 +17,8 @@ import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 export default function LeadPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -80,11 +82,7 @@ export default function LeadPage() {
       {form === 'edit' && <LeadForm lead={lead} onClose={close} />}
       {form === 'convert' && <ConvertForm lead={lead} onClose={close} />}
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
-        {details.filter(([, value]) => value).map(([label, value]) => (
-          <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
-        ))}
-      </dl>
+      <Card><DetailList items={details} /></Card>
 
       <FollowUpHistory followUps={lead.follow_ups ?? []} subject={{ lead_id: id }} canPlan={lead.status !== 'lost'} />
 

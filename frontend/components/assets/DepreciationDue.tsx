@@ -10,6 +10,7 @@ import { formatCents } from '@/lib/utils/money';
 import { apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Notice } from '@/components/ui/notice';
 
 export const monthOf = (date: string) => monthName({ year: Number(date.slice(0, 4)), month: Number(date.slice(5, 7)) });
 
@@ -34,12 +35,11 @@ export function DepreciationDue() {
   }
 
   return (
-    <section className="border border-warning/40 bg-warning/10 rounded-xl p-4 space-y-3">
-      <h2 className="font-semibold">{t('Depreciation not recorded yet')}</h2>
-      <ul className="text-sm grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
+    <Notice tone="warning" title={t('Depreciation not recorded yet')}>
+      <ul className="grid gap-x-8 gap-y-1 sm:grid-cols-2 lg:grid-cols-3">
         {shown.map((d) => <li key={d.month} className="flex justify-between gap-4"><span>{monthOf(d.month)}</span><span className="font-medium">{formatCents(d.amount)}</span></li>)}
       </ul>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 pt-2">
         {hasPermission('manage-journals') && (
           <Button onClick={handleRecord} pending={depreciate.isPending}>
             <Icon name="trending_down" />
@@ -48,6 +48,6 @@ export function DepreciationDue() {
         )}
         {due.length > shown.length && <Button variant="ghost" onClick={() => setAll(true)}><Icon name="date_range" />{t('Show all months')}</Button>}
       </div>
-    </section>
+    </Notice>
   );
 }

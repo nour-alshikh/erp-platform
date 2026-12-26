@@ -13,6 +13,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { Card } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -30,36 +32,17 @@ export default function ProductDetailPage() {
     <div className="space-y-8">
       <div>
         <h1 className="text-2xl font-bold mb-4"><bdi>{product.name}</bdi></h1>
-        <div className="border rounded-xl p-6 grid grid-cols-2 gap-4 text-sm bg-card">
-          <div>
-            <span className="text-muted-foreground">{t('SKU')}</span>
-            <p className="font-medium">{product.sku ?? '—'}</p>
-          </div>
-          <div>
-            <span className="text-muted-foreground">{t('Barcode')}</span>
-            <p className="font-medium">{product.barcode ?? '—'}</p>
-          </div>
-          <div>
-            <span className="text-muted-foreground">{t('Unit of Measure')}</span>
-            <p className="font-medium">{product.unit_of_measure ?? '—'}</p>
-          </div>
-          <div>
-            <span className="text-muted-foreground">{t('Reorder Point')}</span>
-            <p className="font-medium">{formatNumber(product.reorder_point)}</p>
-          </div>
-          <div>
-            <span className="text-muted-foreground">{t('Cost Price')}</span>
-            <p className="font-medium">{formatCents(product.cost_price)}</p>
-          </div>
-          <div>
-            <span className="text-muted-foreground">{t('Selling Price')}</span>
-            <p className="font-medium">{formatCents(product.selling_price)}</p>
-          </div>
-          <div>
-            <span className="text-muted-foreground">{t('VAT')}</span>
-            <p className="font-medium">{formatNumber(product.effective_tax_rate)}%{product.tax_rate == null && ` ${t('(company rate)')}`}</p>
-          </div>
-        </div>
+        <Card>
+          <DetailList items={[
+            [t('SKU'), product.sku ?? '—'],
+            [t('Barcode'), product.barcode ?? '—'],
+            [t('Unit of Measure'), product.unit_of_measure ?? '—'],
+            [t('Reorder Point'), formatNumber(product.reorder_point)],
+            [t('Cost Price'), formatCents(product.cost_price)],
+            [t('Selling Price'), formatCents(product.selling_price)],
+            [t('VAT'), `${formatNumber(product.effective_tax_rate)}%${product.tax_rate == null ? ` ${t('(company rate)')}` : ''}`],
+          ]} />
+        </Card>
       </div>
 
       <div>

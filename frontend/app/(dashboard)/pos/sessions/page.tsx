@@ -31,6 +31,8 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Card } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 export default function PosSessionsPage() {
   const router = useRouter();
@@ -92,26 +94,13 @@ export default function PosSessionsPage() {
 
       {/* Current session banner */}
       {currentSession ? (
-        <div className="rounded-xl border bg-card p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="font-semibold text-lg">{t('Active Session')}</p>
-              <p className="text-sm text-muted-foreground">
-                {t('Warehouse: {name} · Opened {openedAt}', { name: currentSession.warehouse?.name, openedAt: formatDateTime(currentSession.opened_at) })}
-              </p>
-            </div>
-            <StatusBadge status="open" />
-          </div>
-          <div className="grid grid-cols-3 gap-4 text-sm">
-            <div>
-              <span className="text-muted-foreground block">{t('Opening Float')}</span>
-              <span className="font-semibold">{formatCents(currentSession.opening_float)}</span>
-            </div>
-            <div>
-              <span className="text-muted-foreground block">{t('Expected Cash')}</span>
-              <span className="font-semibold">{formatCents(currentSession.expected_cash)}</span>
-            </div>
-          </div>
+        <Card title={t('Active Session')} action={<StatusBadge status="open" />} className="space-y-4">
+          <DetailList columns={4} items={[
+            [t('Warehouse'), currentSession.warehouse?.name ?? '—'],
+            [t('Opened'), formatDateTime(currentSession.opened_at)],
+            [t('Opening Float'), formatCents(currentSession.opening_float)],
+            [t('Expected Cash'), formatCents(currentSession.expected_cash)],
+          ]} />
 
           {!showCloseForm ? (
             <div className="flex gap-2">
@@ -121,7 +110,7 @@ export default function PosSessionsPage() {
               <Link href={`/pos/sessions/${currentSession.id}`} className={buttonVariants({ size: 'sm', variant: 'outline' })}><Icon name="bar_chart" />{t('Report so far')}</Link>
             </div>
           ) : (
-            <form onSubmit={handleClose} className="flex items-end gap-3 mt-2">
+            <form onSubmit={handleClose} className="flex flex-wrap items-end gap-3">
               <Field name="actual_cash" label={t('Actual Cash Count')} required>
                 <Input
                   type="number"
@@ -142,11 +131,10 @@ export default function PosSessionsPage() {
               </Button>
             </form>
           )}
-        </div>
+        </Card>
       ) : (
-        <div className="border rounded-xl p-6 space-y-4 bg-card">
-          <p className="font-semibold">{t('Open New Session')}</p>
-          <form onSubmit={handleOpen} className="flex items-end gap-3">
+        <Card title={t('Open New Session')}>
+          <form onSubmit={handleOpen} className="flex flex-wrap items-end gap-3">
             <Field name="warehouse_id" label={t('Warehouse')} required>
               <SelectField
                 value={warehouseId}
@@ -175,7 +163,7 @@ export default function PosSessionsPage() {
               <Icon name="lock_open" />{openMutation.isPending ? t('Opening…') : t('Open Session')}
             </Button>
           </form>
-        </div>
+        </Card>
       )}
 
       {/* Sales in the open session */}

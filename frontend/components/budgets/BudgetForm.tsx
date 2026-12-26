@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Card, cardStyles } from '@/components/ui/card';
 
 /** As typed. The year follows the months, and the months follow the year when it is typed. */
 interface Row { year: string; months: string[] }
@@ -115,14 +116,14 @@ export function BudgetForm({ budget, accounts, thisYear }: {
         </div>
       )}
 
-      <div className="rounded-xl border bg-card p-4 flex flex-wrap items-end gap-3">
+      <Card className="flex flex-wrap items-end gap-3">
         <Field label={t('Start from what happened last year')} hint={t('Add a percentage, such as 10, or -5 to lower it')} className="grow max-w-sm">
           <Input type="number" min="-100" max="1000" step="0.1" value={change} placeholder="0%" onChange={(e) => setChange(e.target.value)} />
         </Field>
         <Button type="button" variant="outline" className="sm:mb-5" pending={lastYear.isPending} onClick={fillFromLastYear}>
           <Icon name="auto_fix_high" />{lastYear.isPending ? t('Loading…') : t('Fill the amounts')}
         </Button>
-      </div>
+      </Card>
 
       <p className="text-sm text-muted-foreground max-w-3xl">
         {t('Write the amount of the whole year and it is divided equally over the months. Open an account to write each month. Use a minus sign for what lowers income, such as sales returns.')}
@@ -178,7 +179,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
         </section>
       ))}
 
-      <div className="border rounded-xl p-4 bg-card sm:sticky sm:bottom-0 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+      <div className={cn(cardStyles, 'flex flex-wrap items-center justify-between gap-4 p-4 shadow-md sm:sticky sm:bottom-0')}>
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
           {([[t('Revenue'), revenue], [t('Expenses'), expenses], [t('Expected profit'), revenue - expenses]] as const).map(([label, value]) => (
             <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className={cn('text-lg font-semibold', value < 0 && 'text-destructive')}>{formatCents(value)}</dd></div>

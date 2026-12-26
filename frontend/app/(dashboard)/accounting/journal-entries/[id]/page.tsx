@@ -10,6 +10,8 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { formatCents } from '@/lib/utils/money';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Card } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 /** Where each kind of source document can be seen, and who may open it. */
 const sources: Record<string, { label: string; permission: string; href: (id: number) => string }> = {
@@ -50,21 +52,18 @@ export default function JournalEntryPage() {
         <StatusBadge status={entry.status} />
       </div>
 
-      <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border rounded-xl p-4 text-sm bg-card">
-        <div><dt className="text-muted-foreground">{t('Date')}</dt><dd className="font-medium">{formatDate(entry.date)}</dd></div>
-        <div><dt className="text-muted-foreground">{t('Type')}</dt><dd className="font-medium capitalize">{term(entry.type)}</dd></div>
-        <div><dt className="text-muted-foreground">{t('Description')}</dt><dd className="font-medium">{entry.description ?? '—'}</dd></div>
-        <div>
-          <dt className="text-muted-foreground">{t('Created from')}</dt>
-          <dd className="font-medium">
-            {source && entry.source ? (
-              hasPermission(source.permission)
-                ? <Link href={source.href(entry.source.id)} className="font-medium text-brand underline-offset-4 hover:underline">{t(source.label)} {entry.reference}</Link>
-                : `${t(source.label)} ${entry.reference ?? ''}`
-            ) : entry.type === 'manual' ? t('Manual or stock adjustment') : '—'}
-          </dd>
-        </div>
-      </dl>
+      <Card>
+        <DetailList columns={4} items={[
+          [t('Date'), formatDate(entry.date)],
+          [t('Type'), term(entry.type)],
+          [t('Description'), entry.description ?? '—'],
+          [t('Created from'), source && entry.source ? (
+            hasPermission(source.permission)
+              ? <Link href={source.href(entry.source.id)} className="font-medium text-brand underline-offset-4 hover:underline">{t(source.label)} {entry.reference}</Link>
+              : `${t(source.label)} ${entry.reference ?? ''}`
+          ) : entry.type === 'manual' ? t('Manual or stock adjustment') : '—'],
+        ]} />
+      </Card>
 
       <div className="rounded-xl border bg-card overflow-hidden">
         <Table>

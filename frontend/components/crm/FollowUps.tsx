@@ -7,6 +7,7 @@ import { FOLLOW_UP_TYPES, type FollowUp, type FollowUpSubject, type FollowUpType
 import { useAddFollowUp, useFinishFollowUp, useRemoveFollowUp, useUpdateFollowUp } from '@/lib/hooks/useCrm';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t, term } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { formatDate } from '@/lib/utils/dates';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
@@ -16,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { AssigneeField, useAssignee } from './CrmForms';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cardStyles } from '@/components/ui/card';
 
 const typeIcon: Record<FollowUpType, IconName> = { call: 'call', meeting: 'groups', message: 'chat', email: 'mail', other: 'event' };
 
@@ -169,8 +171,8 @@ export function FollowUpHistory({ followUps, subject, canPlan }: { followUps: Fo
       </div>
       {form && <FollowUpForm key={form} subject={subject} past={form === 'past'} onClose={() => setForm(null)} />}
       {followUps.length
-        ? <ul className="divide-y rounded-lg border">{followUps.map((f) => <FollowUpItem key={f.id} followUp={f} />)}</ul>
-        : <p className="rounded-lg border p-6 text-center text-sm text-muted-foreground">{t('No follow-ups yet. Plan one, and you will be reminded on its day.')}</p>}
+        ? <ul className={cn(cardStyles, 'divide-y')}>{followUps.map((f) => <FollowUpItem key={f.id} followUp={f} />)}</ul>
+        : <p className={cn(cardStyles, 'p-6 text-center text-sm text-muted-foreground')}>{t('No follow-ups yet. Plan one, and you will be reminded on its day.')}</p>}
     </section>
   );
 }

@@ -13,23 +13,18 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { StatCard } from '@/components/ui/stat-card';
+import { Notice } from '@/components/ui/notice';
 
-
-function Section({ title, totalLabel, rows, total, color }: {
+function Section({ title, totalLabel, rows, total }: {
   title: string;
   totalLabel: string;
   rows: any[];
   total: number;
-  color: 'blue' | 'red' | 'purple';
 }) {
-  const colors = {
-    blue:   { head: 'text-info',   total: 'text-info' },
-    red:    { head: 'text-destructive',     total: 'text-destructive' },
-    purple: { head: 'text-tertiary', total: 'text-tertiary' },
-  };
   return (
     <section>
-      <h2 className={`text-lg font-semibold mb-2 ${colors[color].head}`}>{title}</h2>
+      <h2 className="text-lg font-semibold mb-2">{title}</h2>
       <div className="rounded-xl border bg-card overflow-hidden">
         <Table>
           <TableHeader>
@@ -55,7 +50,7 @@ function Section({ title, totalLabel, rows, total, color }: {
           <tfoot className="border-t bg-muted/30">
             <tr>
               <td colSpan={2} className="px-4 py-2 font-bold text-sm">{totalLabel}</td>
-              <td className={`px-4 py-2 text-end font-bold ${colors[color].total}`}>{formatCents(total)}</td>
+              <td className="px-4 py-2 text-end font-bold">{formatCents(total)}</td>
             </tr>
           </tfoot>
         </Table>
@@ -88,7 +83,7 @@ export default function BalanceSheetPage() {
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('Balance Sheet')}</h1>
 
       {/* Filters */}
-      <div className="flex items-end gap-3 print:hidden">
+      <div className="flex flex-wrap items-end gap-3 print:hidden">
         <Field label={t('As of Date')}>
           <Input type="date" value={asOf} onChange={(e) => setAsOf(e.target.value)} className="w-40" />
         </Field>
@@ -104,30 +99,20 @@ export default function BalanceSheetPage() {
           <p className="text-sm text-muted-foreground print:text-center">{t('As of: {asOfDate}', { asOfDate: formatDate(data.as_of_date) })}</p>
 
           {/* Summary */}
-          <div className="grid grid-cols-3 gap-4">
-            <div className="border rounded-xl p-4 bg-info/10">
-              <p className="text-sm text-muted-foreground">{t('Total Assets')}</p>
-              <p className="text-2xl font-bold text-info">{formatCents(data.assets)}</p>
-            </div>
-            <div className="border rounded-xl p-4 bg-destructive/10">
-              <p className="text-sm text-muted-foreground">{t('Total Liabilities')}</p>
-              <p className="text-2xl font-bold text-destructive">{formatCents(data.liabilities)}</p>
-            </div>
-            <div className="border rounded-xl p-4 bg-tertiary/10">
-              <p className="text-sm text-muted-foreground">{t('Total Equity')}</p>
-              <p className="text-2xl font-bold text-tertiary">{formatCents(data.equity)}</p>
-            </div>
+          <div className="grid gap-4 sm:grid-cols-3 print:grid-cols-3">
+            <StatCard label={t('Total Assets')} value={formatCents(data.assets)} icon="account_balance" tone="teal" />
+            <StatCard label={t('Total Liabilities')} value={formatCents(data.liabilities)} icon="receipt_long" tone="orange" />
+            <StatCard label={t('Total Equity')} value={formatCents(data.equity)} icon="savings" tone="indigo" />
           </div>
 
           {/* Accounting equation check */}
-          <div className={`flex items-center gap-2 text-sm px-4 py-2 rounded-lg border ${isBalanced ? 'bg-success/10 border-success/25 text-success' : 'bg-destructive/10 border-destructive/25 text-destructive'}`}>
-            <span className="font-mono">{t('Assets ({assets}) = Liabilities ({liabilities}) + Equity ({equity})', { assets: formatCents(data.assets), liabilities: formatCents(data.liabilities), equity: formatCents(data.equity) })}</span>
-            <span className="ms-auto font-bold">{isBalanced ? t('✓ Balanced') : t('✗ Out of balance')}</span>
-          </div>
+          <Notice tone={isBalanced ? 'success' : 'destructive'} title={isBalanced ? t('Balanced') : t('Out of balance')}>
+            <p>{t('Assets ({assets}) = Liabilities ({liabilities}) + Equity ({equity})', { assets: formatCents(data.assets), liabilities: formatCents(data.liabilities), equity: formatCents(data.equity) })}</p>
+          </Notice>
 
-          <Section title={t('Assets')} totalLabel={t('Total Assets')} rows={assetRows}     total={data.assets}      color="blue"   />
-          <Section title={t('Liabilities')} totalLabel={t('Total Liabilities')} rows={liabilityRows} total={data.liabilities} color="red"    />
-          <Section title={t('Equity')} totalLabel={t('Total Equity')} rows={equityRows}    total={data.equity}      color="purple" />
+          <Section title={t('Assets')} totalLabel={t('Total Assets')} rows={assetRows}     total={data.assets} />
+          <Section title={t('Liabilities')} totalLabel={t('Total Liabilities')} rows={liabilityRows} total={data.liabilities} />
+          <Section title={t('Equity')} totalLabel={t('Total Equity')} rows={equityRows}    total={data.equity} />
         </>
       ) : null}
     </div>

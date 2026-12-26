@@ -21,6 +21,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { StatCard } from '@/components/ui/stat-card';
+import { DetailList } from '@/components/ui/detail-list';
+import { Notice } from '@/components/ui/notice';
 
 export default function AssetPage() {
   const { id } = useParams<{ id: string }>();
@@ -84,7 +88,7 @@ export default function AssetPage() {
       {form === 'dispose' && <DisposeForm asset={asset} onClose={() => setForm(null)} />}
 
       {gone && (
-        <section className="rounded-xl border bg-card p-4 text-sm space-y-1">
+        <Notice>
           <p className="font-medium">
             {asset.status === 'sold'
               ? t('Sold on {date} for {price}', { date: formatDate(asset.disposed_on), price: formatCents(asset.sale_price ?? 0) })
@@ -95,23 +99,16 @@ export default function AssetPage() {
               ? t('Gain: {amount}', { amount: formatCents(asset.disposal_gain) })
               : t('Loss: {amount}', { amount: formatCents(-asset.disposal_gain) }))}
           </p>
-        </section>
+        </Notice>
       )}
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        {([[t('Cost'), asset.cost], [t('Depreciated until now'), asset.accumulated_depreciation], [t('Book value'), asset.book_value]] as const).map(([label, value]) => (
-          <div key={label} className="border rounded-xl p-4 bg-card">
-            <dt className="text-sm text-muted-foreground">{label}</dt>
-            <dd className="text-2xl font-bold">{formatCents(value)}</dd>
-          </div>
-        ))}
-      </dl>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label={t('Cost')} value={formatCents(asset.cost)} icon="payments" tone="blue" />
+        <StatCard label={t('Depreciated until now')} value={formatCents(asset.accumulated_depreciation)} icon="trending_down" tone="orange" />
+        <StatCard label={t('Book value')} value={formatCents(asset.book_value)} icon="balance" tone="indigo" />
+      </div>
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
-        {details.filter(([, value]) => value).map(([label, value]) => (
-          <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
-        ))}
-      </dl>
+      <Card><DetailList items={details} /></Card>
 
       <div className="flex flex-wrap gap-4 text-sm">
         {([[asset.journal_entry_id, t('Purchase entry')], [asset.disposal_entry_id, t('Sale or scrap entry')], [asset.cancel_journal_entry_id, t('Reversing entry')]] as const).map(([entry, label]) =>

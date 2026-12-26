@@ -12,6 +12,9 @@ import { PdfButton } from '@/components/PdfButton';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { TotalCard } from '@/components/ui/stat-card';
+import { DetailList } from '@/components/ui/detail-list';
 
 export default function PayslipPage() {
   const { id, employeeId } = useParams<{ id: string; employeeId: string }>();
@@ -21,7 +24,7 @@ export default function PayslipPage() {
   if (!slip) return <p className="text-destructive">{t('Payslip not found.')}</p>;
 
   const { employee, company } = slip;
-  const details = [
+  const details: [string, string | null][] = [
     [t('Employee'), employee.name], [t('National ID'), employee.national_id], [t('Department'), employee.department], [t('Position'), employee.position],
   ];
 
@@ -35,17 +38,13 @@ export default function PayslipPage() {
         </div>
       </div>
 
-      <div className="border rounded-xl p-6 space-y-6 bg-card">
+      <Card className="space-y-6 p-6">
         <PaperHeader company={company} title={t('Payslip · قسيمة راتب')}>
           <p>{monthName(slip)}</p>
           {slip.status === 'draft' && <StatusBadge status="draft">{t('Draft — not paid yet')}</StatusBadge>}
         </PaperHeader>
 
-        <dl className="grid grid-cols-2 gap-4 text-sm">
-          {details.filter(([, value]) => value).map(([label, value]) => (
-            <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
-          ))}
-        </dl>
+        <DetailList items={details} columns={2} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-8 text-sm">
           {([
@@ -62,16 +61,14 @@ export default function PayslipPage() {
           ))}
         </div>
 
-        <div className="border rounded-xl p-4 flex justify-between text-xl font-bold bg-card">
-          <span>{t('Net salary')}</span><span>{formatCents(slip.net, company.currency)}</span>
-        </div>
+        <TotalCard label={t('Net salary')} value={formatCents(slip.net, company.currency)} />
         {slip.paid_from && <p className="text-sm text-muted-foreground">{slip.paid_from === 'bank' ? t('Paid from the bank') : t('Paid from cash')}</p>}
 
         <div className="grid grid-cols-2 gap-12 pt-12 text-sm text-center">
           <p className="border-t pt-2">{t('Approved by')}</p>
           <p className="border-t pt-2">{t('Received by')}</p>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }

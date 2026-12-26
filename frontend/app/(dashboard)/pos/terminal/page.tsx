@@ -8,6 +8,7 @@ import { useProductOptions } from '@/lib/hooks/useInventory';
 import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { percentOf, priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { SelectField, apiError, RemoveButton } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +16,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { cardButtonStyles } from '@/components/ui/card';
 
 interface CartLine {
   product_id: number;
@@ -197,7 +199,7 @@ export default function PosTerminalPage() {
                 <button
                   key={p.id}
                   onClick={() => addToCart(p)}
-                  className="border rounded-xl p-4 text-start bg-card hover:bg-accent hover:border-tertiary transition-colors active:scale-95"
+                  className={cn(cardButtonStyles, 'p-4')}
                 >
                   <p className="font-semibold text-sm leading-tight line-clamp-2"><bdi>{p.name}</bdi></p>
                   {p.sku && (

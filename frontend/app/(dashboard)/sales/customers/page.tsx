@@ -17,6 +17,7 @@ import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Card } from '@/components/ui/card';
 
 interface CustomerForm {
   name: string;
@@ -100,8 +101,7 @@ export default function CustomersPage() {
       </div>
 
       {showForm && (
-        <div className="rounded-xl border bg-card p-6 space-y-4">
-          <h2 className="font-semibold">{editing ? t('Edit Customer') : t('New Customer')}</h2>
+        <Card title={editing ? t('Edit Customer') : t('New Customer')}>
           <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-4">
             <Field name="name" label={t('Name')} required className="col-span-2 sm:col-span-1">
               <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
@@ -140,7 +140,7 @@ export default function CustomersPage() {
               <Button type="button" variant="ghost" onClick={() => setShowForm(false)}><Icon name="close" />{t('Cancel')}</Button>
             </div>
           </form>
-        </div>
+        </Card>
       )}
 
       <ListFilters list={list} exportName="customers" placeholder={t('Name, email or phone')} />

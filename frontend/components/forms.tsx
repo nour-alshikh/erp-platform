@@ -9,6 +9,7 @@ import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { SEARCH_ABOVE, SearchSelect } from '@/components/ui/search-select';
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from '@/components/ui/select';
+import { Card } from '@/components/ui/card';
 
 /** Pulls a readable message out of an axios/Laravel error response. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -118,8 +119,7 @@ export function FormPanel({
   children: ReactNode;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-6 space-y-4">
-      <h2 className="font-semibold">{title}</h2>
+    <Card title={title}>
       <form onSubmit={onSubmit} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         {children}
         <div className="sm:col-span-2 flex gap-2">
@@ -131,7 +131,7 @@ export function FormPanel({
           </Button>
         </div>
       </form>
-    </div>
+    </Card>
   );
 }
 

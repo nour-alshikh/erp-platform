@@ -16,6 +16,7 @@ import { OpportunityTable } from '@/components/crm/OpportunityTable';
 import { ListFilters, ListPager } from '@/components/lists';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { cardButtonStyles } from '@/components/ui/card';
 
 const OPEN = OPEN_STAGES.join();
 
@@ -48,7 +49,7 @@ export default function OpportunitiesPage() {
           const chosen = list.filters.stage === c.stage;
           return (
             <button key={c.stage} aria-pressed={chosen} onClick={() => list.set({ stage: chosen ? '' : c.stage })}
-              className={cn('rounded-xl border bg-card p-3 text-start hover:bg-muted', chosen && 'border-tertiary bg-accent ring-1 ring-tertiary')}>
+              className={cn(cardButtonStyles, 'flex flex-col justify-between p-3')}>
               <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">{c.label}<span>{formatNumber(c.count)}</span></span>
               <span className="block truncate text-lg font-bold">{formatCents(c.amount)}</span>
             </button>

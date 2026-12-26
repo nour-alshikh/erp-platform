@@ -34,6 +34,7 @@
 - **صلاحية Spatie** لأي route جديد، وإضافة اللينك في `Sidebar.tsx` تحت نفس الصلاحية.
 - **الـ dropdowns:** استخدم `SelectField` من `components/forms.tsx` وجواه `<option>` عادي. القائمة اللي فيها أكتر من 12 اختيار بيظهر فيها بحث لوحدها. شكل الحقول وحالاتها في `components/ui/field-styles.ts`، والارتفاع الافتراضي للحقول والزراير `h-10`، فمتحطش ارتفاع خاص لحقل. كل حقل جوه `Field`، و`name` بتاعه هو اسم القيمة في الـ request عشان رسالة الـ API تظهر تحته. لا تكتب `<label>` أو `<input type="checkbox">` بإيدك: استخدم `Field` و`Checkbox`.
 - **الشارات:** أي حالة تتعرض بـ `StatusBadge` (`components/ui/status-badge.tsx`)، وفيه لون وأيقونة كل حالة في مكان واحد. حالة جديدة = سطر هناك وكلمة في `lib/i18n/terms.ts`، ومتختارش لون في الشاشة نفسها. الفواتير وفواتير الموردين بـ `PaymentStatus` عشان تظهر "متأخرة". `Badge` العادي للحاجات اللي مش حالة (نوع، ملاحظة) ولونه رمادي.
+- **الكروت:** متكتبش `rounded-xl border bg-card` بإيدك: `Card` (بـ `title` و`action`) لأي كارت، و`StatCard` لرقم مهم، و`TotalCard` للإجمالي في آخر التقرير، و`DetailList` لبيانات سجل، و`Notice` للتنبيه. الكارت اللي بيتداس عليه ياخد `cardButtonStyles`. كلهم في `components/ui`.
 - **الاختبار:** تقارير SQL بتستخدم دوال MySQL، فالاختبارات لازم تشتغل على MySQL/MariaDB (قاعدة `erp_verify`)، مش SQLite. **ممنوع `migrate:fresh` على `erp_db`.**
 - **كل بند يخلص بـ:** feature test أو أكتر + `npm run types` + `npm run lint` + `npm run build` + تحديث دليل الاستخدام (`docs/user-guide/index.html`) لو البند بيغيّر حاجة المستخدم بيشوفها.
 

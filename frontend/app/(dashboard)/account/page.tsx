@@ -9,6 +9,8 @@ import { Field, apiError } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 const empty = { current_password: '', password: '', password_confirmation: '' };
 
@@ -34,19 +36,18 @@ export default function AccountPage() {
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="text-2xl font-bold">{t('My Account')}</h1>
-      <dl className="border rounded-xl p-6 grid grid-cols-2 gap-4 text-sm bg-card">
-        <div><dt className="text-muted-foreground">{t('Name')}</dt><dd className="font-medium">{user?.name}</dd></div>
-        <div><dt className="text-muted-foreground">{t('Email')}</dt><dd className="font-medium break-all">{user?.email}</dd></div>
-        <div><dt className="text-muted-foreground">{t('Roles')}</dt><dd className="font-medium">{user?.roles.join(t(', ')) || '—'}</dd></div>
-      </dl>
+      <Card>
+        <DetailList columns={2} items={[[t('Name'), user?.name], [t('Email'), user?.email], [t('Roles'), user?.roles.join(t(', ')) || '—']]} />
+      </Card>
 
-      <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-6 space-y-4">
-        <h2 className="font-semibold">{t('Change password')}</h2>
-        <Field name="current_password" label={t('Current password')} required>{input('current_password', 'current-password')}</Field>
-        <Field name="password" label={t('New password')} required hint={t('At least 8 characters')}>{input('password', 'new-password')}</Field>
-        <Field label={t('New password again')} required>{input('password_confirmation', 'new-password')}</Field>
-        <Button type="submit" loading={change.isPending}><Icon name="vpn_key" />{change.isPending ? t('Saving…') : t('Change password')}</Button>
-      </form>
+      <Card title={t('Change password')}>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <Field name="current_password" label={t('Current password')} required>{input('current_password', 'current-password')}</Field>
+          <Field name="password" label={t('New password')} required hint={t('At least 8 characters')}>{input('password', 'new-password')}</Field>
+          <Field label={t('New password again')} required>{input('password_confirmation', 'new-password')}</Field>
+          <Button type="submit" loading={change.isPending}><Icon name="vpn_key" />{change.isPending ? t('Saving…') : t('Change password')}</Button>
+        </form>
+      </Card>
     </div>
   );
 }

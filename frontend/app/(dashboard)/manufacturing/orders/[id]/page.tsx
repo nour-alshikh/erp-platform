@@ -17,6 +17,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { StatCard } from '@/components/ui/stat-card';
+import { DetailList } from '@/components/ui/detail-list';
+import { Notice } from '@/components/ui/notice';
 
 export default function ManufacturingOrderPage() {
   const id = Number(useParams<{ id: string }>().id);
@@ -77,27 +81,21 @@ export default function ManufacturingOrderPage() {
       {form === 'finish' && <FinishForm order={order} onClose={() => setForm(null)} />}
 
       {!form && lines.some(isMissing) && (
-        <p className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+        <Notice tone="destructive">
           {t('Some materials are not enough in {warehouse}. Buy them, make them or transfer them before you finish.', { warehouse: order.warehouse.name })}
-        </p>
+        </Notice>
       )}
 
       {order.total_cost !== null && order.unit_cost !== null && order.material_cost !== null && (
-        <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          {([[t('Materials'), order.material_cost], [t('Work and running costs'), order.labour_cost], [t('Total cost'), order.total_cost], [t('Unit cost'), order.unit_cost]] as const).map(([label, value]) => (
-            <div key={label} className="border rounded-xl p-4 bg-card">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="text-xl font-bold">{formatCents(value)}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="grid gap-4 min-[26rem]:grid-cols-2 lg:grid-cols-4">
+          <StatCard label={t('Materials')} value={formatCents(order.material_cost)} icon="inventory" tone="teal" />
+          <StatCard label={t('Work and running costs')} value={formatCents(order.labour_cost)} icon="precision_manufacturing" tone="orange" />
+          <StatCard label={t('Total cost')} value={formatCents(order.total_cost)} icon="calculate" tone="indigo" />
+          <StatCard label={t('Unit cost')} value={formatCents(order.unit_cost)} icon="sell" tone="blue" />
+        </div>
       )}
 
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-4 border rounded-xl p-4 text-sm bg-card">
-        {details.filter(([, value]) => value).map(([label, value]) => (
-          <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div>
-        ))}
-      </dl>
+      <Card><DetailList items={details} /></Card>
 
       {form !== 'finish' && (
         <div className="rounded-xl border bg-card overflow-hidden">

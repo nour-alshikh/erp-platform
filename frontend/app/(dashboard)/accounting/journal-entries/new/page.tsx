@@ -8,12 +8,12 @@ import { formatCents, toCents } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { Field, SelectField, apiError, today, RemoveButton } from '@/components/forms';
 import { BranchField } from '@/components/BranchField';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
 
 interface LineItem {
   account_id: number | null;
@@ -91,9 +91,7 @@ export default function NewJournalEntryPage() {
       <h1 className="text-2xl font-bold">{t('New Journal Entry')}</h1>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        <Card>
-          <CardHeader><CardTitle>{t('Header')}</CardTitle></CardHeader>
-          <CardContent className="grid grid-cols-3 gap-4">
+        <Card title={t('Header')} className="grid gap-4 sm:grid-cols-3">
             <Field name="date" label={t('Date')} required>
               <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
             </Field>
@@ -112,12 +110,9 @@ export default function NewJournalEntryPage() {
               />
             </Field>
             <BranchField value={branchId} onChange={setBranchId} />
-          </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader><CardTitle>{t('Lines')}</CardTitle></CardHeader>
-          <CardContent className="space-y-2">
+        <Card title={t('Lines')} className="space-y-2">
             {/* On a phone the lines scroll sideways instead of shrinking. The padding leaves room for the focus ring. */}
             <div className="-m-1 overflow-x-auto p-1">
               <div className="min-w-160 space-y-2">
@@ -211,7 +206,6 @@ export default function NewJournalEntryPage() {
                 {t('Difference: {amount} — entry must balance.', { amount: formatCents(Math.abs(totalDebit - totalCredit)) })}
               </p>
             )}
-          </CardContent>
         </Card>
 
         <div className="flex gap-3">

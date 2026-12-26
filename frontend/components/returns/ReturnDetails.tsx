@@ -21,6 +21,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { returnLabel } from './labels';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
+import { DetailList } from '@/components/ui/detail-list';
 
 export function ReturnDetails({ module }: { module: ReturnModule }) {
   const { id } = useParams<{ id: string }>();
@@ -74,7 +76,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
   const canOpenVouchers = hasPermission('view-accounting');
 
   return (
-    <div className="border rounded-xl p-6 space-y-6 bg-card">
+    <Card className="space-y-6 p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
           {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
@@ -93,13 +95,13 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-4 text-sm">
-        <div><dt className="text-muted-foreground">{t(label.party)}</dt><dd className="font-medium">{note.party?.name}</dd></div>
-        <div><dt className="text-muted-foreground">{t(label.document)}</dt><dd className="font-medium font-mono">{note.document_number}</dd></div>
-        <div><dt className="text-muted-foreground">{t('Warehouse')}</dt><dd className="font-medium">{note.warehouse?.name}</dd></div>
-        {note.currency && <div><dt className="text-muted-foreground">{t('Exchange rate')}</dt><dd className="font-medium"><bdi>{formatRate(note.currency, note.exchange_rate, note.company?.currency)}</bdi></dd></div>}
-        {note.notes && <div><dt className="text-muted-foreground">{t('Notes')}</dt><dd className="font-medium">{note.notes}</dd></div>}
-      </dl>
+      <DetailList columns={2} items={[
+        [t(label.party), note.party?.name ?? '—'],
+        [t(label.document), <span key="document" className="font-mono">{note.document_number}</span>],
+        [t('Warehouse'), note.warehouse?.name ?? '—'],
+        [t('Exchange rate'), note.currency && <bdi>{formatRate(note.currency, note.exchange_rate, note.company?.currency)}</bdi>],
+        [t('Notes'), note.notes],
+      ]} />
 
       <table className="w-full text-sm">
         <thead>
@@ -142,7 +144,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
         ))}
         {note.remaining > 0 && <div className="font-semibold"><Row label={t('Credit left')} amount={note.remaining} /></div>}
       </div>
-    </div>
+    </Card>
   );
 }
 

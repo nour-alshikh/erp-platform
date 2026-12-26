@@ -5,10 +5,12 @@ import { toast } from 'sonner';
 import type { Company, CompanyPayload } from '@/lib/api/settings';
 import { useCompany, useRemoveLogo, useUpdateCompany, useUploadLogo } from '@/lib/hooks/useSettings';
 import { t } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 import { apiError } from '@/components/forms';
 import { CompanyFields } from '@/components/settings/CompanyFields';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Card, cardStyles } from '@/components/ui/card';
 
 const MAX_LOGO_KB = 512;
 
@@ -43,14 +45,13 @@ function LogoPanel({ company }: { company: Company }) {
   }
 
   return (
-    <div className="rounded-xl border bg-card p-6 flex flex-wrap items-center gap-6">
+    <Card title={t('Logo')} className="flex flex-wrap items-center gap-6">
       <div className="h-24 w-24 rounded-lg border bg-white flex items-center justify-center overflow-hidden shrink-0">
         {/* eslint-disable-next-line @next/next/no-img-element -- a data URI, nothing for next/image to optimise */}
         {company.logo ? <img src={company.logo} alt={t('Company logo')} className="max-h-full max-w-full object-contain" />
           : <span className="text-xs text-neutral-500">{t('No logo')}</span>}
       </div>
       <div className="space-y-2">
-        <h2 className="font-semibold">{t('Logo')}</h2>
         <input type="file" accept="image/png,image/jpeg,image/webp" aria-label={t('Upload logo')} className="block text-sm"
           onChange={handleFile} disabled={upload.isPending} />
         <p className="text-xs text-muted-foreground">{t('Printed on vouchers, receipts and payslips. PNG, JPG or WebP, up to {size} KB.', { size: MAX_LOGO_KB })}</p>
@@ -60,7 +61,7 @@ function LogoPanel({ company }: { company: Company }) {
           </Button>
         )}
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -84,7 +85,7 @@ function DetailsForm({ company }: { company: Company }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border bg-card p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <form onSubmit={handleSubmit} className={cn(cardStyles, 'grid grid-cols-1 gap-4 p-5 sm:grid-cols-2')}>
       <CompanyFields form={form} onChange={setForm} />
       <div className="sm:col-span-2">
         <Button type="submit" loading={update.isPending}><Icon name="save" />{update.isPending ? t('Saving…') : t('Save')}</Button>

@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { cardStyles } from '@/components/ui/card';
 
 const total = (lines: { amount: number }[]) => lines.reduce((sum, line) => sum + line.amount, 0);
 const onError = (err: unknown) => { toast.error(apiError(err)); };
@@ -141,7 +142,7 @@ function Summary({ data }: { data: Reconciliation }) {
   ];
 
   return (
-    <dl className="max-w-xl rounded-xl border p-4 text-sm">
+    <dl className={cn(cardStyles, 'max-w-xl p-5 text-sm')}>
       {rows.map(([label, amount]) => (
         <div key={label} className="flex justify-between gap-4 py-1"><dt className="text-muted-foreground">{label}</dt><dd>{formatCents(amount)}</dd></div>
       ))}
@@ -165,7 +166,7 @@ function LineList({ title, empty, lines, chosen, onChange, wanted }: {
   return (
     <section className="space-y-2">
       <h2 className="font-semibold">{title} <span className="text-sm font-normal text-muted-foreground">({formatNumber(lines.length)})</span></h2>
-      <div className="divide-y rounded-lg border">
+      <div className={cn(cardStyles, 'divide-y overflow-hidden')}>
         {lines.length ? lines.map((line) => (
           <label key={line.id} className={cn('flex items-start gap-3 px-3 py-2 text-sm', onChange && 'cursor-pointer hover:bg-muted/50', line.amount === wanted && 'bg-primary/10')}>
             {onChange && (
@@ -209,7 +210,7 @@ function MatchedList({ data, canEdit }: { data: Reconciliation; canEdit: boolean
       {ids.length > 0 && (
         <section className="space-y-2">
           <h2 className="font-semibold">{t('Matched')} <span className="text-sm font-normal text-muted-foreground">({formatNumber(ids.length)})</span></h2>
-          <div className="divide-y rounded-lg border">
+          <div className={cn(cardStyles, 'divide-y overflow-hidden')}>
             {ids.map((id) => (
               <div key={id} className="flex items-start gap-3 px-3 py-2 text-sm">
                 <div className="grid flex-1 gap-x-6 gap-y-1 lg:grid-cols-2">

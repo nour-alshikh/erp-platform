@@ -28,6 +28,7 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Card } from '@/components/ui/card';
 
 export default function LeavesPage() {
   const list = useListState('status', 'leave_type_id', 'date_from', 'date_to');
@@ -95,8 +96,7 @@ export default function LeavesPage() {
       </div>
 
       {showTypes && (
-        <div className="rounded-xl border bg-card p-6 space-y-4">
-          <h2 className="font-semibold">{t('Leave types')}</h2>
+        <Card title={t('Leave types')} className="space-y-4">
           <div className="flex flex-wrap gap-2">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {leaveTypes?.map((type: any) => (
@@ -113,7 +113,7 @@ export default function LeavesPage() {
             </Field>
             <Button type="submit" loading={createType.isPending}><Icon name="add_circle" />{t('Add Type')}</Button>
           </form>
-        </div>
+        </Card>
       )}
 
       {showForm && (

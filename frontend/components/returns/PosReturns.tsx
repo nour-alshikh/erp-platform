@@ -16,6 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { ReturnLines, chosenLines, type QtyInputs } from './ReturnLines';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
+import { Card } from '@/components/ui/card';
 
 /** Returns paid from the open session, on a receipt of any session. */
 export function PosReturns({ sessionId }: { sessionId: number }) {
@@ -95,7 +96,7 @@ function NewReturn() {
   }
 
   return (
-    <div className="rounded-xl border bg-card p-6 space-y-4">
+    <Card className="space-y-4">
       <form onSubmit={handleFind} className="flex items-end gap-3">
         <Field label={t('Receipt number')} className="w-64">
           <Input value={number} onChange={(e) => setNumber(e.target.value)} placeholder="TXN-20261224-0001" required />
@@ -104,7 +105,7 @@ function NewReturn() {
       </form>
       {receipt?.status === 'voided' && <p className="text-sm text-destructive">{t('This sale was voided, so there is nothing to return.')}</p>}
       {receipt?.status === 'completed' && <ReturnReceipt key={receipt.id} receipt={receipt} onDone={handleDone} />}
-    </div>
+    </Card>
   );
 }
 

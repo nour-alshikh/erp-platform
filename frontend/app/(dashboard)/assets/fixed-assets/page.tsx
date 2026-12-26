@@ -17,6 +17,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { StatCard } from '@/components/ui/stat-card';
 
 export default function FixedAssetsPage() {
   const list = useListState('status', 'category', 'branch_id', 'date_from', 'date_to');
@@ -37,14 +38,11 @@ export default function FixedAssetsPage() {
       </div>
 
       {summary && summary.count > 0 && (
-        <dl className="grid gap-4 sm:grid-cols-3">
-          {([[t('Cost of assets in use'), summary.cost], [t('Depreciated until now'), summary.accumulated], [t('Book value'), summary.book_value]] as const).map(([label, value]) => (
-            <div key={label} className="border rounded-xl p-4 bg-card">
-              <dt className="text-sm text-muted-foreground">{label}</dt>
-              <dd className="text-2xl font-bold">{formatCents(value)}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <StatCard label={t('Cost of assets in use')} value={formatCents(summary.cost)} icon="payments" tone="blue" />
+          <StatCard label={t('Depreciated until now')} value={formatCents(summary.accumulated)} icon="trending_down" tone="orange" />
+          <StatCard label={t('Book value')} value={formatCents(summary.book_value)} icon="balance" tone="indigo" />
+        </div>
       )}
       <DepreciationDue />
 

@@ -10,7 +10,8 @@ import { AgingBadge } from '@/components/reports/AgingBadge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
-import { Icon } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { StatCard, TotalCard, type StatTone } from '@/components/ui/stat-card';
 
 const bucketLabels: Record<string, string> = {
   current: msg('Current'),
@@ -20,20 +21,12 @@ const bucketLabels: Record<string, string> = {
   over_90: msg('90+ Days'),
 };
 
-const bucketColors: Record<string, string> = {
-  current: 'bg-success/10 border-success/25',
-  '1_30':  'bg-warning/5 border-warning/20',
-  '31_60': 'bg-warning/15 border-warning/35',
-  '61_90': 'bg-destructive/10 border-destructive/25',
-  over_90: 'bg-destructive/20 border-destructive/40',
-};
-
-const bucketTextColors: Record<string, string> = {
-  current: 'text-success',
-  '1_30':  'text-warning',
-  '31_60': 'text-warning',
-  '61_90': 'text-destructive',
-  over_90: 'text-destructive',
+const bucketLooks: Record<string, { icon: IconName; tone: StatTone }> = {
+  current: { icon: 'check_circle', tone: 'green' },
+  '1_30':  { icon: 'schedule', tone: 'amber' },
+  '31_60': { icon: 'schedule', tone: 'amber' },
+  '61_90': { icon: 'error', tone: 'red' },
+  over_90: { icon: 'error', tone: 'red' },
 };
 
 export default function ArAgingPage() {
@@ -43,7 +36,7 @@ export default function ArAgingPage() {
     <div className="space-y-6 print:space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <h1 className="text-2xl font-bold">{t('AR Aging Report')}</h1>
-        <div className="flex gap-1">
+        <div className="flex flex-wrap gap-1">
           <ExportButtons name="ar-aging" />
           <Button variant="outline" onClick={() => refetch()}><Icon name="sync" />{t('Refresh')}</Button>
           <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
@@ -56,20 +49,14 @@ export default function ArAgingPage() {
       ) : data ? (
         <>
           {/* Bucket summary */}
-          <div className="grid grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5 print:grid-cols-5">
             {Object.entries(data.buckets ?? {}).map(([key, val]: [string, any]) => (
-              <div key={key} className={`border rounded-xl p-3 ${bucketColors[key]}`}>
-                <p className="text-xs font-medium text-muted-foreground">{t(bucketLabels[key])}</p>
-                <p className={`text-lg font-bold mt-1 ${bucketTextColors[key]}`}>{formatCents(val)}</p>
-              </div>
+              <StatCard key={key} label={t(bucketLabels[key])} value={formatCents(val)} {...bucketLooks[key]} />
             ))}
           </div>
 
           {/* Total */}
-          <div className="flex justify-between items-center border rounded-xl px-4 py-3 bg-card">
-            <span className="font-semibold">{t('Total Outstanding AR')}</span>
-            <span className="text-xl font-bold">{formatCents(data.total)}</span>
-          </div>
+          <TotalCard label={t('Total Outstanding AR')} value={formatCents(data.total)} />
 
           {/* Detail table */}
           <div className="rounded-xl border bg-card overflow-hidden">

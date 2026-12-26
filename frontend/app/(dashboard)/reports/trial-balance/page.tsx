@@ -42,7 +42,7 @@ export default function TrialBalancePage() {
       <h1 className="hidden print:block text-2xl font-bold text-center">{t('Trial Balance')}</h1>
 
       {/* Filters */}
-      <div className="flex items-end gap-3 print:hidden">
+      <div className="flex flex-wrap items-end gap-3 print:hidden">
         <Field name="from" label={t('From')}>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="w-40" />
         </Field>

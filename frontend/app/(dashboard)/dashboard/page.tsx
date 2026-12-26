@@ -2,7 +2,6 @@
 
 import { useId } from 'react';
 import Link from 'next/link';
-import { ChevronRight, FileClock, HandCoins, Scale, TrendingUp, Wallet, type LucideIcon } from 'lucide-react';
 import {
   useDashboardKpis,
   useRevenueTrend,
@@ -33,7 +32,9 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { Icon } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
+import { StatCard, type StatTone } from '@/components/ui/stat-card';
+import { Card } from '@/components/ui/card';
 
 /** Short, for the axis of a chart: 12.5K */
 const chartMoney = (cents: number) =>
@@ -46,37 +47,29 @@ const chartTooltip = {
   cursor: { fill: 'var(--muted)', stroke: 'var(--border)' },
 };
 
-const tones = {
-  teal:   { tile: 'bg-chart-1',     wash: 'from-chart-1/10',     line: 'var(--chart-1)' },
-  orange: { tile: 'bg-chart-2',     wash: 'from-chart-2/10',     line: 'var(--chart-2)' },
-  blue:   { tile: 'bg-info',        wash: 'from-info/10',        line: 'var(--info)' },
-  indigo: { tile: 'bg-chart-4',     wash: 'from-chart-4/10',     line: 'var(--chart-4)' },
-  red:    { tile: 'bg-destructive', wash: 'from-destructive/10', line: 'var(--destructive)' },
+/** The colour of the small chart in each card. */
+const lines: Partial<Record<StatTone, string>> = {
+  teal: 'var(--chart-1)', orange: 'var(--chart-2)', indigo: 'var(--chart-4)', red: 'var(--destructive)',
 };
 
 /** One figure, with the months before it as a small chart, or a link to its details. */
-function KpiCard({ label, value, loading, icon: Icon, tone, history, link, className }: {
+function KpiCard({ value, tone, history, link, ...card }: {
   label: string;
   value: number;
   loading: boolean;
-  icon: LucideIcon;
-  tone: keyof typeof tones;
+  icon: IconName;
+  tone: StatTone;
   history?: number[];
   link?: { href: string; label: string };
   className?: string;
 }) {
-  const { tile, wash, line } = tones[tone];
+  const line = lines[tone];
   const fill = useId();
 
   return (
-    <div className={cn('flex flex-col overflow-hidden rounded-xl border bg-card bg-linear-to-bl to-transparent to-60% rtl:bg-linear-to-br', wash, className)}>
-      <div className="flex items-start justify-between gap-2 p-4 pb-0">
-        <p className="pt-1 text-sm text-muted-foreground">{label}</p>
-        <span className={cn('shrink-0 rounded-lg p-2 text-card', tile)}><Icon className="h-4 w-4" /></span>
-      </div>
-      {loading ? <Skeleton className="mx-4 mt-1 h-8 w-32" /> : <p className="px-4 text-2xl font-bold tabular-nums">{formatCents(value)}</p>}
+    <StatCard {...card} tone={tone} value={formatCents(value)}>
       {history && (
-        <div dir="ltr" aria-hidden className="mt-3 h-14">
+        <div dir="ltr" aria-hidden className="mt-auto h-14">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={history.map((amount) => ({ amount }))} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
               <defs>
@@ -92,11 +85,11 @@ function KpiCard({ label, value, loading, icon: Icon, tone, history, link, class
         </div>
       )}
       {link && (
-        <Link href={link.href} className="mt-auto flex items-center gap-1 p-4 pt-3 text-sm font-medium text-brand hover:underline">
-          {link.label}<ChevronRight className="h-4 w-4 rtl:rotate-180" />
+        <Link href={link.href} className="mt-auto flex items-center gap-1 p-4 pt-0 text-sm font-medium text-brand hover:underline">
+          {link.label}<Icon name="chevron_right" className="size-4" />
         </Link>
       )}
-    </div>
+    </StatCard>
   );
 }
 
@@ -105,17 +98,13 @@ function Panel({ title, href, permission, children }: { title: string; href?: st
   const { hasPermission } = usePermissions();
 
   return (
-    <section className="rounded-xl border bg-card">
-      <div className="flex min-h-14 items-center justify-between gap-2 border-b px-5 py-2">
-        <h2 className="font-semibold">{title}</h2>
-        {href && (!permission || hasPermission(permission)) && (
-          <Link href={href} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}>
-            {t('View all')}<Icon name="arrow_forward" />
-          </Link>
-        )}
-      </div>
-      <div className="p-5">{children}</div>
-    </section>
+    <Card title={title} action={href && (!permission || hasPermission(permission)) && (
+      <Link href={href} className={cn(buttonVariants({ variant: 'outline', size: 'sm' }), 'shrink-0')}>
+        {t('View all')}<Icon name="arrow_forward" />
+      </Link>
+    )}>
+      {children}
+    </Card>
   );
 }
 
@@ -157,15 +146,15 @@ function DashboardFigures() {
 
       {/* ── KPI Cards ─────────────────────────────────────────────────── */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6 xl:grid-cols-5">
-        <KpiCard label={t('Revenue MTD')} value={kpis?.revenue_mtd ?? 0} loading={kpisLoading} icon={TrendingUp} tone="teal"
+        <KpiCard label={t('Revenue MTD')} value={kpis?.revenue_mtd ?? 0} loading={kpisLoading} icon="trending_up" tone="teal"
           history={months.map((m) => m.revenue)} className="sm:col-span-2 xl:col-span-1" />
-        <KpiCard label={t('Expenses MTD')} value={kpis?.expenses_mtd ?? 0} loading={kpisLoading} icon={Wallet} tone="orange"
+        <KpiCard label={t('Expenses MTD')} value={kpis?.expenses_mtd ?? 0} loading={kpisLoading} icon="account_balance_wallet" tone="orange"
           history={months.map((m) => m.expenses)} className="lg:col-span-2 xl:col-span-1" />
-        <KpiCard label={t('Net Profit MTD')} value={profit} loading={kpisLoading} icon={Scale} tone={profit < 0 ? 'red' : 'indigo'}
+        <KpiCard label={t('Net Profit MTD')} value={profit} loading={kpisLoading} icon="balance" tone={profit < 0 ? 'red' : 'indigo'}
           history={months.map((m) => m.revenue - m.expenses)} className="lg:col-span-2 xl:col-span-1" />
-        <KpiCard label={t('Outstanding AR')} value={kpis?.outstanding_ar ?? 0} loading={kpisLoading} icon={HandCoins} tone="teal"
+        <KpiCard label={t('Outstanding AR')} value={kpis?.outstanding_ar ?? 0} loading={kpisLoading} icon="payments" tone="teal"
           link={{ href: '/reports/ar-aging', label: t('AR Aging') }} className="lg:col-span-3 xl:col-span-1" />
-        <KpiCard label={t('Outstanding AP')} value={kpis?.outstanding_ap ?? 0} loading={kpisLoading} icon={FileClock} tone="blue"
+        <KpiCard label={t('Outstanding AP')} value={kpis?.outstanding_ap ?? 0} loading={kpisLoading} icon="receipt_long" tone="blue"
           link={{ href: '/reports/ap-aging', label: t('AP Aging') }} className="lg:col-span-3 xl:col-span-1" />
       </div>
 

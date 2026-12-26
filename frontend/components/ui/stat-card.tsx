@@ -1,0 +1,55 @@
+import type { ReactNode } from 'react';
+
+import { cn } from '@/lib/utils';
+import { cardStyles } from './card';
+import { Icon, type IconName } from './icon';
+import { Skeleton } from './skeleton';
+
+/** Teal: money in. Orange: money out. Indigo: what is left. Green, amber and red say that a figure is good or bad. */
+const tones = {
+  teal:   { tile: 'bg-chart-1',     wash: 'from-chart-1/10' },
+  orange: { tile: 'bg-chart-2',     wash: 'from-chart-2/10' },
+  blue:   { tile: 'bg-info',        wash: 'from-info/10' },
+  indigo: { tile: 'bg-chart-4',     wash: 'from-chart-4/10' },
+  green:  { tile: 'bg-success',     wash: 'from-success/10' },
+  amber:  { tile: 'bg-warning',     wash: 'from-warning/10' },
+  red:    { tile: 'bg-destructive', wash: 'from-destructive/10' },
+};
+
+export type StatTone = keyof typeof tones;
+
+/** One figure. `note` is small text under it; `children` reach the edges of the card, such as a chart. */
+export function StatCard({ label, value, icon, tone, note, loading, className, children }: {
+  label: string;
+  value: ReactNode;
+  icon: IconName;
+  tone: StatTone;
+  note?: ReactNode;
+  loading?: boolean;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const { tile, wash } = tones[tone];
+
+  return (
+    <div data-slot="stat-card" className={cn(cardStyles, '@container flex min-w-0 flex-col overflow-hidden bg-linear-to-bl to-transparent to-60% rtl:bg-linear-to-br', wash, className)}>
+      <div className="p-4">
+        <div className="flex items-start justify-between gap-2">
+          <p className="pt-1 text-sm text-muted-foreground">{label}</p>
+          <span className={cn('shrink-0 rounded-lg p-1.5 text-card', tile)}><Icon name={icon} className="size-5" /></span>
+        </div>
+        {/* A long amount in a narrow card gets smaller instead of being cut. */}
+        {loading ? <Skeleton className="mt-1 h-8 w-32" /> : <p className="mt-1 text-lg font-bold tabular-nums @[11rem]:text-xl @[13rem]:text-2xl">{value}</p>}
+        {note && <div className="mt-1 text-sm">{note}</div>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** The last line of a report or a paper: what it all comes to. */
+export const TotalCard = ({ label, value, className }: { label: string; value: ReactNode; className?: string }) => (
+  <div className={cn(cardStyles, 'flex flex-wrap items-center justify-between gap-x-4 bg-accent px-5 py-4 text-lg font-bold text-accent-foreground', className)}>
+    <span>{label}</span><span className="text-xl tabular-nums">{value}</span>
+  </div>
+);

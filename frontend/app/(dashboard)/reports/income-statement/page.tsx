@@ -15,6 +15,7 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
+import { StatCard, TotalCard } from '@/components/ui/stat-card';
 
 function monthStart() { return today().slice(0, 8) + '01'; }
 
@@ -34,6 +35,8 @@ export default function IncomeStatementPage() {
 
   const incomeRows  = data?.rows?.filter((r: any) => r.type === 'income')  ?? [];
   const expenseRows = data?.rows?.filter((r: any) => r.type === 'expense') ?? [];
+
+  const profit = data && (data.net_profit < 0 ? `(${formatCents(-data.net_profit)})` : formatCents(data.net_profit));
 
   return (
     <div className="space-y-6 print:space-y-4">
@@ -81,21 +84,10 @@ export default function IncomeStatementPage() {
           </p>
 
           {/* Summary cards */}
-          <div className="grid grid-cols-3 gap-4 print:gap-2">
-            <div className="border rounded-xl p-4 bg-success/10">
-              <p className="text-sm text-muted-foreground">{t('Total Revenue')}</p>
-              <p className="text-2xl font-bold text-success">{formatCents(data.revenue)}</p>
-            </div>
-            <div className="border rounded-xl p-4 bg-destructive/10">
-              <p className="text-sm text-muted-foreground">{t('Total Expenses')}</p>
-              <p className="text-2xl font-bold text-destructive">{formatCents(data.expenses)}</p>
-            </div>
-            <div className={`border rounded-xl p-4 ${data.net_profit >= 0 ? 'bg-info/10' : 'bg-warning/10'}`}>
-              <p className="text-sm text-muted-foreground">{t('Net Profit')}</p>
-              <p className={`text-2xl font-bold ${data.net_profit >= 0 ? 'text-info' : 'text-warning'}`}>
-                {data.net_profit < 0 ? '(' : ''}{formatCents(Math.abs(data.net_profit))}{data.net_profit < 0 ? ')' : ''}
-              </p>
-            </div>
+          <div className="grid gap-4 sm:grid-cols-3 print:grid-cols-3 print:gap-2">
+            <StatCard label={t('Total Revenue')} value={formatCents(data.revenue)} icon="trending_up" tone="teal" />
+            <StatCard label={t('Total Expenses')} value={formatCents(data.expenses)} icon="account_balance_wallet" tone="orange" />
+            <StatCard label={t('Net Profit')} value={profit} icon="balance" tone={data.net_profit < 0 ? 'red' : 'indigo'} />
           </div>
 
           {!!data.branches?.length && <BranchTable rows={data.branches} total={data} onOpen={setBranch} />}
@@ -171,12 +163,7 @@ export default function IncomeStatementPage() {
           </section>
 
           {/* Net profit bar */}
-          <div className="border-t pt-4 flex justify-between items-center text-xl font-bold">
-            <span>{t('Net Profit / (Loss)')}</span>
-            <span className={data.net_profit >= 0 ? 'text-info' : 'text-destructive'}>
-              {data.net_profit < 0 ? '(' : ''}{formatCents(Math.abs(data.net_profit))}{data.net_profit < 0 ? ')' : ''}
-            </span>
-          </div>
+          <TotalCard label={t('Net Profit / (Loss)')} value={profit} />
         </>
       ) : null}
     </div>

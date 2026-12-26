@@ -11,6 +11,7 @@ import { AmountRow, PaperHeader } from '@/components/layout/PaperHeader';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Card } from '@/components/ui/card';
 
 const minus = (amount: number) => (amount ? `−${formatCents(amount)}` : formatCents(0));
 
@@ -32,7 +33,7 @@ export default function SessionReportPage() {
         <Button variant="outline" onClick={() => window.print()}><Icon name="print" />{t('Print')}</Button>
       </div>
 
-      <div className="border rounded-xl p-6 space-y-6 text-sm bg-card">
+      <Card className="space-y-6 p-6 text-sm">
         <PaperHeader company={company} title={t('Shift Report (Z) · تقرير الوردية')}>
           <p>{t('Session #{id} · {name}', { id: session.id, name: session.warehouse?.name })}</p>
           {isOpen && <StatusBadge status="open">{t('Still open — not final')}</StatusBadge>}
@@ -75,7 +76,7 @@ export default function SessionReportPage() {
           <p className="border-t pt-2">{t('Cashier')}</p>
           <p className="border-t pt-2">{t('Manager')}</p>
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
