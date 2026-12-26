@@ -293,9 +293,11 @@ class VoucherService extends BaseService
     {
         $account = $this->freeAccount($data['counter_account_id']);
 
-        return $account->id === $cash->id
-            ? throw ValidationException::withMessages(['counter_account_id' => __('The account must be different from the cash or bank account.')])
-            : $account;
+        if ($account->id === $cash->id) {
+            throw ValidationException::withMessages(['counter_account_id' => __('The account must be different from the cash or bank account.')]);
+        }
+
+        return $account;
     }
 
     /** An account the user may post to directly. */
@@ -310,7 +312,11 @@ class VoucherService extends BaseService
             default                                                    => null,
         };
 
-        return $error ? throw ValidationException::withMessages(['counter_account_id' => $error]) : $account;
+        if ($error) {
+            throw ValidationException::withMessages(['counter_account_id' => $error]);
+        }
+
+        return $account;
     }
 
     private function systemAccount(string $code, int $companyId): Account
