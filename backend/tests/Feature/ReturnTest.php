@@ -45,6 +45,11 @@ class ReturnTest extends TestCase
         $this->assertSettled($invoice, 'partial', 0, 3333);
         $this->assertSame(6667, $customer->fresh()->balance);
 
+        // The return is a debit on an income account: the monthly trend takes it off the sales.
+        $kpis  = $this->getJson('/api/reports/kpis')->assertOk()->json('data');
+        $trend = $this->getJson('/api/reports/revenue-trend')->assertOk()->json('data');
+        $this->assertSame([$kpis['revenue_mtd'], $kpis['expenses_mtd']], [$trend[11]['revenue'], $trend[11]['expenses']]);
+
         // The rest: rounding never loses a cent, and stock value goes back to what it was.
         $this->returnGoods($invoice, 3)->assertJsonValidationErrors('lines');
         $this->returnGoods($invoice, 2)->assertCreated()->assertJsonPath('data.total', 6667);

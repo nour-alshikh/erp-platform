@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Company;
 use App\Modules\HR\Models\Employee;
+use App\Modules\Inventory\Models\Warehouse;
 use App\Modules\Settings\Models\ActivityLog;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -50,6 +51,9 @@ class ActivityLogTest extends TestCase
         $this->assertSame([null, 'Log Customer'], $this->change($created, 'customer'));
         $this->assertSame([null, now()->toDateString()], $this->change($created, 'date'));
         $this->assertSame(['draft', 'unpaid'], $this->change($confirmed, 'status'));
+        // An empty warehouse is the same field as the chosen one.
+        $this->assertSame([null, Warehouse::firstOrFail()->name], $this->change($confirmed, 'warehouse'));
+        $this->assertNotContains('warehouse_id', array_column($confirmed['changes'], 'field'));
         $this->assertSame(['unpaid', 'cancelled'], $this->change($cancelled, 'status'));
         $this->assertTrue(collect($created['changes'])->firstWhere('field', 'total')['money']);
     }

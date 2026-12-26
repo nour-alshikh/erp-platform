@@ -145,8 +145,10 @@ trait LogsActivity
         foreach ($this->activityAttributes($attributes) as $name => $value) {
             $relation = str_ends_with($name, '_id') ? Str::camel(substr($name, 0, -3)) : Str::camel($name);
 
-            if ($value !== null && ! is_bool($value) && preg_match('/_(id|by|to)$/', $name) && method_exists($this, $relation)) {
-                $values[preg_replace('/_id$/', '', $name)] = $this->relatedLabel($this->{$relation}(), $attributes, $value);
+            if (! is_bool($value) && preg_match('/_(id|by|to)$/', $name) && method_exists($this, $relation)) {
+                $values[preg_replace('/_id$/', '', $name)] = $value === null
+                    ? null
+                    : $this->relatedLabel($this->{$relation}(), $attributes, $value);
             } elseif ($this->hasCast($name, ['date'])) {
                 $values[$name] = $value === null ? null : substr((string) $value, 0, 10);
             } elseif ($this->hasCast($name, ['boolean'])) {

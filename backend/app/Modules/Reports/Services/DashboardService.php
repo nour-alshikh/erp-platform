@@ -74,8 +74,8 @@ class DashboardService extends BaseService
             ->selectRaw("
                 YEAR(journal_entries.date)  as yr,
                 MONTH(journal_entries.date) as mo,
-                SUM(IF(accounts.type = 'income', journal_lines.credit - journal_lines.debit, 0))  as revenue,
-                SUM(IF(accounts.type = 'expense', journal_lines.debit - journal_lines.credit, 0)) as expenses
+                SUM(IF(accounts.type = 'income', CAST(journal_lines.credit AS SIGNED) - CAST(journal_lines.debit AS SIGNED), 0))  as revenue,
+                SUM(IF(accounts.type = 'expense', CAST(journal_lines.debit AS SIGNED) - CAST(journal_lines.credit AS SIGNED), 0)) as expenses
             ")
             ->get()
             ->keyBy(fn ($r) => "{$r->yr}-{$r->mo}");
