@@ -128,9 +128,9 @@ export function FollowUpItem({ followUp: f, about }: { followUp: FollowUp; about
         {about && (
           <p className="font-medium">
             {f.opportunity ? (
-              <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/crm/opportunities/${f.opportunity.id}`}><bdi>{f.opportunity.party}</bdi> · <bdi>{f.opportunity.title}</bdi></Link>
+              <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/crm/opportunities/${f.opportunity.id}?tab=follow-ups`}><bdi>{f.opportunity.party}</bdi> · <bdi>{f.opportunity.title}</bdi></Link>
             ) : f.lead && (
-              <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/crm/leads/${f.lead.id}`}><bdi>{f.lead.company_name ? `${f.lead.company_name} · ${f.lead.name}` : f.lead.name}</bdi></Link>
+              <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/crm/leads/${f.lead.id}?tab=follow-ups`}><bdi>{f.lead.company_name ? `${f.lead.company_name} · ${f.lead.name}` : f.lead.name}</bdi></Link>
             )}
             {phone && <a className="ms-3 font-normal text-muted-foreground hover:underline" href={`tel:${phone}`}><bdi dir="ltr">{phone}</bdi></a>}
           </p>
@@ -155,22 +155,19 @@ export function FollowUpItem({ followUp: f, about }: { followUp: FollowUp; about
   );
 }
 
-/** What was done and what is planned with one lead or opportunity. */
+/** What was done and what is planned with one lead or opportunity. The tab it stands in is its title. */
 export function FollowUpHistory({ followUps, subject, canPlan }: { followUps: FollowUp[]; subject: FollowUpSubject; canPlan: boolean }) {
   const { hasPermission } = usePermissions();
   const [form, setForm] = useState<'plan' | 'past' | null>(null);
 
   return (
     <section className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">{t('Follow-ups')}</h2>
-        {hasPermission('create-sales') && (
-          <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={() => setForm('past')}><Icon name="history_edu" />{t('Write down what happened')}</Button>
-            {canPlan && <Button size="sm" variant="secondary" onClick={() => setForm('plan')}><Icon name="event" />{t('Plan a follow-up')}</Button>}
-          </div>
-        )}
-      </div>
+      {hasPermission('create-sales') && (
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button size="sm" variant="outline" onClick={() => setForm('past')}><Icon name="history_edu" />{t('Write down what happened')}</Button>
+          {canPlan && <Button size="sm" variant="secondary" onClick={() => setForm('plan')}><Icon name="event" />{t('Plan a follow-up')}</Button>}
+        </div>
+      )}
       <Presence>{form && <FollowUpForm key={form} subject={subject} past={form === 'past'} onClose={() => setForm(null)} />}</Presence>
       {followUps.length
         ? <ul className={cn(cardStyles, 'divide-y')}>{followUps.map((f) => <FollowUpItem key={f.id} followUp={f} />)}</ul>

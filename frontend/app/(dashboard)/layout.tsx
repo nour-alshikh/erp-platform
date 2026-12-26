@@ -5,12 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { TopBar } from '@/components/layout/TopBar';
+import { SideDrawer } from '@/components/ui/side-drawer';
+import { useIsPhone } from '@/lib/hooks/usePreference';
+import { t } from '@/lib/i18n';
 import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const phone = useIsPhone();
 
   useEffect(() => {
     if (!loading && !user) {
@@ -35,22 +39,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <Sidebar />
       </div>
 
-      {/* Mobile overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Mobile sidebar */}
-      <div
-        className={`fixed inset-y-0 start-0 z-50 md:hidden transition-transform duration-300 ${
-          sidebarOpen ? 'translate-x-0' : 'ltr:-translate-x-full rtl:translate-x-full'
-        }`}
-      >
+      <SideDrawer open={sidebarOpen && phone} onClose={() => setSidebarOpen(false)} label={t('Menu')}>
         <Sidebar onClose={() => setSidebarOpen(false)} />
-      </div>
+      </SideDrawer>
 
       <div className="flex-1 flex flex-col overflow-hidden min-w-0 print:block print:overflow-visible">
         <TopBar onMenu={() => setSidebarOpen(true)} />

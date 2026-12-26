@@ -8,13 +8,14 @@ import { useCancelPosReturn, useCreatePosReturn, useFindReceipt, usePosReturns }
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { isolate, t, term } from '@/lib/i18n';
 import { formatDateTime, formatTime } from '@/lib/utils/dates';
-import { Field, SelectField, apiError } from '@/components/forms';
+import { Field, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ReturnLines, chosenLines, type QtyInputs } from './ReturnLines';
+import { Choice } from '@/components/ui/choice';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Card } from '@/components/ui/card';
@@ -41,7 +42,6 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
 
   return (
     <div className="space-y-3">
-      <h2 className="text-lg font-semibold">{t('Returns in this session')}</h2>
       <PermissionGate permission="manage-pos-sessions"><NewReturn /></PermissionGate>
       {!!returns?.length && (
         <div className="rounded-xl border bg-card overflow-hidden">
@@ -146,12 +146,9 @@ function ReturnReceipt({ receipt, onDone }: { receipt: PosReceipt; onDone: () =>
         value={qty}
         onChange={setQty}
       />
-      <div className="flex items-end gap-3">
-        <Field name="method" label={t('Refund by')} className="w-40">
-          <SelectField value={method} onChange={(e) => setMethod(e.target.value as 'cash' | 'card')}>
-            <option value="cash">{t('Cash')}</option>
-            {paidByCard && <option value="card">{t('Card')}</option>}
-          </SelectField>
+      <div className="flex flex-wrap items-end gap-3">
+        <Field name="method" label={t('Refund by')}>
+          <Choice value={method} onChange={setMethod} options={[{ value: 'cash', label: t('Cash'), icon: 'payments' }, ...(paidByCard ? [{ value: 'card' as const, label: t('Card'), icon: 'add_card' as const }] : [])]} />
         </Field>
         <Button type="submit" loading={create.isPending}><Icon name="save" />{create.isPending ? t('Saving…') : t('Save return')}</Button>
         <Button type="button" variant="ghost" onClick={onDone}><Icon name="close" />{t('Cancel')}</Button>

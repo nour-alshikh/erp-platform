@@ -23,6 +23,8 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { PageTabs } from '@/components/ui/tabs';
+import { Choice } from '@/components/ui/choice';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { StatCard } from '@/components/ui/stat-card';
@@ -112,47 +114,57 @@ export default function AssetPage() {
         <StatCard label={t('Book value')} value={formatCents(asset.book_value)} icon="balance" tone="indigo" />
       </div>
 
-      <Card><DetailList items={details} /></Card>
-
-      <div className="flex flex-wrap gap-4 text-sm">
-        {([[asset.journal_entry_id, t('Purchase entry')], [asset.disposal_entry_id, t('Sale or scrap entry')], [asset.cancel_journal_entry_id, t('Reversing entry')]] as const).map(([entry, label]) =>
-          entry && <Link key={entry} className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${entry}`}>{label}</Link>)}
-      </div>
-
-      {(!!asset.depreciation?.length || asset.opening_depreciation > 0) && (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <Table>
-            <TableHeader>
-              <TableRow><TableHead>{t('Depreciation')}</TableHead><TableHead className="text-end">{t('Amount')}</TableHead><TableHead /></TableRow>
-            </TableHeader>
-            <TableBody>
-              {!!asset.disposal_depreciation && (
-                <TableRow>
-                  <TableCell>{t('Adjusted when it was sold or scrapped')}</TableCell>
-                  <TableCell className="text-end">{formatCents(asset.disposal_depreciation)}</TableCell>
-                  <TableCell />
-                </TableRow>
-              )}
-              {asset.depreciation?.map((line) => (
-                <TableRow key={line.id}>
-                  <TableCell>{monthOf(line.month)}</TableCell>
-                  <TableCell className="text-end">{formatCents(line.amount)}</TableCell>
-                  <TableCell className="text-end">
-                    {line.journal_entry_id && <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${line.journal_entry_id}`}>{t('Journal entry')}</Link>}
-                  </TableCell>
-                </TableRow>
-              ))}
-              {asset.opening_depreciation > 0 && (
-                <TableRow>
-                  <TableCell>{t('Before it was entered here')}</TableCell>
-                  <TableCell className="text-end">{formatCents(asset.opening_depreciation)}</TableCell>
-                  <TableCell />
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+      <PageTabs label={asset.name} tabs={[
+        {
+          name: 'details', label: t('Details'), icon: 'info',
+          content: (
+            <div className="space-y-6">
+              <Card><DetailList items={details} /></Card>
+              <div className="flex flex-wrap gap-4 text-sm">
+                {([[asset.journal_entry_id, t('Purchase entry')], [asset.disposal_entry_id, t('Sale or scrap entry')], [asset.cancel_journal_entry_id, t('Reversing entry')]] as const).map(([entry, label]) =>
+                  entry && <Link key={entry} className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${entry}`}>{label}</Link>)}
+              </div>
+            </div>
+          ),
+        },
+        (!!asset.depreciation?.length || asset.opening_depreciation > 0) && {
+          name: 'depreciation', label: t('Depreciation'), icon: 'trending_down', count: asset.depreciation?.length,
+          content: (
+            <div className="rounded-xl border bg-card overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow><TableHead>{t('Month')}</TableHead><TableHead className="text-end">{t('Amount')}</TableHead><TableHead /></TableRow>
+                </TableHeader>
+                <TableBody>
+                  {!!asset.disposal_depreciation && (
+                    <TableRow>
+                      <TableCell>{t('Adjusted when it was sold or scrapped')}</TableCell>
+                      <TableCell className="text-end">{formatCents(asset.disposal_depreciation)}</TableCell>
+                      <TableCell />
+                    </TableRow>
+                  )}
+                  {asset.depreciation?.map((line) => (
+                    <TableRow key={line.id}>
+                      <TableCell>{monthOf(line.month)}</TableCell>
+                      <TableCell className="text-end">{formatCents(line.amount)}</TableCell>
+                      <TableCell className="text-end">
+                        {line.journal_entry_id && <Link className="font-medium text-brand underline-offset-4 hover:underline" href={`/accounting/journal-entries/${line.journal_entry_id}`}>{t('Journal entry')}</Link>}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {asset.opening_depreciation > 0 && (
+                    <TableRow>
+                      <TableCell>{t('Before it was entered here')}</TableCell>
+                      <TableCell className="text-end">{formatCents(asset.opening_depreciation)}</TableCell>
+                      <TableCell />
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </div>
+          ),
+        },
+      ]} />
     </div>
   );
 }
@@ -209,11 +221,8 @@ function DisposeForm({ asset, onClose }: { asset: FixedAsset; onClose: () => voi
 
   return (
     <FormDialog title={t('Sell or scrap {number}', { number: asset.number })} onSubmit={handleSubmit} onCancel={onClose} pending={dispose.isPending}>
-      <Field name="type" label={t('What happened')} required hint={type === 'sold' ? t('The difference between the price and its value is a gain or a loss') : t('Whatever is left of its value is a loss')}>
-        <SelectField value={type} onChange={(e) => setType(e.target.value as 'sold' | 'scrapped')}>
-          <option value="sold">{t('It was sold')}</option>
-          <option value="scrapped">{t('Scrapped, lost or given away')}</option>
-        </SelectField>
+      <Field name="type" label={t('What happened')} required className="sm:col-span-2" hint={type === 'sold' ? t('The difference between the price and its value is a gain or a loss') : t('Whatever is left of its value is a loss')}>
+        <Choice value={type} onChange={setType} options={[{ value: 'sold', label: t('It was sold'), icon: 'sell' }, { value: 'scrapped', label: t('Scrapped, lost or given away'), icon: 'delete' }]} />
       </Field>
       <Field name="date" label={t('Date')} required hint={t('Its depreciation ends with the month before')}>
         <Input type="date" min={asset.recorded_on} max={today()} value={date} onChange={(e) => setDate(e.target.value)} required />

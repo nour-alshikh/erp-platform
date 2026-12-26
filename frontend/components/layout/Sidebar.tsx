@@ -10,9 +10,11 @@ import { isUnder, useNav } from '@/lib/nav';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { SelectField, apiError } from '@/components/forms';
-import { ChevronDown, X } from 'lucide-react';
+import { Collapsible } from '@base-ui/react/collapsible';
+import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/icon-button';
 
-const row = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors';
+const row = 'flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium outline-none transition-colors duration-200 ease-in-out focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset';
 const idle = 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground';
 const chosen = 'bg-sidebar-primary text-sidebar-primary-foreground';
 
@@ -44,21 +46,19 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
           <h2 className="min-w-0 font-bold text-lg truncate">{company?.name ?? user?.companies[0]?.name ?? t('ERP System')}</h2>
         )}
         {onClose && (
-          <button onClick={onClose} className="p-1 rounded hover:bg-sidebar-accent shrink-0" aria-label={t('Close menu')}>
-            <X className="h-4 w-4" />
-          </button>
+          <IconButton icon="close" label={t('Close menu')} onClick={onClose} />
         )}
       </div>
 
       <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-        {groups.map(({ label, icon: Icon, links }) => {
+        {groups.map(({ label, icon: GroupIcon, links }) => {
           const active = label === current;
 
           // A group of one screen is that screen.
           if (links.length === 1) {
             return (
               <Link key={label} href={links[0].href} onClick={onClose} aria-current={active ? 'page' : undefined} className={cn(row, active ? chosen : idle)}>
-                <Icon className="h-4 w-4 shrink-0" />
+                <GroupIcon className="h-4 w-4 shrink-0" />
                 {t(links[0].label)}
               </Link>
             );
@@ -66,28 +66,28 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
 
           const expanded = open.includes(label);
           return (
-            <div key={label}>
-              <button type="button" aria-expanded={expanded} onClick={() => toggle(label)} className={cn(row, active ? chosen : idle)}>
-                <Icon className="h-4 w-4 shrink-0" />
+            <Collapsible.Root key={label} open={expanded} onOpenChange={() => toggle(label)}>
+              <Collapsible.Trigger className={cn(row, 'cursor-pointer', active ? chosen : idle)}>
+                <GroupIcon className="h-4 w-4 shrink-0" />
                 <span className="flex-1 text-start">{t(label)}</span>
-                <ChevronDown className={cn('h-4 w-4 shrink-0 transition-transform', !expanded && 'ltr:-rotate-90 rtl:rotate-90')} />
-              </button>
-              {expanded && (
+                <Icon name="expand_more" className="size-5 shrink-0" />
+              </Collapsible.Trigger>
+              <Collapsible.Panel className="h-(--collapsible-panel-height) overflow-hidden transition-[height,opacity] duration-200 ease-in-out data-ending-style:h-0 data-ending-style:opacity-0 data-starting-style:h-0 data-starting-style:opacity-0 motion-reduce:transition-none">
                 <ul className="my-1 ms-5 border-s ps-2">
                   {links.map((item) => {
                     const here = isUnder(pathname, item.href);
                     return (
                       <li key={item.href}>
                         <Link href={item.href} onClick={onClose} aria-current={here ? 'page' : undefined}
-                          className={cn('block rounded-md px-3 py-1.5 text-sm transition-colors', here ? 'bg-tertiary-container font-medium text-tertiary-container-foreground' : idle)}>
+                          className={cn('block rounded-md px-3 py-1.5 text-sm outline-none transition-colors duration-200 ease-in-out focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset', here ? 'bg-tertiary-container font-medium text-tertiary-container-foreground' : idle)}>
                           {t(item.label)}
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
-              )}
-            </div>
+              </Collapsible.Panel>
+            </Collapsible.Root>
           );
         })}
       </nav>

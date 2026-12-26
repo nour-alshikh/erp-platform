@@ -9,11 +9,12 @@ import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { percentOf, priceLines } from '@/lib/utils/pricing';
 import { t } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { SelectField, apiError, RemoveButton } from '@/components/forms';
+import { apiError, RemoveButton } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from 'sonner';
+import { Choice } from '@/components/ui/choice';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IconButton } from '@/components/ui/icon-button';
@@ -38,6 +39,8 @@ export default function PosTerminalPage() {
   const createMutation = useCreateTransaction();
 
   const [search, setSearch]     = useState('');
+  /** On a phone, which half of the screen shows. */
+  const [side, setSide]         = useState<'products' | 'cart'>('products');
   const [cart, setCart]         = useState<CartLine[]>([]);
   const [saleDiscount, setSaleDiscount] = useState('');
   const [discountType, setDiscountType] = useState<'amount' | 'percent'>('amount');
@@ -175,9 +178,16 @@ export default function PosTerminalPage() {
 
   return (
     // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div className="-m-4 flex flex-col outline-none md:-m-6 md:h-[calc(100vh-3.5rem)] md:flex-row" onKeyDown={handleKeyDown} tabIndex={-1}>
+    <div className="-m-4 flex min-h-[calc(100dvh-3.5rem)] flex-col outline-none md:-m-6 md:h-[calc(100vh-3.5rem)] md:flex-row" onKeyDown={handleKeyDown} tabIndex={-1}>
+      <div className="sticky -top-4 z-10 border-b bg-background p-3 md:hidden">
+        <Choice label={t('Terminal')} value={side} onChange={setSide} options={[
+          { value: 'products', label: t('Products'), icon: 'grid_view' },
+          { value: 'cart', label: cart.length ? t('Cart · {total}', { total: formatCents(cartTotal) }) : t('Cart'), icon: 'shopping_cart_checkout' },
+        ]} />
+      </div>
+
       {/* Left panel — product browser */}
-      <div className="flex max-h-[55dvh] min-w-0 flex-col border-b bg-muted/10 md:max-h-none md:flex-1 md:border-e md:border-b-0">
+      <div className={cn('flex min-w-0 flex-1 flex-col bg-muted/10 md:border-e', side === 'cart' && 'max-md:hidden')}>
         {/* Search */}
         <div className="p-4 border-b">
           <Input
@@ -219,7 +229,7 @@ export default function PosTerminalPage() {
       </div>
 
       {/* Right panel — cart + payment */}
-      <div className="flex w-full flex-col bg-card md:w-96">
+      <div className={cn('flex w-full flex-1 flex-col bg-card md:w-96 md:flex-none', side === 'products' && 'max-md:hidden')}>
         {/* Session info strip */}
         <div className="px-4 py-2 border-b bg-muted/30 text-xs text-muted-foreground flex justify-between">
           <span>{session.warehouse?.name}</span>
@@ -250,7 +260,7 @@ export default function PosTerminalPage() {
                       type="number" min="0" step="0.01" placeholder={t('Discount')} aria-label={t('Discount on {name}', { name: line.name })}
                       value={line.discount}
                       onChange={(e) => setLineDiscount(line.product_id, e.target.value)}
-                      className="mt-1 w-28"
+                      className="mt-1 max-w-28"
                     />
                   </div>
                   <div className="flex items-center gap-1">
@@ -274,11 +284,8 @@ export default function PosTerminalPage() {
             <label htmlFor="sale-discount" className="text-sm flex-1">{t('Discount on the sale')}</label>
             <Input id="sale-discount" type="number" min="0" step="0.01" placeholder="0" value={saleDiscount}
               onChange={(e) => setSaleDiscount(e.target.value)} className="w-20 text-end" />
-            <SelectField value={discountType} aria-label={t('Discount type')} className="w-28"
-              onChange={(e) => setDiscountType(e.target.value as 'amount' | 'percent')}>
-              <option value="amount">{t('Amount')}</option>
-              <option value="percent">%</option>
-            </SelectField>
+            <Choice value={discountType} label={t('Discount type')} onChange={setDiscountType} className="shrink-0"
+              options={[{ value: 'amount', label: t('Amount') }, { value: 'percent', label: '%' }]} />
           </div>
           {badDiscount && <p className="text-sm text-destructive">{t('A discount is more than the price.')}</p>}
 

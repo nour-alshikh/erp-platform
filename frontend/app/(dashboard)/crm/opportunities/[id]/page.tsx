@@ -20,6 +20,7 @@ import { Field, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { PageTabs } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icon';
 import { Card, cardStyles } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
@@ -113,28 +114,33 @@ export default function OpportunityPage() {
         </div>
       )}
 
-      <Card><DetailList items={details} /></Card>
-
-      {!!o.quotations?.length && (
-        <section className="space-y-3">
-          <h2 className="font-semibold">{t('Quotations')}</h2>
-          <ul className={cn(cardStyles, 'divide-y text-sm')}>
-            {o.quotations.map((q) => (
-              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
-                <span className="flex flex-wrap items-center gap-3">
-                  <Link href={`/sales/quotations?search=${q.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{t('Quotation {number}', { number: q.id })}</Link>
-                  <span className="text-muted-foreground">{formatDate(q.date)}</span>
-                  <StatusBadge status={q.order_id ? 'accepted' : q.status}>{q.order_id ? t('Became an order') : undefined}</StatusBadge>
-                </span>
-                <span className="font-medium">{formatCents(q.total, q.currency)}</span>
-              </li>
-            ))}
-          </ul>
-          {open && <p className="text-sm text-muted-foreground">{t('When a quotation becomes a sales order, the opportunity is won by itself.')}</p>}
-        </section>
-      )}
-
-      <FollowUpHistory followUps={o.follow_ups ?? []} subject={{ opportunity_id: id }} canPlan={o.stage !== 'lost'} />
+      <PageTabs label={o.title} tabs={[
+        { name: 'details', label: t('Details'), icon: 'info', content: <Card><DetailList items={details} /></Card> },
+        {
+          name: 'follow-ups', label: t('Follow-ups'), icon: 'event', count: o.follow_ups?.length,
+          content: <FollowUpHistory followUps={o.follow_ups ?? []} subject={{ opportunity_id: id }} canPlan={o.stage !== 'lost'} />,
+        },
+        !!o.quotations?.length && {
+          name: 'quotations', label: t('Quotations'), icon: 'request_quote', count: o.quotations.length,
+          content: (
+            <div className="space-y-3">
+              <ul className={cn(cardStyles, 'divide-y text-sm')}>
+                {o.quotations.map((q) => (
+                  <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <span className="flex flex-wrap items-center gap-3">
+                      <Link href={`/sales/quotations?search=${q.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{t('Quotation {number}', { number: q.id })}</Link>
+                      <span className="text-muted-foreground">{formatDate(q.date)}</span>
+                      <StatusBadge status={q.order_id ? 'accepted' : q.status}>{q.order_id ? t('Became an order') : undefined}</StatusBadge>
+                    </span>
+                    <span className="font-medium">{formatCents(q.total, q.currency)}</span>
+                  </li>
+                ))}
+              </ul>
+              {open && <p className="text-sm text-muted-foreground">{t('When a quotation becomes a sales order, the opportunity is won by itself.')}</p>}
+            </div>
+          ),
+        },
+      ]} />
     </div>
   );
 }

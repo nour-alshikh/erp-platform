@@ -1,82 +1,91 @@
-"use client"
+'use client';
 
-import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
-import { cva, type VariantProps } from "class-variance-authority"
+import { useState, type ReactNode } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
+import { DirectionProvider } from '@base-ui/react/direction-provider';
+import { Tabs as Primitive } from '@base-ui/react/tabs';
 
-import { cn } from "@/lib/utils"
+import { formatNumber } from '@/lib/utils/money';
+import { cn } from '@/lib/utils';
+import { useLocale } from '@/providers/LocaleProvider';
+import { Icon, type IconName } from './icon';
 
-function Tabs({
-  className,
-  orientation = "horizontal",
-  ...props
-}: TabsPrimitive.Root.Props) {
-  return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      className={cn(
-        "group/tabs flex gap-2 data-horizontal:flex-col",
-        className
-      )}
-      {...props}
-    />
-  )
+export interface Tab {
+  name: string;
+  label: string;
+  icon?: IconName;
+  /** How many records are inside. */
+  count?: number;
+  content: ReactNode;
 }
 
-const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-lg p-[3px] text-muted-foreground group-data-horizontal/tabs:h-8 group-data-vertical/tabs:h-fit group-data-vertical/tabs:flex-col data-[variant=line]:rounded-none",
-  {
-    variants: {
-      variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
+interface Props {
+  /** What the tabs are parts of, for screen readers. */
+  label: string;
+  /** `condition && tab` leaves out the ones that do not apply. */
+  tabs: (Tab | false | null | undefined)[];
+  className?: string;
+}
+
+/**
+ * The tabs of Material 3: a line that slides to the chosen one. The closed ones stay on the page, hidden, so nothing
+ * written in them is lost, and paper shows them all.
+ */
+export function Tabs({ label, tabs, value, onChange, className }: Props & { value?: string; onChange?: (name: string) => void }) {
+  const { locale } = useLocale();
+  const [own, setOwn] = useState<string>();
+  const shown = tabs.filter((tab): tab is Tab => !!tab);
+  const wanted = value ?? own;
+  const chosen = shown.find((tab) => tab.name === wanted) ?? shown[0];
+  if (!chosen) return null;
+
+  return (
+    <DirectionProvider direction={locale === 'ar' ? 'rtl' : 'ltr'}>
+      <Primitive.Root data-slot="tabs" value={chosen.name} onValueChange={(name: string) => { setOwn(name); onChange?.(name); }} className={cn('min-w-0', className)}>
+        <Primitive.List aria-label={label} activateOnFocus className="relative flex overflow-x-auto border-b [scrollbar-width:none] print:hidden">
+          {shown.map((tab) => (
+            <Primitive.Tab
+              key={tab.name} value={tab.name} onFocus={(e) => e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })}
+              className={cn(
+                'state-layer flex h-12 shrink-0 cursor-pointer items-center gap-2 rounded-t-lg px-4 text-sm font-medium whitespace-nowrap text-muted-foreground outline-none select-none',
+                'transition-[color,--state] duration-200 ease-in-out hover:text-foreground data-active:text-tertiary',
+                'focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset max-sm:flex-1 max-sm:justify-center max-sm:px-3 [&>svg]:size-5 [&>svg]:shrink-0',
+              )}
+            >
+              {tab.icon && <Icon name={tab.icon} />}
+              {tab.label}
+              {!!tab.count && <span className="min-w-5 rounded-md bg-tertiary-container px-1.5 text-center text-xs leading-5 text-tertiary-container-foreground">{formatNumber(tab.count)}</span>}
+            </Primitive.Tab>
+          ))}
+          <Primitive.Indicator className="absolute bottom-0 left-(--active-tab-left) h-0.75 w-(--active-tab-width) rounded-t-full bg-tertiary transition-[left,width] duration-250 ease-in-out motion-reduce:transition-none" />
+        </Primitive.List>
+        {shown.map((tab) => (
+          <Primitive.Panel
+            key={tab.name} value={tab.name} keepMounted data-slot="tab-panel"
+            className={cn(
+              'pt-5 outline-none transition-[opacity,translate] duration-200 ease-in-out focus-visible:ring-3 focus-visible:ring-ring/50 motion-reduce:transition-none starting:opacity-0',
+              'data-[activation-direction=left]:starting:-translate-x-3 data-[activation-direction=right]:starting:translate-x-3',
+            )}
+          >
+            <h2 className="mb-3 hidden font-semibold print:block">{tab.label}</h2>
+            {tab.content}
+          </Primitive.Panel>
+        ))}
+      </Primitive.Root>
+    </DirectionProvider>
+  );
+}
+
+/** The parts of a page. The open one is in the address, so a link can open it and going back finds it as it was. */
+export function PageTabs(props: Props) {
+  const params = useSearchParams();
+  const pathname = usePathname();
+
+  function choose(name: string) {
+    const next = new URLSearchParams(window.location.search);
+    next.set('tab', name);
+    window.history.replaceState(null, '', `${pathname}?${next}`);
   }
-)
 
-function TabsList({
-  className,
-  variant = "default",
-  ...props
-}: TabsPrimitive.List.Props & VariantProps<typeof tabsListVariants>) {
-  return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
-      data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
-      {...props}
-    />
-  )
+  return <Tabs {...props} value={params.get('tab') ?? ''} onChange={choose} />;
 }
-
-function TabsTrigger({ className, ...props }: TabsPrimitive.Tab.Props) {
-  return (
-    <TabsPrimitive.Tab
-      data-slot="tabs-trigger"
-      className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-1.5 py-0.5 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-1 has-data-[icon=inline-start]:pl-1 aria-disabled:pointer-events-none aria-disabled:opacity-50 dark:text-muted-foreground dark:hover:text-foreground group-data-[variant=default]/tabs-list:data-active:shadow-sm group-data-[variant=line]/tabs-list:data-active:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:data-active:bg-transparent dark:group-data-[variant=line]/tabs-list:data-active:border-transparent dark:group-data-[variant=line]/tabs-list:data-active:bg-transparent",
-        "data-active:bg-background data-active:text-foreground dark:data-active:border-input dark:data-active:bg-input/30 dark:data-active:text-foreground",
-        "after:absolute after:bg-foreground after:opacity-0 after:transition-opacity group-data-horizontal/tabs:after:inset-x-0 group-data-horizontal/tabs:after:bottom-[-5px] group-data-horizontal/tabs:after:h-0.5 group-data-vertical/tabs:after:inset-y-0 group-data-vertical/tabs:after:-right-1 group-data-vertical/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-active:after:opacity-100",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function TabsContent({ className, ...props }: TabsPrimitive.Panel.Props) {
-  return (
-    <TabsPrimitive.Panel
-      data-slot="tabs-content"
-      className={cn("flex-1 text-sm outline-none", className)}
-      {...props}
-    />
-  )
-}
-
-export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

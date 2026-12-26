@@ -64,7 +64,7 @@ export const dialogBody = 'min-h-0 flex-1 overflow-y-auto overscroll-contain p-5
 /** What is written and chosen in a form, to notice a change. */
 const contentOf = (form: HTMLFormElement | null) => JSON.stringify(
   Array.from(form?.querySelectorAll<HTMLElement>('input:not([aria-hidden=true]), textarea, [data-slot=select-value]') ?? [])
-    .map((el) => (el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : 'value' in el ? el.value : el.textContent)),
+    .map((el) => (el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio') ? el.checked : 'value' in el ? el.value : el.textContent)),
 );
 
 /** A form in a dialog. Closing it asks first when something was written in it. */

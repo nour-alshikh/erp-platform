@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 
 type Control = HTMLInputElement | HTMLTextAreaElement;
 
-const FieldContext = createContext<{ id: string; note?: string; wrong: boolean; accept: () => void } | null>(null);
+const FieldContext = createContext<{ id: string; label: string; note?: string; wrong: boolean; accept: () => void } | null>(null);
 
 /** What a control inside a `Field` takes from it: the id its label points at, and the message about its value. */
 export function useFieldControl(id?: string) {
@@ -18,6 +18,8 @@ export function useFieldControl(id?: string) {
     control: { id: id ?? field?.id, 'aria-describedby': field?.note, 'aria-invalid': field?.wrong || undefined },
     /** For controls that change without an `input` event of the browser. */
     accept: field?.accept,
+    /** For a group of controls, which a `<label>` cannot name. */
+    label: field?.label,
   };
 }
 
@@ -78,7 +80,7 @@ export function Field({ name, label, hint, required, className, children }: {
   };
 
   const note = problem || hint ? `${id}-note` : undefined;
-  const context = useMemo(() => ({ id, note, wrong: !!problem, accept: () => setProblem('') }), [id, note, problem]);
+  const context = useMemo(() => ({ id, label, note, wrong: !!problem, accept: () => setProblem('') }), [id, label, note, problem]);
 
   return (
     <div ref={box} data-slot="field" className={className} onInput={onInput}>

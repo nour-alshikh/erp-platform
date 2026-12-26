@@ -119,6 +119,21 @@
   }
 }
 
+/* Something new to read. */
+.bell-ring {
+  transform-origin: 50% 10%;
+  animation: bell-ring 700ms ease-in-out 300ms;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes bell-ring {
+  20% { rotate: 16deg; }
+  40% { rotate: -13deg; }
+  60% { rotate: 8deg; }
+  80% { rotate: -4deg; }
+}
+
 /* As thin as the icons of the buttons. */
 .lucide {
   stroke-width: 1.5;
@@ -268,6 +283,12 @@
       --sidebar-accent-foreground: #e6e7ea;
       --sidebar-border: #222428;
       --sidebar-ring: #9ecaf7;
+    }
+  }
+  /* Paper shows every tab. In this layer, or the reset hides them. */
+  @media print {
+    [data-slot="tab-panel"][hidden] {
+      display: block !important;
     }
   }
   /* A field filled in by the browser keeps the colours of the app. */

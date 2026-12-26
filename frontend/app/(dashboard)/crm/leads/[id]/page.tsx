@@ -19,6 +19,7 @@ import { OpportunityTable } from '@/components/crm/OpportunityTable';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
+import { PageTabs } from '@/components/ui/tabs';
 import { Icon } from '@/components/ui/icon';
 import { Card } from '@/components/ui/card';
 import { DetailList } from '@/components/ui/detail-list';
@@ -84,18 +85,25 @@ export default function LeadPage() {
       <Presence>{form === 'edit' && <LeadForm lead={lead} onClose={close} />}</Presence>
       <Presence>{form === 'convert' && <ConvertForm lead={lead} onClose={close} />}</Presence>
 
-      <Card><DetailList items={details} /></Card>
-
-      <FollowUpHistory followUps={lead.follow_ups ?? []} subject={{ lead_id: id }} canPlan={lead.status !== 'lost'} />
-
-      <section className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold">{t('Opportunities')}</h2>
-          {hasPermission('create-sales') && lead.status !== 'lost' && <Button size="sm" variant="secondary" onClick={() => setForm('opportunity')}><Icon name="add_circle" />{t('New Opportunity')}</Button>}
-        </div>
-        <Presence>{form === 'opportunity' && <OpportunityForm lead={lead} onClose={close} />}</Presence>
-        <OpportunityTable opportunities={lead.opportunities} empty={t('No opportunities yet. Add one when you know what they want to buy.')} />
-      </section>
+      <PageTabs label={lead.name} tabs={[
+        { name: 'details', label: t('Details'), icon: 'info', content: <Card><DetailList items={details} /></Card> },
+        {
+          name: 'follow-ups', label: t('Follow-ups'), icon: 'event', count: lead.follow_ups?.length,
+          content: <FollowUpHistory followUps={lead.follow_ups ?? []} subject={{ lead_id: id }} canPlan={lead.status !== 'lost'} />,
+        },
+        {
+          name: 'opportunities', label: t('Opportunities'), icon: 'handshake', count: lead.opportunities?.length,
+          content: (
+            <div className="space-y-3">
+              {hasPermission('create-sales') && lead.status !== 'lost' && (
+                <div className="flex justify-end"><Button size="sm" variant="secondary" onClick={() => setForm('opportunity')}><Icon name="add_circle" />{t('New Opportunity')}</Button></div>
+              )}
+              <OpportunityTable opportunities={lead.opportunities} empty={t('No opportunities yet. Add one when you know what they want to buy.')} />
+            </div>
+          ),
+        },
+      ]} />
+      <Presence>{form === 'opportunity' && <OpportunityForm lead={lead} onClose={close} />}</Presence>
     </div>
   );
 }

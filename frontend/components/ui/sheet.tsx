@@ -9,11 +9,13 @@ import { backdropStyles } from './dialog-styles';
 import { IconButton } from './icon-button';
 
 /** The bottom sheet of Material 3, for phones: it slides up from the edge the thumb is at. */
-export function Sheet({ open, onOpenChange, title, footer, children }: {
+export function Sheet({ open, onOpenChange, title, footer, flush, children }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   footer?: ReactNode;
+  /** The content reaches the edges, and scrolls by itself. */
+  flush?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -28,7 +30,7 @@ export function Sheet({ open, onOpenChange, title, footer, children }: {
             <Dialog.Title className="font-semibold">{title}</Dialog.Title>
             <IconButton icon="close" label={t('Close')} onClick={() => onOpenChange(false)} />
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{children}</div>
+          <div className={cn('min-h-0 flex-1', flush ? 'flex flex-col' : 'overflow-y-auto overscroll-contain p-4')}>{children}</div>
           {footer && <div className="flex gap-2 border-t p-4 *:flex-1">{footer}</div>}
         </Dialog.Popup>
       </Dialog.Portal>

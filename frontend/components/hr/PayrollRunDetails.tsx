@@ -16,6 +16,7 @@ import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Choice } from '@/components/ui/choice';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 
@@ -174,12 +175,9 @@ function ApproveForm({ run, net }: { run: PayrollRun; net: number }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex items-end gap-3">
-      <Field name="paid_from" label={t('Pay from')} className="w-44">
-        <SelectField value={paidFrom} onChange={(e) => setPaidFrom(e.target.value as 'cash' | 'bank')}>
-          <option value="cash">{t('1010 Cash')}</option>
-          <option value="bank">{t('1015 Bank')}</option>
-        </SelectField>
+    <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
+      <Field name="paid_from" label={t('Pay from')}>
+        <Choice value={paidFrom} onChange={setPaidFrom} options={[{ value: 'cash', label: t('1010 Cash'), icon: 'payments' }, { value: 'bank', label: t('1015 Bank'), icon: 'account_balance' }]} />
       </Field>
       <Button type="submit" loading={approve.isPending}><Icon name="verified" />{t('Approve & Pay')}</Button>
     </form>

@@ -17,6 +17,7 @@ import { BankVoucherForm } from '@/components/accounting/BankVoucherForm';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Choice } from '@/components/ui/choice';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -57,6 +58,7 @@ function Reconcile({ data }: { data: Reconciliation }) {
   const difference = total(chosenBank) - total(chosenBooks);
   const single = chosenBank.length === 1 && !chosenBooks.length && !chosenBank[0].is_opening ? chosenBank[0] : null;
 
+  const [side, setSide] = useState<'bank' | 'books'>('bank');
   const clear = () => { setBankIds([]); setBookIds([]); setRecording(false); };
 
   function handleMatch() {
@@ -108,9 +110,14 @@ function Reconcile({ data }: { data: Reconciliation }) {
 
       <Summary data={data} />
 
+      {/* Side by side where there is room, or else one at a time. */}
+      <Choice className="lg:hidden print:hidden" label={t('Bank reconciliation')} value={side} onChange={setSide} options={[
+        { value: 'bank', label: `${t('Bank')} (${formatNumber(openBank.length)})`, icon: 'account_balance' },
+        { value: 'books', label: `${t('Books')} (${formatNumber(openBooks.length)})`, icon: 'menu_book' },
+      ]} />
       <div className="grid gap-6 lg:grid-cols-2">
-        <LineList title={t('On the bank statement')} empty={t('Every line of the bank has a match.')} lines={openBank} chosen={bankIds} onChange={canEdit ? setBankIds : undefined} />
-        <LineList title={t('In your books only')} empty={t('Nothing in your books is waiting for the bank.')} lines={openBooks} chosen={bookIds}
+        <LineList className={cn(side === 'books' && 'max-lg:hidden print:block')} title={t('On the bank statement')} empty={t('Every line of the bank has a match.')} lines={openBank} chosen={bankIds} onChange={canEdit ? setBankIds : undefined} />
+        <LineList className={cn(side === 'bank' && 'max-lg:hidden print:block')} title={t('In your books only')} empty={t('Nothing in your books is waiting for the bank.')} lines={openBooks} chosen={bookIds}
           onChange={canEdit ? setBookIds : undefined} wanted={chosenBank.length ? total(chosenBank) : undefined} />
       </div>
 
@@ -120,7 +127,7 @@ function Reconcile({ data }: { data: Reconciliation }) {
             <span>{t('Bank')}: <b>{formatCents(total(chosenBank))}</b></span>
             <span>{t('Books')}: <b>{formatCents(total(chosenBooks))}</b></span>
             <span className={cn(difference !== 0 && 'text-destructive')}>{t('Difference')}: <b>{formatCents(difference)}</b></span>
-            <div className="ms-auto flex gap-2">
+            <div className="ms-auto flex flex-wrap justify-end gap-2">
               <Button variant="ghost" onClick={clear}><Icon name="backspace" />{t('Clear')}</Button>
               {single && !recording && <Button variant="outline" onClick={() => setRecording(true)}><Icon name="edit_note" />{t('Not in the books? Record it')}</Button>}
               <Button disabled={difference !== 0} pending={match.isPending} onClick={handleMatch}><Icon name="link" />{t('Match')}</Button>
@@ -156,7 +163,8 @@ function Summary({ data }: { data: Reconciliation }) {
   );
 }
 
-function LineList({ title, empty, lines, chosen, onChange, wanted }: {
+function LineList({ className, title, empty, lines, chosen, onChange, wanted }: {
+  className?: string;
   title: string;
   empty: string;
   lines: (BankLine | BookLine)[];
@@ -167,7 +175,7 @@ function LineList({ title, empty, lines, chosen, onChange, wanted }: {
   wanted?: number;
 }) {
   return (
-    <section className="space-y-2">
+    <section className={cn('space-y-2', className)}>
       <h2 className="font-semibold">{title} <span className="text-sm font-normal text-muted-foreground">({formatNumber(lines.length)})</span></h2>
       <div className={cn(cardStyles, 'divide-y overflow-hidden')}>
         {lines.length ? lines.map((line) => (

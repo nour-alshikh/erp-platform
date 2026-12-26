@@ -261,7 +261,7 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 id="alerts" style="margin-top:0">التنبيهات</h3>
-        <p>الرقم الأحمر على الجرس هو عدد التنبيهات التي لم تقرأها. اضغط التنبيه لتذهب إلى مكانه. ينبّهك النظام إلى:</p>
+        <p>الرقم الأحمر على الجرس هو عدد التنبيهات التي لم تقرأها. اضغط التنبيه لتذهب إلى مكانه، أو علامة الصح بجانبه لتعليمه كمقروء فقط. و<span class="ui" data-en="Unread">غير المقروء</span> يخفي ما قرأته. ينبّهك النظام إلى:</p>
         <ul>
           <li>صنف وصل إلى حد إعادة الطلب</li>
           <li>فاتورة عميل تأخر سدادها</li>
@@ -406,7 +406,7 @@ footer a{color:var(--lime)}
           <li>نزّل كشف الحساب من موقع البنك بصيغة Excel (.xlsx) أو CSV.</li>
           <li>افتح الحساب البنكي واضغط <span class="ui" data-en="Import statement">استيراد كشف حساب</span> واختر الملف. راجع ما اختاره النظام فوق كل عمود: التاريخ، البيان، <span class="ui" data-en="Money in">وارد</span>، <span class="ui" data-en="Money out">منصرف</span>.</li>
           <li>اكتب تاريخ نهاية الكشف والرصيد الختامي، وفي أول كشف فقط تاريخ البداية والرصيد الافتتاحي. لو الحركات لا تؤدي إلى الرصيد الختامي يتوقف الاستيراد ويخبرك بالرقم الذي وصل إليه.</li>
-          <li>النظام يطابق المؤكد وحده. للباقي: علّم على سطر البنك وما يقابله في دفاترك، ثم <span class="ui" data-en="Match">مطابقة</span>. يمكن أن يقابل السطر أكثر من سند بشرط أن يتساوى المجموع.</li>
+          <li>النظام يطابق المؤكد وحده. للباقي: علّم على سطر البنك وما يقابله في دفاترك (على الهاتف انتقل بينهما بزر <span class="ui" data-en="Bank">البنك</span> و<span class="ui" data-en="Books">الدفاتر</span>)، ثم <span class="ui" data-en="Match">مطابقة</span>. يمكن أن يقابل السطر أكثر من سند بشرط أن يتساوى المجموع.</li>
           <li>سطر في البنك ليس في دفاترك، مثل المصاريف البنكية؟ علّم عليه واضغط <span class="ui" data-en="Not in the books? Record it">غير مسجّل في الدفاتر؟ سجّله</span>، واختر الحساب. يُنشأ السند ويُطابَق في خطوة واحدة.</li>
           <li>عندما تتم مطابقة كل سطور البنك اضغط <span class="ui" data-en="Close statement">إغلاق الكشف</span>.</li>
         </ol>
@@ -774,8 +774,8 @@ footer a{color:var(--lime)}
         <p>سجّل كل من سأل ولم يشترِ بعد، وما يريده، وموعد الاتصال القادم به. هكذا لا تضيع منك بيعة لأنك نسيت.</p>
         <ol class="how">
           <li>من <span class="ui" data-en="Leads">العملاء المحتملون</span> اضغط <span class="ui" data-en="New Lead">عميل محتمل جديد</span>، واكتب اسمه وهاتفه و<span class="ui" data-en="Responsible">المسؤول</span> عنه.</li>
-          <li>في صفحته اضغط <span class="ui" data-en="Plan a follow-up">تخطيط متابعة</span> وحدد اليوم والمطلوب. يصل <a href="#alerts">تنبيه</a> للمسؤول في يومها. ولو حدثت المكالمة بالفعل استخدم <span class="ui" data-en="Write down what happened">تسجيل ما حدث</span>.</li>
-          <li>عندما تعرف ما يريد شراءه اضغط <span class="ui" data-en="New Opportunity">فرصة جديدة</span>، واكتب القيمة المتوقعة وموعد الإغلاق المتوقع.</li>
+          <li>في صفحته افتح تاب <span class="ui" data-en="Follow-ups">المتابعات</span> واضغط <span class="ui" data-en="Plan a follow-up">تخطيط متابعة</span> وحدد اليوم والمطلوب. يصل <a href="#alerts">تنبيه</a> للمسؤول في يومها. ولو حدثت المكالمة بالفعل استخدم <span class="ui" data-en="Write down what happened">تسجيل ما حدث</span>.</li>
+          <li>عندما تعرف ما يريد شراءه افتح تاب <span class="ui" data-en="Opportunities">فرص البيع</span> واضغط <span class="ui" data-en="New Opportunity">فرصة جديدة</span>، واكتب القيمة المتوقعة وموعد الإغلاق المتوقع.</li>
           <li>انقل الفرصة بين المراحل كلما تقدمت: <span class="ui" data-en="New">جديد</span>، <span class="ui" data-en="Serious">جادّ</span>، <span class="ui" data-en="Offer sent">أُرسل عرض</span>، <span class="ui" data-en="Negotiating">تفاوض</span>.</li>
           <li>اضغط <span class="ui" data-en="Make a quotation">عمل عرض سعر</span> داخل الفرصة. لو لم يكن عميلًا بعد، يضيفه النظام إلى العملاء أولًا.</li>
           <li>عندما تحوّل عرض السعر إلى أمر بيع، تُسجَّل الفرصة <span class="ui" data-en="Won">تم البيع</span> وحدها. ولو ضاعت اضغط <span class="ui" data-en="We lost it">خسرناها</span> واكتب السبب.</li>
@@ -809,7 +809,7 @@ footer a{color:var(--lime)}
 
         <h3 id="pos-sale">2. البيع <span class="en" data-en="POS → Terminal">نقطة البيع ← شاشة البيع</span></h3>
         <ol class="how">
-          <li>اضغط على المنتج ليُضاف للسلة، أو ابحث بالاسم أو الباركود (زر <span class="ui">/</span> يفتح البحث).</li>
+          <li>اضغط على المنتج ليُضاف للسلة، أو ابحث بالاسم أو الباركود (زر <span class="ui">/</span> يفتح البحث). على الهاتف تنتقل بين <span class="ui" data-en="Products">الأصناف</span> و<span class="ui" data-en="Cart">السلة</span> من أعلى الشاشة.</li>
           <li>عدّل الكمية من السلة بأزرار + و −.</li>
           <li>للخصم على منتج اكتب المبلغ في <span class="ui" data-en="Discount">الخصم</span> تحت اسمه. وللخصم على البيعة كلها استخدم <span class="ui" data-en="Discount on the sale">خصم على الفاتورة</span>: مبلغ <span class="ui" data-en="Amount">المبلغ</span> أو نسبة <span class="ui">%</span>. الضريبة تُحسب بعد الخصم.</li>
           <li>اكتب ما دفعه العميل في <span class="ui" data-en="Cash">نقدي</span> أو <span class="ui" data-en="Card">كارت</span> أو الاثنين. لو دفع نقدًا أكثر من المطلوب، يظهر الباقي الذي تردّه له، والنظام يخصمه من الدرج تلقائيًا. مبلغ الكارت لا يمكن أن يزيد عن المطلوب.</li>
@@ -825,12 +825,12 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 style="margin-top:0">إلغاء بيعة <span class="en">Void</span></h3>
-        <p>في صفحة <span class="ui" data-en="Sessions">الورديات</span> يظهر جدول «مبيعات هذه الوردية». اضغط <span class="ui" data-en="Void">إلغاء البيع</span> بجانب البيعة: البضاعة ترجع للمخزن والبيعة تُلغى من الإيرادات. البيعة الملغاة تبقى ظاهرة بعلامة <span class="ui" data-en="voided">ملغاة</span> للمراجعة. الإلغاء لبيعة كاملة وورديتها ما زالت مفتوحة؛ لغير ذلك استخدم المرتجع.</p>
+        <p>في صفحة <span class="ui" data-en="Sessions">الورديات</span> افتح تاب <span class="ui" data-en="Sales">المبيعات</span>: فيه مبيعات الوردية المفتوحة. اضغط <span class="ui" data-en="Void">إلغاء البيع</span> بجانب البيعة: البضاعة ترجع للمخزن والبيعة تُلغى من الإيرادات. البيعة الملغاة تبقى ظاهرة بعلامة <span class="ui" data-en="voided">ملغاة</span> للمراجعة. الإلغاء لبيعة كاملة وورديتها ما زالت مفتوحة؛ لغير ذلك استخدم المرتجع.</p>
 
-        <h3 id="pos-returns">مرتجع على إيصال <span class="en">Returns in this session</span></h3>
+        <h3 id="pos-returns">مرتجع على إيصال <span class="en" data-en="POS → Sessions → Returns">نقطة البيع ← الورديات ← المرتجعات</span></h3>
         <p>لإرجاع جزء من بيعة، أو بيعة من وردية أُغلقت:</p>
         <ol class="how">
-          <li>افتح وردية لو لم تكن مفتوحة، ثم اكتب رقم الإيصال في <span class="ui" data-en="Receipt number">رقم الإيصال</span> واضغط <span class="ui" data-en="Find receipt">البحث عن الإيصال</span>.</li>
+          <li>افتح وردية لو لم تكن مفتوحة، ثم من تاب <span class="ui" data-en="Returns">المرتجعات</span> اكتب رقم الإيصال في <span class="ui" data-en="Receipt number">رقم الإيصال</span> واضغط <span class="ui" data-en="Find receipt">البحث عن الإيصال</span>.</li>
           <li>اكتب الكمية المرتجعة، واختر <span class="ui" data-en="Refund by">رد المبلغ عن طريق</span>: نقدًا، أو بالكارت لو كان العميل دفع به.</li>
           <li><span class="ui" data-en="Save return">حفظ المرتجع</span>، ثم ردّ للعميل المبلغ الذي يظهر.</li>
         </ol>
@@ -873,7 +873,7 @@ footer a{color:var(--lime)}
     <div class="grid2">
       <div>
         <h3 id="departments" style="margin-top:0">الأقسام والوظائف <span class="en" data-en="HR → Departments">الموارد البشرية ← الأقسام</span></h3>
-        <p>على اليمين أضف القسم (مثل «خدمة العملاء») واضغط <span class="ui" data-en="Add">إضافة</span>. على اليسار اختر القسم واكتب الوظيفة (مثل «موظف دعم») ← <span class="ui" data-en="Add">إضافة</span>. العمود <span class="ui" data-en="Employees">الموظفين</span> يوضح عدد موظفي كل قسم.</p>
+        <p>في تاب <span class="ui" data-en="Departments">الأقسام</span> أضف القسم (مثل «خدمة العملاء») واضغط <span class="ui" data-en="Add">إضافة</span>. وفي تاب <span class="ui" data-en="Positions">الوظائف</span> اختر القسم واكتب الوظيفة (مثل «موظف دعم») ← <span class="ui" data-en="Add">إضافة</span>. العمود <span class="ui" data-en="Employees">الموظفين</span> يوضح عدد موظفي كل قسم.</p>
 
         <h3 id="employees">الموظفون <span class="en" data-en="HR → Employees">الموارد البشرية ← الموظفين</span></h3>
         <ol class="how">
