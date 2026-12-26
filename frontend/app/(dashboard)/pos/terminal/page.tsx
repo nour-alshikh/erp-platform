@@ -195,7 +195,7 @@ export default function PosTerminalPage() {
                 <button
                   key={p.id}
                   onClick={() => addToCart(p)}
-                  className="border rounded-xl p-4 text-start bg-card hover:bg-accent hover:border-primary transition-colors active:scale-95"
+                  className="border rounded-xl p-4 text-start bg-card hover:bg-accent hover:border-tertiary transition-colors active:scale-95"
                 >
                   <p className="font-semibold text-sm leading-tight line-clamp-2"><bdi>{p.name}</bdi></p>
                   {p.sku && (

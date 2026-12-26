@@ -23,7 +23,7 @@ function Section({ title, totalLabel, rows, total, color }: {
   const colors = {
     blue:   { head: 'text-info',   total: 'text-info' },
     red:    { head: 'text-destructive',     total: 'text-destructive' },
-    purple: { head: 'text-violet', total: 'text-violet' },
+    purple: { head: 'text-tertiary', total: 'text-tertiary' },
   };
   return (
     <section>
@@ -112,9 +112,9 @@ export default function BalanceSheetPage() {
               <p className="text-sm text-muted-foreground">{t('Total Liabilities')}</p>
               <p className="text-2xl font-bold text-destructive">{formatCents(data.liabilities)}</p>
             </div>
-            <div className="border rounded-xl p-4 bg-violet/10">
+            <div className="border rounded-xl p-4 bg-tertiary/10">
               <p className="text-sm text-muted-foreground">{t('Total Equity')}</p>
-              <p className="text-2xl font-bold text-violet">{formatCents(data.equity)}</p>
+              <p className="text-2xl font-bold text-tertiary">{formatCents(data.equity)}</p>
             </div>
           </div>
 

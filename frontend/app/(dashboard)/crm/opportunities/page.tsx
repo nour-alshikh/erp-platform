@@ -47,7 +47,7 @@ export default function OpportunitiesPage() {
           const chosen = list.filters.stage === c.stage;
           return (
             <button key={c.stage} aria-pressed={chosen} onClick={() => list.set({ stage: chosen ? '' : c.stage })}
-              className={cn('rounded-xl border bg-card p-3 text-start hover:bg-muted', chosen && 'border-brand bg-accent ring-1 ring-brand')}>
+              className={cn('rounded-xl border bg-card p-3 text-start hover:bg-muted', chosen && 'border-tertiary bg-accent ring-1 ring-tertiary')}>
               <span className="flex items-center justify-between gap-2 text-sm text-muted-foreground">{c.label}<span>{formatNumber(c.count)}</span></span>
               <span className="block truncate text-lg font-bold">{formatCents(c.amount)}</span>
             </button>

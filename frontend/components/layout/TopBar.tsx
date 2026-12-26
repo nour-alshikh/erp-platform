@@ -50,7 +50,7 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
 
         <DropdownMenu>
           <DropdownMenuTrigger aria-label={t('My Account')} className="ms-1 flex items-center gap-2 rounded-lg p-1 text-sm font-medium hover:bg-muted">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand/15 font-semibold text-brand">{user?.name.trim().charAt(0).toUpperCase()}</span>
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-tertiary-container font-semibold text-tertiary-container-foreground">{user?.name.trim().charAt(0).toUpperCase()}</span>
             <span className="hidden max-w-36 truncate lg:block">{user?.name}</span>
             <ChevronDown className="hidden h-4 w-4 text-muted-foreground lg:block" />
           </DropdownMenuTrigger>

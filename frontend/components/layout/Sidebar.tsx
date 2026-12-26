@@ -79,7 +79,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
                     return (
                       <li key={item.href}>
                         <Link href={item.href} onClick={onClose} aria-current={here ? 'page' : undefined}
-                          className={cn('block rounded-md px-3 py-1.5 text-sm transition-colors', here ? 'font-medium text-brand' : idle)}>
+                          className={cn('block rounded-md px-3 py-1.5 text-sm transition-colors', here ? 'bg-tertiary-container font-medium text-tertiary-container-foreground' : idle)}>
                           {t(item.label)}
                         </Link>
                       </li>

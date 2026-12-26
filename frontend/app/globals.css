@@ -30,7 +30,10 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-info: var(--info);
-  --color-violet: var(--violet);
+  --color-tertiary: var(--tertiary);
+  --color-tertiary-foreground: var(--tertiary-foreground);
+  --color-tertiary-container: var(--tertiary-container);
+  --color-tertiary-container-foreground: var(--tertiary-container-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -51,6 +54,12 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  /* Corners (8px controls, 12px cards), elevation and easing of Material 3. */
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.1), 0 1px 3px 1px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.1), 0 2px 6px 2px rgb(0 0 0 / 0.07);
+  --shadow-lg: 0 1px 3px rgb(0 0 0 / 0.12), 0 4px 8px 3px rgb(0 0 0 / 0.08);
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
   --font-sans: var(--font-sans);
   --font-heading: var(--font-sans);
 }
@@ -60,7 +69,11 @@
 }
 
 @layer base {
-  /* Navy for main actions, teal (brand) for highlights, orange as the second colour. */
+  /*
+   * Colour roles of Material 3, with the colours of this app:
+   * primary (navy, teal in the dark) for the main action, brand (teal) for links and money that comes in,
+   * tertiary (violet) for what is chosen, focused or belongs to the user. Status colours mean a status only.
+   */
   :root {
     color-scheme: light;
     --background: #fdfefe;
@@ -75,72 +88,78 @@
     --secondary-foreground: #1e2939;
     --muted: #f3f5f7;
     --muted-foreground: #626c7a;
-    --accent: #e8f3f1;
-    --accent-foreground: #0b655f;
+    --accent: #f6edff;
+    --accent-foreground: #4f378b;
     --brand: #0c736c;
     --destructive: #b02525;
     --success: #047857;
     --warning: #9f4a08;
     --info: #2563a8;
-    --violet: #6d4fb3;
+    --tertiary: #6750a4;
+    --tertiary-foreground: #ffffff;
+    --tertiary-container: #eaddff;
+    --tertiary-container-foreground: #4f378b;
     --border: #e5e9ed;
     --input: #d9dfe5;
-    --ring: #0c736c;
+    --ring: #6750a4;
     --chart-1: #0c736c;
     --chart-2: #d97706;
     --chart-3: #2563a8;
-    --chart-4: #6d4fb3;
+    --chart-4: #6750a4;
     --chart-5: #7b8794;
-    --radius: 0.625rem;
+    --radius: 0.5rem;
     --sidebar: #f8f9fb;
     --sidebar-foreground: #1e2939;
     --sidebar-primary: #1e2939;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e9edf1;
+    --sidebar-accent: #eceaf1;
     --sidebar-accent-foreground: #1e2939;
     --sidebar-border: #e8ecef;
-    --sidebar-ring: #0c736c;
+    --sidebar-ring: #6750a4;
   }
-  /* Slate navy, not black. Screen only: paper always uses the light colours. */
+  /* The neutral tones of Material 3, two steps lighter than its own so that nothing is near black. Screen only: paper always uses the light colours. */
   @media screen {
     .dark {
       color-scheme: dark;
-      --background: #18202c;
-      --foreground: #e4e9f0;
-      --card: #202a38;
-      --card-foreground: #e4e9f0;
-      --popover: #273243;
-      --popover-foreground: #e4e9f0;
+      --background: #211f26;
+      --foreground: #e6e0e9;
+      --card: #2b2930;
+      --card-foreground: #e6e0e9;
+      --popover: #36343b;
+      --popover-foreground: #e6e0e9;
       --primary: #3db8a9;
-      --primary-foreground: #0e1f23;
-      --secondary: #303c4e;
-      --secondary-foreground: #e4e9f0;
-      --muted: #2b3646;
-      --muted-foreground: #a3afbf;
-      --accent: #28464c;
-      --accent-foreground: #a5e3da;
+      --primary-foreground: #0e2320;
+      --secondary: #48464c;
+      --secondary-foreground: #e6e0e9;
+      --muted: #36343b;
+      --muted-foreground: #cac4d0;
+      --accent: #4a4458;
+      --accent-foreground: #eaddff;
       --brand: #4fc4b5;
       --destructive: #f79c97;
       --success: #5cc99a;
       --warning: #f0a94b;
       --info: #82b4ee;
-      --violet: #b9a2ee;
-      --border: #334054;
-      --input: #425069;
-      --ring: #4fc4b5;
+      --tertiary: #d0bcff;
+      --tertiary-foreground: #381e72;
+      --tertiary-container: #4f378b;
+      --tertiary-container-foreground: #eaddff;
+      --border: #45424b;
+      --input: #605d66;
+      --ring: #d0bcff;
       --chart-1: #3dafa1;
       --chart-2: #e5953a;
       --chart-3: #6fa3e0;
-      --chart-4: #a58ce0;
-      --chart-5: #8d9aab;
-      --sidebar: #1c2532;
-      --sidebar-foreground: #e4e9f0;
+      --chart-4: #b69df8;
+      --chart-5: #938f99;
+      --sidebar: #1d1b20;
+      --sidebar-foreground: #e6e0e9;
       --sidebar-primary: #0f766e;
       --sidebar-primary-foreground: #ffffff;
-      --sidebar-accent: #2a3545;
-      --sidebar-accent-foreground: #e4e9f0;
-      --sidebar-border: #2f3b4d;
-      --sidebar-ring: #4fc4b5;
+      --sidebar-accent: #322f35;
+      --sidebar-accent-foreground: #e6e0e9;
+      --sidebar-border: #36343b;
+      --sidebar-ring: #d0bcff;
     }
   }
   * {
@@ -156,9 +175,9 @@
   }
 }
 
-/* Outside the layer, or the class of the Latin font on <body> wins. */
-[dir="rtl"] body {
-  font-family: var(--font-arabic), sans-serif;
+/* Inter has no Arabic, so Arabic text falls to the second font, in both languages. Outside the layer, or the class on <body> wins. */
+html[lang] body {
+  font-family: var(--font-sans), var(--font-arabic), sans-serif;
 }
 
 /* Toasts must not appear on printed vouchers and reports. */

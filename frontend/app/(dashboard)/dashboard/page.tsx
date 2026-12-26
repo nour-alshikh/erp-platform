@@ -49,7 +49,7 @@ const tones = {
   teal:   { tile: 'bg-chart-1',     wash: 'from-chart-1/10',     line: 'var(--chart-1)' },
   orange: { tile: 'bg-chart-2',     wash: 'from-chart-2/10',     line: 'var(--chart-2)' },
   blue:   { tile: 'bg-info',        wash: 'from-info/10',        line: 'var(--info)' },
-  violet: { tile: 'bg-violet',      wash: 'from-violet/10',      line: 'var(--violet)' },
+  violet: { tile: 'bg-tertiary',    wash: 'from-tertiary/10',    line: 'var(--tertiary)' },
   red:    { tile: 'bg-destructive', wash: 'from-destructive/10', line: 'var(--destructive)' },
 };
 
@@ -166,11 +166,11 @@ function DashboardFigures() {
           history={months.map((m) => m.revenue)} className="sm:col-span-2 xl:col-span-1" />
         <KpiCard label={t('Expenses MTD')} value={kpis?.expenses_mtd ?? 0} loading={kpisLoading} icon={Wallet} tone="orange"
           history={months.map((m) => m.expenses)} className="lg:col-span-2 xl:col-span-1" />
-        <KpiCard label={t('Net Profit MTD')} value={profit} loading={kpisLoading} icon={Scale} tone={profit < 0 ? 'red' : 'blue'}
+        <KpiCard label={t('Net Profit MTD')} value={profit} loading={kpisLoading} icon={Scale} tone={profit < 0 ? 'red' : 'violet'}
           history={months.map((m) => m.revenue - m.expenses)} className="lg:col-span-2 xl:col-span-1" />
         <KpiCard label={t('Outstanding AR')} value={kpis?.outstanding_ar ?? 0} loading={kpisLoading} icon={HandCoins} tone="teal"
           link={{ href: '/reports/ar-aging', label: t('AR Aging') }} className="lg:col-span-3 xl:col-span-1" />
-        <KpiCard label={t('Outstanding AP')} value={kpis?.outstanding_ap ?? 0} loading={kpisLoading} icon={FileClock} tone="violet"
+        <KpiCard label={t('Outstanding AP')} value={kpis?.outstanding_ap ?? 0} loading={kpisLoading} icon={FileClock} tone="blue"
           link={{ href: '/reports/ap-aging', label: t('AP Aging') }} className="lg:col-span-3 xl:col-span-1" />
       </div>
 
@@ -180,7 +180,7 @@ function DashboardFigures() {
           <Skeleton className="h-52 w-full" />
         ) : (
           <div dir="ltr"><ResponsiveContainer width="100%" height={260}>
-            <AreaChart data={months.map((m) => ({ ...m, month: formatMonth(m.month) }))} margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
+            <AreaChart data={months.map((m) => ({ ...m, month: formatMonth(m.month) }))} margin={{ top: 4, right: 28, left: 0, bottom: 0 }}>
               <CartesianGrid vertical={false} strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis stroke="var(--border)" dataKey="month" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} />
               <YAxis stroke="var(--border)" tickFormatter={chartMoney} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} width={64} />
