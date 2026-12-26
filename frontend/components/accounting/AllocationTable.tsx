@@ -69,7 +69,7 @@ export function AllocationTable({
                 <TableCell className="text-end">{formatCents(doc.balance_due, doc.currency)}</TableCell>
                 <TableCell>
                   <Input
-                    type="number"
+                    type="number" money
                     min="0"
                     step="0.01"
                     max={doc.balance_due / 100}

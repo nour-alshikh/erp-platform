@@ -22,6 +22,13 @@ export function readTyped(text: string, { negative, whole }: { negative: boolean
 /** The value of a typed text, '' while it is not a number yet ("-", "."). */
 export const valueOfTyped = (typed: string) => (/\d/.test(typed) ? typed.replace(/\.$/, '') : '');
 
+/** A typed number with its thousands apart: "1234567.5" as "1,234,567.5", or "1,234,567.50" when it is `done`. */
+export function grouped(typed: string, done = false): string {
+  const [, sign, digits, rest] = /^(-?)(\d*)(.*)$/.exec(typed)!;
+  if (!done || !valueOfTyped(typed)) return sign + digits.replace(/\B(?=(\d{3})+$)/g, ',') + rest;
+  return sign + (digits.replace(/^0+(?=\d)/, '') || '0').replace(/\B(?=(\d{3})+$)/g, ',') + (rest || '.').padEnd(3, '0');
+}
+
 export const decimalsOf = (value: string | number) => String(value).split('.')[1]?.length ?? 0;
 
 /** One step up or down from a value, inside its limits. */

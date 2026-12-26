@@ -162,7 +162,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
                       <TableRow>
                         <TableCell className="whitespace-normal"><span className="font-mono text-xs text-muted-foreground">{a.code}</span> {a.name}</TableCell>
                         <TableCell>
-                          <Input type="number" step="0.01" value={row.year} placeholder="0.00" aria-label={t('{name}, whole year', { name: a.name })}
+                          <Input type="number" money step="0.01" value={row.year} placeholder="0.00" aria-label={t('{name}, whole year', { name: a.name })}
                             onChange={(e) => setRow(a.id, spread(e.target.value))} />
                         </TableCell>
                         <TableCell>
@@ -175,7 +175,7 @@ export function BudgetForm({ budget, accounts, thisYear }: {
                             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
                               {months.map((month, i) => (
                                 <Field key={month} label={formatMonth(month)}>
-                                  <Input type="number" step="0.01" value={row.months[i]} placeholder="0.00" aria-label={`${a.name}, ${formatMonth(month)}`}
+                                  <Input type="number" money step="0.01" value={row.months[i]} placeholder="0.00" aria-label={`${a.name}, ${formatMonth(month)}`}
                                     onChange={(e) => setMonth(a.id, i, e.target.value)} />
                                 </Field>
                               ))}

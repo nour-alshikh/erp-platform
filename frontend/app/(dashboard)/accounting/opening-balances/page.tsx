@@ -138,7 +138,7 @@ function OpeningForm({ choices }: { choices: OpeningChoices }) {
                   <TableCell>{a.name}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">{t(typeLabel[a.type])}</TableCell>
                   <TableCell>
-                    <Input type="number" step="0.01" aria-label={t('Balance of {name}', { name: a.name })} value={balances[a.id] ?? ''}
+                    <Input type="number" money step="0.01" aria-label={t('Balance of {name}', { name: a.name })} value={balances[a.id] ?? ''}
                       onChange={(e) => setBalances({ ...balances, [a.id]: e.target.value })} />
                   </TableCell>
                 </TableRow>

@@ -118,7 +118,7 @@ export default function NewJournalEntryPage() {
             <div className="-m-1 overflow-x-auto p-1">
               <div className="min-w-160 space-y-2">
                 {/* Header row */}
-                <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 text-xs font-medium text-muted-foreground px-1">
+                <div className="grid grid-cols-[1fr_1fr_140px_140px_32px] gap-2 text-xs font-medium text-muted-foreground px-1">
                   <span>{t('Account')}</span>
                   <span>{t('Description')}</span>
                   <span className="text-end">{t('Debit')}</span>
@@ -127,8 +127,8 @@ export default function NewJournalEntryPage() {
                 </div>
 
                 {lines.map((line, idx) => (
-                  <div key={idx} className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 items-center">
-                    <SelectField
+                  <div key={idx} className="grid grid-cols-[1fr_1fr_140px_140px_32px] gap-2 items-center">
+                    <SelectField
                       value={line.account_id ? String(line.account_id) : ''}
                       onChange={(e) => updateLine(idx, 'account_id', e.target.value ? Number(e.target.value) : null)}
                     >
@@ -138,7 +138,7 @@ export default function NewJournalEntryPage() {
                       ))}
                     </SelectField>
 
-                    <Input
+                    <Input
                       placeholder={t('Description')}
                       value={line.description}
                       onChange={(e) => updateLine(idx, 'description', e.target.value)}
@@ -146,7 +146,7 @@ export default function NewJournalEntryPage() {
 
                     <Input
                       className="text-end"
-                      type="number"
+                      type="number" money
                       min="0"
                       step="0.01"
                       placeholder="0.00"
@@ -159,7 +159,7 @@ export default function NewJournalEntryPage() {
 
                     <Input
                       className="text-end"
-                      type="number"
+                      type="number" money
                       min="0"
                       step="0.01"
                       placeholder="0.00"
@@ -179,7 +179,7 @@ export default function NewJournalEntryPage() {
                 </Button>
 
                 {/* Totals */}
-                <div className="grid grid-cols-[1fr_1fr_100px_100px_32px] gap-2 border-t pt-2 mt-2">
+                <div className="grid grid-cols-[1fr_1fr_140px_140px_32px] gap-2 border-t pt-2 mt-2">
                   <span className="col-span-2 text-sm font-medium text-end pe-2">{t('Totals')}</span>
                   <span
                     className={cn(

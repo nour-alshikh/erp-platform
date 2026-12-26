@@ -56,7 +56,7 @@ export function RateField({ currency, value, onChange, cents, className }: {
 /** An amount of money, with its currency at the end. Without one it is in the currency of the company. */
 export function MoneyInput({ currency, ...props }: Omit<ComponentProps<typeof UnitInput>, 'unit' | 'ref'> & { currency?: string | null }) {
   const { data: company } = useCompany();
-  return <UnitInput unit={currency || company?.currency} step="0.01" placeholder="0.00" {...props} />;
+  return <UnitInput money unit={currency || company?.currency} step="0.01" placeholder="0.00" {...props} />;
 }
 
 /** Rounded the way the API does. */

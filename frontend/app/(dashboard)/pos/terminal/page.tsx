@@ -280,7 +280,7 @@ export default function PosTerminalPage() {
                     <p className="text-sm font-medium truncate"><bdi>{line.name}</bdi></p>
                     <p className="text-xs text-muted-foreground">{t('{unitPrice} each', { unitPrice: formatCents(line.unit_price) })}</p>
                     <Input
-                      type="number" min="0" step="0.01" placeholder={t('Discount')} aria-label={t('Discount on {name}', { name: line.name })}
+                      type="number" money min="0" step="0.01" placeholder={t('Discount')} aria-label={t('Discount on {name}', { name: line.name })}
                       value={line.discount}
                       onChange={(e) => setLineDiscount(line.product_id, e.target.value)}
                       className="mt-1 max-w-28"
@@ -305,8 +305,8 @@ export default function PosTerminalPage() {
         <div className="border-t p-4 space-y-4">
           <div className="flex items-center gap-2">
             <label htmlFor="sale-discount" className="text-sm flex-1">{t('Discount on the sale')}</label>
-            <Input id="sale-discount" type="number" min="0" step="0.01" placeholder="0" value={saleDiscount}
-              onChange={(e) => setSaleDiscount(e.target.value)} className="w-20 text-end" />
+            <Input id="sale-discount" type="number" money={discountType === 'amount'} min="0" step="0.01" placeholder="0" value={saleDiscount}
+              onChange={(e) => setSaleDiscount(e.target.value)} className="w-20 px-2 text-end" />
             <Choice value={discountType} label={t('Discount type')} onChange={setDiscountType} className="shrink-0"
               options={[{ value: 'amount', label: t('Amount') }, { value: 'percent', label: '%' }]} />
           </div>

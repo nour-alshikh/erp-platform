@@ -198,7 +198,7 @@ export default function GrnPage() {
                         <Input type="number" min="0" value={l.qty} onChange={(e) => updateLine(i, { qty: e.target.value })} />
                       </TableCell>
                       <TableCell>
-                        <Input type="number" min="0" step="0.01" value={l.cost} onChange={(e) => updateLine(i, { cost: e.target.value })} />
+                        <Input type="number" money min="0" step="0.01" value={l.cost} onChange={(e) => updateLine(i, { cost: e.target.value })} />
                       </TableCell>
                       <TableCell>
                         <Input type="number" min="0" max="100" step="0.01" aria-label={t('VAT %')} value={l.taxRate} onChange={(e) => updateLine(i, { taxRate: e.target.value })} />

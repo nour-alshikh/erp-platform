@@ -193,23 +193,23 @@ export default function NewQuotationPage() {
                       </td>
                       <td className="px-4 py-2">
                         <Input
-                          type="number"
+                          type="number" money
                           min="0"
                           step="0.01"
                           value={l.unit_price}
                           onChange={(e) => updateLine(i, 'unit_price', e.target.value)}
-                          className="w-28 text-end"
+                          className="w-32 text-end"
                         />
                       </td>
                       <td className="px-4 py-2">
                         <Input
-                          type="number"
+                          type="number" money
                           min="0"
                           step="0.01"
                           value={l.discount}
                           placeholder="0.00"
                           onChange={(e) => updateLine(i, 'discount', e.target.value)}
-                          className="w-24 text-end"
+                          className="w-28 text-end"
                         />
                       </td>
                       <td className="px-4 py-2 text-end text-muted-foreground">{l.tax_rate}%</td>

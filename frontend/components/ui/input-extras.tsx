@@ -55,7 +55,7 @@ export const SearchInput = forwardRef<HTMLInputElement, Omit<InputProps, 'type' 
 });
 
 /** A field that says what its number is counted in, such as EGP. */
-export const UnitInput = forwardRef<HTMLInputElement, InputProps & { unit?: string | null }>(function UnitInput({ unit, className, style, ...props }, ref) {
+export const UnitInput = forwardRef<HTMLInputElement, InputProps & { unit?: string | null; money?: boolean }>(function UnitInput({ unit, className, style, ...props }, ref) {
   return (
     <div className={cn('relative w-full min-w-0', className)}>
       <Input ref={ref} type="number" style={unit ? { paddingInlineEnd: `calc(${unit.length}ch + 1.75rem)`, ...style } : style} {...props} />

@@ -152,7 +152,7 @@ export default function NewPurchaseOrderPage() {
                 <tr>
                   <th className="px-3 py-2 text-start font-medium">{t('Product')}</th>
                   <th className="px-3 py-2 text-start font-medium w-24">{t('Qty')}</th>
-                  <th className="px-3 py-2 text-start font-medium w-32">{t('Unit Cost')}</th>
+                  <th className="px-3 py-2 text-start font-medium w-40">{t('Unit Cost')}</th>
                   <th className="px-3 py-2 text-start font-medium w-24">{t('VAT %')}</th>
                   <th className="px-3 py-2 text-end font-medium w-28">{t('Line Total')}</th>
                   <th className="w-10" />
@@ -183,7 +183,7 @@ export default function NewPurchaseOrderPage() {
                     </td>
                     <td className="px-3 py-2">
                       <Input
-                        type="number"
+                        type="number" money
                         min="0"
                         value={line.unit_cost}
                         onChange={(e) => updateLine(i, 'unit_cost', e.target.value)}

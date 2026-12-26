@@ -83,7 +83,7 @@ export function DocumentRows({ kind, parties, openingDate, rows, onChange }: {
           <TableCell className="min-w-32"><Input aria-label={t('Number')} value={row.number} maxLength={50} placeholder={t('Automatic')} onChange={(e) => set(row.key, { number: e.target.value })} /></TableCell>
           <TableCell><DateField aria-label={t('Date')} value={row.date} max={openingDate} onChange={(e) => set(row.key, { date: e.target.value })} required /></TableCell>
           <TableCell><DateField aria-label={t('Due date')} title={t('Empty = use the payment terms')} value={row.due} min={row.date} onChange={(e) => set(row.key, { due: e.target.value })} /></TableCell>
-          <TableCell className="min-w-32"><Input type="number" aria-label={t('Unpaid amount')} min="0.01" step="0.01" value={row.amount} onChange={(e) => set(row.key, { amount: e.target.value })} required /></TableCell>
+          <TableCell className="min-w-32"><Input type="number" money aria-label={t('Unpaid amount')} min="0.01" step="0.01" value={row.amount} onChange={(e) => set(row.key, { amount: e.target.value })} required /></TableCell>
           <RemoveCell onClick={() => onChange(rows.filter((r) => r.key !== row.key))} />
         </TableRow>
       ))}
@@ -128,7 +128,7 @@ export function StockRows({ products, warehouses, rows, onChange }: {
             </SelectField>
           </TableCell>
           <TableCell className="min-w-24"><Input type="number" aria-label={t('Quantity')} min="1" step="1" value={row.qty} onChange={(e) => set(row.key, { qty: e.target.value })} required /></TableCell>
-          <TableCell className="min-w-28"><Input type="number" aria-label={t('Unit cost')} min="0" step="0.01" value={row.cost} onChange={(e) => set(row.key, { cost: e.target.value })} required /></TableCell>
+          <TableCell className="min-w-28"><Input type="number" money aria-label={t('Unit cost')} min="0" step="0.01" value={row.cost} onChange={(e) => set(row.key, { cost: e.target.value })} required /></TableCell>
           <TableCell className="text-end">{formatCents(stockValue(row))}</TableCell>
           <RemoveCell onClick={() => onChange(rows.filter((r) => r.key !== row.key))} />
         </TableRow>
