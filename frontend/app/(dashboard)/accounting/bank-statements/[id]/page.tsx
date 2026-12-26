@@ -9,10 +9,10 @@ import { useAutoMatch, useDeleteStatement, useMatchLines, useReconciliation, use
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { apiError } from '@/components/forms';
 import { BankVoucherForm } from '@/components/accounting/BankVoucherForm';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { Icon } from '@/components/ui/icon';
@@ -79,7 +79,7 @@ function Reconcile({ data }: { data: Reconciliation }) {
           <h1 className="text-2xl font-bold">{t('Bank reconciliation')}</h1>
           <p className="text-muted-foreground">
             {data.account.code} · {data.account.name} · {formatDate(data.from_date)} – {formatDate(data.to_date)}{' '}
-            <Badge variant={data.status === 'closed' ? 'default' : 'secondary'}>{term(data.status)}</Badge>
+            <StatusBadge status={data.status} />
           </p>
         </div>
         {canManage && (

@@ -13,13 +13,13 @@ import {
 } from '@/lib/hooks/useDashboard';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { intlLocale, t, term } from '@/lib/i18n';
+import { intlLocale, t } from '@/lib/i18n';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatMonth } from '@/lib/utils/dates';
 import { cn } from '@/lib/utils';
 import { buttonVariants } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   AreaChart,
@@ -118,12 +118,6 @@ function Panel({ title, href, permission, children }: { title: string; href?: st
     </section>
   );
 }
-
-const statusVariant = (s: string): 'default' | 'secondary' | 'outline' | 'destructive' => {
-  if (['paid', 'completed'].includes(s)) return 'default';
-  if (['unpaid', 'voided'].includes(s))  return 'destructive';
-  return 'secondary';
-};
 
 /** The figures come from the reports module, so people without it get a plain welcome instead. */
 export default function DashboardPage() {
@@ -304,9 +298,7 @@ function DashboardFigures() {
                   </div>
                   <div className="text-end shrink-0">
                     <p className="font-semibold">{formatCents(item.amount)}</p>
-                    <Badge variant={statusVariant(item.status)} className="text-xs mt-0.5">
-                      {term(item.status)}
-                    </Badge>
+                    <StatusBadge status={item.status} className="mt-1" />
                   </div>
                 </div>
               ))}

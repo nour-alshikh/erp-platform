@@ -9,7 +9,7 @@ import { isolate, t, term } from '@/lib/i18n';
 import { formatDateTime, formatTime } from '@/lib/utils/dates';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -61,7 +61,7 @@ export function PosReturns({ sessionId }: { sessionId: number }) {
                   <TableCell className="text-sm">{term(r.method)}</TableCell>
                   <TableCell className="text-end font-medium">{formatCents(r.total)}</TableCell>
                   <TableCell className="text-end">
-                    {r.cancelled_on ? <Badge variant="destructive">{t('Cancelled')}</Badge> : (
+                    {r.cancelled_on ? <StatusBadge status="cancelled" /> : (
                       <PermissionGate permission="manage-pos-sessions">
                         <IconButton icon="block" label={t('Cancel return')} variant="danger" pending={cancel.isPending} onClick={() => handleCancel(r)} />
                       </PermissionGate>

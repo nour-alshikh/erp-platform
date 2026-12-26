@@ -5,10 +5,11 @@ import { useVendorBills, usePayBill } from '@/lib/hooks/usePurchasing';
 import { formatCents, toCents } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { DocumentAmount, RateField } from '@/components/CurrencyFields';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
+import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
 import { Field, SelectField, apiError, today } from '@/components/forms';
 import { Input } from '@/components/ui/input';
@@ -28,12 +29,6 @@ import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
-  unpaid:  'destructive',
-  partial: 'default',
-  paid:    'secondary',
-};
 
 /** "Overdue" and "due soon" are two filters of the API, but one choice here. */
 function DueFilter({ list }: { list: ListState }) {
@@ -178,7 +173,7 @@ export default function BillsPage() {
                 <TableHead>{t('Due Date')}</TableHead>
                 <TableHead>{t('Status')}</TableHead>
                 <TableHead className="text-end">{t('Total')}</TableHead>
-                <TableHead className="text-end">{t('Paid')}</TableHead>
+                <TableHead className="text-end">{t('Paid amount')}</TableHead>
                 <TableHead className="text-end">{t('Returned')}</TableHead>
                 <TableHead className="text-end">{t('Balance Due')}</TableHead>
                 <TableHead />
@@ -193,10 +188,10 @@ export default function BillsPage() {
                     <TableCell>{formatDate(b.date)}</TableCell>
                     <TableCell>{formatDate(b.due_date)}</TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[b.status] ?? 'secondary'}>
-                        {term(b.status)}
-                      </Badge>
-                      {b.is_opening && <Badge variant="outline" className="ms-1">{t('Opening')}</Badge>}
+                      <div className="flex flex-wrap items-center gap-1">
+                        <PaymentStatus status={b.status} dueDate={b.due_date} />
+                        {b.is_opening && <Badge variant="outline">{t('Opening')}</Badge>}
+                      </div>
                     </TableCell>
                     <TableCell className="text-end">
                       <DocumentAmount cents={b.total} currency={b.currency} base={b.base_total} />

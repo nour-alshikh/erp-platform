@@ -16,7 +16,7 @@ import { methodLabel } from '@/components/accounting/labels';
 import { RateField } from '@/components/CurrencyFields';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { returnLabel } from './labels';
@@ -89,7 +89,7 @@ function ReturnPaper({ module, note }: { module: ReturnModule; note: ReturnNote 
           <h1 className="text-xl font-bold">{t(label.paper)}</h1>
           <p className="font-mono">{note.number}</p>
           <p className="text-sm">{formatDate(note.date)}</p>
-          {note.cancelled_on && <Badge variant="destructive">{t('Cancelled on {cancelledOn}', { cancelledOn: formatDate(note.cancelled_on) })}</Badge>}
+          {note.cancelled_on && <StatusBadge status="cancelled">{t('Cancelled on {cancelledOn}', { cancelledOn: formatDate(note.cancelled_on) })}</StatusBadge>}
         </div>
       </div>
 

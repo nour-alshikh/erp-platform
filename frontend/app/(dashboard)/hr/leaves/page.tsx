@@ -5,12 +5,13 @@ import {
   useLeaves, useApproveLeave, useRejectLeave, useCreateLeave,
   useLeaveTypes, useCreateLeaveType, useEmployeeOptions,
 } from '@/lib/hooks/useHR';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatNumber } from '@/lib/utils/money';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -27,12 +28,6 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
-  pending:  'secondary',
-  approved: 'default',
-  rejected: 'destructive',
-};
 
 export default function LeavesPage() {
   const list = useListState('status', 'leave_type_id', 'date_from', 'date_to');
@@ -105,7 +100,7 @@ export default function LeavesPage() {
           <div className="flex flex-wrap gap-2">
             {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
             {leaveTypes?.map((type: any) => (
-              <Badge key={type.id} variant="secondary">{t('{name} · {daysAllowedPerYear} days/year', { name: type.name, daysAllowedPerYear: formatNumber(type.days_allowed_per_year) })}</Badge>
+              <Badge key={type.id} variant="outline">{t('{name} · {daysAllowedPerYear} days/year', { name: type.name, daysAllowedPerYear: formatNumber(type.days_allowed_per_year) })}</Badge>
             ))}
             {!leaveTypes?.length && <p className="text-sm text-muted-foreground">{t('No leave types yet.')}</p>}
           </div>
@@ -180,9 +175,7 @@ export default function LeavesPage() {
                     <TableCell>{formatDate(leave.from_date)}</TableCell>
                     <TableCell>{formatDate(leave.to_date)}</TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[leave.status] ?? 'secondary'}>
-                        {term(leave.status)}
-                      </Badge>
+                      <StatusBadge status={leave.status} />
                     </TableCell>
                     <TableCell className="text-muted-foreground text-sm max-w-[160px] truncate">
                       {leave.notes ?? '—'}

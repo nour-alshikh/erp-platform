@@ -5,15 +5,11 @@ import { toast } from 'sonner';
 import type { ManufacturingOrder } from '@/lib/api/manufacturing';
 import { useWarehouses } from '@/lib/hooks/useInventory';
 import { useBomOptions, useSaveManufacturingOrder } from '@/lib/hooks/useManufacturing';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatNumber } from '@/lib/utils/money';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';
-
-export const OrderStatus = ({ status }: { status: ManufacturingOrder['status'] }) =>
-  <Badge variant={status === 'done' ? 'default' : status === 'cancelled' ? 'destructive' : 'secondary'}>{term(status)}</Badge>;
 
 /** `productId`: chosen on the page before. */
 export function OrderForm({ order, productId, onClose, onSaved }: {

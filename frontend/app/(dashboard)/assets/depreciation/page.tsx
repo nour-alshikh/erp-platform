@@ -7,12 +7,12 @@ import type { DepreciationRun } from '@/lib/api/assets';
 import { useAssetSummary, useDepreciationRuns, useUndoRun } from '@/lib/hooks/useAssets';
 import { useListState } from '@/lib/hooks/useList';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { DepreciationDue, monthOf } from '@/components/assets/DepreciationDue';
 import { apiError } from '@/components/forms';
 import { ListPager } from '@/components/lists';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { IconButton } from '@/components/ui/icon-button';
@@ -67,7 +67,7 @@ export default function DepreciationPage() {
                         {t('Assets: {count}', { count: formatNumber(run.lines.length) })}
                       </button>
                     </TableCell>
-                    <TableCell><Badge variant={run.status === 'posted' ? 'default' : 'destructive'}>{term(run.status)}</Badge></TableCell>
+                    <TableCell><StatusBadge status={run.status} /></TableCell>
                     <TableCell className={`text-end font-medium ${run.status === 'cancelled' ? 'line-through text-muted-foreground' : ''}`}>{formatCents(run.amount)}</TableCell>
                     <TableCell className="text-end whitespace-nowrap">
                       {run.journal_entry_id && <Link className="font-medium text-brand underline-offset-4 hover:underline text-sm" href={`/accounting/journal-entries/${run.journal_entry_id}`}>{t('Journal entry')}</Link>}

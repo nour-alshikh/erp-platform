@@ -9,10 +9,11 @@ import { useAccounts } from '@/lib/hooks/useAccounting';
 import { useBankAccounts, useSaveBankAccount } from '@/lib/hooks/useBank';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
@@ -111,7 +112,7 @@ export default function BankAccountsPage() {
                 <TableRow key={bank.id}>
                   <TableCell className="font-medium">
                     <Link href={`/accounting/bank-accounts/${bank.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{bank.code} · {bank.name}</Link>
-                    {!bank.is_active && <Badge variant="secondary" className="ms-2">{term('inactive')}</Badge>}
+                    {!bank.is_active && <StatusBadge status="inactive" className="ms-2" />}
                   </TableCell>
                   <TableCell>
                     {bank.bank_name ?? '—'}
@@ -120,7 +121,7 @@ export default function BankAccountsPage() {
                   <TableCell className="text-end font-medium">{formatCents(bank.balance)}</TableCell>
                   <TableCell>{formatDate(bank.reconciled_to)}</TableCell>
                   <TableCell>
-                    {bank.unmatched_lines > 0 ? <Badge variant="destructive">{formatNumber(bank.unmatched_lines)}</Badge> : '—'}
+                    {bank.unmatched_lines > 0 ? <Badge variant="warning">{formatNumber(bank.unmatched_lines)}</Badge> : '—'}
                   </TableCell>
                   <TableCell className="text-end">
                     <PermissionGate permission="edit-accounting">

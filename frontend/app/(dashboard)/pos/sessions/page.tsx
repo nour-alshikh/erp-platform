@@ -15,6 +15,7 @@ import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
@@ -99,7 +100,7 @@ export default function PosSessionsPage() {
                 {t('Warehouse: {name} · Opened {openedAt}', { name: currentSession.warehouse?.name, openedAt: formatDateTime(currentSession.opened_at) })}
               </p>
             </div>
-            <Badge variant="default">{t('Open')}</Badge>
+            <StatusBadge status="open" />
           </div>
           <div className="grid grid-cols-3 gap-4 text-sm">
             <div>
@@ -205,8 +206,8 @@ export default function PosSessionsPage() {
                     <TableCell className="text-sm">{tx.payments?.map((p: any) => term(p.method)).join(' + ')}</TableCell>
                     <TableCell className="text-end font-medium">{formatCents(tx.total)}</TableCell>
                     <TableCell>
-                      <Badge variant={tx.status === 'voided' ? 'destructive' : 'default'}>{term(tx.status)}</Badge>
-                      {tx.returned_total > 0 && <Badge variant="outline" className="ms-1">{t('returned {returnedTotal}', { returnedTotal: formatCents(tx.returned_total) })}</Badge>}
+                      <StatusBadge status={tx.status} />
+                      {tx.returned_total > 0 && <Badge variant="outline" className="ms-1"><Icon name="assignment_return" />{t('returned {returnedTotal}', { returnedTotal: formatCents(tx.returned_total) })}</Badge>}
                     </TableCell>
                     <TableCell className="text-end">
                       <IconButton icon="receipt_long" label={t('Receipt')} href={`/pos/receipts/${tx.id}`} />
@@ -263,9 +264,7 @@ export default function PosSessionsPage() {
                       <TableCell className="text-sm">{formatDateTime(s.opened_at)}</TableCell>
                       <TableCell className="text-sm">{formatDateTime(s.closed_at)}</TableCell>
                       <TableCell>
-                        <Badge variant={s.status === 'open' ? 'default' : 'secondary'}>
-                          {term(s.status)}
-                        </Badge>
+                        <StatusBadge status={s.status} />
                       </TableCell>
                       <TableCell className="text-end">{formatCents(s.expected_cash)}</TableCell>
                       <TableCell className="text-end">

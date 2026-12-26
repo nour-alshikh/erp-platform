@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { usePurchaseOrders, useDeletePurchaseOrder, useSendPurchaseOrder } from '@/lib/hooks/usePurchasing';
 import { formatCents } from '@/lib/utils/money';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { PdfButton } from '@/components/PdfButton';
 import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
@@ -23,13 +23,6 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
-  draft:               'secondary',
-  sent:                'default',
-  partially_received:  'default',
-  received:            'secondary',
-};
 
 export default function PurchaseOrdersPage() {
   const list = useListState('status', 'date_from', 'date_to');
@@ -90,9 +83,7 @@ export default function PurchaseOrdersPage() {
                     <TableCell>{po.vendor?.name ?? '—'}</TableCell>
                     <TableCell>{formatDate(po.date)}</TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[po.status] ?? 'secondary'}>
-                        {term(po.status)}
-                      </Badge>
+                      <StatusBadge status={po.status} />
                     </TableCell>
                     <TableCell className="text-end">{formatCents(po.total, po.currency)}</TableCell>
                     <TableCell className="text-end space-x-2">

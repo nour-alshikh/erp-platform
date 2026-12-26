@@ -1,12 +1,12 @@
 'use client';
 
 import { useArAging } from '@/lib/hooks/useReports';
-import { formatCents, formatNumber } from '@/lib/utils/money';
+import { formatCents } from '@/lib/utils/money';
 import { msg, t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { ExportButtons } from '@/components/ExportButtons';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { AgingBadge } from '@/components/reports/AgingBadge';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
 } from '@/components/ui/table';
@@ -35,14 +35,6 @@ const bucketTextColors: Record<string, string> = {
   '61_90': 'text-destructive',
   over_90: 'text-destructive',
 };
-
-function agingBadge(days: number) {
-  if (days <= 0)  return <Badge variant="secondary">{t('Current')}</Badge>;
-  if (days <= 30) return <Badge variant="outline">{t('{days}d', { days: formatNumber(days) })}</Badge>;
-  if (days <= 60) return <Badge className="border-warning/25 bg-warning/10 text-warning">{t('{days}d', { days: formatNumber(days) })}</Badge>;
-  if (days <= 90) return <Badge variant="destructive">{t('{days}d', { days: formatNumber(days) })}</Badge>;
-  return <Badge variant="destructive">{t('{days}d overdue', { days: formatNumber(days) })}</Badge>;
-}
 
 export default function ArAgingPage() {
   const { data, isLoading, refetch } = useArAging();
@@ -97,7 +89,7 @@ export default function ArAgingPage() {
                     <TableCell className="font-medium">{r.customer_name}</TableCell>
                     <TableCell className="font-mono text-sm">{r.invoice_number}</TableCell>
                     <TableCell className="text-sm">{formatDate(r.due_date)}</TableCell>
-                    <TableCell>{agingBadge(r.days_overdue)}</TableCell>
+                    <TableCell><AgingBadge days={r.days_overdue} /></TableCell>
                     <TableCell className="text-end font-semibold text-destructive">
                       {formatCents(r.balance_due)}
                       {r.currency && <span className="block text-xs font-normal text-muted-foreground">{formatCents(r.currency_due, r.currency)}</span>}

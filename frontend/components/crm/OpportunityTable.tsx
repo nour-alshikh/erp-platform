@@ -1,13 +1,10 @@
 import Link from 'next/link';
-import type { Opportunity, Stage } from '@/lib/api/crm';
-import { t, term } from '@/lib/i18n';
+import type { Opportunity } from '@/lib/api/crm';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents } from '@/lib/utils/money';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
-
-export const StageBadge = ({ stage }: { stage: Stage }) =>
-  <Badge variant={stage === 'won' ? 'default' : stage === 'lost' ? 'destructive' : 'secondary'}>{term(stage)}</Badge>;
 
 /** `empty` says why there are none. */
 export function OpportunityTable({ opportunities, empty }: { opportunities?: Opportunity[]; empty: string }) {
@@ -29,7 +26,7 @@ export function OpportunityTable({ opportunities, empty }: { opportunities?: Opp
             <TableRow key={o.id}>
               <TableCell className="font-medium"><Link href={`/crm/opportunities/${o.id}`} className="font-medium text-brand underline-offset-4 hover:underline"><bdi>{o.title}</bdi></Link></TableCell>
               <TableCell><bdi>{o.party}</bdi></TableCell>
-              <TableCell><StageBadge stage={o.stage} /></TableCell>
+              <TableCell><StatusBadge status={o.stage} /></TableCell>
               <TableCell>{formatDate(o.expected_on)}</TableCell>
               <TableCell><bdi>{o.assigned_to?.name ?? '—'}</bdi></TableCell>
               <TableCell className="text-end font-medium">{formatCents(o.amount)}</TableCell>

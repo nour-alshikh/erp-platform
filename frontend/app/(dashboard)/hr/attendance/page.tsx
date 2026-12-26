@@ -2,14 +2,14 @@
 
 import { useState } from 'react';
 import { useEmployeeOptions, useAttendance, useClockIn, useClockOut, useManualAttendance } from '@/lib/hooks/useHR';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate, formatTime } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { toast } from 'sonner';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
@@ -144,9 +144,7 @@ export default function AttendancePage() {
                     <TableCell>{formatTime(a.clock_in)}</TableCell>
                     <TableCell>{formatTime(a.clock_out)}</TableCell>
                     <TableCell>
-                      <Badge variant={a.type === 'present' ? 'default' : 'secondary'}>
-                        {term(a.type)}
-                      </Badge>
+                      <StatusBadge status={a.type} />
                     </TableCell>
                   </TableRow>
                 ))

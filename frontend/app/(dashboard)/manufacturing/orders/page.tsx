@@ -10,7 +10,8 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
-import { OrderForm, OrderStatus } from '@/components/manufacturing/OrderForm';
+import { OrderForm } from '@/components/manufacturing/OrderForm';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -67,7 +68,7 @@ export default function ManufacturingOrdersPage() {
                   <TableCell className="font-medium"><bdi>{o.product.name}</bdi></TableCell>
                   <TableCell><bdi>{o.warehouse.name}</bdi></TableCell>
                   <TableCell>{formatDate(o.done_on ?? o.date)}</TableCell>
-                  <TableCell><OrderStatus status={o.status} /></TableCell>
+                  <TableCell><StatusBadge status={o.status} /></TableCell>
                   <TableCell className="text-end">{formatNumber(o.produced_qty ?? o.qty)}</TableCell>
                   <TableCell className="text-end">{o.unit_cost === null ? '—' : formatCents(o.unit_cost)}</TableCell>
                   <TableCell className="text-end font-medium">{o.total_cost === null ? '—' : formatCents(o.total_cost)}</TableCell>

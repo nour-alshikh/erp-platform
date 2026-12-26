@@ -7,9 +7,9 @@ import { useBankAccount } from '@/lib/hooks/useBank';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { formatDate } from '@/lib/utils/dates';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { ImportStatement } from '@/components/accounting/ImportStatement';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
@@ -66,7 +66,7 @@ export default function BankAccountPage() {
                 <TableCell className="text-end">{formatCents(s.opening_balance)}</TableCell>
                 <TableCell className="text-end">{formatCents(s.closing_balance)}</TableCell>
                 <TableCell>{t('{count} of {total}', { count: formatNumber(s.unmatched_count ?? 0), total: formatNumber(s.lines_count ?? 0) })}</TableCell>
-                <TableCell><Badge variant={s.status === 'closed' ? 'default' : 'secondary'}>{term(s.status)}</Badge></TableCell>
+                <TableCell><StatusBadge status={s.status} /></TableCell>
               </TableRow>
             )) : (
               <TableEmpty colSpan={5}>{t('No statements yet. Download one from the website of your bank, then import it here.')}</TableEmpty>

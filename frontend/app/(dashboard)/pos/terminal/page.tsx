@@ -11,7 +11,7 @@ import { t } from '@/lib/i18n';
 import { SelectField, apiError, RemoveButton } from '@/components/forms';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from 'sonner';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
@@ -216,7 +216,7 @@ export default function PosTerminalPage() {
         {/* Session info strip */}
         <div className="px-4 py-2 border-b bg-muted/30 text-xs text-muted-foreground flex justify-between">
           <span>{session.warehouse?.name}</span>
-          <Badge variant="default" className="text-xs">{t('Session #{id}', { id: session.id })}</Badge>
+          <StatusBadge status="open">{t('Session #{id}', { id: session.id })}</StatusBadge>
         </div>
 
         {lastSale && cart.length === 0 && (

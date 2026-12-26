@@ -6,10 +6,10 @@ import type { PayrollAddition, PayrollItem, PayrollRun } from '@/lib/api/hr';
 import { useAddPayrollItem, useApprovePayroll, useCancelPayroll, useRecalculatePayroll, useRemovePayrollItem } from '@/lib/hooks/useHR';
 import { monthName } from '@/lib/utils/dates';
 import { formatCents, toCents } from '@/lib/utils/money';
-import { msg, t, term } from '@/lib/i18n';
+import { msg, t } from '@/lib/i18n';
 import { payrollItemLabel } from '@/components/hr/labels';
 import { Field, FormPanel, SelectField, apiError, RemoveButton } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -49,7 +49,7 @@ export function PayrollRunDetails({ run }: { run: PayrollRun }) {
     <div className="space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2 className="font-semibold text-lg">
-          {monthName(run)} <Badge variant={isDraft ? 'secondary' : 'default'}>{term(run.status)}</Badge>
+          {monthName(run)} <StatusBadge status={run.status} />
         </h2>
         {!isDraft && (
           <Button variant="danger" pending={cancel.isPending} onClick={handleCancel}><Icon name="block" />{t('Cancel approval')}</Button>

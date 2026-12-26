@@ -9,7 +9,7 @@ import { t } from '@/lib/i18n';
 import { payrollItemLabel } from '@/components/hr/labels';
 import { AmountRow, PaperHeader } from '@/components/layout/PaperHeader';
 import { PdfButton } from '@/components/PdfButton';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 
@@ -38,7 +38,7 @@ export default function PayslipPage() {
       <div className="border rounded-xl p-6 space-y-6 bg-card">
         <PaperHeader company={company} title={t('Payslip · قسيمة راتب')}>
           <p>{monthName(slip)}</p>
-          {slip.status === 'draft' && <Badge variant="secondary">{t('Draft — not paid yet')}</Badge>}
+          {slip.status === 'draft' && <StatusBadge status="draft">{t('Draft — not paid yet')}</StatusBadge>}
         </PaperHeader>
 
         <dl className="grid grid-cols-2 gap-4 text-sm">

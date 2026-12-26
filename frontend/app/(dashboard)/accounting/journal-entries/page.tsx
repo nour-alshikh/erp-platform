@@ -7,7 +7,7 @@ import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table,
@@ -23,11 +23,6 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary'> = {
-  draft:  'secondary',
-  posted: 'default',
-};
 
 export default function JournalEntriesPage() {
   const list = useListState('status', 'type', 'date_from', 'date_to');
@@ -102,9 +97,7 @@ export default function JournalEntriesPage() {
                       {formatCents(entry.total_credit ?? 0)}
                     </TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[entry.status] ?? 'secondary'}>
-                        {term(entry.status)}
-                      </Badge>
+                      <StatusBadge status={entry.status} />
                     </TableCell>
                     <TableCell className="text-end">
                       {entry.status === 'draft' && (

@@ -5,13 +5,13 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { usePayroll, usePayrolls, usePayrollSettings, useRunPayroll } from '@/lib/hooks/useHR';
 import { monthName, monthNames } from '@/lib/utils/dates';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { Field, SelectField, apiError } from '@/components/forms';
 import { PayrollRunDetails } from '@/components/hr/PayrollRunDetails';
 import { PayrollSettingsForm } from '@/components/hr/PayrollSettingsForm';
 import { FilterSelect, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -85,7 +85,7 @@ export default function PayrollPage() {
                 {runs.data?.data.map((r) => (
                   <TableRow key={r.id} onClick={() => setSelected(r.id)} className={`cursor-pointer ${selected === r.id ? 'bg-muted' : ''}`}>
                     <TableCell className="font-medium">{monthName(r)}</TableCell>
-                    <TableCell><Badge variant={r.status === 'draft' ? 'secondary' : 'default'}>{term(r.status)}</Badge></TableCell>
+                    <TableCell><StatusBadge status={r.status} /></TableCell>
                   </TableRow>
                 ))}
                 {runs.data?.data.length === 0 && (

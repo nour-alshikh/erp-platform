@@ -8,7 +8,7 @@ import { formatCents, formatNumber } from '@/lib/utils/money';
 import { t } from '@/lib/i18n';
 import { formatDateTime } from '@/lib/utils/dates';
 import { AmountRow, PaperHeader } from '@/components/layout/PaperHeader';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 
@@ -35,7 +35,7 @@ export default function SessionReportPage() {
       <div className="border rounded-xl p-6 space-y-6 text-sm bg-card">
         <PaperHeader company={company} title={t('Shift Report (Z) · تقرير الوردية')}>
           <p>{t('Session #{id} · {name}', { id: session.id, name: session.warehouse?.name })}</p>
-          {isOpen && <Badge variant="secondary">{t('Still open — not final')}</Badge>}
+          {isOpen && <StatusBadge status="open">{t('Still open — not final')}</StatusBadge>}
         </PaperHeader>
 
         <div>

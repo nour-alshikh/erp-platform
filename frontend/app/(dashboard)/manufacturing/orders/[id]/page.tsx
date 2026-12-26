@@ -10,7 +10,8 @@ import { usePermissions } from '@/lib/hooks/usePermissions';
 import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
-import { OrderForm, OrderStatus } from '@/components/manufacturing/OrderForm';
+import { OrderForm } from '@/components/manufacturing/OrderForm';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Field, FormPanel, apiError, today } from '@/components/forms';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -54,7 +55,7 @@ export default function ManufacturingOrderPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-bold">{order.number} · <bdi>{order.product.name}</bdi></h1>
-          <OrderStatus status={order.status} />
+          <StatusBadge status={order.status} />
         </div>
         {!form && (
           <div className="flex flex-wrap gap-2">

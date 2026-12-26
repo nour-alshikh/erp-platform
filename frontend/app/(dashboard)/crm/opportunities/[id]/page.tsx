@@ -12,9 +12,8 @@ import { formatDate } from '@/lib/utils/dates';
 import { formatCents } from '@/lib/utils/money';
 import { OpportunityForm } from '@/components/crm/CrmForms';
 import { FollowUpHistory } from '@/components/crm/FollowUps';
-import { StageBadge } from '@/components/crm/OpportunityTable';
 import { Field, FormPanel, apiError } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Icon } from '@/components/ui/icon';
@@ -76,7 +75,7 @@ export default function OpportunityPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold"><bdi>{o.title}</bdi></h1>
-          <StageBadge stage={o.stage} />
+          <StatusBadge status={o.stage} />
         </div>
         {!form && (
           <div className="flex flex-wrap gap-2">
@@ -124,7 +123,7 @@ export default function OpportunityPage() {
                 <span className="flex flex-wrap items-center gap-3">
                   <Link href={`/sales/quotations?search=${q.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{t('Quotation {number}', { number: q.id })}</Link>
                   <span className="text-muted-foreground">{formatDate(q.date)}</span>
-                  <Badge variant={q.order_id ? 'default' : 'secondary'}>{q.order_id ? t('Became an order') : term(q.status)}</Badge>
+                  <StatusBadge status={q.order_id ? 'accepted' : q.status}>{q.order_id ? t('Became an order') : undefined}</StatusBadge>
                 </span>
                 <span className="font-medium">{formatCents(q.total, q.currency)}</span>
               </li>

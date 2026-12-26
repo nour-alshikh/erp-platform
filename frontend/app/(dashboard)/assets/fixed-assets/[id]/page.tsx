@@ -10,13 +10,13 @@ import { useAsset, useCancelAsset, useDisposeAsset, useUndoDisposal, useUpdateAs
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useCompany } from '@/lib/hooks/useSettings';
 import type { Account } from '@/lib/types/accounting';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents, formatNumber, toCents } from '@/lib/utils/money';
 import { DescriptionFields, LifeFields, categoryLabel, inputsOf, toDetails, yearsOf } from '@/components/assets/AssetFields';
 import { monthOf } from '@/components/assets/DepreciationDue';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -68,7 +68,7 @@ export default function AssetPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold">{asset.number} · <bdi>{asset.name}</bdi></h1>
-          <Badge variant={asset.status === 'active' ? 'default' : asset.status === 'cancelled' ? 'destructive' : 'secondary'}>{term(asset.status)}</Badge>
+          <StatusBadge status={asset.status} />
         </div>
         {canEdit && asset.status === 'active' && !form && (
           <div className="flex flex-wrap gap-2">

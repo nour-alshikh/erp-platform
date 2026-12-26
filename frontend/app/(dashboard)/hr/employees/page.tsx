@@ -6,10 +6,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEmployees, useDeleteEmployee, useDepartments, usePositions } from '@/lib/hooks/useHR';
 import { hrApi, type EmployeePayload } from '@/lib/api/hr';
 import { formatCents, toCents } from '@/lib/utils/money';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -28,12 +28,6 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'destructive'> = {
-  active:     'default',
-  inactive:   'secondary',
-  terminated: 'destructive',
-};
 
 interface EmployeeForm {
   name: string;
@@ -233,9 +227,7 @@ export default function EmployeesPage() {
                     <TableCell>{emp.position?.name ?? '—'}</TableCell>
                     <TableCell>{formatCents(emp.base_salary)}</TableCell>
                     <TableCell>
-                      <Badge variant={statusVariant[emp.status] ?? 'secondary'}>
-                        {term(emp.status)}
-                      </Badge>
+                      <StatusBadge status={emp.status} />
                     </TableCell>
                     <TableCell className="text-end space-x-2 whitespace-nowrap">
                       <IconButton icon="visibility" label={t('View')} href={`/hr/employees/${emp.id}`} />

@@ -20,7 +20,7 @@ import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager, SearchBox, Toolbar, matches } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { ExportButtons } from '@/components/ExportButtons';
-import { Icon } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 
 type Mode = 'in' | 'out' | 'transfer' | null;
 
@@ -42,9 +42,8 @@ const modeInfo: Record<Exclude<Mode, null>, { title: string; help: string; butto
   },
 };
 
-const typeVariant: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
-  in: 'default', out: 'destructive', transfer: 'secondary',
-};
+/** The kind of a movement is not a status, so its icon tells the kinds apart, not its colour. */
+const typeIcon: Record<string, IconName> = { in: 'move_to_inbox', out: 'outbox', transfer: 'swap_horiz' };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export default function StockPage() {
@@ -208,7 +207,7 @@ export default function StockPage() {
               ) : movements.data?.data.length ? movements.data.data.map((m: any) => (
                 <TableRow key={m.id}>
                   <TableCell>{formatDate(m.date)}</TableCell>
-                  <TableCell><Badge variant={typeVariant[m.type] ?? 'outline'}>{term(m.type)}</Badge></TableCell>
+                  <TableCell><Badge><Icon name={typeIcon[m.type] ?? 'inventory'} />{term(m.type)}</Badge></TableCell>
                   <TableCell className="font-medium"><bdi>{m.product?.name}</bdi></TableCell>
                   <TableCell>{m.warehouse?.name}</TableCell>
                   <TableCell className="text-end">{formatNumber(m.qty)}</TableCell>

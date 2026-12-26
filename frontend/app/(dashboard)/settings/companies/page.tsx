@@ -8,7 +8,7 @@ import { useCompanies, useCreateCompany, useSetCompanyStatus } from '@/lib/hooks
 import { t } from '@/lib/i18n';
 import { FormPanel, apiError } from '@/components/forms';
 import { CompanyFields } from '@/components/settings/CompanyFields';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
@@ -80,7 +80,7 @@ export default function CompaniesPage() {
                   </TableCell>
                   <TableCell>{company.currency}</TableCell>
                   <TableCell className="text-end">{company.users_count}</TableCell>
-                  <TableCell><Badge variant={company.is_active ? 'default' : 'secondary'}>{company.is_active ? t('Active') : t('Closed')}</Badge></TableCell>
+                  <TableCell><StatusBadge status={company.is_active ? 'active' : 'closed'} /></TableCell>
                   <TableCell className="text-end space-x-2 whitespace-nowrap">
                     {!company.is_current && company.is_active && (
                       <IconButton icon="business" label={t('Open company')} onClick={() => switchCompany(company.id).catch((err) => toast.error(apiError(err)))} />

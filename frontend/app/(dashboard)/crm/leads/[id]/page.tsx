@@ -8,13 +8,13 @@ import type { Lead, LeadStatus, Named } from '@/lib/api/crm';
 import { useConvertLead, useLead, useLeadStatus, useRemoveLead } from '@/lib/hooks/useCrm';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useCustomerOptions } from '@/lib/hooks/useSales';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { LeadForm, OpportunityForm, sourceName } from '@/components/crm/CrmForms';
 import { FollowUpHistory } from '@/components/crm/FollowUps';
 import { OpportunityTable } from '@/components/crm/OpportunityTable';
 import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
 
@@ -62,7 +62,7 @@ export default function LeadPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <h1 className="text-2xl font-bold"><bdi>{lead.name}</bdi></h1>
-          <Badge variant={lead.status === 'converted' ? 'default' : lead.status === 'lost' ? 'destructive' : 'secondary'}>{term(lead.status)}</Badge>
+          <StatusBadge status={lead.status} />
         </div>
         {!form && (
           <div className="flex flex-wrap gap-2">

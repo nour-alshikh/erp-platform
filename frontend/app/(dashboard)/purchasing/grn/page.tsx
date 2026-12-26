@@ -11,11 +11,11 @@ import { formatCents, toCents, formatNumber } from '@/lib/utils/money';
 import { useRateOf } from '@/lib/hooks/useCurrencies';
 import { RateField } from '@/components/CurrencyFields';
 import { priceLines } from '@/lib/utils/pricing';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
@@ -251,9 +251,7 @@ export default function GrnPage() {
                     <TableCell>{g.warehouse?.name ?? '—'}</TableCell>
                     <TableCell>{formatDate(g.date)}</TableCell>
                     <TableCell>
-                      <Badge variant={g.status === 'confirmed' ? 'default' : 'secondary'}>
-                        {term(g.status)}
-                      </Badge>
+                      <StatusBadge status={g.status} />
                     </TableCell>
                     <TableCell className="text-end">
                       {g.status === 'confirmed' && (

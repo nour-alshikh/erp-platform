@@ -3,24 +3,20 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { LEAD_SOURCES, type LeadStatus } from '@/lib/api/crm';
+import { LEAD_SOURCES } from '@/lib/api/crm';
 import { useLeads } from '@/lib/hooks/useCrm';
 import { useListState } from '@/lib/hooks/useList';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { AssigneeFilter } from '@/components/crm/AssigneeFilter';
 import { LeadForm, sourceName } from '@/components/crm/CrmForms';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { Icon } from '@/components/ui/icon';
-
-const variant: Record<LeadStatus, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  new: 'outline', contacted: 'secondary', converted: 'default', lost: 'destructive',
-};
 
 export default function LeadsPage() {
   const list = useListState('status', 'source', 'assigned_to', 'date_from', 'date_to');
@@ -67,7 +63,7 @@ export default function LeadsPage() {
                   <TableCell><bdi>{l.company_name ?? '—'}</bdi></TableCell>
                   <TableCell><bdi dir="ltr">{l.phone ?? '—'}</bdi></TableCell>
                   <TableCell>{sourceName(l.source)}</TableCell>
-                  <TableCell><Badge variant={variant[l.status]}>{term(l.status)}</Badge></TableCell>
+                  <TableCell><StatusBadge status={l.status} /></TableCell>
                   <TableCell><bdi>{l.assigned_to?.name ?? '—'}</bdi></TableCell>
                   <TableCell>{formatDate(l.created_on)}</TableCell>
                 </TableRow>

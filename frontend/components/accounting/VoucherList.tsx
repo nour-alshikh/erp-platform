@@ -4,9 +4,9 @@ import Link from 'next/link';
 import type { VoucherType } from '@/lib/api/vouchers';
 import { useParties, useVouchers } from '@/lib/hooks/useVouchers';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { DocumentAmount } from '@/components/CurrencyFields';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
@@ -70,7 +70,7 @@ export function VoucherList({ type }: { type: VoucherType }) {
                   <TableCell>{t(methodLabel[v.method])}</TableCell>
                   <TableCell className="max-w-[200px] truncate text-muted-foreground">{v.notes ?? '—'}</TableCell>
                   <TableCell>
-                    <Badge variant={v.status === 'posted' ? 'default' : 'destructive'}>{term(v.status)}</Badge>
+                    <StatusBadge status={v.status} />
                   </TableCell>
                   <TableCell className={`text-end font-medium ${v.status === 'cancelled' ? 'line-through text-muted-foreground' : ''}`}>
                     <DocumentAmount cents={v.amount} currency={v.currency} base={v.base_amount} />

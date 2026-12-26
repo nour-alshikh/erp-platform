@@ -8,7 +8,7 @@ import type { JournalEntry } from '@/lib/types/accounting';
 import { useJournalEntry } from '@/lib/hooks/useAccounting';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { formatCents } from '@/lib/utils/money';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 /** Where each kind of source document can be seen, and who may open it. */
@@ -47,7 +47,7 @@ export default function JournalEntryPage() {
       </Link>
       <div className="flex items-center gap-3">
         <h1 className="text-2xl font-bold">{t('Journal Entry {reference}', { reference: entry.reference ?? `#${entry.id}` })}</h1>
-        <Badge variant={entry.status === 'posted' ? 'default' : 'secondary'}>{term(entry.status)}</Badge>
+        <StatusBadge status={entry.status} />
       </div>
 
       <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4 border rounded-xl p-4 text-sm bg-card">

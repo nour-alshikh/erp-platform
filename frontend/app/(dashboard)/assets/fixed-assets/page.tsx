@@ -5,14 +5,14 @@ import { useAssetSummary, useAssets } from '@/lib/hooks/useAssets';
 import { useBranches } from '@/lib/hooks/useBranches';
 import { useListState } from '@/lib/hooks/useList';
 import { usePermissions } from '@/lib/hooks/usePermissions';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { formatCents } from '@/lib/utils/money';
 import type { AssetCategory } from '@/lib/api/assets';
 import { categoryLabel } from '@/components/assets/AssetFields';
 import { DepreciationDue } from '@/components/assets/DepreciationDue';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
@@ -81,7 +81,7 @@ export default function FixedAssetsPage() {
                   <TableCell className="font-medium"><bdi>{a.name}</bdi></TableCell>
                   <TableCell>{t(categoryLabel[a.category])}</TableCell>
                   <TableCell>{formatDate(a.purchase_date)}</TableCell>
-                  <TableCell><Badge variant={a.status === 'active' ? 'default' : a.status === 'cancelled' ? 'destructive' : 'secondary'}>{term(a.status)}</Badge></TableCell>
+                  <TableCell><StatusBadge status={a.status} /></TableCell>
                   <TableCell className="text-end">{formatCents(a.cost)}</TableCell>
                   <TableCell className="text-end">{a.status === 'active' && a.life_months ? formatCents(a.monthly_depreciation) : '—'}</TableCell>
                   <TableCell className="text-end font-medium">{a.status === 'active' ? formatCents(a.book_value) : '—'}</TableCell>

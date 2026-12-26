@@ -10,16 +10,12 @@ import { t, term } from '@/lib/i18n';
 import { formatDate, formatDateTime } from '@/lib/utils/dates';
 import { formatCents, formatNumber } from '@/lib/utils/money';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { IconButton } from '@/components/ui/icon-button';
 
 const EVENTS = ['created', 'updated', 'confirmed', 'cancelled', 'deleted'];
-
-const eventVariant: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  created: 'default', confirmed: 'default', cancelled: 'destructive', deleted: 'destructive',
-};
 
 /** Record type => where it opens. The others have no page of their own, so their list is searched instead. */
 const PAGES: Record<string, (entry: ActivityEntry) => string> = {
@@ -111,7 +107,7 @@ export default function ActivityPage() {
                   <TableRow>
                     <TableCell>{formatDateTime(entry.created_at)}</TableCell>
                     <TableCell>{entry.user?.name ?? t('System')}</TableCell>
-                    <TableCell><Badge variant={eventVariant[entry.event] ?? 'secondary'}>{term(entry.event)}</Badge></TableCell>
+                    <TableCell><StatusBadge status={entry.event} /></TableCell>
                     <TableCell className="whitespace-normal">
                       {term(entry.subject_type)}{' '}
                       {entry.event === 'deleted' || !PAGES[entry.subject_type]

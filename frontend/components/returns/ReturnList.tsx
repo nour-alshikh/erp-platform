@@ -9,7 +9,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { DocumentAmount } from '@/components/CurrencyFields';
 import { ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty } from '@/components/ui/table';
 import { returnLabel } from './labels';
@@ -44,7 +44,7 @@ export function ReturnList({ module }: { module: ReturnModule }) {
                 <TableRow key={n.id} className={n.cancelled_on ? 'opacity-60' : ''}>
                   <TableCell className="font-mono text-sm">
                     <Link href={`${label.path}/${n.id}`} className="font-medium text-brand underline-offset-4 hover:underline">{n.number}</Link>
-                    {n.cancelled_on && <Badge variant="destructive" className="ms-2 font-sans">{t('Cancelled')}</Badge>}
+                    {n.cancelled_on && <StatusBadge status="cancelled" className="ms-2" />}
                   </TableCell>
                   <TableCell>{formatDate(n.date)}</TableCell>
                   <TableCell className="font-medium">{n.party?.name ?? '—'}</TableCell>

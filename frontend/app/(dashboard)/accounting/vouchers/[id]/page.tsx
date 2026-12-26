@@ -14,7 +14,7 @@ import { formatDate } from '@/lib/utils/dates';
 import { AllocationTable, allocatedTotal, toAllocations, type AmountInputs } from '@/components/accounting/AllocationTable';
 import { methodLabel, voucherLabel } from '@/components/accounting/labels';
 import { Field, FormPanel, apiError, today } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { PdfButton } from '@/components/PdfButton';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -105,7 +105,7 @@ function VoucherPaper({ voucher }: { voucher: Voucher }) {
           <h1 className="text-xl font-bold">{t(voucherLabel[voucher.type].paper)}</h1>
           <p className="font-mono">{voucher.number}</p>
           <p className="text-sm">{formatDate(voucher.date)}</p>
-          {voucher.status === 'cancelled' && <Badge variant="destructive">{t('Cancelled on {cancelledOn}', { cancelledOn: formatDate(voucher.cancelled_on) })}</Badge>}
+          {voucher.status === 'cancelled' && <StatusBadge status="cancelled">{t('Cancelled on {cancelledOn}', { cancelledOn: formatDate(voucher.cancelled_on) })}</StatusBadge>}
         </div>
       </div>
 

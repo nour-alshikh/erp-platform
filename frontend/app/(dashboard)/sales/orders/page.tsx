@@ -2,10 +2,10 @@
 
 import { useOrders, useConvertOrder } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
@@ -15,12 +15,6 @@ import { toast } from 'sonner';
 import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'outline'> = {
-  confirmed: 'default',
-  invoiced:  'secondary',
-  draft:     'outline',
-};
 
 export default function SalesOrdersPage() {
   const list = useListState('status', 'date_from', 'date_to');
@@ -67,7 +61,7 @@ export default function SalesOrdersPage() {
                   <TableCell className="font-medium">{o.customer?.name ?? '—'}</TableCell>
                   <TableCell className="text-sm">{formatDate(o.date)}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[o.status] ?? 'secondary'}>{term(o.status)}</Badge>
+                    <StatusBadge status={o.status} />
                   </TableCell>
                   <TableCell className="text-end font-semibold">{formatCents(o.total, o.currency)}</TableCell>
                   <TableCell>

@@ -9,7 +9,7 @@ import type { AuthUser } from '@/lib/types/auth';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useAvailableUsers, useDeleteUser, useJoinUser, useRoles, useSaveUser, useUsers } from '@/lib/hooks/useSettings';
 import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -157,7 +157,7 @@ export default function UsersPage() {
                   </TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>{user.roles.join(', ') || '—'}</TableCell>
-                  <TableCell><Badge variant={user.is_active ? 'default' : 'secondary'}>{user.is_active ? t('Active') : t('Inactive')}</Badge></TableCell>
+                  <TableCell><StatusBadge status={user.is_active ? 'active' : 'inactive'} /></TableCell>
                   <TableCell className="text-end space-x-2 whitespace-nowrap">
                     <IconButton icon="edit" label={t('Edit')} onClick={() => open(user)} />
                     {user.id !== me?.id && (

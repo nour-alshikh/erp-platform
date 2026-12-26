@@ -3,12 +3,12 @@
 import Link from 'next/link';
 import { useQuotations, useConvertQuotation } from '@/lib/hooks/useSales';
 import { formatCents } from '@/lib/utils/money';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { PdfButton } from '@/components/PdfButton';
 import { buttonVariants } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableEmpty,
@@ -19,12 +19,6 @@ import { FilterSelect, ListFilters, ListPager } from '@/components/lists';
 import { useListState } from '@/lib/hooks/useList';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'outline'> = {
-  draft:    'secondary',
-  accepted: 'default',
-  sent:     'outline',
-};
 
 export default function QuotationsPage() {
   const list = useListState('status', 'date_from', 'date_to');
@@ -78,7 +72,7 @@ export default function QuotationsPage() {
                   <TableCell className="text-sm">{formatDate(q.date)}</TableCell>
                   <TableCell className="text-sm">{formatDate(q.valid_until)}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[q.status] ?? 'secondary'}>{term(q.status)}</Badge>
+                    <StatusBadge status={q.status} />
                   </TableCell>
                   <TableCell className="text-end font-semibold">{formatCents(q.total, q.currency)}</TableCell>
                   <TableCell>

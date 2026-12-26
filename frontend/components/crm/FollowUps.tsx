@@ -10,11 +10,14 @@ import { t, term } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { Field, FormPanel, SelectField, apiError, today } from '@/components/forms';
 import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AssigneeField, useAssignee } from './CrmForms';
-import { Icon } from '@/components/ui/icon';
+import { Icon, type IconName } from '@/components/ui/icon';
 import { Checkbox } from '@/components/ui/checkbox';
+
+const typeIcon: Record<FollowUpType, IconName> = { call: 'call', meeting: 'groups', message: 'chat', email: 'mail', other: 'event' };
 
 function TypeField({ value, onChange }: { value: FollowUpType; onChange: (value: FollowUpType) => void }) {
   return (
@@ -115,9 +118,9 @@ export function FollowUpItem({ followUp: f, about }: { followUp: FollowUp; about
     <li className="flex flex-wrap items-start justify-between gap-3 p-4">
       <div className="min-w-0 space-y-1 text-sm">
         <p className="flex flex-wrap items-center gap-2">
-          <Badge variant={f.done_on ? 'secondary' : late ? 'destructive' : 'default'}>{term(f.type)}</Badge>
+          <Badge><Icon name={typeIcon[f.type]} />{term(f.type)}</Badge>
           <span className={late ? 'font-medium text-destructive' : 'font-medium'}>{formatDate(f.done_on ?? f.due_on)}</span>
-          {late && <span className="text-destructive">{t('Late')}</span>}
+          {late && <StatusBadge status="overdue" />}
           {f.assigned_to && <span className="text-muted-foreground">· <bdi>{f.assigned_to.name}</bdi></span>}
         </p>
         {about && (

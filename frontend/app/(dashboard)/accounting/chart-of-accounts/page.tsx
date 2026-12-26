@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useAccounts, useSaveAccount } from '@/lib/hooks/useAccounting';
 import type { AccountPayload } from '@/lib/api/accounting';
-import { msg, t, term } from '@/lib/i18n';
+import { msg, t } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
@@ -12,7 +12,7 @@ import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { toast } from 'sonner';
 import { SearchBox, Toolbar, matches } from '@/components/lists';
 import { ExportButtons } from '@/components/ExportButtons';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import {
   Table,
   TableBody,
@@ -174,9 +174,7 @@ export default function ChartOfAccountsPage() {
                         </span>
                       </TableCell>
                       <TableCell>
-                        <Badge variant={account.is_active ? 'default' : 'secondary'}>
-                          {term(account.is_active ? 'active' : 'inactive')}
-                        </Badge>
+                        <StatusBadge status={account.is_active ? 'active' : 'inactive'} />
                       </TableCell>
                       <TableCell className="text-end whitespace-nowrap">
                         <IconButton icon="menu_book" label={t('Ledger')} href={`/accounting/ledger?account_id=${account.id}`} />

@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useEmployee, useAttendance } from '@/lib/hooks/useHR';
 import { formatCents } from '@/lib/utils/money';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate, formatTime, today } from '@/lib/utils/dates';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -45,9 +45,7 @@ export default function EmployeeProfilePage() {
             ))}
             <div className="flex justify-between">
               <span className="text-muted-foreground">{t('Status')}</span>
-              <Badge variant={employee.status === 'active' ? 'default' : 'secondary'}>
-                {term(employee.status)}
-              </Badge>
+              <StatusBadge status={employee.status} />
             </div>
           </CardContent>
         </Card>
@@ -77,9 +75,7 @@ export default function EmployeeProfilePage() {
                       <span className="text-muted-foreground text-xs">
                         {formatTime(a.clock_in)} – {formatTime(a.clock_out)}
                       </span>
-                      <Badge variant={a.type === 'present' ? 'default' : 'secondary'} className="text-xs">
-                        {term(a.type)}
-                      </Badge>
+                      <StatusBadge status={a.type} />
                     </div>
                   </div>
                 ))

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useInvoices, useCancelInvoice, useConfirmInvoice, useCreatePayment } from '@/lib/hooks/useSales';
 import { usePermissions } from '@/lib/hooks/usePermissions';
 import { useWarehouses } from '@/lib/hooks/useInventory';
-import { t, term } from '@/lib/i18n';
+import { t } from '@/lib/i18n';
 import { formatDate } from '@/lib/utils/dates';
 import { warehouseChoices } from '@/components/returns/labels';
 import { formatCents, toCents } from '@/lib/utils/money';
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Field, FormPanel, SelectField, apiError } from '@/components/forms';
 import { PermissionGate } from '@/components/layout/PermissionGate';
 import { Input } from '@/components/ui/input';
+import { PaymentStatus } from '@/components/PaymentStatus';
 import { Badge } from '@/components/ui/badge';
 import { TableSkeleton } from '@/components/ui/TableSkeleton';
 import {
@@ -27,14 +28,6 @@ import type { VoucherMethod } from '@/lib/api/vouchers';
 import { methodLabel } from '@/components/accounting/labels';
 import { Icon } from '@/components/ui/icon';
 import { IconButton } from '@/components/ui/icon-button';
-
-const statusVariant: Record<string, 'default' | 'secondary' | 'outline' | 'destructive'> = {
-  draft:   'outline',
-  unpaid:  'destructive',
-  partial: 'secondary',
-  paid:    'default',
-  cancelled: 'outline',
-};
 
 export default function InvoicesPage() {
   const list = useListState('status', 'overdue', 'date_from', 'date_to');
@@ -233,9 +226,11 @@ export default function InvoicesPage() {
                   <TableCell className="text-sm">{formatDate(inv.date)}</TableCell>
                   <TableCell className="text-sm">{formatDate(inv.due_date)}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[inv.status] ?? 'secondary'}>{term(inv.status)}</Badge>
-                    {inv.credited_amount > 0 && <Badge variant="outline" className="ms-1">{t('returned {creditedAmount}', { creditedAmount: formatCents(inv.credited_amount, inv.currency) })}</Badge>}
-                    {inv.is_opening && <Badge variant="outline" className="ms-1">{t('Opening')}</Badge>}
+                    <div className="flex flex-wrap items-center gap-1">
+                      <PaymentStatus status={inv.status} dueDate={inv.due_date} />
+                      {inv.credited_amount > 0 && <Badge variant="outline"><Icon name="assignment_return" />{t('returned {creditedAmount}', { creditedAmount: formatCents(inv.credited_amount, inv.currency) })}</Badge>}
+                      {inv.is_opening && <Badge variant="outline">{t('Opening')}</Badge>}
+                    </div>
                   </TableCell>
                   <TableCell className="text-end">
                     <DocumentAmount cents={inv.total} currency={inv.currency} base={inv.base_total} />
